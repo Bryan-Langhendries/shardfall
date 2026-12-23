@@ -350,7 +350,7 @@ h1,h2,h3{font-family:var(--head);font-weight:600;letter-spacing:.02em;text-wrap:
 </head>
 <body>
 <canvas id="gl"></canvas><canvas id="ov"></canvas>
-<div id="fade" aria-hidden="true"></div><div id="ver">v22, 23 Dec</div>
+<div id="fade" aria-hidden="true"></div><div id="ver">v24, 23 Dec</div>
 <div id="hud" class="off">
   <div id="rift"><h2 id="rName"></h2><div class="t" id="rInfo"></div><div id="prog"><i></i></div><div class="t num" id="rKills"></div><div id="buffs"></div><div id="track"></div></div>
   <div id="boss" hidden><h3></h3><div><s></s><i></i></div></div>
@@ -1380,22 +1380,42 @@ const NPCS=[
   {id:'smith',at:[-3.3,-2.2],name:'Orsa',        role:'Smith',           model:'n_smith'},
   {id:'trade',at:[3.5,-2.1], name:'Pell',        role:'Trader',          model:'n_trader'},
   {id:'sage', at:[-3.9,1.7], name:'Maerin',      role:'Teacher',         model:'n_sage'},
-  {id:'capt', at:[4.2,1.1],  name:'Captain Toll',role:'Bounties',        model:'n_captain'},
-  {id:'stash',at:[2.3,3.0],    name:'Stash',       role:'Store your items',prop:'chest'},
+  {id:'capt', at:[4.4,.3],   name:'Captain Toll',role:'Bounties',        model:'n_captain'},
+  {id:'stash',at:[3.0,2.3],    name:'Stash',       role:'Store your items',prop:'chest'},
 ];
 let away=null; // the level left behind while you are in town
+// how many act bosses are down
+const actsDown=()=>REALMS.filter((_,i)=>i<REALMS.length-1?G.maxLevel>(i+1)*10:G.riftMax>0).length;
+const ACT_GLOW=[[1.2,.3,.22],[.25,.9,1],[1.2,.5,.12],[.5,1.1,.3],[.45,.75,1.2],[.75,.35,1.2]];
+const glowOf=q=>World.pools.push([q.x,q.y,62,ACT_GLOW[q.i],.55]);
+// a boss that fell since you were last here gets its trophy, and its lantern is lit while you watch
+function stepTrophies(dt){
+  if((G.lightT-=dt)>0)return;const q=World.trophies[prog.seen.trophies|0];if(!q||q.i>=actsDown()){G.lightT=1e9;return;}
+  prog.seen.trophies=q.i+1;q.on=true;G.lightT=.8;const old=World.props.find(p=>p.k==='plinth'&&p.x===q.x&&p.y===q.y);old.k='lit'+(q.i+1);World.props.push({...old,k:'trophy'+(q.i+1),h:1.1});glowOf(q);
+  FX.trophy(q,ACT_GLOW[q.i]);SND.trophy();const more=q.i+1<actsDown();if(!more)UI.banner('A new lantern burns',BOSSES[REALMS[q.i].boss].name,'#ffd9a0',3.4);save();
+}
+function stepFolk(dt){
+  for(const w of World.folk){const d=Math.hypot(P.x-w.x,P.y-w.y);
+    if(w.go){const dx=w.go[0]-w.x,dy=w.go[1]-w.y;if(d<46&&dx*(P.x-w.x)+dy*(P.y-w.y)>0)halt(w);else{const l=Math.hypot(dx,dy),s=62*dt;if(l<=s){w.go=null;w.t=rnd(2,7);}else{w.x+=dx/l*s;w.y+=dy/l*s;w.walk+=s*U;turnTo(w,Math.atan2(dy,dx),dt);}}}
+    else if((w.t-=dt)<=0){const c=World.spots.filter(p=>Math.hypot(p[0]-w.x,p[1]-w.y)>60&&clearWay(w.x,w.y,p[0],p[1])&&!World.folk.some(o=>o!==w&&Math.hypot((o.go||[o.x,o.y])[0]-p[0],(o.go||[o.x,o.y])[1]-p[1])<40));w.go=c.length?pick(c):null;w.t=2;}
+    else if(d<90)turnTo(w,Math.atan2(P.y-w.y,P.x-w.x),dt);}
+}
+const turnTo=(w,a,dt)=>{w.face+=Math.atan2(Math.sin(a-w.face),Math.cos(a-w.face))*Math.min(1,dt*7);};
+const halt=w=>{w.go=null;w.t=rnd(1,2.5);};
+// free for someone with shoulders, not only for a thin line
+const clearWay=(x,y,X,Y)=>{const l=Math.hypot(X-x,Y-y)||1,a=-(Y-y)/l*23,b=(X-x)/l*23;return los(x+a,y+b,X+a,Y+b)&&los(x-a,y-b,X-a,Y-b);};
 function genTown(){
   const C=World.cells,c=42;C.fill(0);World.pillars=[];World.fires=[];World.props=[];World.strings=[];World.pools=[];
   for(let y=-9;y<=9;y++)for(let x=-9;x<=9;x++)if(Math.hypot(x,y)<6.9)C[(c+y)*GN+c+x]=1;
   const at=(u,v)=>{const [x,y]=seen2(u,v);return[(c+x+.5)*CELL,(c+y+.5)*CELL];};
   // nobody walks through things: every cell whose middle lies in the box around the piece is closed
   const shut=(u,v,w,h)=>{for(let y=-9;y<=9;y++)for(let x=-9;x<=9;x++){const a=(x-y)*Math.SQRT1_2,b=(x+y)*Math.SQRT1_2;if(Math.abs(a-u)<=w&&Math.abs(b-v)<=h&&C[(c+y)*GN+c+x]===1)C[(c+y)*GN+c+x]=2;}};
-  const prop=(k,u,v,r=DOWN,s=1,w=0,h=w)=>{const p=at(u,v);World.props.push({k,x:p[0],y:p[1],r,s:s/1.12});if(w)shut(u,v,w,h);};
+  const prop=(k,u,v,r=DOWN,s=1,w=0,h=w)=>{const p=at(u,v);World.props.push({k,x:p[0],y:p[1],r,s:s/1.12,h:k.startsWith('trophy')?1.1:0});if(w)shut(u,v,w,h);};
   const fire=(u,v,h,o)=>{const p=at(u,v);World.fires.push({x:p[0],y:p[1],s:Math.random(),bare:true,h,...o});},pool=(u,v,r,a=.5,c=[1,.55,.2])=>{const p=at(u,v);World.pools.push([p[0],p[1],r,c,a]);};
-  const mid=at(0,0),st=at(0,2.1);World.rooms=[];World.start={x:st[0],y:st[1],r:200};World.boss={x:mid[0],y:mid[1],r:60};World.back=at(-1.9,2.7);
+  const mid=at(0,0),st=at(0,2.5);World.rooms=[];World.start={x:st[0],y:st[1],r:200};World.boss={x:mid[0],y:mid[1],r:60};World.back=at(-2.1,3.2);
   npcs=NPCS.map(n=>{const p=at(...n.at);return{...n,x:p[0],y:p[1],face:look(-n.at[0],Math.max(1.5,3-n.at[1])),npc:true,t:rnd(0,9)};});
   prop('biglantern',0,0,DOWN,1,1.05);fire(0,0,6.6,{pin:1,calm:true,i:1.15,d:34});pool(0,0,330,.2);
-  prop('waygate',0,-5.3,DOWN,1,1.6,.6);pool(0,-4.8,150,.5,[.2,.6,1.2]);
+  World.gate=at(0,-5.3);prop('waygate',0,-5.3,DOWN,1,1.6,.6);pool(0,-4.8,150,.5,[.2,.6,1.2]);
   // Orsa's forge
   prop('hearth',-4.7,-3.5,look(.35,1),1,1,.5);prop('shed',-4.7,-3.5,look(.35,1),1);prop('anvil',-3.9,-1.9,DOWN,1,.3);prop('rack',-5.7,-1.7,DOWN+1,1,.4);prop('barrel',-2.6,-4.6,0,1,.3);fire(-4.6,-3,1.6,{pin:2,i:1.35});pool(-4.4,-2.7,120,.6,[1.2,.45,.12]);
   // Pell's market
@@ -1405,7 +1425,15 @@ function genTown(){
   // the captain's corner
   prop('board',5.6,.7,look(-1,.8),1,.6,.4);prop('guard',5.4,2.7,toMid(5.4,2.7),1,.35);prop('arms',4.6,3.6,toMid(4.6,3.6),1,.3);prop('barrel',-3.3,5.3,1,1,.3);pool(4.8,1.6,110,.4);
   // your stash
-  prop('slab',2.7,3.5,DOWN,1);prop('chest',2.7,3.5,look(-.4,1),1,.5,.35);pool(2.7,3.4,100,.45);prop('bench',.6,5.7,DOWN+Math.PI,1,.5,.3);prop('pack',2.3,5.5,1,1.2,.35);
+  prop('slab',3.4,2.8,DOWN,1);prop('chest',3.4,2.8,look(-.4,1),1,.5,.35);pool(3.4,2.7,100,.45);
+  // around the lantern: a place for what is left of every act boss
+  const lit=prog.seen.trophies|0;World.trophies=REALMS.map((r,i)=>{const a=Math.PI*(1.06-i*1.12/5),u=Math.cos(a)*1.72,v=Math.sin(a)*1.72,p=at(u,v);prop(i<lit?'lit'+(i+1):'plinth',u,v,look(u*.35,1),1,.36);if(i<lit)prop('trophy'+(i+1),u,v,look(u*.35,1),1);return{i,x:p[0],y:p[1],on:i<lit};});
+  World.trophies.forEach(q=>{if(q.on)glowOf(q);});G.lightT=1.5;
+  // the lower end of the square belongs to the people who live here. More of them come as the levels below get safer
+  prop('waterwell',-1.8,5.2,DOWN+.4,1,.55);prop('feast',1.3,5.2,DOWN+.12,1,.8,.4);pool(1.3,5.2,90,.35);pool(-1.9,5.3,80,.25);
+  World.spots=[[-2.7,-.9],[2.8,-1],[-1.7,-3.4],[1.9,-3.3],[-2.9,3.6],[-.3,4.4],[2,4],[3.5,-.1],[-1,3.6],[-.3,5.6]].map(p=>at(...p));
+  World.folk=Array.from({length:Math.min(6,2+actsDown())},(_,i)=>{const p=World.spots[(i*3+5)%10];return{m:'v_'+'badc'[i%4],x:p[0],y:p[1],face:rnd(0,TAU),t:rnd(.5,4),s:Math.random(),walk:0,go:null};});
+  World.smoke=[[...at(-4.68,-3.65),7.2]];
   // six posts carry the strings of lanterns
   const top=at(0,0);for(const [u,v] of [[-2.7,-5.5],[2.7,-5.5],[-6.2,-.4],[6.2,-.4],[-4.2,4.5],[4,4.8]]){prop('post',u,v,toMid(u,v),1,.25);pool(u*.94,v*.94,85,.45);const p=at(u,v);World.strings.push([top[0],8.2,top[1],p[0],4.6,p[1],1.5]);}
   // roofs behind the wall, with someone at home
@@ -1438,7 +1466,7 @@ function stepPortal(dt){const p=G.portal;G.nearPortal=false;if(!p)return;p.t+=dt
   if(p.enter||(p.t>.6&&p.inT>(p.back?0:.2)&&!G.portalLatch)){p.enter=false;usePortal();}}
 function stepTown(dt){
   let b=null,bd=92;for(const n of npcs){n.t+=dt;const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<bd){bd=d;b=n;}}G.nearNpc=b;
-  stepPortal(dt);
+  stepPortal(dt);stepFolk(dt);stepTrophies(dt);
 }
 
 // ============================================================ what build powers and the newer Relics do. The simulation calls these at fixed moments
@@ -1916,6 +1944,7 @@ const Synth={
   shot(v=1){if(gate('shot',.08))clip(v<.6?'arrow':'shoot',.26*v,{rate:1.1,len:.35,pan:side()});},
   summon(){clip('graA',.5,{rate:.85,rev:.4});clip('stone',.3,{rate:.9,len:1.2});},
   bossDie(){duck(.08,3.2);clip('minotaur',.8,{rate:.6,rev:.6});clip('drumX',.9);clip('quake',.6,{at:.15,rate:.75});clip('rock',.6,{at:.35,rate:.6});clip('quake',.55,{at:.6,rate:.65});clip('thunder',.5,{at:.7,rev:.5});},
+  trophy(){clip('fire',.6,{rate:.8,rev:.3});clip('drumX',.5,{rev:.4});clip('burn',.4,{at:.12});},
   portal(){clip('gate',.55,{rev:.3});},
   shrine(){clip('heal',.6,{rev:.4});clip('stone',.25,{rate:1.3,len:.6});},
   fissure(){clip('stone',.7,{rate:.7,rev:.4});clip('quake',.6,{rate:.7});clip('graA',.35,{at:.2,rate:.7,rev:.5});},
@@ -1934,8 +1963,9 @@ function play(k,a,off=0){if(!Au.ctx||!Synth[k]||opt.mute)return;const loot=LOOTS
 SND=new Proxy({},{get:(o,k)=>k==='later'?(t,n,...a)=>play(n,a,t):(...a)=>play(k,a)});
 
 // ---- music and the air around you. Tracks keep their place, so coming back from a fight picks the tune up where it was
-// the ogg files loop without a gap. Browsers that cannot play them get the mp3. The arena and boss songs are mastered 5 dB louder than the calm one, so SONGV brings all three to about the same loudness
-const SONGV={boss:.45,arena:.42,calm:.85};
+// the ogg files loop without a gap. Browsers that cannot play them get the mp3. The arena and boss songs are mastered 5 dB louder than the calm one, so SONGV brings them all to about the same loudness.
+// Acts 3 and 5 have a song of their own for exploring, the other acts share the calm one
+const SONGV={boss:.45,arena:.42,calm:.85,fire:.7,ice:.85},ACTSONG={3:'fire',5:'ice'};
 const songFile=n=>'audio/'+n+(n in SONGV&&new Audio().canPlayType('audio/ogg; codecs="vorbis"')?'.ogg':'.mp3');
 function track(name){let t=Au.tracks[name];if(!t){const e=new Audio(songFile(name));e.loop=true;e.volume=0;e.preload='auto';t=Au.tracks[name]={e,v:0,on:false};
     e.addEventListener('error',()=>{if(t.blob)return;t.blob=1;fetch(songFile(name)).then(r=>r.ok?r.blob():0).then(b=>{if(b){e.src=URL.createObjectURL(b);if(t.on)e.play().catch(()=>{});}}).catch(()=>{});});}
@@ -1943,7 +1973,7 @@ function track(name){let t=Au.tracks[name];if(!t){const e=new Audio(songFile(nam
 function stepMusic(dt){
   if(!Au.ctx)return;const near=G.mode==='level'&&G.state==='play'?mobs.reduce((n,m)=>n+(m.awake&&m.los!==false&&Math.abs(m.x-P.x)<520&&Math.abs(m.y-P.y)<520?1:0),0):0,boss=G.mode==='level'&&G.bossAwake&&G.boss;
   Au.mood+=(clamp(near/18+G.combo/160,0,1)-Au.mood)*Math.min(1,dt*(near>8?.5:.16));Au.war=Math.max(0,Au.war-dt);if(Au.mood>.62&&G.mode==='level')Au.war=Math.max(Au.war,14);
-  const act=1+Math.max(0,REALMS.indexOf(G.realm)),town=G.mode==='town',song=town?'calm':boss?'boss':Au.war>0?'arena':'calm',air=town?'camp':act===4||act===5?'wind':'cave';
+  const act=1+Math.max(0,REALMS.indexOf(G.realm)),town=G.mode==='town',song=town?'calm':boss?'boss':Au.war>0?'arena':ACTSONG[act]||'calm',air=town?'camp':act===4||act===5?'wind':'cave';
   Au.duckT=Math.max(0,Au.duckT-dt);const d=Au.duckT>0?Au.duckK:1,m=opt.mute?0:opt.music*opt.music,s=opt.mute?0:opt.sfx*opt.sfx,want={[song]:m*(town?.8:SONGV[song])*d*(G.paused?.55:1),[air]:s*(town?.4:.3)};
   for(const k in want)track(k);
   for(const k in Au.tracks){const t=Au.tracks[k],w=want[k]||0;t.v+=(w-t.v)*Math.min(1,dt*(w<t.v?(Au.duckT>0?8:1.1):.9));if(w===0&&t.v<.004){t.v=0;if(t.on){t.on=false;t.e.pause();}continue;}t.e.volume=clamp(t.v,0,1);if(!t.on&&w>0){t.on=true;const p=t.e.play();if(p)p.catch(()=>{t.on=false;});}}
@@ -2193,6 +2223,7 @@ const BLOOD={leaper:[.075,.008,.006],archer:[.035,.03,.024],shaman:[.06,.01,.006
 const ELC={bolt:0x7cc4ff,frost:0x9aecff,fire:0xff8a30,void:0xb85cff,acid:0xd8e840};
 
 const RFX={
+  trophy(q,c){placeProps();for(let i=0;i<70;i++){const a=rnd(0,TAU),v=rnd(1,5);spark(q.x*U,rnd(1.2,3),q.y*U,Math.cos(a)*v,rnd(1,6),Math.sin(a)*v,rnd(.6,1.6),rnd(.2,.45),c,4,1,0,1.6);}},
   newMap(){buildMap();swings.length=thorns.length=corpses.length=gib.length=rings.length=bolts.length=texts.length=slashes.length=transient.length=0;gibI=0;PT.l.fill(0);R3.splats.n=R3.splats.head=0;camTarget.x=P.x;camTarget.y=P.y;},
   hit(m,d,crit,el){ // one number per monster: quick hits add up instead of piling on top of each other
     if(opt.numbers){let x=m.txt;if(x&&x.t<.32&&x.age<.9){x.v+=d;x.t=Math.min(x.t,.06);}else if(texts.length<24)texts.push(x=m.txt={x:m.x+rnd(-7,7),y:m.y+rnd(-7,7),h:1.5*m.scale+rnd(0,.4),v:d,t:0,age:0});else x=null;
@@ -2279,7 +2310,7 @@ function buildMap(){
     else if(edge&&(q>.84||(corner&&q>.5)||(rl.town&&q<.12))&&any!=='banner'&&free(X,Z,rl.town?2.5:3.2)){const flat=['shelf','statue','altar','lectern'].includes(any);if(flat&&!up&&!lf)continue;const big=['tree','statue','stal2'].includes(any);
       const mv=mvd((x+(lf?0:1))*S,(y+(up?0:1))*S),ox=mv[0]-(x+(lf?0:1))*S,oz=mv[1]-(y+(up?0:1))*S;scenery[any].put(X+ox+(lf?-.62:solid(x+1,y)?.62:rnd(-.3,.3)),0,Z+oz+(up?-.62:solid(x,y+1)?.62:rnd(-.3,.3)),flat?(up?-Math.PI/2:0):q*90,rnd(.85,big?1.15:1.1),null,['tree','shroom','bones','bones2','candles','barrel','crate','bags','hay','wood'].includes(any)?null:sc);}}
   const cave=R3.fu.uR.value>=3&&!rl.town;for(const p of World.pillars)scenery[cave?(p.s<.4?'stal':'stal2'):p.s<.4?'stump':'pillar'].put(p.x*U,0,p.y*U,p.s*6,cave?1.15:1,null,sc);for(const r of rub)scenery[Math.random()<.12?'rub2':'rubble'].put(r[0],0,r[1],rnd(0,6),rnd(.5,1.5),null,sc);
-  for(const c of cry){scenery.crystal.put(c[0],0,c[1],rnd(0,6),rnd(.7,1.4),null,ac);}for(const k in R3.props)R3.props[k].begin();for(const p of World.props||[])R3.props[p.k].put(p.x*U,p.h||0,p.y*U,p.r,p.s*1.12);for(const k in R3.props)R3.props[k].end();
+  for(const c of cry){scenery.crystal.put(c[0],0,c[1],rnd(0,6),rnd(.7,1.4),null,ac);}placeProps();
   // strings of small lanterns, hanging a little between their two ends
   R3.bulbs.begin();if(World.strings&&World.strings.length){const L=[];for(const [x0,h0,y0,x1,h1,y1,sag] of World.strings){let q=null;for(let i=0;i<=24;i++){const k=i/24,p=[lerp(x0,x1,k)*U,lerp(h0,h1,k)-sag*4*k*(1-k),lerp(y0,y1,k)*U];if(q)L.push(...q,...p);q=p;if(i%3===2&&i<24)R3.bulbs.put(p[0],p[1],p[2],i,1);}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(L,3));mapGroup.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x1c1611})));}R3.bulbs.end();
@@ -2332,7 +2363,7 @@ function initRender(canvas){
     .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=uA*glow;');};
   R3.mWall=new THREE.MeshStandardMaterial({map:R3.surf.brick,normalMap:R3.surf.brick_n,normalScale:new THREE.Vector2(1.3,1.3),vertexColors:true,roughness:.92});
   R3.su={uDet:{value:1},tStone:{value:R3.surf.rock}};TYPES={};for(const [k,n] of Object.entries({gnasher:420,husk:300,spitter:220,brute:120,bloater:140,hexer:120,leaper:180,archer:160,shaman:60,wisp:240,goblin:300,legion:300,weaver:2,colossus:2,sovereign:2,regent:2,choir:2,maw:2}))TYPES[k]=new Skin(k,n);
-  R3.heroes={};for(const h of HEROES)R3.heroes[h.id]=new Skin('h_'+h.id,1);R3.props={};for(const k of ['anvil','rack'])R3.props[k]=new Crowd(k,10);R3.bulbs=new Crowd('bulb',140,{shadow:false});for(const k of ['biglantern','post','waygate','hearth','shed','board','study','desk','guard','slab','cloths','house2','house3','inn','belltower','bench','arms','pack','feast','candles'])R3.props[k]=new Skin(k,8);for(const k of ['chest','stall','tent','campfire','shelf','barrel','crate','cart','well','cauldron','hay','bags','wood','house','smithy'])R3.props[k]=new Skin(k,14);R3.folk={};for(const k of ['n_smith','n_trader','n_sage','n_captain'])R3.folk[k]=new Skin(k,1);R3.rock=new Crowd('rock',40);R3.gem=new Crowd('gem',90,{tint:true,shadow:false});R3.sat={};for(const k of SLOTS)R3.sat[k]=new Skin('l_'+k,120);R3.tot=new Crowd('totem',3);R3.shr=new Skin('shrine',6);R3.cache=new Skin('cache',6);R3.box={};for(const k in BREAK)R3.box[k]=new Skin(k,40);
+  R3.heroes={};for(const h of HEROES)R3.heroes[h.id]=new Skin('h_'+h.id,1);R3.props={};for(const k of ['anvil','rack'])R3.props[k]=new Crowd(k,10);R3.bulbs=new Crowd('bulb',140,{shadow:false});for(const k of ['biglantern','post','waygate','hearth','shed','board','study','desk','guard','slab','cloths','house2','house3','inn','belltower','bench','arms','pack','feast','candles','plinth','waterwell',...REALMS.flatMap((_,i)=>['lit'+(i+1),'trophy'+(i+1)])])R3.props[k]=new Skin(k,8);for(const k of ['chest','stall','tent','campfire','shelf','barrel','crate','cart','well','cauldron','hay','bags','wood','house','smithy'])R3.props[k]=new Skin(k,14);R3.folk={};for(const k of ['n_smith','n_trader','n_sage','n_captain'])R3.folk[k]=new Skin(k,1);for(const k of ['v_a','v_b','v_c','v_d'])R3.folk[k]=new Skin(k,2);R3.rock=new Crowd('rock',40);R3.gem=new Crowd('gem',90,{tint:true,shadow:false});R3.sat={};for(const k of SLOTS)R3.sat[k]=new Skin('l_'+k,120);R3.tot=new Crowd('totem',3);R3.shr=new Skin('shrine',6);R3.cache=new Skin('cache',6);R3.box={};for(const k in BREAK)R3.box[k]=new Skin(k,40);
   scenery={crystal:new Crowd('crystal',160,{tint:true,shadow:false})};for(const [k,n] of Object.entries({pillar:60,stump:60,rubble:700,rub1:90,rub2:160,stal:120,stal2:120,candles:120,bones:160,bones2:120,statue:60,banner:80,brazier:80,tree:80,grave:80,cross:80,shroom:90,barrel:120,crate:80,shelf:50,lectern:50,altar:40,barrier:90,bags:40,hay:40,wood:40}))scenery[k]=new Skin(k,n);
   const gg=new THREE.BoxGeometry(1,1,1);gibMesh=new THREE.InstancedMesh(gg,new THREE.MeshStandardMaterial({roughness:.6}),GN_);gibMesh.setColorAt(0,new THREE.Color(1,1,1));gibMesh.frustumCulled=false;gibMesh.castShadow=false;scene.add(gibMesh);
   R3.gate=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{uT:{value:0},near:{value:0}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,vertexShader:'varying vec2 vU;void main(){vU=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -2376,19 +2407,29 @@ function stepFx(dt){
   for(const w of wells)for(let i=0;i<3;i++){const a=rnd(0,TAU),r=rnd(.4,1)*w.r*U;spark(w.x*U+Math.cos(a)*r,rnd(.2,1.6),w.y*U+Math.sin(a)*r,-Math.cos(a)*r*2.6-Math.sin(a)*3,rnd(-.3,.5),-Math.sin(a)*r*2.6+Math.cos(a)*3,.36,rnd(.25,.5),[1,.45,1.8],0,.2);}
   for(const o of orbs)for(let i=0;i<2;i++)spark(o.x*U+rnd(-.6,.6),rnd(.5,1.9),o.y*U+rnd(-.6,.6),rnd(-1,1),rnd(-1,1),rnd(-1,1),.5,rnd(.3,.7),[.5,1.1,1.6],0,1);
   for(const w of waves)for(let i=0;i<5;i++){const o=rnd(-1,1)*w.w,c=Math.cos(w.a),s=Math.sin(w.a);spark((w.x+c*w.d-s*o)*U,rnd(.1,1),(w.y+s*w.d+c*o)*U,c*6,rnd(2,7),s*6,rnd(.3,.6),rnd(.4,.8),[1.6,.5,.1],0,1.5);}
-  if(G.mode==='town')for(let i=0;i<2;i++){const n=npcs[0];if(n)spark(n.x*U+rnd(-1.7,1.7),rnd(.4,4),n.y*U-3,rnd(-.4,.4),rnd(-.3,.8),rnd(-.2,1.4),rnd(.5,1.2),rnd(.2,.5),[.4,1.1,2],0,.5);}
+  if(G.mode==='town')for(let i=0;i<2;i++){const g=World.gate,a=rnd(-1.7,1.7),h=rnd(.7,3.2+Math.sqrt(3-a*a)),o=rnd(.4,1.6);if(g&&rate2(50))spark(g[0]*U+a*.707+.25,h,g[1]*U-a*.707+.25,o*.7,rnd(-.2,.5),o*.7,rnd(.5,1.2),rnd(.14,.34),[.4,1.1,2],0,.5);}
   for(const s of stars)spark(s.x*U,s.z*U+.4,s.y*U,0,0,0,.34,.75,hue(Math.random()),0,1);
   for(const L of loot)if(L.landed&&RARITY[L.tier].beam&&near(L.x,L.y,700)&&rate2(L.tier==='star'?40:L.tier==='relic'?14:5))spark(L.x*U+rnd(-.5,.5),.2,L.y*U+rnd(-.5,.5),0,rnd(1,3.5),0,rnd(.7,1.4),rnd(.2,.4),L.tier==='star'?hue(Math.random()):H3(RARITY[L.tier].rgb),0,.3,0,1.6);else if(!L.landed&&L.tier!=='common')spark(L.x*U,L.z*U+.4,L.y*U,0,0,0,.3,L.tier==='star'?1.2:.4,L.tier==='star'?hue(Math.random()):H3(RARITY[L.tier].rgb),0,1,0,1.4);
   for(const m of mobs)if((m.mods.length||m.void)&&near(m.x,m.y,600)&&rate2(m.mods.length?9:3)){const c=m.void?0xb85cff:ELITE[m.mods[0]].c;spark(m.x*U+rnd(-.5,.5),rnd(.2,1.5),m.y*U+rnd(-.5,.5),0,rnd(.8,2),0,rnd(.4,.9),rnd(.2,.42),H3(c),0,.5,0,1.5);}
   if(G.portal&&rate2(60)){const a=rnd(0,TAU);spark(G.portal.x*U+Math.cos(a)*1.4,rnd(.2,3.4),G.portal.y*U+Math.sin(a)*1.4,-Math.sin(a)*3,rnd(.5,2),Math.cos(a)*3,.7,rnd(.25,.5),[.5,1.1,2],0,.5);}
+  if(G.mode==='town')for(const c of World.smoke)if(rate2(7))spark(c[0]*U+rnd(-.2,.2),c[2],c[1]*U+rnd(-.2,.2),rnd(.1,.5),rnd(.9,1.5),rnd(-.5,-.1),rnd(3,4.5),rnd(1.5,2.6),[.055,.052,.06],0,.12,0,1);
   if(P&&rate2(20)){const a=rnd(0,TAU),r=rnd(4,26);spark(P.x*U+Math.cos(a)*r,rnd(.5,6),P.y*U+Math.sin(a)*r,rnd(-.3,.3),rnd(-.1,.3),rnd(-.3,.3),rnd(2,4),rnd(.08,.17),H3(G.realm.acc),0,.1,0,.6);}
 }
 const _fr=new THREE.Frustum(),_fm=new THREE.Matrix4(),_fs=new THREE.Sphere(),_A=[0,0,0,0],_q3=()=>_q3.v||(_q3.v=new THREE.Quaternion());
+function placeProps(){for(const k in R3.props)R3.props[k].begin();for(const p of World.props||[])R3.props[p.k].put(p.x*U,p.h||0,p.y*U,p.r,p.s*1.12);for(const k in R3.props)R3.props[k].end();}
+// the sheet of light inside the arch of the Waygate, cut to the shape of its opening
+function gateLight(){
+  const s=new THREE.Shape();s.moveTo(-1.86,.52);s.lineTo(1.86,.52);s.lineTo(1.86,3.15);s.absarc(0,3.15,1.98,0,Math.PI,false);s.lineTo(-1.86,.52);
+  const m=new THREE.Mesh(new THREE.ShapeGeometry(s,20),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{t:{value:0}},
+    vertexShader:'varying vec2 p;void main(){p=position.xy-vec2(0.,2.75);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform float t;varying vec2 p;void main(){float r=length(p*vec2(1.,.82)),a=atan(p.y,p.x);float w=sin(a*3.+r*4.2-t*1.5)*.5+.5,q=sin(a*5.-r*6.5+t*.9+sin(r*3.-t))*.5+.5;float e=smoothstep(1.,2.1,r);vec3 c=mix(vec3(.05,.2,.5),vec3(.28,.85,1.5),w*q)+vec3(.35,.9,1.4)*e*.55+vec3(.5,.9,1.2)*exp(-r*r*2.6)*.5;gl_FragColor=vec4(c*.4,1.);}'}));
+  m.rotation.y=Math.PI/4;m.visible=false;scene.add(m);return m;}
 function draw(rdt){
   const t=R3.time,cx=P?P.x:World.start?World.start.x:0,cy=P?P.y:0;
+  const gl=R3.gateLight||(R3.gateLight=gateLight());gl.visible=G.mode==='town'&&!!World.gate;if(gl.visible){gl.position.set(World.gate[0]*U,0,World.gate[1]*U);gl.material.uniforms.t.value=t;}
   const lead=P&&G.state==='play'?[clamp((pend.ax-P.x)*.09,-40,40),clamp((pend.ay-P.y)*.09,-40,40)]:[0,0],kf=1-Math.exp(-rdt*9);
-  // in town the picture leans toward the lantern, so that the Waygate and everyone else stay in sight
-  if(G.mode==='town'&&G.state==='play'&&World.boss){lead[0]+=(World.boss.x-P.x)*.3;lead[1]+=(World.boss.y-P.y)*.3;}
+  // in town the picture stays with the square, so that the Waygate and everyone else are in sight. It only follows down to the table and the well. Zoomed in, it follows the hero as usual
+  if(G.mode==='town'&&G.state==='play'&&World.boss){const dx=P.x-World.boss.x,dy=P.y-World.boss.y,u=(dx-dy)*Math.SQRT1_2,v=(dx+dy)*Math.SQRT1_2,cu=u*.7,cv=Math.min(v*.12-12+Math.max(0,v-135)*1.7,Math.max(v-30,v*.12-12)),k=clamp(((R3.zoom||1)-.4)/.6,0,1);lead[0]+=((cu+cv)*Math.SQRT1_2-dx)*k;lead[1]+=((cv-cu)*Math.SQRT1_2-dy)*k;}
   camTarget.x+=(cx+lead[0]-camTarget.x)*kf;camTarget.y+=(cy+lead[1]-camTarget.y)*kf;
   const sh=G.trauma*G.trauma*opt.shake*.9,tt=performance.now()/1000;shake.x=(Math.sin(tt*71)+Math.sin(tt*113))*.5*sh;shake.y=(Math.sin(tt*83+2)+Math.sin(tt*127))*.5*sh;
   const z=R3.shot?1:R3.zoom||1,D=(R3.dist||50)*z,tx=camTarget.x*U+shake.x,tz=camTarget.y*U+shake.y;cam.position.set(tx+D*.42,D*(.68+.12*z)+shake.y*.5,tz+D*.42);cam.lookAt(tx,.6+.9*(1-z),tz);const nr=R3.shot?.4:R3.near0;if(cam.near!==nr){cam.near=nr;cam.updateProjectionMatrix();}if(R3.shot){const s=R3.shot;cam.position.set(s[0],s[1],s[2]);cam.lookAt(s[3],s[4],s[5]);}cam.updateMatrixWorld();cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
@@ -2403,7 +2444,7 @@ function draw(rdt){
   for(const c of corpses){const T=TYPES[c.type],k=c.t>1.9?Math.max(0,1-(c.t-1.9)/.7):1,L=T.L;_A[2]=c.t<.08?.8:0;_A[3]=0;let q=null;if(L.lean){_A[0]=257*(T.C.run[0]+3);_A[1]=0;q=turned(c.face,-Math.min(1.5,c.t*c.t*9));}else T.pose(c,'die',c.t/.5,0,0,_A);T.put(c.x,c.h-.1+(L.fly||0)*Math.max(0,1-c.t*3)-(1-k)*.9,c.y,c.face,c.s*L.s,_A,c.tint,q);}
   for(const k in TYPES)TYPES[k].end();
   const hero=R3.heroes[prog.look]||R3.heroes.storm;for(const k in R3.heroes)if(R3.heroes[k]!==hero){R3.heroes[k].begin();R3.heroes[k].end();}hero.begin();const eqs=G.state==='title'?titleGear():inv.equip,au=auraOf(eqs);hero.wear(eqs,prog.look);if(P&&G.state!=='dead'){_A[2]=P.hurt*.8;_A[3]=0;drawHero(hero,P,P.x*U,P.z||0,P.y*U,_A,[...(au?H3(parseInt(au.slice(1),16)):H3(CL().rgb)).map(v=>v*(P.ifr>0&&P.dashT<=0?1.2:.6)),P.ifr>0&&P.dashT<=0?.6:au?.4:.2],rdt,t);}hero.end();
-  for(const k in R3.folk)R3.folk[k].begin();for(const n of npcs)if(n.model){const d=Math.hypot(P.x-n.x,P.y-n.y),want=d<170&&G.state==='play'?Math.atan2(P.y-n.y,P.x-n.x):n.face;n.cur=n.cur===undefined?want:n.cur+Math.atan2(Math.sin(want-n.cur),Math.cos(want-n.cur))*Math.min(1,rdt*5);_A[2]=_A[3]=0;const T=R3.folk[n.model];T.pose(n,'idle',t*.35+n.x*.01,2,rdt,_A);T.put(n.x*U,0,n.y*U,n.cur,T.L.s,_A,G.nearNpc===n?[1.1,.8,.4,.7]:[.5,.38,.22,.3]);}for(const k in R3.folk)R3.folk[k].end();
+  for(const k in R3.folk)R3.folk[k].begin();for(const n of npcs)if(n.model){const d=Math.hypot(P.x-n.x,P.y-n.y),want=d<170&&G.state==='play'?Math.atan2(P.y-n.y,P.x-n.x):n.face;n.cur=n.cur===undefined?want:n.cur+Math.atan2(Math.sin(want-n.cur),Math.cos(want-n.cur))*Math.min(1,rdt*5);_A[2]=_A[3]=0;const T=R3.folk[n.model];T.pose(n,'idle',t*.35+n.x*.01,2,rdt,_A);T.put(n.x*U,0,n.y*U,n.cur,T.L.s,_A,G.nearNpc===n?[1.1,.8,.4,.7]:[.5,.38,.22,.3]);}for(const w of G.mode==='town'&&World.folk||[]){_A[2]=_A[3]=0;const T=R3.folk[w.m];if(w.go)T.pose(w,'run',w.walk/T.L.st*.9,1,rdt,_A);else T.pose(w,'idle',t*.3+w.s*7,2,rdt,_A);T.put(w.x*U,0,w.y*U,w.face,T.L.s,_A,[.5,.38,.22,.3]);}for(const k in R3.folk)R3.folk[k].end();
   R3.rock.begin();for(const m of meteors)if(m.t>0){const k=1-m.t/m.dur;R3.rock.put(m.x*U-k*7,k*20+.5,m.y*U-k*3,t*7,m.r*U*.24,null,[1.5,.5,.1,1]);}for(const q of teles)if(q.rock&&q.t>q.dur-.4)R3.rock.put(q.x*U,(q.dur-q.t)/.4*14,q.y*U,t*7,.8,null,[1.5,.5,.1,1]);R3.rock.end();
   R3.gem.begin();for(const k in R3.sat)R3.sat[k].begin();for(const L of loot){if(!vis(L.x,L.y)||hidden(L))continue;const gl=asShards(L),c=L.tier==='star'?hue(t*.4%1):H3(RARITY[gl?'glimmer':L.tier].rgb);if(L.item&&!gl)R3.sat[L.item.slot].put(L.x*U,L.z*U+.04,L.y*U,L.landed?L.id:t*12,(L.tier==='star'?1.7:L.tier==='relic'?1.4:1.15)*1.1,null,[c[0],c[1],c[2],L.tier==='common'?.1:.75]);else R3.gem.put(L.x*U,L.z*U+.12+Math.sin(t*3+L.id)*.08,L.y*U,L.landed?L.id+t*1.6:t*12,1,null,[c[0],c[1],c[2],1]);}R3.gem.end();for(const k in R3.sat)R3.sat[k].end();
   R3.tot.begin();for(const q of totems)R3.tot.put(q.x*U,Math.min(0,((q.t0||9)-q.t)*(q.big?14:8)-(q.big?4:2)),q.y*U,q.a,q.big?2.5:1,null,q.big?[.5,.9,1.7,1.1]:[.3,.7,1.4,.8]);R3.tot.end();
@@ -2431,7 +2472,7 @@ function draw(rdt){
   if(G.portal){const p=G.portal,k=clamp(p.t,0,1);gput(p.x,p.y,62*k,62*k,7,0,[.3,.8,1.6],G.nearPortal?1.6:.8);gput(p.x,p.y,110*k,110*k,0,0,[.12,.4,.8],1);}
   R3.gate.visible=!!G.portal;if(G.portal){const p=G.portal,k=p.town?clamp(1+p.t/OPENING,0,1):Math.min(1,p.t*1.6),e=p.town?k*k*k*.98+.02:1-Math.pow(1-k,3);R3.gate.position.set(p.x*U,2.35*e,p.y*U);R3.gate.rotation.y=Math.atan2(cam.position.x-p.x*U,cam.position.z-p.y*U);R3.gate.scale.set(1.75*e,2.3*e,1);R3.gate.material.uniforms.uT.value=t;R3.gate.material.uniforms.near.value=G.nearPortal?1:0;}
   if(P&&G.state==='play'){gput(P.x,P.y,24,24,0,0,H3(CL().rgb),.6);let i=0;for(const b in P.buffs)if(P.buffs[b]>0)gput(P.x,P.y,30+7*i++,30,7,0,H3(SHRINES[b].c),Math.min(1,P.buffs[b]));}
-  for(const w of waves){const x=w.x+Math.cos(w.a)*w.d,y=w.y+Math.sin(w.a)*w.d;gput(x,y,w.w*1.1,w.w*1.1,0,0,[1.3,.4,.06],.35);}for(const o of orbs)gput(o.x,o.y,80,80,0,0,[.3,.7,1.1],.45);if(P&&P.shield)gput(P.x,P.y,44,44,7,0,[.6,1.2,1.6],1.1);if(G.mode==='town'){const n=npcs[0];if(n)gput(n.x,n.y-60,70,34,6,0,[.3,.9,1.7],.8);}Gd.end();
+  for(const w of waves){const x=w.x+Math.cos(w.a)*w.d,y=w.y+Math.sin(w.a)*w.d;gput(x,y,w.w*1.1,w.w*1.1,0,0,[1.3,.4,.06],.35);}for(const o of orbs)gput(o.x,o.y,80,80,0,0,[.3,.7,1.1],.45);if(P&&P.shield)gput(P.x,P.y,44,44,7,0,[.6,1.2,1.6],1.1);Gd.end();
   for(const b of bolts){const k=b.t/b.m;for(let i=1;i<b.pts.length;i++)Rb.put({bA:b.pts[i-1],bB:b.pts[i],bC:[...b.c,k*1.5],bW:[b.w*(.45+.55*k),0]});}
   for(const s of swings){const k=s.t/s.dur,n=Math.ceil(s.half*s.r/9),sp=s.half*2*Math.min(1,k*2.2),a0=s.a-s.half*s.dir;for(let i=0;i<n;i++){const u=a0+sp*(i/n)*s.dir,v=a0+sp*((i+1)/n)*s.dir,f=(i+1)/n*(1-k);for(const [q,w,b] of [[.94,.5,1.7],[.72,.75,.5]])Rb.put({bA:[(s.x+Math.cos(u)*s.r*q)*U,.95,(s.y+Math.sin(u)*s.r*q)*U],bB:[(s.x+Math.cos(v)*s.r*q)*U,.95,(s.y+Math.sin(v)*s.r*q)*U],bC:s.el?[2,.7,.1,f*b*1.05]:s.hard?[1.5,.6,1.9,f*b*1.1]:[.8,.28,1.5,f*b*.95],bW:[w*(1.2-k*.5),0]});}}
   for(const q of thorns){const k=q.t<.09?q.t/.09:Math.max(0,1-(q.t-.3)/.4);for(const s of q.s)Rb.put({bA:[q.x*U+s[0],0,q.y*U+s[1]],bB:[q.x*U+s[0]+s[3],s[2]*k,q.y*U+s[1]+s[4]],bC:[.6,.17,1.25,.85*Math.min(1,k*2)],bW:[.42,1]});}
@@ -2473,7 +2514,7 @@ const RAW={};// filled by loadArt() before the first frame
 const b64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<u.length;i++)u[i]=b.charCodeAt(i);return u;};
 const half=h=>{const e=(h>>10)&31,f=h&1023,s=h&32768?-1:1;return e?s*Math.pow(2,e-15)*(1+f/1024):s*Math.pow(2,-14)*f/1024;};
 async function loadArt(){
-  const j=await(await fetch('assets/models.json?v=7646e346')).json();Object.assign(RAW,j);
+  const j=await(await fetch('assets/models.json?v=f3d7c3b3')).json();Object.assign(RAW,j);
   const tex=n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const t=new THREE.Texture(i);t.flipY=true;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;t.needsUpdate=true;ok(t);};i.onerror=no;i.src='assets/'+n;});
   const surf=async(n,c)=>{const t=await tex(n+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.encoding=c?THREE.sRGBEncoding:THREE.LinearEncoding;return t;};R3.surf={};
   R3.maps={};await Promise.all([...SURF.map(async k=>{R3.surf[k]=await surf(k,1);}),...SURF.map(async k=>{R3.surf[k+'_n']=await surf(k+'_n',0);}),...['fire','earth','air','water'].map(async k=>{R3.maps[k]=await tex(`wyvern_${k}.jpg`);})]);
@@ -2490,6 +2531,7 @@ const HUMAN={idle:[0,4],run:[4,8],att:[12,4],die:[18,6],cast:[24,4],shoot:[28,4]
 const MOVES={antlion:{idle:[0,4],run:[4,8],att:[12,4],cast:[12,4],die:[18,6]},zombie:{idle:[0,4],run:[4,8],att:[12,4],cast:[16,4],die:[22,6]},goblin:GOBL,hob:GOBL,archer:SKELE,smage:{...SKELE,shoot:[16,4]},skel:SKELE,sknight:SKELE,smhigh:SKELE,socc:SKELE,
   minotaur:{idle:[0,8],run:[8,8],att:[16,8],cast:[32,8],die:[40,8]},wyvern:{idle:[0,8],run:[8,8],att:[24,8],cast:[24,8],die:[48,8]},stealth:{idle:[0,4],run:[4,8],att:[44,4],cast:[24,4],die:[16,6]},golem:BEAST,wolf:BEAST,mage:HUMAN,man:HUMAN,woman:HUMAN,smith:STAND,sage:STAND,captain:STAND};
 // who wears which model. s size, st stride in model units per run cycle, c colours by material name, hide parts to leave out, map picture, glow
+const FOLK=/^([bcghl][1-4]|w\d)\|/;
 const LOOK={
   gnasher:{m:'antlion',s:1.25,st:2.2,c:{Chitin:'#7d8a3c'}},
   husk:{m:'zombie',s:1.22,st:2.8,c:{Skin:'#8f9a86',Rags:'#4b4036',Rags2:'#3a3d49',Bloody:'#6e1410'}},
@@ -2510,6 +2552,8 @@ const LOOK={
   colossus:{m:'golem',s:2.05,st:3.2,lean:1,tint:'#9fc6e4'},
   sovereign:{m:'socc',s:2.8,st:2.8,fly:.35,c:{Bone:'#8f86b4',Fur:'#1a0f30',Silver:'#6a5aa0','Steel.001':'#3c3560','Steel.002':'#c070ff'}},
   h_storm:{m:'man',s:1.36,st:3.3,gear:1},h_ember:{m:'woman',s:1.38,st:3.3,gear:1},h_void:{m:'man',s:1.4,st:3.3,gear:1}, // coloured by what they wear, see 5b-gear.js
+  // people who live in town: the plain clothes from the heroes' wardrobe, in other colours
+  v_a:{m:'man',s:1.33,st:3.3,hide:FOLK,c:{'c0|TanCloth':'#7a4a32','c0|WhiteCloth':'#c8b898','l0|BlueCloth':'#3c3a34','h0|DarkHair':'#3a2616'}},v_b:{m:'woman',s:1.33,st:3.3,hide:FOLK,c:{'c0|TanCloth':'#35606a','c0|WhiteCloth':'#d0c4a8','l0|BlueCloth':'#4a3a4c','h0|DarkHair':'#6a3418','h0|HairHighlights':'#8a4a22'}},v_c:{m:'man',s:1.38,st:3.3,hide:FOLK,c:{'c0|TanCloth':'#4c5a38','c0|WhiteCloth':'#a89878','l0|BlueCloth':'#5a4630','h0|DarkHair':'#8a8478'}},v_d:{m:'woman',s:1.3,st:3.3,hide:FOLK,c:{'c0|TanCloth':'#8a3a3c','c0|WhiteCloth':'#dccfae','l0|BlueCloth':'#3a4458','h0|DarkHair':'#1e1816','h0|HairHighlights':'#3a2c26'}},
   n_smith:{m:'smith',s:1.46,c:{VestCloth:'#6a3f22',WhiteCloth:'#b8a888',PantsCloth:'#4a4032',Skin:'#b87a58','Skin.000':'#b87a58',DarkHair:'#5a2410',Leather:'#3a2616','Leather.001':'#3a2616'}},
   n_trader:{m:'mage',s:1.38,hide:/Crystal|DarkSteel|Grip|Parch/,c:{Cloth:'#2f5a3c',Trim:'#d8b45a',Skin:'#c08a66'}},
   n_sage:{m:'sage',s:1.4,c:{VestCloth:'#4b3a78',PantsCloth:'#3a3060',WhiteCloth:'#cfc6e0',Skin:'#d0a080','DarkHair.001':'#b8b4c0',HairHighlights:'#e8e4f0'}},
@@ -2522,8 +2566,16 @@ const STUFF={
   stal:{m:'s_stal',s:1,c:{Cave:'#86848c'}},stal2:{m:'s_stal2',s:1,c:{Cave:'#86848c'}},tree:{m:'s_tree',s:1,c:{Bark:'#4a3c30'}},grave:{m:'s_grave',s:1,c:{Stone:'#7a7a80'}},cross:{m:'s_cross',s:1,c:{Stone:'#7a7a80'}},shroom:{m:'s_shroom',s:1,c:{Shroom:'#7fae8a'}},
   banner:{m:'s_banner',s:1,flat:'#8f8a86'},barrel:{m:'s_barrel',s:1,c:{Wood:'#6b4a2e',Brass:'#5a4a3a'}},crate:{m:'s_crate',s:1,c:{Wood:'#74553a'}},shelf:{m:'s_shelf',s:1,c:{Marble:'#5c4632'}},lectern:{m:'s_lectern',s:1,c:{Wood:'#5a3f28'}},altar:{m:'s_altar',s:1,c:{Cloth:'#6a2028','Cloth.001':'#b08a40',Marble:'#77757c'}},barrier:{m:'s_barrier',s:1,c:{FenceMat:'#5a4632',StoneMat:'#77757c'}},
   chest:{m:'s_chest',s:1.5,c:{Wood:'#6a4226',Brass:'#b08a44'}},stall:{m:'s_stall',s:1},tent:{m:'s_tent',s:1.1,c:{Straw:'#7a6a3c',Fur:'#4a3a2c',Hide:'#8a6a4a',Bark:'#4a3826'}},wood:{m:'s_wood',s:1,c:{Wood:'#8a6a48',Bark:'#4a3826'}},campfire:{m:'s_fire',s:.8,c:{Rockface:'#77757c',Wood:'#5a3a24',Bark:'#33241a'},gl:['Wood',.5,'#c0461a']},
-  cart:{m:'s_cart',s:1.2},well:{m:'s_well',s:1},cauldron:{m:'s_cauldron',s:1,gl:['Soup',.7,'#5fae3a']},hay:{m:'s_hay',s:1},bags:{m:'s_bags',s:.8},house:{m:'s_house',s:1,gl:['Windows',1.5,'#ffb050']},smithy:{m:'s_smithy',s:1,gl:['Windows',1.5,'#ffb050']},house2:{m:'s_house2',s:1,gl:['Windows',1.5,'#ffb050']},house3:{m:'s_house3',s:1},inn:{m:'s_inn',s:1,gl:['Windows',1.7,'#ffb050']},belltower:{m:'s_bell',s:1,gl:['Windows',1.4,'#ffb050']},bench:{m:'s_bench',s:1},arms:{m:'s_arms',s:1},pack:{m:'s_package',s:1},feast:{m:'s_table',s:1},
-  // Lanternrest, made in art/town.py
+  cart:{m:'s_cart',s:1.2},well:{m:'s_well',s:1},cauldron:{m:'s_cauldron',s:1,gl:['Soup',.7,'#5fae3a']},hay:{m:'s_hay',s:1},bags:{m:'s_bags',s:.8},house:{m:'s_house',s:1,gl:['Windows',1.5,'#ffb050']},smithy:{m:'s_smithy',s:1,gl:['Windows',1.5,'#ffb050']},house2:{m:'s_house2',s:1,gl:['Windows',1.5,'#ffb050']},house3:{m:'s_house3',s:1},inn:{m:'s_inn',s:1,gl:['Windows',1.7,'#ffb050']},belltower:{m:'s_bell',s:1,gl:['Windows',1.4,'#ffb050']},bench:{m:'s_bench',s:1},arms:{m:'s_arms',s:1},pack:{m:'s_package',s:1},feast:{m:'t_table',s:1,c:{WoodPlank:'#7a5a3a',Wood:'#54402c',Straw:'#9a7c48',Bread:'#a8713a',Clay:'#8a5638',Paper:'#c8a858',Wax:'#d8caa2',Flame:'#ffc060'},gl:['Flame',4,'#ffb050']},
+  // Lanternrest, made in art/town.py. An act's trophy stands on a plinth whose lantern burns in the colour of that act
+  plinth:{m:'t_plinth',s:1,c:{Stone:'#8d8780',Brass:'#6a5230',Iron:'#38332f',Glow:'#26221e'}},
+  lit1:{m:'t_plinth',s:1,c:{Stone:'#8d8780',Brass:'#b8863a',Iron:'#38332f',Glow:'#ff5a4a'},gl:['Glow',2.8,'#ff5a4a']},trophy1:{m:'t_trophy1',s:1.75,c:{Bone:'#a08e6c',Dark:'#1a1216',Horn:'#4a3a34',Gold:'#c89a40',Gem:'#ff5a4a'},gl:['Gem',2.2,'#ff5a4a']},
+  lit2:{m:'t_plinth',s:1,c:{Stone:'#8d8780',Brass:'#b8863a',Iron:'#38332f',Glow:'#4fe0ee'},gl:['Glow',2.8,'#4fe0ee']},trophy2:{m:'t_trophy2',s:1.6,c:{Shell:'#6f9490',Gem:'#4fe0ee'},gl:['Gem',1.5,'#4fe0ee']},
+  lit3:{m:'t_plinth',s:1,c:{Stone:'#8d8780',Brass:'#b8863a',Iron:'#38332f',Glow:'#ff8a2a'},gl:['Glow',2.8,'#ff8a2a']},trophy3:{m:'t_trophy3',s:1.4,c:{Bone:'#7e6a50',Tooth:'#c8b890',Horn:'#5a2c1c',Gem:'#ff8a2a'},gl:['Gem',2.6,'#ff8a2a']},
+  lit4:{m:'t_plinth',s:1,c:{Stone:'#8d8780',Brass:'#b8863a',Iron:'#38332f',Glow:'#8dff5a'},gl:['Glow',2.8,'#8dff5a']},trophy4:{m:'t_trophy4',s:1.45,c:{Chitin:'#5a6a3a',Silk:'#8f947c',Thread:'#c0c4a8',Gem:'#8dff5a'},gl:['Gem',2.4,'#8dff5a']},
+  lit5:{m:'t_plinth',s:1,c:{Stone:'#8d8780',Brass:'#b8863a',Iron:'#38332f',Glow:'#8fc8ff'},gl:['Glow',2.8,'#8fc8ff']},trophy5:{m:'t_trophy5',s:1.6,c:{Rock:'#5a6470',Ice:'#6f9fc0',Gem:'#8fc8ff'},gl:['Gem',1.8,'#8fc8ff']},
+  lit6:{m:'t_plinth',s:1,c:{Stone:'#8d8780',Brass:'#b8863a',Iron:'#38332f',Glow:'#c070ff'},gl:['Glow',2.8,'#c070ff']},trophy6:{m:'t_trophy6',s:1.65,c:{Dark:'#1c1628',Gold:'#b08a48',Gem:'#c070ff'},gl:['Gem',2.4,'#c070ff']},
+  waterwell:{m:'t_well',s:1,c:{Stone:'#807a72',Wood:'#5e432c',RoofTiles:'#7a4030',Iron:'#46423e',Rope:'#a08a5a',Water:'#2c4a5a'}},
   biglantern:{m:'t_lantern',s:1,c:{Stone:'#8d8780',StoneIn:'#6e6962',Iron:'#3a3632',Brass:'#a07a38',Glow:'#ffb658'},gl:['Glow',2.6,'#ffb050']},post:{m:'t_post',s:1,c:{Stone:'#807a72',WoodPost:'#54402c',Iron:'#38332f',Glow:'#ffb658'},gl:['Glow',2.8,'#ffb050']},
   waygate:{m:'t_gate',s:1,c:{Stone:'#8a8a90',StoneIn:'#66666e',Rune:'#7fdcff'},gl:['Rune',2.6,'#5cc8ff']},hearth:{m:'t_hearth',s:1,c:{Stone:'#7d7670',StoneIn:'#5c5650',Coal:'#2a1d18',Glow:'#ff8a30',Iron:'#46423e',Wood:'#5e432c',Leather:'#4a2f20',Water:'#39505c'},gl:['Glow',3,'#ff7a20']},
   shed:{m:'t_shed',s:1,c:{Stone:'#7d7670',Wood:'#5e432c',RoofTiles:'#7a4030'}},board:{m:'t_board',s:1,c:{Stone:'#7d7670',Wood:'#5a402a',WoodPlank:'#7a5a3a',RoofTiles:'#4d5a62',Paper:'#d8caa2',Seal:'#a02c2c',Ink:'#7a6a50',Iron:'#38332f',Glow:'#ffb658'},gl:['Glow',2.8,'#ffb050']},
@@ -2788,6 +2840,8 @@ function sizeOverlay(){const d=Math.min(devicePixelRatio||1,1.5);ov.width=innerW
 const widths=new Map();function tw(s,f){const k=f+s;let w=widths.get(k);if(w===undefined){octx.font=f;w=octx.measureText(s).width;if(widths.size>900)widths.clear();widths.set(k,w);}return w;}
 function drawOverlay(){
   const c=octx;c.clearRect(0,0,innerWidth,innerHeight);labels=[];if(!P||G.state==='title')return;c.textAlign='center';c.textBaseline='middle';
+  if(G.mode==='town')for(const q of World.trophies)if(Math.hypot(P.x-q.x,P.y-q.y)<50&&!World.trophies.some(o=>Math.hypot(P.x-o.x,P.y-o.y)<Math.hypot(P.x-q.x,P.y-q.y))){
+    const [x,y]=project(q.x,q.y,3.4),b=q.on?BOSSES[REALMS[q.i].boss].name:'Empty',l=`Act ${ROMAN[q.i]}, ${q.on?'beaten':'the boss still lives'}`,f='700 17px '+FONT,g='500 14px '+FONT,w=Math.max(tw(b,f),tw(l,g))+22;c.fillStyle='#0d0c0bdd';c.fillRect(x-w/2,y-42,w,42);c.textAlign='center';c.font=f;c.fillStyle=q.on?'#ffe2ae':'#a8a094';c.fillText(b,x,y-23);c.font=g;c.fillStyle='#bdb5a6';c.fillText(l,x,y-7);}
   if(G.mode==='town')for(const n of npcs){const [x,y]=project(n.x,n.y,n.id==='way'?1.6:n.id==='stash'?2:3.7);n.box=null;if(x>innerWidth-190&&y<430)continue;const near=G.nearNpc===n,f=`700 ${near?19:17}px ${FONT}`,w=Math.max(tw(n.name,f),tw(n.role,'500 14px '+FONT))+22;c.fillStyle=near?'#322f28ee':'#0d0c0bb8';c.fillRect(x-w/2,y-42,w,42);if(near){c.strokeStyle='#ffd080';c.lineWidth=1.5;c.strokeRect(x-w/2+.5,y-41.5,w-1,41);}
     c.font=f;c.fillStyle='#ffe2ac';c.fillText(n.name,x,y-28);c.font='500 14px '+FONT;c.fillStyle='#dad3c4';c.fillText(n.role,x,y-11);if(n.id==='capt'&&prog.bounties.some(b=>b.have>=b.n)){c.font='700 34px '+FONT;c.fillStyle='#ffe066';c.fillText('!',x,y-62);}
     if(near){c.font='700 15px '+FONT;c.fillStyle='#fff';c.fillText('Press '+keyOf('use'),x,y-55);}n.box={x:x-w/2,y:y-42,w,h:110};}
@@ -3351,7 +3405,7 @@ function frame(ts){
   requestAnimationFrame(frame);const rdt=Math.min(.05,(ts-last)/1000||.016);watchPerf((ts-last)/1000);last=ts;tick(rdt);}
 function tick(rdt){
   if(P&&(!anyOpen()||live()))readInput();else{pend.mx=pend.my=0;}
-  if(G.state==='title'){titleShot();stepFx(rdt);}else R3.dist+=((G.mode==='town'?41:G.bossAwake&&G.boss?52:41)-R3.dist)*Math.min(1,rdt*2.5);
+  if(G.state==='title'){titleShot();stepFx(rdt);}else R3.dist+=((G.mode==='town'?44:G.bossAwake&&G.boss?52:41)-R3.dist)*Math.min(1,rdt*2.5);
   R3.zoom=(R3.zoom||1)+(clamp(opt.zoom||1,ZOOM_IN,1)-(R3.zoom||1))*Math.min(1,rdt*9);
   advance(rdt);if(G.portalLatch&&G.portal&&P&&Math.hypot(P.x-G.portal.x,P.y-G.portal.y)>105)G.portalLatch=false;
   G.trauma=Math.max(0,G.trauma-rdt*1.9);G.dim=Math.max(0,G.dim-rdt*(G.slowT>0?0:.8));G.flash=Math.max(0,G.flash-rdt*2.6);

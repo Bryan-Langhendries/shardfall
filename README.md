@@ -10,7 +10,7 @@ Serve this folder as a static site. On Render: Static Site, branch `main`, no bu
 
 ## Changing the game
 
-The readable source is in `src/`. `node build.js` joins it into `index.html`. Commit the new `index.html` too, because the site has no build step.
+The readable source is in `src/`. `node build.js` joins it into two pages: `index.html` and `index.web.html`. This site uses the second one, so rename `index.web.html` to `index.html` before you commit. It adds a short code to the file addresses, so a browser never mixes a new page with old files it kept.
 
 To play it locally, run `python3 -m http.server` in this folder and open http://localhost:8000. Opening `index.html` directly doesn't work, because browsers block it from loading the models.
 
