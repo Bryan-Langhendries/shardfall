@@ -4,7 +4,7 @@ const ACTS=[
   ['up','Walk up',['z','w','arrowup']],['left','Walk left',['q','a','arrowleft']],['down','Walk down',['s','arrowdown']],['right','Walk right',['d','arrowright']],
   ['l','Main spell',['m0']],['r','Second spell',['m2']],['e','Third spell',['e']],['f','Big spell',['r']],
   ['dash','Dash',[' ']],['flask','Drink flask',['1']],['use','Talk, take portal, loot filter',['f']],['portal','Portal to town',['t']],['next','Next level',['n']],
-  ['bag','Bag',['i','tab','b']],['skills','Spellbook',['k']],['build','Build',['p']],['codex','Codex',['c']],['cmp','Compare with what you wear (hold)',['shift']],['salvage','Salvage item',['x']],['mute','Sound on or off',['m']],
+  ['bag','Bag',['i','tab','b']],['skills','Spellbook',['k']],['build','Build',['p']],['codex','Codex',['c']],['cmp','Compare with what you wear (hold)',['shift']],['salvage','Salvage item',['x']],['drop','Drop item on the ground',['g']],['mute','Sound on or off',['m']],
 ];
 const WALK={up:'u',left:'l',down:'d',right:'r'},ACTN=Object.fromEntries(ACTS.map(a=>[a[0],a]));
 let binds={},keyMap={},azerty=/^(fr|nl-be|fr-be)/i.test(navigator.language||''),catching=null;
@@ -22,7 +22,7 @@ const kb=(a,short)=>`<span class="kb" data-kb="${a}"${short?' data-sh="1"':''}>$
 const keyName=e=>/^(Digit|Numpad)\d$/.test(e.code||'')?e.code.slice(-1):(e.key||'').toLowerCase(); // digits read the same with and without Shift
 function learnLayout(a){if(a!==azerty){azerty=a;mapKeys();}}
 try{if(navigator.keyboard&&navigator.keyboard.getLayoutMap)navigator.keyboard.getLayoutMap().then(m=>learnLayout(m.get('KeyQ')==='a')).catch(()=>{});}catch(e){}
-function keysPage(){return `<h2 style="font-size:28px">Controls</h2><p class="lab" style="margin:4px 0 14px">${catching?`Press a key or mouse button for <b style="color:var(--brass)">${ACTN[catching][1]}</b>. Esc cancels.`:'Click a key to change it. If another action uses that key, the two swap.'}</p><div class="keys">${ACTS.map(([a,n])=>`<button data-catch="${a}" class="${catching===a?'on':''}"><span>${n}</span><b class="kb">${catching===a?'Press a key':keyOf(a)}</b></button>`).join('')}</div><div class="rowx" style="margin-top:16px"><button class="btn pri" data-keysdone>Done</button><button class="btn" data-keysreset ${Object.keys(binds).length?'':'disabled'}>Reset all</button></div>`;}
+function keysPage(){return `<h2 style="font-size:28px">Controls</h2><p class="lab" style="margin:4px 0 14px">${catching?`Press a key or mouse button for <b style="color:var(--brass)">${ACTN[catching][1]}</b>. Esc cancels.`:'Click a key to change it. If another action uses that key, the two swap. The mouse wheel zooms in and out.'}</p><div class="keys">${ACTS.map(([a,n])=>`<button data-catch="${a}" class="${catching===a?'on':''}"><span>${n}</span><b class="kb">${catching===a?'Press a key':keyOf(a)}</b></button>`).join('')}</div><div class="rowx" style="margin-top:16px"><button class="btn pri" data-keysdone>Done</button><button class="btn" data-keysreset ${Object.keys(binds).length?'':'disabled'}>Reset all</button></div>`;}
 function openKeys(){catching=null;if(!$('#vSet').classList.contains('on'))openVeil('#vSet');$('#set').classList.add('wide');$('#set').innerHTML=keysPage();}
 function closeKeys(){catching=null;$('#set').classList.remove('wide');if(G.title)closeAll();else renderSet();}
 const keysOpen=()=>$('#vSet').classList.contains('on')&&$('#set').classList.contains('wide');

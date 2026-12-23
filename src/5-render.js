@@ -430,7 +430,7 @@ function draw(rdt){
   const t=R3.time,cx=P?P.x:World.start?World.start.x:0,cy=P?P.y:0;
   const lead=P&&G.state==='play'?[clamp((pend.ax-P.x)*.09,-40,40),clamp((pend.ay-P.y)*.09,-40,40)]:[0,0],kf=1-Math.exp(-rdt*9);camTarget.x+=(cx+lead[0]-camTarget.x)*kf;camTarget.y+=(cy+lead[1]-camTarget.y)*kf;
   const sh=G.trauma*G.trauma*opt.shake*.9,tt=performance.now()/1000;shake.x=(Math.sin(tt*71)+Math.sin(tt*113))*.5*sh;shake.y=(Math.sin(tt*83+2)+Math.sin(tt*127))*.5*sh;
-  const D=R3.dist||50,tx=camTarget.x*U+shake.x,tz=camTarget.y*U+shake.y;cam.position.set(tx+D*.42,D*.80+shake.y*.5,tz+D*.42);cam.lookAt(tx,.6,tz);const nr=R3.shot?.4:R3.near0;if(cam.near!==nr){cam.near=nr;cam.updateProjectionMatrix();}if(R3.shot){const s=R3.shot;cam.position.set(s[0],s[1],s[2]);cam.lookAt(s[3],s[4],s[5]);}cam.updateMatrixWorld();cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
+  const z=R3.shot?1:R3.zoom||1,D=(R3.dist||50)*z,tx=camTarget.x*U+shake.x,tz=camTarget.y*U+shake.y;cam.position.set(tx+D*.42,D*(.68+.12*z)+shake.y*.5,tz+D*.42);cam.lookAt(tx,.6+.9*(1-z),tz);const nr=R3.shot?.4:R3.near0;if(cam.near!==nr){cam.near=nr;cam.updateProjectionMatrix();}if(R3.shot){const s=R3.shot;cam.position.set(s[0],s[1],s[2]);cam.lookAt(s[3],s[4],s[5]);}cam.updateMatrixWorld();cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
   R3.sun.position.set(tx-14,34,tz+9);R3.sun.target.position.set(tx,0,tz);R3.sun.target.updateMatrixWorld();
   for(const k in TYPES)TYPES[k].begin();
   const vis=(x,y)=>Math.abs(x-camTarget.x)<900&&Math.abs(y-camTarget.y)<900;_fr.setFromProjectionMatrix(_fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
@@ -501,6 +501,6 @@ function draw(rdt){
 // everything that can hurt you wears this one colour, whoever made it
 const DANGER=[2.1,.1,.16];
 // the filter hides items, never Glimmer: a filtered item lies there as the shards it is worth, or not at all when it is worth none
-const asShards=L=>{if(!L.item||!L.landed||!junk(L.item))return 0;return salvageValue(L.item).g;};
-const hidden=L=>L.item&&L.landed&&junk(L.item)&&!asShards(L);
+const asShards=L=>{if(L.mine||!L.item||!L.landed||!junk(L.item))return 0;return salvageValue(L.item).g;};
+const hidden=L=>!L.mine&&L.item&&L.landed&&junk(L.item)&&!asShards(L);
 const shardName=n=>n>1?`${n} Glimmer Shards`:'Glimmer Shard';

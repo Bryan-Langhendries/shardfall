@@ -66,6 +66,7 @@ function press(a){
   const book=$('#vBook').classList.contains('on'),p={bag:'items',skills:'skills',build:'build',codex:'codex'}[a];
   if(p&&!$('#title').classList.contains('on')){atSmith=false;if(book&&page===p)closeTop();else if(book){page=p;if(p==='items')G.newBag=0;if(p==='build')G.newPow=false;if(p==='skills')G.newSkill=false;renderBook();}else if(!$('.veil.on'))openBook(p);return;}
   if(a==='salvage'&&book&&page==='items'){const it=hoverIt||(sel&&inv.bag.includes(sel)?sel:null);if(it){quickSalvage(it);save();renderBook();retip();}return;}
+  if(a==='drop'){if(book&&page==='items'&&!drag){const it=hoverIt||sel;if(it&&owned(it)){letGo(it);save();renderBook();retip();}}return;}
   if(a==='mute'){opt.mute=!opt.mute;setVolumes();toast(opt.mute?'Sound off':'Sound on',1200);save();return;}
   if(anyOpen()){if(a==='use'&&$('#vNpc').classList.contains('on'))closeTop();return;}
   if(a==='next'){if(G.cleared)openExit();return;}
@@ -94,6 +95,9 @@ $('#gl').addEventListener('mousedown',e=>{initAudio();if(anyOpen()||G.state!=='p
     if(G.mode==='town'){const n=npcs.find(n=>n.box&&e.clientX>n.box.x&&e.clientX<n.box.x+n.box.w&&e.clientY>n.box.y&&e.clientY<n.box.y+n.box.h);if(n)P.goal=n;else{const g=groundAt(e.clientX,e.clientY,0);P.goal={x:g[0],y:g[1],npc:true,walk:true};}return;}}
   const k='m'+e.button,a=keyMap[k];if(a){heldBy[k]=a;press(a);}});
 addEventListener('mouseup',e=>{const k='m'+e.button,a=heldBy[k];if(a){release(a);delete heldBy[k];}});
+// the wheel brings the camera closer. All the way out is the normal view. Open windows keep the wheel for scrolling
+const ZOOM_IN=.4;
+addEventListener('wheel',e=>{if(anyOpen()||G.state==='title')return;e.preventDefault();const d=clamp(e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1)*(e.ctrlKey?6:1),-160,160);opt.zoom=clamp((opt.zoom||1)*Math.exp(d*.0013),ZOOM_IN,1);},{passive:false});
 function readInput(){
   // screen directions become world directions: the camera looks along the grid's diagonal
   const sx=(keys.has('r')?1:0)-(keys.has('l')?1:0),sy=(keys.has('d')?1:0)-(keys.has('u')?1:0);pend.mx=(sx+sy)*Math.SQRT1_2;pend.my=(sy-sx)*Math.SQRT1_2;
@@ -111,6 +115,7 @@ function watchPerf(rdt){
   if(f>.0235&&i<3){autoQ=STEPS[Math.min(3,Math.max(i+1,f>.05?2:0))];setQuality(autoQ);LS.set('shardfall-quality',autoQ);calm=2;}
 }
 function advance(rdt){ // game time for one drawn frame, in short steps
+  if(G.paused&&G.tossT>0&&G.state==='play'){G.tossT-=rdt;stepLoot(rdt,true);stepFx(rdt);} // what you drop from the bag falls while the bag is open
   if(G.state==='title'||(G.paused&&G.state!=='dead'))return;
   if(G.slowT>0){G.slowT-=rdt;G.timeScale+=(G.slowTo-G.timeScale)*Math.min(1,rdt*14);}else G.timeScale+=(1-G.timeScale)*Math.min(1,rdt*6);
   if(G.hitstop>0){G.hitstop-=rdt;stepFx(rdt*.12);return;}
@@ -125,6 +130,7 @@ function frame(ts){
 function tick(rdt){
   if(P&&!anyOpen())readInput();else{pend.mx=pend.my=0;}
   if(G.state==='title'){titleShot();stepFx(rdt);}else R3.dist+=((G.mode==='town'?34:G.bossAwake&&G.boss?52:41)-R3.dist)*Math.min(1,rdt*2.5);
+  R3.zoom=(R3.zoom||1)+(clamp(opt.zoom||1,ZOOM_IN,1)-(R3.zoom||1))*Math.min(1,rdt*9);
   advance(rdt);if(G.portalLatch&&G.portal&&P&&Math.hypot(P.x-G.portal.x,P.y-G.portal.y)>105)G.portalLatch=false;
   G.trauma=Math.max(0,G.trauma-rdt*1.9);G.dim=Math.max(0,G.dim-rdt*(G.slowT>0?0:.8));G.flash=Math.max(0,G.flash-rdt*2.6);
   draw(rdt);if(G.state!=='title'){updateHud(rdt);drawOverlay();drawMini(rdt);}stepMusic(rdt);

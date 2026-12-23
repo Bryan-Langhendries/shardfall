@@ -342,11 +342,12 @@ h1,h2,h3{font-family:var(--head);font-weight:600;letter-spacing:.02em;text-wrap:
 .seg button,.lends button,.pair button{box-shadow:var(--up)}
 .spell .top .kb{background:#e4dbc6;box-shadow:0 2px #857b66}
 .btn .kb,.x .kb{margin-left:4px}
+#drag{position:fixed;left:0;top:0;z-index:40;pointer-events:none}#drag .pic{position:absolute;left:-32px;top:-32px;width:64px;height:64px;filter:drop-shadow(0 4px 6px #000)}#drag span{display:none;position:absolute;left:36px;top:-13px;white-space:nowrap;padding:2px 10px;background:#141310f0;font-weight:700}#drag.out span{display:block}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas><canvas id="ov"></canvas>
-<div id="fade" aria-hidden="true"></div><div id="ver">v15, 23 Dec</div>
+<div id="fade" aria-hidden="true"></div><div id="ver">v17, 23 Dec</div>
 <div id="hud" class="off">
   <div id="rift"><h2 id="rName"></h2><div class="t" id="rInfo"></div><div id="prog"><i></i></div><div class="t num" id="rKills"></div><div id="buffs"></div><div id="track"></div></div>
   <div id="boss" hidden><h3></h3><div><s></s><i></i></div></div>
@@ -811,7 +812,7 @@ const inv={equip:{},bag:[],stash:[],glimmer:0,prism:0,mastery:0,attune:0};for(co
 const prog={level:1,xp:0,build:'thunder',picks:{},borrow:null,skills:{l:'spark',r:'nova',e:'arc',f:null},auras:[],ranks:{},mods:{},codex:{},best:{},seen:{},bounties:[],shop:[],look:'storm'};
 // power behind a level: monsters, items and rewards all read from this one curve
 const PW=L=>1+(L-1)*PK;const PK=.3;
-const opt={filter:1,autoEquip:true,shake:1,numbers:true,music:.5,sfx:.8,loot:.85,quality:'auto',mute:false,keys:{}};
+const opt={filter:1,autoEquip:true,shake:1,numbers:true,music:.5,sfx:.8,loot:.85,quality:'auto',mute:false,zoom:1,keys:{}};
 const BAG=60;
 let P=null,ST={},uid=1;
 let mobs=[],projs=[],shots=[],novas=[],meteors=[],blades=[],wells=[],totems=[],stars=[],fires=[],booms=[],orbs=[],waves=[],npcs=[],teles=[],loot=[],events=[],timers=[];
@@ -944,7 +945,7 @@ function spawnPack(x,y,awake,sizeX=1){
     const m=spawnMob(type,mx,my,rar,pack);if(awake)m.awake=true;collide(m,m.r);c++;}
   return c;
 }
-function clearLists(){hgrid.clear();boxes=[];storms=[];birds=[];mobs=[];projs=[];shots=[];novas=[];meteors=[];blades=[];wells=[];totems=[];stars=[];balls=[];auras=[];fires=[];booms=[];orbs=[];waves=[];npcs=[];teles=[];loot=[];events=[];timers=[];}
+function clearLists(){if(!G.leaving)gather(loot);hgrid.clear();boxes=[];storms=[];birds=[];mobs=[];projs=[];shots=[];novas=[];meteors=[];blades=[];wells=[];totems=[];stars=[];balls=[];auras=[];fires=[];booms=[];orbs=[];waves=[];npcs=[];teles=[];loot=[];events=[];timers=[];}
 function genRift(L=G.level){G.flash=0;
   const I=levelInfo(L);Object.assign(G,{level:L,pw:PW(L),info:I,realm:I.realm,mode:'level',roam:16,roamN:0,quiet:0});G.run++;clearLists();genMap(L<=2?4:Math.min(8,5+Math.floor(L/9)));refresh();
   P=newPlayer();P.flask=ST.flaskMax;P.x=World.start.x;P.y=World.start.y;P.ifr=2;buildFlow(P.x,P.y);reveal(P.x,P.y);
@@ -1084,12 +1085,24 @@ function drop(x,y,tier){
   if(tier==='star'){G.slowT=1.7;G.slowTo=.25;G.dim=1;G.starsFound++;SND.starSwell();}else if(tier!=='common')SND.drop(tier);if(tier==='relic'){G.relicsFound++;G.slowT=.5;G.slowTo=.35;G.dim=.8;}
   loot.push(L);
 }
+// an item you put down yourself. It keeps its sound and its glow, but it is no new find, no filter touches it, and only a click picks it up again
+function toss(it){
+  if(G.state!=='play')return false;const worn=inv.equip[it.slot]===it;if(!worn&&!inv.bag.includes(it))return false;
+  let q=null,far=-1;for(let i=0;i<24;i++){const a=P.face+i*2.4,d=58+i%3*20,x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;if(!isOpen(x,y)||!los(P.x,P.y,x,y))continue;const m=Math.min(60,...loot.filter(l=>!l.done).map(l=>Math.hypot(l.tx-x,l.ty-y)));if(m>far){far=m;q=[x,y];}if(m>=60)break;}
+  q=q||[P.x,P.y];if(worn){inv.equip[it.slot]=null;refresh();}else inv.bag=inv.bag.filter(i=>i!==it);const t=it.rarity;
+  loot.push({id:uid++,sx:P.x,sy:P.y,x:P.x,y:P.y,z:0,t:0,dur:t==='star'?1.25:t==='relic'?.62:.42,tx:q[0],ty:q[1],tier:t,landed:false,done:false,amt:1,item:it,name:it.name,mine:true});
+  G.tossT=2;if(t==='star')SND.starSwell();else if(t==='common')SND.pickup();else SND.drop(t);return true;}
+// what you put down is never lost: it is saved as if it lay in your stash, and goes there when you leave the place
+const onFloor=()=>[...loot,...(away?away.l.loot:[])].filter(l=>l.mine&&!l.done).map(l=>l.item);
+function gather(list){const l=list.filter(q=>q.mine&&!q.done);if(!l.length||G.title)return;for(const q of l){q.done=true;(inv.stash.length<STASH||inv.bag.length>=BAG?inv.stash:inv.bag).push(q.item);}UI.gathered(l.length);}
+function forgetLevel(){if(away)gather(away.l.loot);away=null;}
 const junk=it=>!!inv.equip[it.slot]&&((opt.filter>=1&&it.rarity==='common')||(opt.filter>=2&&it.rarity==='magic')); // what the loot filter hides. Never while that slot is still empty
 function pickup(L){
   if(L.done||!L.landed)return;
   if(L.shard){L.done=true;inv.shards[L.shard]++;SND.coin();UI.shard(L.shard);return;}
   if(!L.item){inv[L.tier]+=L.amt;L.done=true;SND.coin();UI.got(L.name,L.tier);return;}
   const it=L.item;
+  if(L.mine){if(inv.bag.length>=BAG){UI.bagFull();return;}L.done=true;inv.bag.push(it);SND.pickup();UI.took(it);return;}
   if(junk(it)){const v=salvage(it);L.done=true;if(v.g){SND.salvage(1);UI.got(`+${v.g} Glimmer`,'glimmer');}return;}
   const cur=inv.equip[it.slot],c=compare(it);
   const wear=!cur||it.rarity==='star'&&cur.rarity!=='star'||(opt.autoEquip&&!cur.special&&c.all>.03);
@@ -1287,10 +1300,10 @@ function stepSpells(dt){
   for(const e of shots){e.x+=e.vx*dt;e.y+=e.vy*dt;e.life-=dt;if(!isOpen(e.x,e.y))e.life=0;else if((e.x-P.x)**2+(e.y-P.y)**2<(P.r+(e.big?9:6))**2){e.life=0;hurt(e.dmg);FX.ring(e.x,e.y,26,e.c);}}shots=shots.filter(e=>e.life>0);
   for(const t of teles){t.t+=dt;if(t.own&&(t.own.dead||t.own.frz>0)){t.done=true;continue;}if(t.t>=t.dur){t.done=true;if(!t.dmg)continue;let inside;if(t.k==='c')inside=Math.hypot(P.x-t.x,P.y-t.y)<t.r+4;else{const dx=t.x2-t.x,dy=t.y2-t.y,L=Math.hypot(dx,dy),al=((P.x-t.x)*dx+(P.y-t.y)*dy)/L;inside=al>0&&al<L&&Math.abs((P.x-t.x)*dy-(P.y-t.y)*dx)/L<t.w+4;}if(inside){hurt(t.dmg);if(t.slow)P.slow=Math.max(P.slow,t.slow);}if(!t.quiet){FX.teleHit(t);if(t.big){SND.boom(.6);G.trauma=Math.min(1,G.trauma+.35);}else SND.thud();}}}teles=teles.filter(t=>!t.done);
 }
-function stepLoot(dt){
-  for(const L of loot){L.t+=(L.tier==='star'||L.tier==='relic')&&!L.landed?dt/Math.max(.2,G.timeScale):dt;
-    if(!L.landed){const k=Math.min(1,L.t/L.dur);L.x=lerp(L.sx,L.tx,k);L.y=lerp(L.sy,L.ty,k);L.z=Math.sin(k*Math.PI)*(L.tier==='star'?210:70);if(k>=1){L.landed=true;L.z=0;L.t=0;FX.land(L);if(L.tier==='star'){SND.starLand();G.flash=1;G.flashC=[1,1,1];G.trauma=1;UI.star(L);}else if(L.tier==='relic'){G.flash=.3;G.flashC=[1,.5,.15];G.trauma=Math.max(G.trauma,.6);}}}
-    else{const d=Math.hypot(P.x-L.x,P.y-L.y);if((!L.item||junk(L.item))&&d<150){ // a filtered item lies there as shards, so it comes to you like shards
+function stepLoot(dt,own=false){
+  for(const L of loot){if(own&&(!L.mine||L.landed))continue;L.t+=(L.tier==='star'||L.tier==='relic')&&!L.landed?dt/Math.max(.2,G.timeScale):dt;
+    if(!L.landed){const k=Math.min(1,L.t/L.dur);L.x=lerp(L.sx,L.tx,k);L.y=lerp(L.sy,L.ty,k);L.z=Math.sin(k*Math.PI)*(L.tier==='star'?210:70);if(k>=1){L.landed=true;L.z=0;L.t=0;FX.land(L);if(L.mine){if(L.tier==='star')SND.starLand();G.flash=L.tier==='star'?.5:L.tier==='relic'?.2:0;G.flashC=L.tier==='star'?[1,1,1]:[1,.5,.15];}else if(L.tier==='star'){SND.starLand();G.flash=1;G.flashC=[1,1,1];G.trauma=1;UI.star(L);}else if(L.tier==='relic'){G.flash=.3;G.flashC=[1,.5,.15];G.trauma=Math.max(G.trauma,.6);}}}
+    else if(!L.mine){const d=Math.hypot(P.x-L.x,P.y-L.y);if((!L.item||junk(L.item))&&d<150){ // a filtered item lies there as shards, so it comes to you like shards
       const s=Math.min(1,dt*(3+(150-d)/12));L.x=lerp(L.x,P.x,s);L.y=lerp(L.y,P.y,s);}if(d<(L.item?28:22))pickup(L);}}
   if(loot.some(l=>l.done))loot=loot.filter(l=>!l.done);
 }
@@ -2346,7 +2359,7 @@ function draw(rdt){
   const t=R3.time,cx=P?P.x:World.start?World.start.x:0,cy=P?P.y:0;
   const lead=P&&G.state==='play'?[clamp((pend.ax-P.x)*.09,-40,40),clamp((pend.ay-P.y)*.09,-40,40)]:[0,0],kf=1-Math.exp(-rdt*9);camTarget.x+=(cx+lead[0]-camTarget.x)*kf;camTarget.y+=(cy+lead[1]-camTarget.y)*kf;
   const sh=G.trauma*G.trauma*opt.shake*.9,tt=performance.now()/1000;shake.x=(Math.sin(tt*71)+Math.sin(tt*113))*.5*sh;shake.y=(Math.sin(tt*83+2)+Math.sin(tt*127))*.5*sh;
-  const D=R3.dist||50,tx=camTarget.x*U+shake.x,tz=camTarget.y*U+shake.y;cam.position.set(tx+D*.42,D*.80+shake.y*.5,tz+D*.42);cam.lookAt(tx,.6,tz);const nr=R3.shot?.4:R3.near0;if(cam.near!==nr){cam.near=nr;cam.updateProjectionMatrix();}if(R3.shot){const s=R3.shot;cam.position.set(s[0],s[1],s[2]);cam.lookAt(s[3],s[4],s[5]);}cam.updateMatrixWorld();cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
+  const z=R3.shot?1:R3.zoom||1,D=(R3.dist||50)*z,tx=camTarget.x*U+shake.x,tz=camTarget.y*U+shake.y;cam.position.set(tx+D*.42,D*(.68+.12*z)+shake.y*.5,tz+D*.42);cam.lookAt(tx,.6+.9*(1-z),tz);const nr=R3.shot?.4:R3.near0;if(cam.near!==nr){cam.near=nr;cam.updateProjectionMatrix();}if(R3.shot){const s=R3.shot;cam.position.set(s[0],s[1],s[2]);cam.lookAt(s[3],s[4],s[5]);}cam.updateMatrixWorld();cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
   R3.sun.position.set(tx-14,34,tz+9);R3.sun.target.position.set(tx,0,tz);R3.sun.target.updateMatrixWorld();
   for(const k in TYPES)TYPES[k].begin();
   const vis=(x,y)=>Math.abs(x-camTarget.x)<900&&Math.abs(y-camTarget.y)<900;_fr.setFromProjectionMatrix(_fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
@@ -2417,8 +2430,8 @@ function draw(rdt){
 // everything that can hurt you wears this one colour, whoever made it
 const DANGER=[2.1,.1,.16];
 // the filter hides items, never Glimmer: a filtered item lies there as the shards it is worth, or not at all when it is worth none
-const asShards=L=>{if(!L.item||!L.landed||!junk(L.item))return 0;return salvageValue(L.item).g;};
-const hidden=L=>L.item&&L.landed&&junk(L.item)&&!asShards(L);
+const asShards=L=>{if(L.mine||!L.item||!L.landed||!junk(L.item))return 0;return salvageValue(L.item).g;};
+const hidden=L=>!L.mine&&L.item&&L.landed&&junk(L.item)&&!asShards(L);
 const shardName=n=>n>1?`${n} Glimmer Shards`:'Glimmer Shard';
 
 // ============================================================ characters made by artists: skinned, animated, drawn as crowds
@@ -2695,6 +2708,8 @@ UI={
   travel(go){if(UI.going)return;UI.going=true;SND.portal();const v=$('#fade');v.classList.add('on');G.paused=true;setTimeout(()=>{UI.going=false;if(G.title){v.classList.remove('on');return;}go();G.paused=false;setTimeout(()=>v.classList.remove('on'),260);},420);},
   enterPortal(){G.portalLatch=true;openExit();},
   shard(k){const S=SHARDS[k];UI.got(S.n,'shard');if(!prog.seen['sh_'+k]){prog.seen['sh_'+k]=1;toast(`<b style="color:${S.c}">${S.n}</b>. ${S.d}. Use it in your bag`,6500);}},
+  took(it){pushFeed(`<span class="r-${it.rarity}" style="color:var(--r)">${esc(it.name)}</span>`);save();},
+  gathered(n){toast(n>1?`The ${n} items you left on the ground are in your stash`:'The item you left on the ground is in your stash',5000);},
   got(n,t){pushFeed(`<span class="r-${t}" style="color:var(--r)">${esc(n)}</span>`);if(t==='relic'||t==='star'){prog.codex[n]=(prog.codex[n]||0)+1;save();}},
   bagFull(){if(gate2('full',2500)){toast(`Your bag is full. Press ${kb('bag')} and salvage what you do not need`);SND.deny();}},
   equipped(it,c){pushFeed(`<span class="good">Equipped, ${pct(c.off)} damage, ${pct(c.def)} toughness</span>`);},
@@ -2768,7 +2783,7 @@ function overMobs(c){
 // ---- when nothing is around, an arrow by your feet shows the way along the corridors
 const guide={t:0,a:null,txt:''};
 function findWay(){guide.a=null;if(G.mode!=='level'||G.state!=='play'||G.bossAwake||G.quiet<1.2&&!G.cleared)return;const F=World.flow;let g=null,b=65535;
-  if(G.cleared){if(!G.portal||loot.some(l=>l.landed&&!l.done&&!hidden(l)&&Math.hypot(l.x-P.x,l.y-P.y)<700))return;g=G.portal;guide.txt='Portal';}
+  if(G.cleared){if(!G.portal||loot.some(l=>l.landed&&!l.done&&!l.mine&&!hidden(l)&&Math.hypot(l.x-P.x,l.y-P.y)<700))return;g=G.portal;guide.txt='Portal';}
   else{for(const m of mobs){if(m.dead||m.type==='boss'||m.champ||(G.champ&&m.pack===G.champ.pack))continue;const f=F[ci(m.x,m.y)];if(f<b){b=f;g=m;guide.txt='Monsters';}}if(!g||G.kills>=G.mapTotal*.85&&b>30){g=World.boss;guide.txt=G.info.boss?'Guardian':'Champion';}}
   let i=ci(g.x,g.y);if(F[i]===65535||F[i]<7)return;for(let n=0;F[i]>7&&n<400;n++){let k=i;for(const j of [i-1,i+1,i-GN,i+GN])if(F[j]<F[k])k=j;if(k===i)break;i=k;}
   guide.a=[(i%GN+.5)*CELL,(Math.floor(i/GN)+.5)*CELL];}
@@ -2816,7 +2831,7 @@ function itemsPage(){
   <section><div class="rowx" style="justify-content:space-between;margin-bottom:8px"><span class="lab">${inv.bag.length} of ${BAG}. ${atSmith?'Pick an item to improve':scrap?'Click an item to salvage it':'Click to inspect, right-click to equip'}</span><span class="rowx num"><span class="cost g">${inv.glimmer} Glimmer</span><span class="cost p">${inv.prism} Prisms</span></span></div>
     <div class="scrap ${scrap?'on':''}"><button class="btn ${scrap?'bad':''}" data-do="mode">${scrap?'Stop salvaging':'Salvage by clicking'}</button><span>${scrap?'One click, one item.':`Or point and press ${kb('salvage')}`}</span><button class="btn" data-do="undo" ${undo.length?'':'disabled'} title="Take back the last salvage"><b>Undo</b> ${undo.length?undo[undo.length-1].items.length>1?undo[undo.length-1].items.length+' items':esc(undo[undo.length-1].items[0].name):''}</button></div>
     <div class="grid ${scrap?'scrapping':''}">${Array.from({length:BAG},(_,i)=>cell(bag[i],null,{up:true})).join('')}</div>
-    <div class="altar"><button data-do="junk" ${junk?'':'disabled'}><b>Salvage commons and magic</b><span>${junk?`${junk} items give ${worth(J)}`:'None in your bag'}</span></button><button data-do="weak" ${weak?'':'disabled'}><b>Salvage all non-upgrades</b><span>${weak?`${weak} items give ${worth(W0)}. Relics are kept`:'None in your bag'}</span></button>
+    <div class="altar"><button data-do="junk" ${junk?'':'disabled'}><b>Salvage commons and magic</b><span>${junk?`${junk>1?junk+" items give":"1 item gives"} ${worth(J)}`:'None in your bag'}</span></button><button data-do="weak" ${weak?'':'disabled'}><b>Salvage all non-upgrades</b><span>${weak?`${weak>1?weak+" items give":"1 item gives"} ${worth(W0)}. Relics are kept`:'None in your bag'}</span></button>
       <button data-do="auto"><b>Auto-equip ${opt.autoEquip?'on':'off'}</b><span>Wear clear upgrades as you pick them up</span></button></div>
     <h4 class="trayh">Crafting shards <small>Found on rare monsters and guardians. Pick an item, then a shard</small></h4><div class="tray">${Object.entries(SHARDS).map(([k,S])=>`<button data-shard="${k}" class="${armS===k?'on':''} ${inv.shards[k]?'':'none'}" style="--c:${S.c}" aria-pressed="${armS===k}">${paint(PICN[k])}<b class="num">${inv.shards[k]}</b><span>${S.s}</span></button>`).join('')}</div></section>
   <section class="detail">${detail()}</section></div>`;
@@ -2834,7 +2849,7 @@ function raiseBox(it){const no=raiseWhy(it),c=raiseCost(it),R1=no?[]:raised(it);
 function detail(){
   const it=sel;if(armS)return (it?itemHtml(it,false):'')+(msg?`<div class="msg" role="status">${esc(msg)}</div>`:'')+shardBox(it);if(!it)return ME+`<p class="lab">Pick an item to see what it does and to change it.</p><p class="lab" style="margin-top:12px">A green arrow marks an upgrade. T1 is the best a stat can roll, T5 the worst. Better tiers only start to drop in deeper rifts.</p>${msg?`<div class="msg">${esc(msg)}</div>`:''}`;
   const worn=inv.equip[it.slot]===it,big=RK[it.rarity]>=2;
-  return itemHtml(it)+`<div class="msg" role="status">${esc(msg)}</div><div class="rowx" style="margin-top:4px">${worn?`<button class="btn" data-do="unequip">Take off</button>`:`<button class="btn pri" data-do="equip">Equip</button><button class="btn ${armId===it.id?'bad':''}" data-do="salvage">${armId===it.id?'Really salvage it?':'Salvage'} ${kb('salvage')}</button>`}</div>${worn?'':`<p class="lab" style="margin-top:8px">Salvage gives ${worth([it])}</p>`}
+  return itemHtml(it)+`<div class="msg" role="status">${esc(msg)}</div><div class="rowx" style="margin-top:4px">${worn?`<button class="btn" data-do="unequip">Take off</button>`:`<button class="btn pri" data-do="equip">Equip</button><button class="btn ${armId===it.id?'bad':''}" data-do="salvage">${armId===it.id?'Really salvage it?':'Salvage'} ${kb('salvage')}</button>`}<button class="btn" data-do="drop">Drop ${kb('drop')}</button></div>${worn?'':`<p class="lab" style="margin-top:8px">Salvage gives ${worth([it])}</p>`}
   ${atSmith?'':`<p class="lab" style="margin-top:14px">Orsa the Smith in ${TOWN.name} can bring this item up to your level.${G.mode==='level'?` Press ${kb('portal')} to open a portal to town.`:''}</p>${PIECE[it.base]?ME.replace('"me" id','"me sm" id')+`<p class="lab" style="text-align:center">${worn?'You are wearing it':'How it would look on you'}</p>`:''}`}${atSmith?raiseBox(it):''}<div class="ops" ${atSmith?'':'hidden'}>${atSmith?'<span>Or try your luck</span>':''}${!atSmith?'':Object.entries(CRAFT).map(([k,c])=>{const no=it.corrupted?'Corrupted items cannot be changed':c.can(it),poor=inv[c.cur]<c.cost;return `<button data-craft="${k}" ${no||poor?'disabled':''}><b>${c.n}</b>${cost(c.cost,c.cur)}<span>${no||c.d}</span></button>`;}).join('')}</div>`;
 }
 function equip(it){const i=inv.bag.indexOf(it);if(i<0)return;const cur=inv.equip[it.slot];if(cur)inv.bag[i]=cur;else inv.bag.splice(i,1);inv.equip[it.slot]=it;refresh();SND.equip(it.slot);msg='Equipped';}
@@ -2846,11 +2861,22 @@ function keepUndo(items,v){undo.push({items:[...items],g:v.g,p:v.p});if(undo.len
 function quickSalvage(it){if(!inv.bag.includes(it))return;const big=it.special?Math.max(3,RK[it.rarity]):RK[it.rarity];
   if(big>=3&&armId!==it.id){armId=it.id;msg=`${it.name} is ${big===4?'Starforged':it.soul?'carrying a power':'a Relic'}. Do it again to salvage it`;SND.deny();toast(msg,2500);return;}
   armId=0;const v=salvage(it);keepUndo([it],v);inv.bag=inv.bag.filter(i=>i!==it);if(sel===it)sel=null;msg=`${it.name}: ${gain(v)}`;SND.salvage(v.g,1,Math.max(0,big-1));}
+function letGo(it){if(!it)return;if(G.state!=='play'){msg='You can drop items once you are back on your feet';toast(msg);SND.deny();return;}if(!toss(it))return;if(sel===it)sel=null;armId=0;msg='';if(!prog.seen.toss){prog.seen.toss=1;toast('It lies beside you. Click its name to pick it up again',5000);}}
+// drag an item out of the window to drop it, or onto your hero's gear to wear it
+let drag=null,dragged=false;
+document.addEventListener('mousedown',e=>{dragged=false;const t=e.button===0&&!scrap&&e.target.closest&&e.target.closest('#vBook [data-item]');drag=t?{it:findItem(t.dataset.item),x:e.clientX,y:e.clientY,el:null}:null;});
+document.addEventListener('mousemove',e=>{if(!drag||!drag.it)return;if(!(e.buttons&1)){endDrag();return;}
+  if(!drag.el){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9)return;drag.el=document.createElement('div');drag.el.id='drag';drag.el.innerHTML=paint(picOf(drag.it))+'<span>Let go to drop it</span>';document.body.append(drag.el);}
+  drag.el.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;drag.el.classList.toggle('out',!(e.target.closest&&e.target.closest('.win')));});
+function endDrag(){if(drag&&drag.el)drag.el.remove();drag=null;}
+document.addEventListener('mouseup',e=>{const d=drag;endDrag();if(!d||!d.el||!$('#vBook').classList.contains('on'))return;dragged=true;setTimeout(()=>{dragged=false;},0);
+  if(!e.target.closest('.win'))letGo(d.it);else if(e.target.closest('.doll')&&inv.bag.includes(d.it)){sel=d.it;equip(d.it);}else return;save();renderBook();});
+document.addEventListener('click',e=>{if(dragged){dragged=false;e.stopPropagation();}},true);
 const DOIT={
   mode(){scrap=!scrap;armId=0;msg='';SND.ui();},
   undo(){const u=undo[undo.length-1];if(!u)return;if(inv.bag.length+u.items.length>BAG){msg='Make room in your bag first';toast(msg);SND.deny();return;}if(inv.glimmer<u.g||inv.prism<u.p){msg='You already spent that Glimmer';toast(msg);SND.deny();return;}undo.pop();inv.glimmer-=u.g;inv.prism-=u.p;inv.bag.push(...u.items);msg=u.items.length>1?`${u.items.length} items are back`:`${u.items[0].name} is back`;SND.pickup();},
   equip(){equip(sel);},unequip(){if(inv.bag.length>=BAG){msg='Your bag is full';return;}inv.equip[sel.slot]=null;inv.bag.push(sel);refresh();SND.pickup();msg='';},
-  salvage(){quickSalvage(sel);},
+  salvage(){quickSalvage(sel);},drop(){letGo(sel);},
   junk(){bulk(inv.bag.filter(i=>i.rarity==='common'||i.rarity==='magic'));},weak(){bulk(weaker());},
   gamble(){const r=gamble();msg=r.msg;if(r.ok){sel=r.it;if(RK[r.it.rarity]>2)UI.got(r.it.name,r.it.rarity);}},
   mast(){const c=mastCost();if(inv.glimmer<c)return;inv.glimmer-=c;inv.mastery++;refresh();SND.keystone();},att(){const c=attCost();if(inv.prism<c)return;inv.prism-=c;inv.attune++;refresh();SND.keystone();},
@@ -2882,7 +2908,7 @@ function renderSet(){
   $('#set').innerHTML=`<h2 style="font-size:28px">Paused</h2><div class="set">${rng('sfx','Combat volume')}${rng('loot','Loot and crafting volume')}${rng('music','Music volume')}${rng('shake','Screen shake')}<span>Graphics</span>${seg('quality',[['auto','Auto'],['low','Low'],['medium','Mid'],['high','High']])}<span>Damage numbers</span>${seg('numbers',[[true,'On'],[false,'Off']])}<span>Loot filter ${kb('use')}</span>${seg('filter',[[0,'All'],[1,'Magic+'],[2,'Rare+']])}</div>
   <p class="lab" style="margin:-8px 0 18px">Filtered items show up as the Glimmer they are worth. Shards are never hidden.</p><div class="rowx"><button class="btn pri" data-close>Resume</button>${G.mode==='level'&&!G.bossAwake?`<button class="btn" data-leave>Open a portal to town</button>`:''}<button class="btn" data-keys>Controls</button><button class="btn" data-title>Change hero</button></div><details class="lab" style="margin-top:16px"><summary style="cursor:pointer">Credits</summary><p style="margin-top:6px">Characters, monsters, their animations, scenery and item paintings from the game <a href="https://github.com/flareteam/flare-game">Flare</a> by Clint Bellanger, Justin Jacobs, Justin Nichol, Brandon Morris, Jessica Cox, Sarah Benalene, Stefan Beller and others, used under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, converted, recoloured and relit for this game. Stone giant and werewolf by Grab3D, village and dungeon pieces by Quaternius and KayKit, stone and ground photographs from ambientCG and Poly Haven (all CC0).</p><p style="margin-top:6px">Music and creature, spell and voice recordings from the game Flare: composers Brandon Morris and remaxim, sound Brandon Morris, Justin Jacobs and rubberduck, voices Brandon Morris and Holly Daniel. Used under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, trimmed and balanced for this game. Impact, metal and cloth recordings by <a href="https://kenney.nl">Kenney</a> (CC0). Drums and low hits from SFX Kit by Wyzowl (CC0).</p></details>`;
 }
-function openDead(){openVeil('#vDead');const I=G.info;$('#dead').innerHTML=`<h2 style="font-size:34px;color:#ff8a7a">You died</h2><p style="margin:10px 0 6px">${I.rift?I.name:`Level ${I.L}, ${I.name}`}. ${G.kills} monsters slain in ${mmss(Math.round(G.runTime))}.</p><p class="lab" style="margin-bottom:22px">You keep your items and experience. Anything left on the floor is gone.</p><div class="rowx"><button class="btn pri" data-again>Try again</button><button class="btn" data-town>Wake up in town</button><button class="btn" data-open="items">Bag</button></div>`;}
+function openDead(){openVeil('#vDead');const I=G.info;$('#dead').innerHTML=`<h2 style="font-size:34px;color:#ff8a7a">You died</h2><p style="margin:10px 0 6px">${I.rift?I.name:`Level ${I.L}, ${I.name}`}. ${G.kills} monsters slain in ${mmss(Math.round(G.runTime))}.</p><p class="lab" style="margin-bottom:22px">You keep your items and experience. Loot left on the floor is gone.${onFloor().length?' What you dropped yourself goes to your stash.':''}</p><div class="rowx"><button class="btn pri" data-again>Try again</button><button class="btn" data-town>Wake up in town</button><button class="btn" data-open="items">Bag</button></div>`;}
 
 // ============================================================ clicks inside windows
 const findItem=id=>[...inv.bag,...inv.stash,...Object.values(inv.equip)].find(i=>i&&i.id===+id);
@@ -2913,7 +2939,7 @@ document.addEventListener('click',e=>{
   else if('keysdone' in d){SND.ui();closeKeys();}else if('keysreset' in d){resetKeys();openKeys();}else if('keys' in d)openKeys();
   else if(townClick(d,t)){}
   else if('again' in d)startLevel(G.level);
-  else if('town' in d){away=null;closeAll(true);enterTown();save();}
+  else if('town' in d){forgetLevel();closeAll(true);enterTown();save();}
   else if('leave' in d){closeAll(true);if($('#vNpc').contains(t))UI.travel(()=>{leaveLevel();save();});else openTown();}
   else if('title' in d){closeAll(true);save();showTitle();}
   else if(d.opt){opt[d.opt]=d.v==='true'?true:d.v==='false'?false:isNaN(d.v)?d.v:+d.v;if(d.opt==='quality'){LS.set('shardfall-quality','');applyQuality();}SND.ui();renderSet();save();}
@@ -2924,9 +2950,9 @@ document.addEventListener('contextmenu',e=>{e.preventDefault();const t=e.target.
 // after the bag changes, the next item slides under the pointer, so its tooltip has to follow
 const ptr={x:0,y:0};let hoverIt=null;
 function retip(){const t=document.elementFromPoint(ptr.x,ptr.y);if(t)t.dispatchEvent(new MouseEvent('mousemove',{bubbles:true,clientX:ptr.x,clientY:ptr.y}));else hideTip();}
-document.addEventListener('mousemove',e=>{ptr.x=e.clientX;ptr.y=e.clientY;hoverIt=null;if(!anyOpen())return;const t=e.target.closest&&e.target.closest('[data-item],[data-spell],[data-shop]');if(!t){hideTip();return;}
+document.addEventListener('mousemove',e=>{ptr.x=e.clientX;ptr.y=e.clientY;hoverIt=null;if(!anyOpen())return;if(drag&&drag.el){hideTip();return;}const t=e.target.closest&&e.target.closest('[data-item],[data-spell],[data-shop]');if(!t){hideTip();return;}
   if(t.dataset.shop){const o=prog.shop[t.dataset.shop];if(o)showItem(o.it,e.clientX,e.clientY);return;}
-  if(t.dataset.item){const it=findItem(t.dataset.item);hoverIt=it&&inv.bag.includes(it)?it:null;if(it&&(it!==sel||scrap||comparing))showItem(it,e.clientX,e.clientY,(hoverIt&&$('#vBook').classList.contains('on')?`<p class="lab" style="margin-top:8px">${armId===it.id?'<b style="color:#ff8a7a">Once more to salvage it</b>':scrap?'Click to salvage':`${kb('salvage')} to salvage`}: ${worth([hoverIt])}</p>${scrap?'':'<p class="lab">Right-click to equip</p>'}`:''));else hideTip();}else{const k=SKILLS[t.dataset.spell];showTip(`<h3 style="color:${EL[k.el].c};font-size:18px">${k.n}</h3><p>${k.d}</p>${tagRow(t.dataset.spell)}`,e.clientX,e.clientY);}});
+  if(t.dataset.item){const it=findItem(t.dataset.item);hoverIt=it&&inv.bag.includes(it)?it:null;if(it&&(it!==sel||scrap||comparing))showItem(it,e.clientX,e.clientY,(hoverIt&&$('#vBook').classList.contains('on')?`<p class="lab" style="margin-top:8px">${armId===it.id?'<b style="color:#ff8a7a">Once more to salvage it</b>':scrap?'Click to salvage':`${kb('salvage')} to salvage`}: ${worth([hoverIt])}</p>${scrap?'':`<p class="lab">${kb('drop')} to drop, right-click to equip</p>`}`:''));else hideTip();}else{const k=SKILLS[t.dataset.spell];showTip(`<h3 style="color:${EL[k.el].c};font-size:18px">${k.n}</h3><p>${k.d}</p>${tagRow(t.dataset.spell)}`,e.clientX,e.clientY);}});
 document.querySelectorAll('.veil').forEach(v=>v.addEventListener('mousedown',e=>{if(e.target===v)closeTop();}));
 
 // ============================================================ controls. Every action has its keys here, players can change them, and every hint on screen reads them from here
@@ -2935,7 +2961,7 @@ const ACTS=[
   ['up','Walk up',['z','w','arrowup']],['left','Walk left',['q','a','arrowleft']],['down','Walk down',['s','arrowdown']],['right','Walk right',['d','arrowright']],
   ['l','Main spell',['m0']],['r','Second spell',['m2']],['e','Third spell',['e']],['f','Big spell',['r']],
   ['dash','Dash',[' ']],['flask','Drink flask',['1']],['use','Talk, take portal, loot filter',['f']],['portal','Portal to town',['t']],['next','Next level',['n']],
-  ['bag','Bag',['i','tab','b']],['skills','Spellbook',['k']],['build','Build',['p']],['codex','Codex',['c']],['cmp','Compare with what you wear (hold)',['shift']],['salvage','Salvage item',['x']],['mute','Sound on or off',['m']],
+  ['bag','Bag',['i','tab','b']],['skills','Spellbook',['k']],['build','Build',['p']],['codex','Codex',['c']],['cmp','Compare with what you wear (hold)',['shift']],['salvage','Salvage item',['x']],['drop','Drop item on the ground',['g']],['mute','Sound on or off',['m']],
 ];
 const WALK={up:'u',left:'l',down:'d',right:'r'},ACTN=Object.fromEntries(ACTS.map(a=>[a[0],a]));
 let binds={},keyMap={},azerty=/^(fr|nl-be|fr-be)/i.test(navigator.language||''),catching=null;
@@ -2953,7 +2979,7 @@ const kb=(a,short)=>`<span class="kb" data-kb="${a}"${short?' data-sh="1"':''}>$
 const keyName=e=>/^(Digit|Numpad)\d$/.test(e.code||'')?e.code.slice(-1):(e.key||'').toLowerCase(); // digits read the same with and without Shift
 function learnLayout(a){if(a!==azerty){azerty=a;mapKeys();}}
 try{if(navigator.keyboard&&navigator.keyboard.getLayoutMap)navigator.keyboard.getLayoutMap().then(m=>learnLayout(m.get('KeyQ')==='a')).catch(()=>{});}catch(e){}
-function keysPage(){return `<h2 style="font-size:28px">Controls</h2><p class="lab" style="margin:4px 0 14px">${catching?`Press a key or mouse button for <b style="color:var(--brass)">${ACTN[catching][1]}</b>. Esc cancels.`:'Click a key to change it. If another action uses that key, the two swap.'}</p><div class="keys">${ACTS.map(([a,n])=>`<button data-catch="${a}" class="${catching===a?'on':''}"><span>${n}</span><b class="kb">${catching===a?'Press a key':keyOf(a)}</b></button>`).join('')}</div><div class="rowx" style="margin-top:16px"><button class="btn pri" data-keysdone>Done</button><button class="btn" data-keysreset ${Object.keys(binds).length?'':'disabled'}>Reset all</button></div>`;}
+function keysPage(){return `<h2 style="font-size:28px">Controls</h2><p class="lab" style="margin:4px 0 14px">${catching?`Press a key or mouse button for <b style="color:var(--brass)">${ACTN[catching][1]}</b>. Esc cancels.`:'Click a key to change it. If another action uses that key, the two swap. The mouse wheel zooms in and out.'}</p><div class="keys">${ACTS.map(([a,n])=>`<button data-catch="${a}" class="${catching===a?'on':''}"><span>${n}</span><b class="kb">${catching===a?'Press a key':keyOf(a)}</b></button>`).join('')}</div><div class="rowx" style="margin-top:16px"><button class="btn pri" data-keysdone>Done</button><button class="btn" data-keysreset ${Object.keys(binds).length?'':'disabled'}>Reset all</button></div>`;}
 function openKeys(){catching=null;if(!$('#vSet').classList.contains('on'))openVeil('#vSet');$('#set').classList.add('wide');$('#set').innerHTML=keysPage();}
 function closeKeys(){catching=null;$('#set').classList.remove('wide');if(G.title)closeAll();else renderSet();}
 const keysOpen=()=>$('#vSet').classList.contains('on')&&$('#set').classList.contains('wide');
@@ -3035,7 +3061,7 @@ function captPage(){return `<div class="bn">${prog.bounties.map((b,i)=>{const d=
 // ---- stash
 const STASH=120;
 function stashPage(){const srt=l=>[...l].sort((a,b)=>RK[b.rarity]-RK[a.rarity]||SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot));const B=srt(inv.bag),S=srt(inv.stash);
-  return `<div class="two stash"><section><h3 style="margin-bottom:8px">Your bag, ${B.length} of ${BAG}</h3><div class="grid" data-side="bag">${Array.from({length:BAG},(_,i)=>cell(B[i])).join('')}</div></section><section><h3 style="margin-bottom:8px">Stash, ${S.length} of ${STASH}</h3><div class="grid" data-side="stash">${Array.from({length:STASH},(_,i)=>cell(S[i])).join('')}</div></section></div><p class="lab" style="margin-top:10px">Click an item to move it across.</p>`;}
+  return `<div class="two stash"><section><h3 style="margin-bottom:8px">Your bag, ${B.length} of ${BAG}</h3><div class="grid" data-side="bag">${Array.from({length:BAG},(_,i)=>cell(B[i])).join('')}</div></section><section><h3 style="margin-bottom:8px">Stash, ${S.length} of ${STASH}</h3><div class="grid" data-side="stash">${Array.from({length:Math.max(STASH,S.length)},(_,i)=>cell(S[i])).join('')}</div></section></div><p class="lab" style="margin-top:10px">Click an item to move it across.</p>`;}
 
 // ---- waygate: the whole campaign on one page
 function openWay(){selL=G.riftMax&&selL>LAST?selL:G.maxLevel;sigils=sigils.filter(i=>SIGILS.some(s=>s.id===i));openVeil('#vDev');renderWay();}
@@ -3048,9 +3074,9 @@ function renderWay(){
     <button class="btn pri" style="width:100%;font-size:20px;padding:12px;margin-top:14px" data-enter ${c>inv.prism?'disabled':''}>Enter${c?`, ${c} Prism${c>1?'s':''}`:''}</button>${away?'<p class="lab" style="margin-top:6px">This closes the portal to the level you left.</p>':''}</section>
   <section>${sg?`<div class="rowx" style="justify-content:space-between;margin-bottom:6px"><h3 style="font-size:17px">Sigils, up to 3</h3><span class="cost p">${inv.prism} Prism${inv.prism===1?'':'s'}</span></div><div class="sig sm">${SIGILS.map(s=>`<button data-sig="${s.id}" class="${sigils.includes(s.id)?'on':''}"><b>${s.name}<span class="cost p" style="display:inline">${s.cost}</span></b><span>${s.d}</span><span class="bo">${s.b}</span></button>`).join('')}</div>`:'<p class="lab">Reach level 8 to use sigils, which make a level harder and richer.</p>'}</section></div>`;
 }
-function startLevel(L){const c=sigCost();if(c>inv.prism){sigils=[];return startLevel(L);}inv.prism-=c;G.modIds=[...sigils];computeMod();if(sigCost()>inv.prism)sigils=[];away=null;closeAll(true);G.portalLatch=false;genRift(L);if(L===1&&prog.level===1)toast('Aim with the mouse and hold its buttons to cast. Kill the champion at the pink star on your map',9000);}
+function startLevel(L){const c=sigCost();if(c>inv.prism){sigils=[];return startLevel(L);}inv.prism-=c;G.modIds=[...sigils];computeMod();if(sigCost()>inv.prism)sigils=[];forgetLevel();closeAll(true);G.portalLatch=false;genRift(L);if(L===1&&prog.level===1)toast('Aim with the mouse and hold its buttons to cast. Kill the champion at the pink star on your map',9000);}
 // ---- the portal at the end of a level
-function openExit(){const next=G.info.rift?G.level+2:G.level+1,I=G.level===LAST?null:levelInfo(next);openVeil('#vNpc');who=null;$('#npc').innerHTML=`<div style="text-align:center;padding:10px 0 6px"><h2 style="font-size:30px">${G.info.name} cleared</h2><p class="lab" style="margin:6px 0 20px">${loot.filter(l=>l.landed&&!l.done&&!hidden(l)&&RARITY[l.tier].beam).length?'There is still good loot on the floor.':'Where to?'}</p><div class="rowx" style="justify-content:center">${I?`<button class="btn pri" style="font-size:19px" data-next="${next}">${I.rift?I.name:`Level ${next}, ${I.name}`}</button>`:''}<button class="btn" style="font-size:19px" data-town>Back to town</button><button class="btn" style="font-size:19px" data-close>Stay a little longer</button></div></div>`;}
+function openExit(){const next=G.info.rift?G.level+2:G.level+1,I=G.level===LAST?null:levelInfo(next);openVeil('#vNpc');who=null;$('#npc').innerHTML=`<div style="text-align:center;padding:10px 0 6px"><h2 style="font-size:30px">${G.info.name} cleared</h2><p class="lab" style="margin:6px 0 20px">${loot.filter(l=>l.landed&&!l.done&&!l.mine&&!hidden(l)&&RARITY[l.tier].beam).length?'There is still good loot on the floor.':'Where to?'}</p><div class="rowx" style="justify-content:center">${I?`<button class="btn pri" style="font-size:19px" data-next="${next}">${I.rift?I.name:`Level ${next}, ${I.name}`}</button>`:''}<button class="btn" style="font-size:19px" data-town>Back to town</button><button class="btn" style="font-size:19px" data-close>Stay a little longer</button></div></div>`;}
 
 // clicks in these windows; returns true when it handled one
 function townClick(d,t){
@@ -3118,7 +3144,7 @@ const parse=s=>{try{const d=JSON.parse(s);return d&&d.inv?d:null;}catch(e){retur
 const read=i=>{const s=LS.get(KEYS[i]);return s?parse(s)||parse(LS.get(bak(i))):null;},readBin=()=>{try{return JSON.parse(LS.get(BIN))||[];}catch(e){return [];}};
 const freeSlot=()=>KEYS.findIndex((_,i)=>!read(i)),slotOf=id=>KEYS.findIndex((_,i)=>{const d=read(i);return d&&d.id===id;});
 function save(){
-  if(G.title||!hid)return;const body={v:7,id:hid,inv,prog,opt,maxLevel:G.maxLevel,riftMax:G.riftMax,uid,totalKills:G.totalKills,relicsFound:G.relicsFound,starsFound:G.starsFound,comboBest:G.comboBest},s=JSON.stringify(body);
+  if(G.title||!hid)return;const body={v:7,id:hid,inv:{...inv,stash:[...inv.stash,...onFloor()]},prog,opt,maxLevel:G.maxLevel,riftMax:G.riftMax,uid,totalKills:G.totalKills,relicsFound:G.relicsFound,starsFound:G.starsFound,comboBest:G.comboBest},s=JSON.stringify(body);
   if(s===lastBody)return;const cur=read(slot);if(cur&&cur.id!==hid){const j=slotOf(hid),f=j>=0?j:freeSlot();if(f<0)return;slot=f;}
   const at=Date.now();if(LS.set(KEYS[slot],JSON.stringify({...body,at})))lastBody=s;else if(gate2('full disk',60000))toast('This browser refused to save your hero. Free some space or allow storage for this page',7000);LS.set('shardfall-slot',slot);Cloud.queue(hid);
 }
@@ -3214,6 +3240,7 @@ function press(a){
   const book=$('#vBook').classList.contains('on'),p={bag:'items',skills:'skills',build:'build',codex:'codex'}[a];
   if(p&&!$('#title').classList.contains('on')){atSmith=false;if(book&&page===p)closeTop();else if(book){page=p;if(p==='items')G.newBag=0;if(p==='build')G.newPow=false;if(p==='skills')G.newSkill=false;renderBook();}else if(!$('.veil.on'))openBook(p);return;}
   if(a==='salvage'&&book&&page==='items'){const it=hoverIt||(sel&&inv.bag.includes(sel)?sel:null);if(it){quickSalvage(it);save();renderBook();retip();}return;}
+  if(a==='drop'){if(book&&page==='items'&&!drag){const it=hoverIt||sel;if(it&&owned(it)){letGo(it);save();renderBook();retip();}}return;}
   if(a==='mute'){opt.mute=!opt.mute;setVolumes();toast(opt.mute?'Sound off':'Sound on',1200);save();return;}
   if(anyOpen()){if(a==='use'&&$('#vNpc').classList.contains('on'))closeTop();return;}
   if(a==='next'){if(G.cleared)openExit();return;}
@@ -3242,6 +3269,9 @@ $('#gl').addEventListener('mousedown',e=>{initAudio();if(anyOpen()||G.state!=='p
     if(G.mode==='town'){const n=npcs.find(n=>n.box&&e.clientX>n.box.x&&e.clientX<n.box.x+n.box.w&&e.clientY>n.box.y&&e.clientY<n.box.y+n.box.h);if(n)P.goal=n;else{const g=groundAt(e.clientX,e.clientY,0);P.goal={x:g[0],y:g[1],npc:true,walk:true};}return;}}
   const k='m'+e.button,a=keyMap[k];if(a){heldBy[k]=a;press(a);}});
 addEventListener('mouseup',e=>{const k='m'+e.button,a=heldBy[k];if(a){release(a);delete heldBy[k];}});
+// the wheel brings the camera closer. All the way out is the normal view. Open windows keep the wheel for scrolling
+const ZOOM_IN=.4;
+addEventListener('wheel',e=>{if(anyOpen()||G.state==='title')return;e.preventDefault();const d=clamp(e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1)*(e.ctrlKey?6:1),-160,160);opt.zoom=clamp((opt.zoom||1)*Math.exp(d*.0013),ZOOM_IN,1);},{passive:false});
 function readInput(){
   // screen directions become world directions: the camera looks along the grid's diagonal
   const sx=(keys.has('r')?1:0)-(keys.has('l')?1:0),sy=(keys.has('d')?1:0)-(keys.has('u')?1:0);pend.mx=(sx+sy)*Math.SQRT1_2;pend.my=(sy-sx)*Math.SQRT1_2;
@@ -3259,6 +3289,7 @@ function watchPerf(rdt){
   if(f>.0235&&i<3){autoQ=STEPS[Math.min(3,Math.max(i+1,f>.05?2:0))];setQuality(autoQ);LS.set('shardfall-quality',autoQ);calm=2;}
 }
 function advance(rdt){ // game time for one drawn frame, in short steps
+  if(G.paused&&G.tossT>0&&G.state==='play'){G.tossT-=rdt;stepLoot(rdt,true);stepFx(rdt);} // what you drop from the bag falls while the bag is open
   if(G.state==='title'||(G.paused&&G.state!=='dead'))return;
   if(G.slowT>0){G.slowT-=rdt;G.timeScale+=(G.slowTo-G.timeScale)*Math.min(1,rdt*14);}else G.timeScale+=(1-G.timeScale)*Math.min(1,rdt*6);
   if(G.hitstop>0){G.hitstop-=rdt;stepFx(rdt*.12);return;}
@@ -3273,6 +3304,7 @@ function frame(ts){
 function tick(rdt){
   if(P&&!anyOpen())readInput();else{pend.mx=pend.my=0;}
   if(G.state==='title'){titleShot();stepFx(rdt);}else R3.dist+=((G.mode==='town'?34:G.bossAwake&&G.boss?52:41)-R3.dist)*Math.min(1,rdt*2.5);
+  R3.zoom=(R3.zoom||1)+(clamp(opt.zoom||1,ZOOM_IN,1)-(R3.zoom||1))*Math.min(1,rdt*9);
   advance(rdt);if(G.portalLatch&&G.portal&&P&&Math.hypot(P.x-G.portal.x,P.y-G.portal.y)>105)G.portalLatch=false;
   G.trauma=Math.max(0,G.trauma-rdt*1.9);G.dim=Math.max(0,G.dim-rdt*(G.slowT>0?0:.8));G.flash=Math.max(0,G.flash-rdt*2.6);
   draw(rdt);if(G.state!=='title'){updateHud(rdt);drawOverlay();drawMini(rdt);}stepMusic(rdt);
