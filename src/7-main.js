@@ -130,7 +130,7 @@ function frame(ts){
   requestAnimationFrame(frame);const rdt=Math.min(.05,(ts-last)/1000||.016);watchPerf((ts-last)/1000);last=ts;tick(rdt);}
 function tick(rdt){
   if(P&&(!anyOpen()||live()))readInput();else{pend.mx=pend.my=0;}
-  if(G.state==='title'){titleShot();stepFx(rdt);}else R3.dist+=((G.mode==='town'?34:G.bossAwake&&G.boss?52:41)-R3.dist)*Math.min(1,rdt*2.5);
+  if(G.state==='title'){titleShot();stepFx(rdt);}else R3.dist+=((G.mode==='town'?41:G.bossAwake&&G.boss?52:41)-R3.dist)*Math.min(1,rdt*2.5);
   R3.zoom=(R3.zoom||1)+(clamp(opt.zoom||1,ZOOM_IN,1)-(R3.zoom||1))*Math.min(1,rdt*9);
   advance(rdt);if(G.portalLatch&&G.portal&&P&&Math.hypot(P.x-G.portal.x,P.y-G.portal.y)>105)G.portalLatch=false;
   G.trauma=Math.max(0,G.trauma-rdt*1.9);G.dim=Math.max(0,G.dim-rdt*(G.slowT>0?0:.8));G.flash=Math.max(0,G.flash-rdt*2.6);

@@ -26,7 +26,7 @@ const REALMS=[
     story:'This is the bottom. Every star that ever fell came down here, and one thing has been eating them.',
     maps:['The Last Lantern','Where Light Ends','The Hollow Orbit','Shardfield','The Archon\'s Vigil','The Eaten Moon','Gravesky','The Unlit Road','Door of the Sovereign','The Starless Throne']},
 ];
-const TOWN={name:'Lanternrest',floor:0x6e6a64,wall:0x57504a,acc:0xffc070,fire:0xffbe7e,fog:0x0a0808,sky:0xd8b898,town:true};
+const TOWN={name:'Lanternrest',floor:0x676870,wall:0x4e4d54,acc:0xffc070,fire:0xffb878,fog:0x07080d,sky:0x8f9cc8,town:true};
 const LAST=60; // campaign length
 // everything about one campaign level. Every fifth level ends with a guardian, the others with a champion
 function levelInfo(L){if(L>LAST){const r=REALMS[(L-LAST)%6],n=Math.round((L-LAST)/2);return{L,rift:n,act:-1,realm:r,name:'Endless Rift '+n,boss:r.boss};}

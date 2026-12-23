@@ -149,6 +149,7 @@ const MODELS={
   tent(){const o=blank();part(o,CONE4,'#b89868',{p:[0,1.35,0],s:[1.9,2.7,1.9],r:[0,.785,0]});part(o,CONE4,'#8f3a34',{p:[0,2.45,0],s:[.62,.85,.62],r:[0,.785,0]});part(o,CONE4,'#2a1c18',{p:[.62,.8,0],s:[.85,1.6,.65],r:[0,.785,0]});part(o,CYL,'#6a4a30',{p:[0,2.9,0],s:[.05,.8,.05]});return o;},
   books(){const o=blank();part(o,BOX,'#6a4a30',{p:[0,.45,0],s:[.9,.9,1.5]});const c=['#8a3a3a','#3a5a8a','#6a8a4a','#c8a050','#7a5aa0'];for(let i=0;i<9;i++)part(o,BOX,c[i%5],{p:[-.1+.1*(i%3),.97+.12*(i%3),-.5+.45*Math.floor(i/3)],s:[.5,.11,.36],r:[0,i,0]});part(o,OCT,'#d8a0ff',{p:[.2,1.7,.1],s:[.16,.28,.16],e:2});return o;},
   rack(){const o=blank();part(o,BOX,'#6a4a30',{p:[0,.9,0],s:[.14,.14,1.8]});part(o,BOX,'#6a4a30',{p:[0,.1,0],s:[.6,.14,1.9]});for(const z of [-.85,.85])part(o,BOX,'#6a4a30',{p:[0,.6,z],s:[.14,1.2,.14]});for(let i=0;i<4;i++){const z=-.55+i*.37;part(o,CYL,'#8a6644',{p:[.1,1,z],s:[.03,1.9,.03],r:[0,0,.12]});part(o,CONE4,'#c0c8d4',{p:[-.02,2.1,z],s:[.08,.4,.04],r:[0,0,.12]});}return o;},
+  bulb(){const o=blank();part(o,OCT,'#ffb858',{p:[0,-.2,0],s:[.13,.19,.13],e:3.2});part(o,CONE4,'#3a322c',{p:[0,.02,0],s:[.12,.12,.12]});return o;},
   lamp(){const o=blank();part(o,CYL,'#4a3e38',{p:[0,1.4,0],s:[.07,2.8,.07]});part(o,CYL,'#4a3e38',{p:[0,.1,0],s:[.26,.2,.26]});part(o,OCT,'#ffb858',{p:[0,3.02,0],s:[.2,.3,.2],e:3});part(o,CONE4,'#4a3e38',{p:[0,3.42,0],s:[.3,.26,.3]});return o;},
   campfire(){const o=blank();for(let i=0;i<8;i++){const t=i/8*TAU;part(o,ICO,'#7d7a88',{p:[Math.cos(t)*.85,.12,Math.sin(t)*.85],s:[.24,.2,.24]});}for(let i=0;i<4;i++)part(o,CYL,'#5a3a24',{p:[0,.25,0],s:[.09,1.3,.09],r:[1.2,i*.8,0]});part(o,ICO1,'#ff9a30',{p:[0,.32,0],s:[.42,.26,.42],e:2.6});return o;},
   rock(){const o=blank();part(o,ICO1,'#4a2a1c',{s:[1,.9,1]});for(let i=0;i<8;i++){const t=i*2.4;part(o,ICO,'#ff7a20',{p:[Math.cos(t)*.72,Math.sin(i*1.9)*.6,Math.sin(t)*.72],s:.32,e:3});}return o;},
@@ -320,12 +321,16 @@ function buildMap(){
   // dressing: tall far walls carry banners and statues, corners collect bones and candles
   const cloth=new THREE.Color(rl.acc).multiplyScalar(.75),bc=[cloth.r,cloth.g,cloth.b,0],used=[],free=(x,z,d)=>used.every(u=>Math.hypot(u[0]-x,u[1]-z)>d)&&(used.push([x,z]),true);for(const f of World.fires)used.push([f.x*U,f.y*U]);
   for(let y=1;y<GN-1;y++)for(let x=1;x<GN-1;x++){if(solid(x,y)||C[y*GN+x]!==1)continue;const X=(x+.5)*S,Z=(y+.5)*S,up=solid(x,y-1),lf=solid(x-1,y),q=Math.random();
-    if(rl.town&&q>.3)continue;const kit=DRESS[R3.fu.uR.value],any=kit[Math.floor(Math.random()*kit.length)],corner=up&&lf,edge=up||lf||solid(x+1,y)||solid(x,y+1);
+    if(rl.town)continue;const kit=DRESS[R3.fu.uR.value],any=kit[Math.floor(Math.random()*kit.length)],corner=up&&lf,edge=up||lf||solid(x+1,y)||solid(x,y+1);
     if((up!==lf)&&q<.05&&!rl.town&&kit.includes('banner')&&free(X,Z,7)){const A=mvd(x*S,y*S),B=up?mvd((x+1)*S,y*S):mvd(x*S,(y+1)*S),dx=B[0]-A[0],dz=B[1]-A[1],l=Math.hypot(dx,dz),nx=up?-dz/l:dz/l,nz=up?dx/l:-dx/l;scenery.banner.put((A[0]+B[0])/2+nx*.16,.25,(A[1]+B[1])/2+nz*.16,Math.atan2(nz,nx),1,null,bc);}
     else if(edge&&(q>.84||(corner&&q>.5)||(rl.town&&q<.12))&&any!=='banner'&&free(X,Z,rl.town?2.5:3.2)){const flat=['shelf','statue','altar','lectern'].includes(any);if(flat&&!up&&!lf)continue;const big=['tree','statue','stal2'].includes(any);
       const mv=mvd((x+(lf?0:1))*S,(y+(up?0:1))*S),ox=mv[0]-(x+(lf?0:1))*S,oz=mv[1]-(y+(up?0:1))*S;scenery[any].put(X+ox+(lf?-.62:solid(x+1,y)?.62:rnd(-.3,.3)),0,Z+oz+(up?-.62:solid(x,y+1)?.62:rnd(-.3,.3)),flat?(up?-Math.PI/2:0):q*90,rnd(.85,big?1.15:1.1),null,['tree','shroom','bones','bones2','candles','barrel','crate','bags','hay','wood'].includes(any)?null:sc);}}
   const cave=R3.fu.uR.value>=3&&!rl.town;for(const p of World.pillars)scenery[cave?(p.s<.4?'stal':'stal2'):p.s<.4?'stump':'pillar'].put(p.x*U,0,p.y*U,p.s*6,cave?1.15:1,null,sc);for(const r of rub)scenery[Math.random()<.12?'rub2':'rubble'].put(r[0],0,r[1],rnd(0,6),rnd(.5,1.5),null,sc);
-  for(const c of cry){scenery.crystal.put(c[0],0,c[1],rnd(0,6),rnd(.7,1.4),null,ac);}for(const k in R3.props)R3.props[k].begin();for(const p of World.props||[])R3.props[p.k].put(p.x*U,p.h||0,p.y*U,p.r,p.s*1.12);for(const k in R3.props)R3.props[k].end();for(const f of World.fires)if(!f.bare)scenery.brazier.put(f.x*U,0,f.y*U,f.s*6,1.1);
+  for(const c of cry){scenery.crystal.put(c[0],0,c[1],rnd(0,6),rnd(.7,1.4),null,ac);}for(const k in R3.props)R3.props[k].begin();for(const p of World.props||[])R3.props[p.k].put(p.x*U,p.h||0,p.y*U,p.r,p.s*1.12);for(const k in R3.props)R3.props[k].end();
+  // strings of small lanterns, hanging a little between their two ends
+  R3.bulbs.begin();if(World.strings&&World.strings.length){const L=[];for(const [x0,h0,y0,x1,h1,y1,sag] of World.strings){let q=null;for(let i=0;i<=24;i++){const k=i/24,p=[lerp(x0,x1,k)*U,lerp(h0,h1,k)-sag*4*k*(1-k),lerp(y0,y1,k)*U];if(q)L.push(...q,...p);q=p;if(i%3===2&&i<24)R3.bulbs.put(p[0],p[1],p[2],i,1);}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(L,3));mapGroup.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x1c1611})));}R3.bulbs.end();
+ for(const f of World.fires)if(!f.bare)scenery.brazier.put(f.x*U,0,f.y*U,f.s*6,1.1);
   for(const k in scenery)scenery[k].end();
   R3.crystals=cry;
 }
@@ -374,7 +379,7 @@ function initRender(canvas){
     .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=uA*glow;');};
   R3.mWall=new THREE.MeshStandardMaterial({map:R3.surf.brick,normalMap:R3.surf.brick_n,normalScale:new THREE.Vector2(1.3,1.3),vertexColors:true,roughness:.92});
   R3.su={uDet:{value:1},tStone:{value:R3.surf.rock}};TYPES={};for(const [k,n] of Object.entries({gnasher:420,husk:300,spitter:220,brute:120,bloater:140,hexer:120,leaper:180,archer:160,shaman:60,wisp:240,goblin:300,legion:300,weaver:2,colossus:2,sovereign:2,regent:2,choir:2,maw:2}))TYPES[k]=new Skin(k,n);
-  R3.heroes={};for(const h of HEROES)R3.heroes[h.id]=new Skin('h_'+h.id,1);R3.props={};for(const k of ['waygate','forge','anvil','rack','lamp'])R3.props[k]=new Crowd(k,10);for(const k of ['chest','stall','tent','campfire','shelf','barrel','crate','cart','well','cauldron','hay','bags','wood','house','smithy'])R3.props[k]=new Skin(k,14);R3.folk={};for(const k of ['n_smith','n_trader','n_sage','n_captain'])R3.folk[k]=new Skin(k,1);R3.rock=new Crowd('rock',40);R3.gem=new Crowd('gem',90,{tint:true,shadow:false});R3.sat={};for(const k of SLOTS)R3.sat[k]=new Skin('l_'+k,120);R3.tot=new Crowd('totem',3);R3.shr=new Skin('shrine',6);R3.cache=new Skin('cache',6);R3.box={};for(const k in BREAK)R3.box[k]=new Skin(k,40);
+  R3.heroes={};for(const h of HEROES)R3.heroes[h.id]=new Skin('h_'+h.id,1);R3.props={};for(const k of ['anvil','rack'])R3.props[k]=new Crowd(k,10);R3.bulbs=new Crowd('bulb',140,{shadow:false});for(const k of ['biglantern','post','waygate','hearth','shed','board','study','desk','guard','slab','cloths','house2','house3','inn','belltower','bench','arms','pack','feast','candles'])R3.props[k]=new Skin(k,8);for(const k of ['chest','stall','tent','campfire','shelf','barrel','crate','cart','well','cauldron','hay','bags','wood','house','smithy'])R3.props[k]=new Skin(k,14);R3.folk={};for(const k of ['n_smith','n_trader','n_sage','n_captain'])R3.folk[k]=new Skin(k,1);R3.rock=new Crowd('rock',40);R3.gem=new Crowd('gem',90,{tint:true,shadow:false});R3.sat={};for(const k of SLOTS)R3.sat[k]=new Skin('l_'+k,120);R3.tot=new Crowd('totem',3);R3.shr=new Skin('shrine',6);R3.cache=new Skin('cache',6);R3.box={};for(const k in BREAK)R3.box[k]=new Skin(k,40);
   scenery={crystal:new Crowd('crystal',160,{tint:true,shadow:false})};for(const [k,n] of Object.entries({pillar:60,stump:60,rubble:700,rub1:90,rub2:160,stal:120,stal2:120,candles:120,bones:160,bones2:120,statue:60,banner:80,brazier:80,tree:80,grave:80,cross:80,shroom:90,barrel:120,crate:80,shelf:50,lectern:50,altar:40,barrier:90,bags:40,hay:40,wood:40}))scenery[k]=new Skin(k,n);
   const gg=new THREE.BoxGeometry(1,1,1);gibMesh=new THREE.InstancedMesh(gg,new THREE.MeshStandardMaterial({roughness:.6}),GN_);gibMesh.setColorAt(0,new THREE.Color(1,1,1));gibMesh.frustumCulled=false;gibMesh.castShadow=false;scene.add(gibMesh);
   R3.gate=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{uT:{value:0},near:{value:0}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,vertexShader:'varying vec2 vU;void main(){vU=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -411,7 +416,7 @@ function stepFx(dt){
   for(let i=bolts.length-1;i>=0;i--)if((bolts[i].t-=dt)<=0)bolts.splice(i,1);for(let i=transient.length-1;i>=0;i--)if((transient[i].t-=dt)<=0)transient.splice(i,1);
   for(let i=texts.length-1;i>=0;i--)if(texts[i].age+=dt,(texts[i].t+=dt)>.75)texts.splice(i,1);
   // emitters tied to living things
-  for(const f of World.fires)if(near(f.x,f.y,800)&&rate2(26))spark(f.x*U+rnd(-.22,.22),f.h??1.45,f.y*U+rnd(-.22,.22),rnd(-.2,.2),rnd(1.2,3),rnd(-.2,.2),rnd(.4,.9),rnd(.35,.8),H3(G.realm.fire),0,.6,0,1.1);
+  for(const f of World.fires)if(!f.calm&&near(f.x,f.y,800)&&rate2(26))spark(f.x*U+rnd(-.22,.22),f.h??1.45,f.y*U+rnd(-.22,.22),rnd(-.2,.2),rnd(1.2,3),rnd(-.2,.2),rnd(.4,.9),rnd(.35,.8),H3(G.realm.fire),0,.6,0,1.1);
   for(const f of fires)if(rate2(fires.length>8?4:f.big?14:6))spark(f.x*U+rnd(-1,1)*f.r*U*.7,.1,f.y*U+rnd(-1,1)*f.r*U*.7,0,rnd(1.5,3.6),0,rnd(.4,.8),rnd(.3,.6),f.el?[.6,1.3,1.9]:[2,.8,.18],0,.8);
   for(const m of meteors)if(m.t>0&&m.t<m.dur){const k=1-m.t/m.dur;for(let i=0;i<4;i++)spark(m.x*U-k*7+rnd(-.5,.5),k*20+rnd(-.4,.4),m.y*U-k*3+rnd(-.5,.5),rnd(-1,1),rnd(0,2),rnd(-1,1),rnd(.3,.7),rnd(.7,1.5),[2.4,.9,.2],0,1);}
   for(const t of teles)if(t.rock&&t.t>t.dur-.4){const k=(t.dur-t.t)/.4;spark(t.x*U,k*14,t.y*U,0,0,0,.35,1.2,[2.2,.8,.2],0,1);}
@@ -428,7 +433,10 @@ function stepFx(dt){
 const _fr=new THREE.Frustum(),_fm=new THREE.Matrix4(),_fs=new THREE.Sphere(),_A=[0,0,0,0],_q3=()=>_q3.v||(_q3.v=new THREE.Quaternion());
 function draw(rdt){
   const t=R3.time,cx=P?P.x:World.start?World.start.x:0,cy=P?P.y:0;
-  const lead=P&&G.state==='play'?[clamp((pend.ax-P.x)*.09,-40,40),clamp((pend.ay-P.y)*.09,-40,40)]:[0,0],kf=1-Math.exp(-rdt*9);camTarget.x+=(cx+lead[0]-camTarget.x)*kf;camTarget.y+=(cy+lead[1]-camTarget.y)*kf;
+  const lead=P&&G.state==='play'?[clamp((pend.ax-P.x)*.09,-40,40),clamp((pend.ay-P.y)*.09,-40,40)]:[0,0],kf=1-Math.exp(-rdt*9);
+  // in town the picture leans toward the lantern, so that the Waygate and everyone else stay in sight
+  if(G.mode==='town'&&G.state==='play'&&World.boss){lead[0]+=(World.boss.x-P.x)*.3;lead[1]+=(World.boss.y-P.y)*.3;}
+  camTarget.x+=(cx+lead[0]-camTarget.x)*kf;camTarget.y+=(cy+lead[1]-camTarget.y)*kf;
   const sh=G.trauma*G.trauma*opt.shake*.9,tt=performance.now()/1000;shake.x=(Math.sin(tt*71)+Math.sin(tt*113))*.5*sh;shake.y=(Math.sin(tt*83+2)+Math.sin(tt*127))*.5*sh;
   const z=R3.shot?1:R3.zoom||1,D=(R3.dist||50)*z,tx=camTarget.x*U+shake.x,tz=camTarget.y*U+shake.y;cam.position.set(tx+D*.42,D*(.68+.12*z)+shake.y*.5,tz+D*.42);cam.lookAt(tx,.6+.9*(1-z),tz);const nr=R3.shot?.4:R3.near0;if(cam.near!==nr){cam.near=nr;cam.updateProjectionMatrix();}if(R3.shot){const s=R3.shot;cam.position.set(s[0],s[1],s[2]);cam.lookAt(s[3],s[4],s[5]);}cam.updateMatrixWorld();cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
   R3.sun.position.set(tx-14,34,tz+9);R3.sun.target.position.set(tx,0,tz);R3.sun.target.updateMatrixWorld();
@@ -466,6 +474,7 @@ function draw(rdt){
   for(const L of loot)if(L.landed&&!L.done&&(L.tier==='glimmer'||asShards(L))&&vis(L.x,L.y))gput(L.x,L.y,30,30,0,0,[1.2,.85,.3],.75+.2*Math.sin(t*4+L.id));
   for(const b of boxes)if(b.k==='chest'&&!b.done&&vis(b.x,b.y))gput(b.x,b.y,52,52,7,0,[1.3,.8,.2],.7);
   if(G.portal&&G.portal.t<0){const p=G.portal,k=1+p.t/OPENING;gput(p.x,p.y,62*k,62*k,7,0,[.3,.8,1.6],.4+k);gput(p.x,p.y,130*(1.15-k),130*(1.15-k),5,0,[.2,.6,1.3],k*.9);}
+  if(G.mode==='town')for(const [x,y,r,c,a] of World.pools)gput(x,y,r,r,0,0,c,a*(.93+.07*Math.sin(t*5+x)));
   if(G.portal){const p=G.portal,k=clamp(p.t,0,1);gput(p.x,p.y,62*k,62*k,7,0,[.3,.8,1.6],G.nearPortal?1.6:.8);gput(p.x,p.y,110*k,110*k,0,0,[.12,.4,.8],1);}
   R3.gate.visible=!!G.portal;if(G.portal){const p=G.portal,k=p.town?clamp(1+p.t/OPENING,0,1):Math.min(1,p.t*1.6),e=p.town?k*k*k*.98+.02:1-Math.pow(1-k,3);R3.gate.position.set(p.x*U,2.35*e,p.y*U);R3.gate.rotation.y=Math.atan2(cam.position.x-p.x*U,cam.position.z-p.y*U);R3.gate.scale.set(1.75*e,2.3*e,1);R3.gate.material.uniforms.uT.value=t;R3.gate.material.uniforms.near.value=G.nearPortal?1:0;}
   if(P&&G.state==='play'){gput(P.x,P.y,24,24,0,0,H3(CL().rgb),.6);let i=0;for(const b in P.buffs)if(P.buffs[b]>0)gput(P.x,P.y,30+7*i++,30,7,0,H3(SHRINES[b].c),Math.min(1,P.buffs[b]));}
@@ -489,7 +498,7 @@ function draw(rdt){
   pgeo.setDrawRange(0,c);for(const k of ['position','pc','ps'])pgeo.attributes[k].needsUpdate=true;pmesh.material.uniforms.sc.value=R3.rt.height/(2*Math.tan(cam.fov*Math.PI/360));
   // lights: 0 hero, 1-4 nearest fires, 5-7 brightest flashes
   const L=R3.pl,set=(l,x,h,y,c,i,r)=>{l.position.set(x,h,y);l.color.setRGB(c[0],c[1],c[2]);l.intensity=i;l.distance=r;};if(P)set(L[0],P.x*U,3.1,P.y*U,[1,.86,.66],G.state==='dead'?0:1.55,19);
-  const nf=World.fires.map(f=>[f,(f.x-camTarget.x)**2+(f.y-camTarget.y)**2]).sort((a,b)=>a[1]-b[1]);for(let i=0;i<4;i++){const f=nf[i];if(f&&f[1]<810000)set(L[1+i],f[0].x*U,(f[0].h||1.3)+.8,f[0].y*U,H3(G.realm.fire),(1.9+.3*Math.sin(t*11+f[0].s*20)+.2*Math.sin(t*23+f[0].s*7))*clamp((900-Math.sqrt(f[1]))/220,0,1),15);else L[1+i].intensity=0;}
+  const nf=World.fires.map(f=>[f,f.pin?f.pin:(f.x-camTarget.x)**2+(f.y-camTarget.y)**2]).sort((a,b)=>a[1]-b[1]);for(let i=0;i<4;i++){const f=nf[i];if(f&&f[1]<810000)set(L[1+i],f[0].x*U,(f[0].h||1.3)+.8,f[0].y*U,H3(G.realm.fire),(1.9+.3*Math.sin(t*11+f[0].s*20)+.2*Math.sin(t*23+f[0].s*7))*clamp((900-Math.sqrt(f[1]))/220,0,1)*(f[0].i||1),f[0].d||15);else L[1+i].intensity=0;}
   const tr=[...transient];for(const q of loot)if(q.landed&&(q.tier==='star'||q.tier==='relic')&&vis(q.x,q.y))tr.push({x:q.x*U,y:q.y*U,h:1.6,c:q.tier==='star'?hue(t*.3%1):H3(0xff7a1f),i:q.tier==='star'?5:2.4,r:q.tier==='star'?20:11,t:1,m:1});if(G.boss&&vis(G.boss.x,G.boss.y))tr.push({x:G.boss.x*U,y:G.boss.y*U,h:3.4,c:H3(G.boss.def.glow),i:1.3,r:16,t:1,m:1});if(G.portal)tr.push({x:G.portal.x*U,y:G.portal.y*U,h:2,c:[.3,.8,1.6],i:2.5,r:14,t:1,m:1});
   tr.sort((a,b)=>b.i*b.t/b.m-a.i*a.t/a.m);for(let i=0;i<3;i++){const q=tr[i];if(q)set(L[5+i],q.x,q.h,q.y,q.c,q.i*(q.t/q.m),q.r);else L[5+i].intensity=0;}
   // render, bloom, grade

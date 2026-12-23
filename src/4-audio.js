@@ -135,16 +135,17 @@ function play(k,a,off=0){if(!Au.ctx||!Synth[k]||opt.mute)return;const loot=LOOTS
 SND=new Proxy({},{get:(o,k)=>k==='later'?(t,n,...a)=>play(n,a,t):(...a)=>play(k,a)});
 
 // ---- music and the air around you. Tracks keep their place, so coming back from a fight picks the tune up where it was
-// calm.ogg loops without a gap. Browsers that cannot play it get the mp3
-const songFile=n=>'audio/'+n+(n==='calm'&&new Audio().canPlayType('audio/ogg; codecs="vorbis"')?'.ogg':'.mp3');
+// the ogg files loop without a gap. Browsers that cannot play them get the mp3. The arena and boss songs are mastered 5 dB louder than the calm one, so SONGV brings all three to about the same loudness
+const SONGV={boss:.45,arena:.42,calm:.85};
+const songFile=n=>'audio/'+n+(n in SONGV&&new Audio().canPlayType('audio/ogg; codecs="vorbis"')?'.ogg':'.mp3');
 function track(name){let t=Au.tracks[name];if(!t){const e=new Audio(songFile(name));e.loop=true;e.volume=0;e.preload='auto';t=Au.tracks[name]={e,v:0,on:false};
     e.addEventListener('error',()=>{if(t.blob)return;t.blob=1;fetch(songFile(name)).then(r=>r.ok?r.blob():0).then(b=>{if(b){e.src=URL.createObjectURL(b);if(t.on)e.play().catch(()=>{});}}).catch(()=>{});});}
   return t;}
 function stepMusic(dt){
   if(!Au.ctx)return;const near=G.mode==='level'&&G.state==='play'?mobs.reduce((n,m)=>n+(m.awake&&m.los!==false&&Math.abs(m.x-P.x)<520&&Math.abs(m.y-P.y)<520?1:0),0):0,boss=G.mode==='level'&&G.bossAwake&&G.boss;
   Au.mood+=(clamp(near/18+G.combo/160,0,1)-Au.mood)*Math.min(1,dt*(near>8?.5:.16));Au.war=Math.max(0,Au.war-dt);if(Au.mood>.62&&G.mode==='level')Au.war=Math.max(Au.war,14);
-  const act=1+Math.max(0,REALMS.indexOf(G.realm)),town=G.mode==='town',song=town?'calm':boss?'boss':Au.war>0?'fight':'calm',air=town?'camp':act===4||act===5?'wind':'cave';
-  Au.duckT=Math.max(0,Au.duckT-dt);const d=Au.duckT>0?Au.duckK:1,m=opt.mute?0:opt.music*opt.music,s=opt.mute?0:opt.sfx*opt.sfx,want={[song]:m*(town?.8:song==='boss'||song==='fight'?.95:.85)*d*(G.paused?.55:1),[air]:s*(town?.4:.3)};
+  const act=1+Math.max(0,REALMS.indexOf(G.realm)),town=G.mode==='town',song=town?'calm':boss?'boss':Au.war>0?'arena':'calm',air=town?'camp':act===4||act===5?'wind':'cave';
+  Au.duckT=Math.max(0,Au.duckT-dt);const d=Au.duckT>0?Au.duckK:1,m=opt.mute?0:opt.music*opt.music,s=opt.mute?0:opt.sfx*opt.sfx,want={[song]:m*(town?.8:SONGV[song])*d*(G.paused?.55:1),[air]:s*(town?.4:.3)};
   for(const k in want)track(k);
   for(const k in Au.tracks){const t=Au.tracks[k],w=want[k]||0;t.v+=(w-t.v)*Math.min(1,dt*(w<t.v?(Au.duckT>0?8:1.1):.9));if(w===0&&t.v<.004){t.v=0;if(t.on){t.on=false;t.e.pause();}continue;}t.e.volume=clamp(t.v,0,1);if(!t.on&&w>0){t.on=true;const p=t.e.play();if(p)p.catch(()=>{t.on=false;});}}
   // footsteps
