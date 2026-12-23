@@ -17,7 +17,7 @@ inv.shards=noShards();
 function shardPicks(k,it){if(!it||it.corrupted)return[];if(k==='soul')return it.rarity==='rare'&&!it.special?inv.bag.filter(r=>r!==it&&r.rarity==='relic'&&r.slot===it.slot&&r.special):[];return it.affixes.filter(a=>SHARDS[k].ok(it,a));}
 function shardWhy(k,it){if(!it)return 'Pick an item first';if(it.corrupted)return 'Corrupted items cannot be changed';if(k==='soul')return it.rarity!=='rare'?'Only a rare item can take in the power of a Relic':it.special?'This item already carries a power':`Needs a Relic for the same slot in your bag`;
   if(k==='whet')return 'Nothing left to raise on this item';if(k==='anchor')return it.affixes.some(a=>a.lock)?'One stat is already held':'Only for magic and rare items';if(k==='sever')return 'Nothing to cut away on this item';return 'Every stat here is already beyond perfect';}
-function useShard(k,it,i){const S=SHARDS[k],q=S&&shardPicks(k,it)[i];if(!q||inv.shards[k]<1)return{ok:false,msg:S?shardWhy(k,it):''};inv.shards[k]--;it.sv=null;let msg;
+function useShard(k,it,i){const S=SHARDS[k],q=S&&shardPicks(k,it)[i];if(!q||inv.shards[k]<1)return{ok:false,msg:S?shardWhy(k,it):''};inv.shards[k]--;let msg;
   if(k==='soul'){inv.bag.splice(inv.bag.indexOf(q),1);it.special=q.special;it.desc=q.desc;it.soul=q.name;msg=`${it.name} now carries the power of ${q.name}`;}else msg=S.run(it,q);
   refresh();SND.craft(k==='sever'?'reforge':'exalt');if(k==='zenith'||k==='soul')SND.later(.55,'drop','relic');return{ok:true,msg};}
 const SHARD_MIN=5; // no shards in the first levels, there is nothing worth finishing yet

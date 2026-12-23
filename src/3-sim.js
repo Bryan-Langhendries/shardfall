@@ -113,12 +113,13 @@ function raised(it){const from=it.ilvl||1,to=raiseTo(),plain=(id,il,k)=>AFFBY[id
     if(a.t&&!a.imp&&!a.cor)[b.lo,b.hi]=tierRange(A,a.t,it.rarity==='common'?.45:1,to);else{const f=plain(a.id,to,a.imp||a.cor?.1:.09)/plain(a.id,from,a.imp||a.cor?.1:.09);if(a.id==='xproj')return b;b.lo=Math.max(1,Math.round((a.lo??a.v)*f));b.hi=Math.max(b.lo,Math.round((a.hi??a.v)*f));}
     b.v=Math.max(a.v,a.z?Math.round(b.hi*1.15):Math.round(b.lo+(b.hi-b.lo)*at));b.hi=Math.max(b.hi,a.z?b.hi:b.v);return b;});}
 const raiseWhy=it=>it.corrupted?'Corrupted items cannot be changed':(it.ilvl||1)>=raiseTo()?`Already level ${it.ilvl||1}. Come back when you are higher`:'';
-function raiseItem(it){const no=raiseWhy(it),c=raiseCost(it);if(no||inv.glimmer<c){SND.deny();return{ok:false,msg:no||`Needs ${c} Glimmer`};}inv.glimmer-=c;it.affixes=raised(it);it.ilvl=raiseTo();it.sv=null;refresh();SND.craft('exalt');return{ok:true,msg:`${it.name} is now level ${it.ilvl}`};}
-function craft(kind,it){const c=CRAFT[kind];if(!it)return{ok:false,msg:'Select an item first'};it.sv=null;if(it.corrupted){SND.deny();return{ok:false,msg:'Corrupted items cannot be changed'};}const no=c.can(it);if(no){SND.deny();return{ok:false,msg:no};}
+function raiseItem(it){const no=raiseWhy(it),c=raiseCost(it);if(no||inv.glimmer<c){SND.deny();return{ok:false,msg:no||`Needs ${c} Glimmer`};}inv.glimmer-=c;it.affixes=raised(it);it.ilvl=raiseTo();refresh();SND.craft('exalt');return{ok:true,msg:`${it.name} is now level ${it.ilvl}`};}
+function craft(kind,it){const c=CRAFT[kind];if(!it)return{ok:false,msg:'Select an item first'};if(it.corrupted){SND.deny();return{ok:false,msg:'Corrupted items cannot be changed'};}const no=c.can(it);if(no){SND.deny();return{ok:false,msg:no};}
   if(inv[c.cur]<c.cost){SND.deny();return{ok:false,msg:`${c.n} needs ${c.cost} ${c.cur==='glimmer'?'Glimmer':'Void Prism'}`};}inv[c.cur]-=c.cost;const msg=c.run(it);refresh();return{ok:true,msg};}
-function salvageValue(it){let g={common:Math.random()<.35?1:0,magic:1,rare:2,relic:8,star:40}[it.rarity],p=0;for(const a of it.affixes){if(a.t===1)g+=2;else if(a.t===2)g+=1;}if(it.rarity==='rare'&&Math.random()<.05)p=1;if(it.rarity==='relic'&&Math.random()<.5)p=1;if(it.rarity==='star')p=4;return{g,p};}
-function salvage(it){const v=it.sv||(it.sv=salvageValue(it)); // remembered, so an undone item does not roll again
-  inv.glimmer+=v.g;inv.prism+=v.p;return v;}
+// what an item is worth in pieces. Deeper gear holds more, and its luck is rolled once, so what the bag shows is exactly what you get
+function salvageValue(it){const u=it.luck??(it.luck=Math.random()),k=1+(it.ilvl||1)/30;let g={common:u<.35?1:0,magic:1,rare:2,relic:8,star:40}[it.rarity];for(const a of it.affixes)if(a.t===1)g+=2;else if(a.t===2)g+=1;
+  return{g:Math.round(g*k),p:it.rarity==='star'?4:(it.rarity==='rare'&&u<.05)||(it.rarity==='relic'&&u<.5)?1:0};}
+function salvage(it){const v=salvageValue(it);inv.glimmer+=v.g;inv.prism+=v.p;return v;}
 function gamble(){if(inv.glimmer<gambleCost())return{ok:false,msg:`Gambling costs ${gambleCost()} Glimmer`};if(inv.bag.length>=BAG)return{ok:false,msg:'Your bag is full'};
   inv.glimmer-=gambleCost();const t=wpick([['magic',60],['rare',38.2],['relic',1.7],['star',.05]]),it=makeItem(t,Math.min(G.maxLevel,prog.level+2));inv.bag.push(it);if(t==='relic')G.relicsFound++;if(t==='star'){G.starsFound++;SND.starLand();}else SND.drop(t);return{ok:true,msg:`You got ${it.name}`,it};}
 

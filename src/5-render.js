@@ -501,6 +501,6 @@ function draw(rdt){
 // everything that can hurt you wears this one colour, whoever made it
 const DANGER=[2.1,.1,.16];
 // the filter hides items, never Glimmer: a filtered item lies there as the shards it is worth, or not at all when it is worth none
-const asShards=L=>{if(!L.item||!L.landed||!junk(L.item))return 0;const v=L.item.sv||(L.item.sv=salvageValue(L.item));return v.g;};
+const asShards=L=>{if(!L.item||!L.landed||!junk(L.item))return 0;return salvageValue(L.item).g;};
 const hidden=L=>L.item&&L.landed&&junk(L.item)&&!asShards(L);
 const shardName=n=>n>1?`${n} Glimmer Shards`:'Glimmer Shard';
