@@ -54,9 +54,9 @@ const Synth={
     else if(t==='rare'){if(gate('dr',.1)&&!big('dropR',.46)){clip('metal',.55,{rate:.9,rev:.3});clip('maille',.4,{at:.07});clip('soft',.35);}}
     else if(t==='prism'||t==='shard'){duck(.3,1.5);if(gate('dp',.12)&&!big('dropS',.85)){clip('glass',.6,{rate:.8,rev:.5});clip('shard',.45,{at:.1,rate:.9,rev:.5});clip('shard',.3,{at:.21,rate:1.05,rev:.5});clip('soft',.4);}}
     else if(t==='relic'){duck(.08,2.6);if(big('dropX',1))return;clip('drum',.75,{rate:.9});clip('plateH',.8,{rate:.72,rev:.6});clip('anvil',.6,{at:.05,rate:.8,rev:.6});clip('coins',.4,{at:.2});clip('heal',.34,{at:.1,rate:.9,rev:.4});}},
-  // Starforged: the same hit, lower and louder. Everything is sucked away while the item flies, and the blow falls when it lands
-  starSwell(){duck(.05,4.2);if(big('dropX',1.15,{rate:.9,at:.56})){Au.starAt=performance.now();return;}clip('gate',.6,{rate:.72,a:.5,rev:.5});clip('fire',.4,{at:.55,rate:.6,a:.3});},
-  starLand(){duck(.05,3);if(Au.buf2&&performance.now()-(Au.starAt||0)<4000)return;if(big('dropX',1.15,{rate:.9}))return;clip('drumX',1,{fix:1});clip('gong',.8,{rate:.85,rev:.7});clip('quake',.65,{rate:.8});clip('thunder',.55,{at:.05,rev:.5});clip('anvil',.7,{at:.02,rate:.7,rev:.8});clip('glassH',.45,{at:.06,rate:.7,rev:.6});clip('heal',.5,{at:.35,rate:.8,rev:.6});},
+  // Starforged: the same hit with lightning on top. Everything is sucked away while the item flies, and the blow falls when it lands
+  starSwell(){duck(.05,4.2);if(big('dropZ',1.15,{at:.63})){Au.starAt=performance.now();return;}clip('gate',.6,{rate:.72,a:.5,rev:.5});clip('fire',.4,{at:.55,rate:.6,a:.3});},
+  starLand(){duck(.05,3);if(Au.buf2&&performance.now()-(Au.starAt||0)<4000)return;if(big('dropZ',1.15))return;clip('drumX',1,{fix:1});clip('gong',.8,{rate:.85,rev:.7});clip('quake',.65,{rate:.8});clip('thunder',.55,{at:.05,rev:.5});clip('anvil',.7,{at:.02,rate:.7,rev:.8});clip('glassH',.45,{at:.06,rate:.7,rev:.6});clip('heal',.5,{at:.35,rate:.8,rev:.6});},
   deny(){clip('wood',.7,{rate:.8,len:.2});},
   shatter(){clip('glassH',.7,{rev:.3});clip('shard',.45,{at:.06});clip('shard',.35,{at:.13,rate:.85});clip('soft',.4);},
   levelUp(){duck(.35,1.6);clip('lvl',.75,{fix:1,rev:.3});clip('drum',.6,{rate:1.05});},

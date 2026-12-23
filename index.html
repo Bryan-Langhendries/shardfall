@@ -320,7 +320,7 @@ h1,h2,h3{font-family:var(--head);font-weight:600;letter-spacing:.02em;text-wrap:
 </head>
 <body>
 <canvas id="gl"></canvas><canvas id="ov"></canvas>
-<div id="fade" aria-hidden="true"></div><div id="ver">v12, 23 Dec</div>
+<div id="fade" aria-hidden="true"></div><div id="ver">v14, 23 Dec</div>
 <div id="hud" class="off">
   <div id="rift"><h2 id="rName"></h2><div class="t" id="rInfo"></div><div id="prog"><i></i></div><div class="t num" id="rKills"></div><div id="buffs"></div><div id="track"></div></div>
   <div id="boss" hidden><h3></h3><div><s></s><i></i></div></div>
@@ -1734,7 +1734,7 @@ const CLIPS={"thump0": [0.2005, 0.527],
 "slam": [104.4462, 1.798]};
 
 // the big drop sounds in audio/drops.mp3, made by art/drops.py: [start, length, second file]
-Object.assign(CLIPS,{"dropR": [0.2005, 1.7, 1], "dropS": [1.9605, 3.0, 1], "dropX": [5.0205, 3.306, 1]});
+Object.assign(CLIPS,{"dropR": [0.2005, 1.7, 1], "dropS": [1.9605, 3.0, 1], "dropX": [5.0205, 3.306, 1], "dropZ": [8.3863, 4.911, 1]});
 
 // ============================================================ sound: recordings, not synthesis. One file holds every clip, music streams from its own files
 const Au={ctx:null,buf:null,last:{},prev:{},live:0,mood:0,off:0,tracks:{},cur:null,war:0,duckT:0,duckK:1};
@@ -1792,9 +1792,9 @@ const Synth={
     else if(t==='rare'){if(gate('dr',.1)&&!big('dropR',.46)){clip('metal',.55,{rate:.9,rev:.3});clip('maille',.4,{at:.07});clip('soft',.35);}}
     else if(t==='prism'||t==='shard'){duck(.3,1.5);if(gate('dp',.12)&&!big('dropS',.85)){clip('glass',.6,{rate:.8,rev:.5});clip('shard',.45,{at:.1,rate:.9,rev:.5});clip('shard',.3,{at:.21,rate:1.05,rev:.5});clip('soft',.4);}}
     else if(t==='relic'){duck(.08,2.6);if(big('dropX',1))return;clip('drum',.75,{rate:.9});clip('plateH',.8,{rate:.72,rev:.6});clip('anvil',.6,{at:.05,rate:.8,rev:.6});clip('coins',.4,{at:.2});clip('heal',.34,{at:.1,rate:.9,rev:.4});}},
-  // Starforged: the same hit, lower and louder. Everything is sucked away while the item flies, and the blow falls when it lands
-  starSwell(){duck(.05,4.2);if(big('dropX',1.15,{rate:.9,at:.56})){Au.starAt=performance.now();return;}clip('gate',.6,{rate:.72,a:.5,rev:.5});clip('fire',.4,{at:.55,rate:.6,a:.3});},
-  starLand(){duck(.05,3);if(Au.buf2&&performance.now()-(Au.starAt||0)<4000)return;if(big('dropX',1.15,{rate:.9}))return;clip('drumX',1,{fix:1});clip('gong',.8,{rate:.85,rev:.7});clip('quake',.65,{rate:.8});clip('thunder',.55,{at:.05,rev:.5});clip('anvil',.7,{at:.02,rate:.7,rev:.8});clip('glassH',.45,{at:.06,rate:.7,rev:.6});clip('heal',.5,{at:.35,rate:.8,rev:.6});},
+  // Starforged: the same hit with lightning on top. Everything is sucked away while the item flies, and the blow falls when it lands
+  starSwell(){duck(.05,4.2);if(big('dropZ',1.15,{at:.63})){Au.starAt=performance.now();return;}clip('gate',.6,{rate:.72,a:.5,rev:.5});clip('fire',.4,{at:.55,rate:.6,a:.3});},
+  starLand(){duck(.05,3);if(Au.buf2&&performance.now()-(Au.starAt||0)<4000)return;if(big('dropZ',1.15))return;clip('drumX',1,{fix:1});clip('gong',.8,{rate:.85,rev:.7});clip('quake',.65,{rate:.8});clip('thunder',.55,{at:.05,rev:.5});clip('anvil',.7,{at:.02,rate:.7,rev:.8});clip('glassH',.45,{at:.06,rate:.7,rev:.6});clip('heal',.5,{at:.35,rate:.8,rev:.6});},
   deny(){clip('wood',.7,{rate:.8,len:.2});},
   shatter(){clip('glassH',.7,{rev:.3});clip('shard',.45,{at:.06});clip('shard',.35,{at:.13,rate:.85});clip('soft',.4);},
   levelUp(){duck(.35,1.6);clip('lvl',.75,{fix:1,rev:.3});clip('drum',.6,{rate:1.05});},
@@ -2630,9 +2630,10 @@ const hideTip=()=>{tip.style.display='none';};
 // hold the compare key: the item, the one you are wearing next to it, and what changes if you swap
 let comparing=false;
 function setComparing(v){if(v===comparing)return;comparing=v;if(anyOpen())retip();}
-function swapHtml(it,w){const d={};for(const a of it.affixes)d[a.id]=(d[a.id]||0)+a.v;for(const a of w.affixes)d[a.id]=(d[a.id]||0)-a.v;
+function swapHtml(it,w){const rest=Object.values(inv.equip).filter(i=>i&&i!==w),both=k=>rest.some(i=>i.special===k)||it.special===w.special,d={}; // a power you keep either way is no change
+  for(const a of it.affixes)d[a.id]=(d[a.id]||0)+a.v;for(const a of w.affixes)d[a.id]=(d[a.id]||0)-a.v;
   const l=Object.entries(d).map(([k,v])=>[k,Math.round(v*10)/10]).filter(e=>e[1]).sort((a,b)=>(b[1]>0)-(a[1]>0)),c=compare(it),big=(n,v)=>`<b class="${v>.0005?'good':v<-.0005?'badc':''}">${n} ${pct(v)}</b>`;
-  return `<div class="swap"><h4>If you swap</h4><div class="tot">${big('Damage',c.off)}${big('Toughness',c.def)}</div>${l.map(([k,v])=>`<span class="${v>0?'good':'badc'}">${v>0?fmtAff(k,v):fmtAff(k,-v).replace(/^\+/,'−')}</span>`).join('')}${w.special?`<span class="badc">You lose: ${esc(descOf(w))}</span>`:''}${it.special?`<span class="good">You get: ${esc(descOf(it))}</span>`:''}</div>`;}
+  return `<div class="swap"><h4>If you swap</h4><div class="tot">${big('Damage',c.off)}${big('Toughness',c.def)}</div>${l.map(([k,v])=>`<span class="${v>0?'good':'badc'}">${v>0?fmtAff(k,v):fmtAff(k,-v).replace(/^\+/,'−')}</span>`).join('')}${w.special&&!both(w.special)?`<span class="badc">You lose: ${esc(descOf(w))}</span>`:''}${it.special&&!both(it.special)?`<span class="good">You get: ${esc(descOf(it))}</span>`:''}</div>`;}
 function showItem(it,x,y,extra=''){const w=inv.equip[it.slot];
   if(!w||w===it){showTip(itemHtml(it)+extra,x,y,it.rarity);return;}
   if(!comparing){showTip(itemHtml(it)+`<p class="lab" style="margin-top:8px">Hold ${kb('cmp')} to compare with yours</p>`+extra,x,y,it.rarity);return;}

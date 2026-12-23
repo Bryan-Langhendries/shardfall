@@ -58,9 +58,10 @@ const hideTip=()=>{tip.style.display='none';};
 // hold the compare key: the item, the one you are wearing next to it, and what changes if you swap
 let comparing=false;
 function setComparing(v){if(v===comparing)return;comparing=v;if(anyOpen())retip();}
-function swapHtml(it,w){const d={};for(const a of it.affixes)d[a.id]=(d[a.id]||0)+a.v;for(const a of w.affixes)d[a.id]=(d[a.id]||0)-a.v;
+function swapHtml(it,w){const rest=Object.values(inv.equip).filter(i=>i&&i!==w),both=k=>rest.some(i=>i.special===k)||it.special===w.special,d={}; // a power you keep either way is no change
+  for(const a of it.affixes)d[a.id]=(d[a.id]||0)+a.v;for(const a of w.affixes)d[a.id]=(d[a.id]||0)-a.v;
   const l=Object.entries(d).map(([k,v])=>[k,Math.round(v*10)/10]).filter(e=>e[1]).sort((a,b)=>(b[1]>0)-(a[1]>0)),c=compare(it),big=(n,v)=>`<b class="${v>.0005?'good':v<-.0005?'badc':''}">${n} ${pct(v)}</b>`;
-  return `<div class="swap"><h4>If you swap</h4><div class="tot">${big('Damage',c.off)}${big('Toughness',c.def)}</div>${l.map(([k,v])=>`<span class="${v>0?'good':'badc'}">${v>0?fmtAff(k,v):fmtAff(k,-v).replace(/^\+/,'−')}</span>`).join('')}${w.special?`<span class="badc">You lose: ${esc(descOf(w))}</span>`:''}${it.special?`<span class="good">You get: ${esc(descOf(it))}</span>`:''}</div>`;}
+  return `<div class="swap"><h4>If you swap</h4><div class="tot">${big('Damage',c.off)}${big('Toughness',c.def)}</div>${l.map(([k,v])=>`<span class="${v>0?'good':'badc'}">${v>0?fmtAff(k,v):fmtAff(k,-v).replace(/^\+/,'−')}</span>`).join('')}${w.special&&!both(w.special)?`<span class="badc">You lose: ${esc(descOf(w))}</span>`:''}${it.special&&!both(it.special)?`<span class="good">You get: ${esc(descOf(it))}</span>`:''}</div>`;}
 function showItem(it,x,y,extra=''){const w=inv.equip[it.slot];
   if(!w||w===it){showTip(itemHtml(it)+extra,x,y,it.rarity);return;}
   if(!comparing){showTip(itemHtml(it)+`<p class="lab" style="margin-top:8px">Hold ${kb('cmp')} to compare with yours</p>`+extra,x,y,it.rarity);return;}
