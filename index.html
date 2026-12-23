@@ -343,11 +343,14 @@ h1,h2,h3{font-family:var(--head);font-weight:600;letter-spacing:.02em;text-wrap:
 .spell .top .kb{background:#e4dbc6;box-shadow:0 2px #857b66}
 .btn .kb,.x .kb{margin-left:4px}
 #drag{position:fixed;left:0;top:0;z-index:40;pointer-events:none}#drag .pic{position:absolute;left:-32px;top:-32px;width:64px;height:64px;filter:drop-shadow(0 4px 6px #000)}#drag span{display:none;position:absolute;left:36px;top:-13px;white-space:nowrap;padding:2px 10px;background:#141310f0;font-weight:700}#drag.out span{display:block}
+#vBook{background:#05040a59}#mylife{position:relative;align-self:center;margin-left:auto;width:190px;height:22px;background:#0b0a08;box-shadow:var(--in);text-align:center;font-size:14px;line-height:22px}#mylife i{position:absolute;inset:2px;background:linear-gradient(#d9423f,#8a1326);transform-origin:left}#mylife b{position:relative;text-shadow:0 1px 2px #000}#mylife+.x{margin-left:14px!important}
+#book.hurt{box-shadow:0 0 0 1px #000,0 0 0 5px #d3322ecc,0 0 60px 10px #c3201ecc}
+@media(max-width:820px){#mylife{width:90px}}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas><canvas id="ov"></canvas>
-<div id="fade" aria-hidden="true"></div><div id="ver">v17, 23 Dec</div>
+<div id="fade" aria-hidden="true"></div><div id="ver">v19, 23 Dec</div>
 <div id="hud" class="off">
   <div id="rift"><h2 id="rName"></h2><div class="t" id="rInfo"></div><div id="prog"><i></i></div><div class="t num" id="rKills"></div><div id="buffs"></div><div id="track"></div></div>
   <div id="boss" hidden><h3></h3><div><s></s><i></i></div></div>
@@ -1086,12 +1089,13 @@ function drop(x,y,tier){
   loot.push(L);
 }
 // an item you put down yourself. It keeps its sound and its glow, but it is no new find, no filter touches it, and only a click picks it up again
+const TOSS=.26; // seconds in the air
 function toss(it){
   if(G.state!=='play')return false;const worn=inv.equip[it.slot]===it;if(!worn&&!inv.bag.includes(it))return false;
   let q=null,far=-1;for(let i=0;i<24;i++){const a=P.face+i*2.4,d=58+i%3*20,x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;if(!isOpen(x,y)||!los(P.x,P.y,x,y))continue;const m=Math.min(60,...loot.filter(l=>!l.done).map(l=>Math.hypot(l.tx-x,l.ty-y)));if(m>far){far=m;q=[x,y];}if(m>=60)break;}
   q=q||[P.x,P.y];if(worn){inv.equip[it.slot]=null;refresh();}else inv.bag=inv.bag.filter(i=>i!==it);const t=it.rarity;
-  loot.push({id:uid++,sx:P.x,sy:P.y,x:P.x,y:P.y,z:0,t:0,dur:t==='star'?1.25:t==='relic'?.62:.42,tx:q[0],ty:q[1],tier:t,landed:false,done:false,amt:1,item:it,name:it.name,mine:true});
-  G.tossT=2;if(t==='star')SND.starSwell();else if(t==='common')SND.pickup();else SND.drop(t);return true;}
+  loot.push({id:uid++,sx:P.x,sy:P.y,x:P.x,y:P.y,z:0,t:0,dur:TOSS,tx:q[0],ty:q[1],tier:t,landed:false,done:false,amt:1,item:it,name:it.name,mine:true});
+  if(t==='star'||t==='relic')SND.toss(t);return true;}
 // what you put down is never lost: it is saved as if it lay in your stash, and goes there when you leave the place
 const onFloor=()=>[...loot,...(away?away.l.loot:[])].filter(l=>l.mine&&!l.done).map(l=>l.item);
 function gather(list){const l=list.filter(q=>q.mine&&!q.done);if(!l.length||G.title)return;for(const q of l){q.done=true;(inv.stash.length<STASH||inv.bag.length>=BAG?inv.stash:inv.bag).push(q.item);}UI.gathered(l.length);}
@@ -1184,7 +1188,7 @@ function step(dt){
   for(const t of timers)t.t-=dt;if(timers.some(t=>t.t<=0)){const due=timers.filter(t=>t.t<=0);timers=timers.filter(t=>t.t>0);for(const t of due)t.fn();}
   stepPlayer(dt);if(G.state!=='play')return;
   flowT-=dt;if(flowT<=0){flowT=.18;buildFlow(P.x,P.y);reveal(P.x,P.y);}
-  buildGrid();if(G.mode==='town'){stepTown(dt);return;}
+  buildGrid();if(G.mode==='town'){stepLoot(dt);stepTown(dt);return;}
   stepMobs(dt);stepSpells(dt);updateEvents(dt);stepLoot(dt);roam(dt);
   if(frameKills){SND.kill(frameKills,lastDead);G.trauma=Math.min(1,G.trauma+Math.min(.25,.03*Math.pow(frameKills,.8)));if(frameKills>=9)G.hitstop=Math.max(G.hitstop,.055);frameKills=0;}
   if(mobs.some(m=>m.dead))mobs=mobs.filter(m=>!m.dead);
@@ -1300,9 +1304,9 @@ function stepSpells(dt){
   for(const e of shots){e.x+=e.vx*dt;e.y+=e.vy*dt;e.life-=dt;if(!isOpen(e.x,e.y))e.life=0;else if((e.x-P.x)**2+(e.y-P.y)**2<(P.r+(e.big?9:6))**2){e.life=0;hurt(e.dmg);FX.ring(e.x,e.y,26,e.c);}}shots=shots.filter(e=>e.life>0);
   for(const t of teles){t.t+=dt;if(t.own&&(t.own.dead||t.own.frz>0)){t.done=true;continue;}if(t.t>=t.dur){t.done=true;if(!t.dmg)continue;let inside;if(t.k==='c')inside=Math.hypot(P.x-t.x,P.y-t.y)<t.r+4;else{const dx=t.x2-t.x,dy=t.y2-t.y,L=Math.hypot(dx,dy),al=((P.x-t.x)*dx+(P.y-t.y)*dy)/L;inside=al>0&&al<L&&Math.abs((P.x-t.x)*dy-(P.y-t.y)*dx)/L<t.w+4;}if(inside){hurt(t.dmg);if(t.slow)P.slow=Math.max(P.slow,t.slow);}if(!t.quiet){FX.teleHit(t);if(t.big){SND.boom(.6);G.trauma=Math.min(1,G.trauma+.35);}else SND.thud();}}}teles=teles.filter(t=>!t.done);
 }
-function stepLoot(dt,own=false){
-  for(const L of loot){if(own&&(!L.mine||L.landed))continue;L.t+=(L.tier==='star'||L.tier==='relic')&&!L.landed?dt/Math.max(.2,G.timeScale):dt;
-    if(!L.landed){const k=Math.min(1,L.t/L.dur);L.x=lerp(L.sx,L.tx,k);L.y=lerp(L.sy,L.ty,k);L.z=Math.sin(k*Math.PI)*(L.tier==='star'?210:70);if(k>=1){L.landed=true;L.z=0;L.t=0;FX.land(L);if(L.mine){if(L.tier==='star')SND.starLand();G.flash=L.tier==='star'?.5:L.tier==='relic'?.2:0;G.flashC=L.tier==='star'?[1,1,1]:[1,.5,.15];}else if(L.tier==='star'){SND.starLand();G.flash=1;G.flashC=[1,1,1];G.trauma=1;UI.star(L);}else if(L.tier==='relic'){G.flash=.3;G.flashC=[1,.5,.15];G.trauma=Math.max(G.trauma,.6);}}}
+function stepLoot(dt){
+  for(const L of loot){L.t+=(L.tier==='star'||L.tier==='relic')&&!L.landed?dt/Math.max(.2,G.timeScale):dt;
+    if(!L.landed){const k=Math.min(1,L.t/L.dur);L.x=lerp(L.sx,L.tx,k);L.y=lerp(L.sy,L.ty,k);L.z=Math.sin(k*Math.PI)*(L.tier==='star'?210:70);if(k>=1){L.landed=true;L.z=0;L.t=0;FX.land(L);if(L.mine){if(L.tier==='common')SND.pickup();else if(L.tier!=='star'&&L.tier!=='relic')SND.drop(L.tier);G.flash=L.tier==='star'?.5:L.tier==='relic'?.2:0;G.flashC=L.tier==='star'?[1,1,1]:[1,.5,.15];}else if(L.tier==='star'){SND.starLand();G.flash=1;G.flashC=[1,1,1];G.trauma=1;UI.star(L);}else if(L.tier==='relic'){G.flash=.3;G.flashC=[1,.5,.15];G.trauma=Math.max(G.trauma,.6);}}}
     else if(!L.mine){const d=Math.hypot(P.x-L.x,P.y-L.y);if((!L.item||junk(L.item))&&d<150){ // a filtered item lies there as shards, so it comes to you like shards
       const s=Math.min(1,dt*(3+(150-d)/12));L.x=lerp(L.x,P.x,s);L.y=lerp(L.y,P.y,s);}if(d<(L.item?28:22))pickup(L);}}
   if(loot.some(l=>l.done))loot=loot.filter(l=>!l.done);
@@ -1833,6 +1837,8 @@ const Synth={
     else if(t==='prism'||t==='shard'){duck(.3,1.5);if(gate('dp',.12)&&!big('dropS',.85)){clip('glass',.6,{rate:.8,rev:.5});clip('shard',.45,{at:.1,rate:.9,rev:.5});clip('shard',.3,{at:.21,rate:1.05,rev:.5});clip('soft',.4);}}
     else if(t==='relic'){duck(.08,2.6);if(big('dropX',1))return;clip('drum',.75,{rate:.9});clip('plateH',.8,{rate:.72,rev:.6});clip('anvil',.6,{at:.05,rate:.8,rev:.6});clip('coins',.4,{at:.2});clip('heal',.34,{at:.1,rate:.9,rev:.4});}},
   // Starforged: the same hit with lightning on top. Everything is sucked away while the item flies, and the blow falls when it lands
+  // put down by hand: the same sound without the long breath before it, so the blow still falls on the landing
+  toss(t){duck(.08,2.6);const o={from:.62-TOSS,a:.05};if(big(t==='star'?'dropZ':'dropX',t==='star'?1.15:1,o))return;if(t==='star')Synth.starLand();else Synth.drop('relic');},
   starSwell(){duck(.05,4.2);if(big('dropZ',1.15,{at:.63})){Au.starAt=performance.now();return;}clip('gate',.6,{rate:.72,a:.5,rev:.5});clip('fire',.4,{at:.55,rate:.6,a:.3});},
   starLand(){duck(.05,3);if(Au.buf2&&performance.now()-(Au.starAt||0)<4000)return;if(big('dropZ',1.15))return;clip('drumX',1,{fix:1});clip('gong',.8,{rate:.85,rev:.7});clip('quake',.65,{rate:.8});clip('thunder',.55,{at:.05,rev:.5});clip('anvil',.7,{at:.02,rate:.7,rev:.8});clip('glassH',.45,{at:.06,rate:.7,rev:.6});clip('heal',.5,{at:.35,rate:.8,rev:.6});},
   deny(){clip('wood',.7,{rate:.8,len:.2});},
@@ -1906,7 +1912,7 @@ const Synth={
   node(){clip('book',.35,{rate:1.1});clip('tick',.25,{rate:.8});},keystone(){clip('latch',.5,{rate:.8});clip('ward',.55,{rev:.4});clip('drum',.4);},
 };
 // calls before the first click are silent, and one bad sound never stops the game
-const LOOTS=new Set(['drop','starSwell','starLand','coin','salvage','craft','buy','equip','pickup','shatter']);
+const LOOTS=new Set(['drop','toss','starSwell','starLand','coin','salvage','craft','buy','equip','pickup','shatter']);
 function play(k,a,off=0){if(!Au.ctx||!Synth[k]||opt.mute)return;const loot=LOOTS.has(k);if((loot?opt.loot:opt.sfx)<=0)return;Au.cur1=loot?Au.loot:Au.fight;Au.off=off;try{Synth[k](...a);}catch(e){}Au.cur1=Au.fight;Au.off=0;}
 SND=new Proxy({},{get:(o,k)=>k==='later'?(t,n,...a)=>play(n,a,t):(...a)=>play(k,a)});
 
@@ -2705,7 +2711,7 @@ UI={
   cleared(first,done){const s=G.runTime,k=G.level,b=prog.best[k];if(!b||s<b)prog.best[k]=Math.round(s);bounty('clear');newStock();
     if(G.level===LAST&&first)UI.banner('The last star is safe','You finished the campaign. Endless Rifts are open','#ffe9b0',6);else UI.banner('Level cleared',first&&!G.info.rift?`Level ${G.level+1} is open`:`${Math.round(done*100)}% slain`,'#8fe0ff',3);toast(`Collect your loot, then use the portal. Press ${kb('use')} beside it, or ${kb('next')} from anywhere`,7000);save();},
   // a short breath of dark between two places
-  travel(go){if(UI.going)return;UI.going=true;SND.portal();const v=$('#fade');v.classList.add('on');G.paused=true;setTimeout(()=>{UI.going=false;if(G.title){v.classList.remove('on');return;}go();G.paused=false;setTimeout(()=>v.classList.remove('on'),260);},420);},
+  travel(go){if(UI.going)return;UI.going=true;SND.portal();const v=$('#fade');v.classList.add('on');G.paused=true;setTimeout(()=>{UI.going=false;if(G.title){v.classList.remove('on');return;}closeAll(true);go();G.paused=false;setTimeout(()=>v.classList.remove('on'),260);},420);},
   enterPortal(){G.portalLatch=true;openExit();},
   shard(k){const S=SHARDS[k];UI.got(S.n,'shard');if(!prog.seen['sh_'+k]){prog.seen['sh_'+k]=1;toast(`<b style="color:${S.c}">${S.n}</b>. ${S.d}. Use it in your bag`,6500);}},
   took(it){pushFeed(`<span class="r-${it.rarity}" style="color:var(--r)">${esc(it.name)}</span>`);save();},
@@ -2809,14 +2815,22 @@ function drawMini(dt){miniT-=dt;if(miniT>0||!P)return;miniT=.1;
 // ============================================================ windows
 let page='items',sel=null,msg='';
 const anyOpen=()=>!!document.querySelector('.veil.on')||$('#title').classList.contains('on');
-function openVeil(id){closeAll(true);$(id).classList.add('on');G.paused=true;hideTip();for(const k in pend)if(typeof pend[k]==='boolean')pend[k]=false;SND.open();}
+function openVeil(id){closeAll(true);$(id).classList.add('on');G.paused=id==='#vSet'||id==='#vDead';endDrag();hideTip(); // only the Esc menu stops the world
+  for(const k in pend)if(typeof pend[k]==='boolean')pend[k]=false;SND.open();}
 function closeAll(quiet){document.querySelectorAll('.veil.on').forEach(v=>v.classList.remove('on'));G.paused=false;hideTip();if(!quiet){SND.ui();save();}}
 let atSmith=false;const ROMAN=['I','II','III','IV','V','VI'];
 function openBook(p){page=p;msg='';armId=0;scrap=false;if(p==='items'){if(!sel||!owned(sel))sel=null;}openVeil('#vBook');renderBook();$('#page').scrollTop=0;if(p==='items')G.newBag=0;if(p==='skills'){G.newSkill=false;bookSel=null;}if(p==='build')G.newPow=false;}
 const owned=it=>inv.bag.includes(it)||Object.values(inv.equip).includes(it);
 const PAGES={items:['Bag','I'],skills:['Spellbook','K'],build:['Build','P'],codex:['Codex','C']};
-function renderBook(){
-  $('#tabs').innerHTML=Object.entries(PAGES).map(([k,v])=>`<button data-tab="${k}" class="${k===page?'on':''}">${v[0]}</button>`).join('')+`<button class="x" data-close>Close <span class="kb">Esc</span></button>`;
+// the world goes on behind the bag: your life shows at the top, and what you gain meanwhile appears, but never while the mouse is on an item, so nothing slides under a click
+const live=()=>G.state==='play'&&$('#vBook').classList.contains('on')&&!atSmith;
+let bookSig='',btnDown=false;const sigOf=()=>[inv.bag.length,inv.glimmer,inv.prism,prog.level,...Object.values(inv.shards),...Object.values(inv.equip).map(i=>i&&i.id)].join();
+addEventListener('mousedown',()=>{btnDown=true;},true);addEventListener('mouseup',()=>{btnDown=false;},true);
+function stepBook(){
+  if(!live())return;const l=$('#mylife');if(l){set(l.children[0],'s',`scaleX(${clamp(P.life/ST.maxLife,0,1).toFixed(3)})`);set(l.children[1],'t',`Life ${Math.ceil(P.life)}`);}
+  $('#book').classList.toggle('hurt',P.hurt>.1);if(hoverIt||btnDown||drag||bookSig===sigOf())return;const y=$('#page').scrollTop,q=$('.detail'),z=q?q.scrollTop:0;renderBook();$('#page').scrollTop=y;if(q)$('.detail').scrollTop=z;retip();}
+function renderBook(){bookSig=sigOf();
+  $('#tabs').innerHTML=Object.entries(PAGES).map(([k,v])=>`<button data-tab="${k}" class="${k===page?'on':''}">${v[0]}</button>`).join('')+(G.mode==='level'?'<span id="mylife"><i></i><b class="num"></b></span>':'')+`<button class="x" data-close>Close <span class="kb">Esc</span></button>`;
   $('#page').innerHTML={items:itemsPage,skills:skillsPage,build:buildPage,codex:codexPage}[page]();hideTip();portrait($('#me'),sel&&inv.equip[sel.slot]!==sel?{...inv.equip,[sel.slot]:sel}:inv.equip);
 }
 const cell=(it,slot,o={})=>`<button class="cell ${it?'r-'+it.rarity:''} ${it&&it===sel?'sel':''}" ${it?`data-item="${it.id}"`:''} aria-label="${it?esc(it.name):'Empty'}">${it?paint(picOf(it)):slot?icon(slot,'opacity=".5"'):''}${it&&o.up&&isUpgrade(it)?'<span class="up"></span>':''}${it&&it.corrupted?'<span class="cor"></span>':''}${!it&&slot?`<label>${SLOTN[slot]}</label>`:''}</button>`;
@@ -2961,7 +2975,7 @@ const ACTS=[
   ['up','Walk up',['z','w','arrowup']],['left','Walk left',['q','a','arrowleft']],['down','Walk down',['s','arrowdown']],['right','Walk right',['d','arrowright']],
   ['l','Main spell',['m0']],['r','Second spell',['m2']],['e','Third spell',['e']],['f','Big spell',['r']],
   ['dash','Dash',[' ']],['flask','Drink flask',['1']],['use','Talk, take portal, loot filter',['f']],['portal','Portal to town',['t']],['next','Next level',['n']],
-  ['bag','Bag',['i','tab','b']],['skills','Spellbook',['k']],['build','Build',['p']],['codex','Codex',['c']],['cmp','Compare with what you wear (hold)',['shift']],['salvage','Salvage item',['x']],['drop','Drop item on the ground',['g']],['mute','Sound on or off',['m']],
+  ['bag','Bag',['i','tab','b']],['skills','Spellbook',['k']],['build','Build',['p']],['codex','Codex',['c']],['cmp','Compare with what you wear (hold)',['shift']],['salvage','Salvage item',['x']],['drop','Drop item on the ground',['g','j','u']],['mute','Sound on or off',['m']],
 ];
 const WALK={up:'u',left:'l',down:'d',right:'r'},ACTN=Object.fromEntries(ACTS.map(a=>[a[0],a]));
 let binds={},keyMap={},azerty=/^(fr|nl-be|fr-be)/i.test(navigator.language||''),catching=null;
@@ -3242,6 +3256,7 @@ function press(a){
   if(a==='salvage'&&book&&page==='items'){const it=hoverIt||(sel&&inv.bag.includes(sel)?sel:null);if(it){quickSalvage(it);save();renderBook();retip();}return;}
   if(a==='drop'){if(book&&page==='items'&&!drag){const it=hoverIt||sel;if(it&&owned(it)){letGo(it);save();renderBook();retip();}}return;}
   if(a==='mute'){opt.mute=!opt.mute;setVolumes();toast(opt.mute?'Sound off':'Sound on',1200);save();return;}
+  if(live()&&(WALK[a]||a==='dash'||a==='flask')){if(WALK[a])keys.add(WALK[a]);else pend[a]=true;return;} // with the bag open you can still run, dash and drink
   if(anyOpen()){if(a==='use'&&$('#vNpc').classList.contains('on'))closeTop();return;}
   if(a==='next'){if(G.cleared)openExit();return;}
   if(a==='portal'){if(G.mode==='town'){if(G.portal&&P)P.goal={x:G.portal.x,y:G.portal.y,portal:true};}else if(G.state==='play'){if(G.bossAwake)toast('Not while a Guardian is watching',1500);else openTown();}return;}
@@ -3261,7 +3276,7 @@ addEventListener('keydown',e=>{
   if(!a||e.repeat)return;heldBy[k]=a;press(a);
 });
 addEventListener('keyup',e=>{const k=keyName(e);if(k==='escape'){if(!escDown)onEsc();escDown=false;return;}const a=heldBy[k];if(a){release(a);delete heldBy[k];}});
-addEventListener('blur',()=>{setComparing(false);for(const k in heldBy)delete heldBy[k];keys.clear();for(const k of HOLD)pend[k]=false;if(G.state==='play'&&!anyOpen())openSet();});
+addEventListener('blur',()=>{setComparing(false);for(const k in heldBy)delete heldBy[k];keys.clear();for(const k of HOLD)pend[k]=false;if(G.state==='play'&&(!anyOpen()||(G.mode==='level'&&!G.paused)))openSet();});
 addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
 $('#gl').addEventListener('mousedown',e=>{initAudio();if(anyOpen()||G.state!=='play')return;if(e.button===1)e.preventDefault();
   const q=G.portalBox,onP=q&&e.clientX>q.x&&e.clientX<q.x+q.w&&e.clientY>q.y&&e.clientY<q.y+q.h&&(G.mode==='town'||!mobs.some(m=>!m.dead&&m.awake&&Math.hypot(m.x-P.x,m.y-P.y)<420));
@@ -3275,6 +3290,7 @@ addEventListener('wheel',e=>{if(anyOpen()||G.state==='title')return;e.preventDef
 function readInput(){
   // screen directions become world directions: the camera looks along the grid's diagonal
   const sx=(keys.has('r')?1:0)-(keys.has('l')?1:0),sy=(keys.has('d')?1:0)-(keys.has('u')?1:0);pend.mx=(sx+sy)*Math.SQRT1_2;pend.my=(sy-sx)*Math.SQRT1_2;
+  if(live()){if(pend.mx||pend.my){pend.ax=P.x+pend.mx*200;pend.ay=P.y+pend.my*200;}cursor('point');return;}
   const a=groundAt(mouse.x,mouse.y,.9);pend.ax=a[0];pend.ay=a[1];cursor(hoverL||(G.portalBox&&mouse.x>G.portalBox.x&&mouse.x<G.portalBox.x+G.portalBox.w&&mouse.y>G.portalBox.y&&mouse.y<G.portalBox.y+G.portalBox.h)||(G.mode==='town'&&npcs.some(n=>n.box&&mouse.x>n.box.x&&mouse.x<n.box.x+n.box.w&&mouse.y>n.box.y&&mouse.y<n.box.y+n.box.h))?'hand':G.mode==='town'?'point':'aim');
 }
 
@@ -3289,7 +3305,6 @@ function watchPerf(rdt){
   if(f>.0235&&i<3){autoQ=STEPS[Math.min(3,Math.max(i+1,f>.05?2:0))];setQuality(autoQ);LS.set('shardfall-quality',autoQ);calm=2;}
 }
 function advance(rdt){ // game time for one drawn frame, in short steps
-  if(G.paused&&G.tossT>0&&G.state==='play'){G.tossT-=rdt;stepLoot(rdt,true);stepFx(rdt);} // what you drop from the bag falls while the bag is open
   if(G.state==='title'||(G.paused&&G.state!=='dead'))return;
   if(G.slowT>0){G.slowT-=rdt;G.timeScale+=(G.slowTo-G.timeScale)*Math.min(1,rdt*14);}else G.timeScale+=(1-G.timeScale)*Math.min(1,rdt*6);
   if(G.hitstop>0){G.hitstop-=rdt;stepFx(rdt*.12);return;}
@@ -3302,12 +3317,12 @@ let last=0;
 function frame(ts){
   requestAnimationFrame(frame);const rdt=Math.min(.05,(ts-last)/1000||.016);watchPerf((ts-last)/1000);last=ts;tick(rdt);}
 function tick(rdt){
-  if(P&&!anyOpen())readInput();else{pend.mx=pend.my=0;}
+  if(P&&(!anyOpen()||live()))readInput();else{pend.mx=pend.my=0;}
   if(G.state==='title'){titleShot();stepFx(rdt);}else R3.dist+=((G.mode==='town'?34:G.bossAwake&&G.boss?52:41)-R3.dist)*Math.min(1,rdt*2.5);
   R3.zoom=(R3.zoom||1)+(clamp(opt.zoom||1,ZOOM_IN,1)-(R3.zoom||1))*Math.min(1,rdt*9);
   advance(rdt);if(G.portalLatch&&G.portal&&P&&Math.hypot(P.x-G.portal.x,P.y-G.portal.y)>105)G.portalLatch=false;
   G.trauma=Math.max(0,G.trauma-rdt*1.9);G.dim=Math.max(0,G.dim-rdt*(G.slowT>0?0:.8));G.flash=Math.max(0,G.flash-rdt*2.6);
-  draw(rdt);if(G.state!=='title'){updateHud(rdt);drawOverlay();drawMini(rdt);}stepMusic(rdt);
+  draw(rdt);if(G.state!=='title'){updateHud(rdt);stepBook();drawOverlay();drawMini(rdt);}stepMusic(rdt);
 }
 let booted=false;
 async function boot(){

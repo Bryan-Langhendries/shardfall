@@ -93,7 +93,7 @@ UI={
   cleared(first,done){const s=G.runTime,k=G.level,b=prog.best[k];if(!b||s<b)prog.best[k]=Math.round(s);bounty('clear');newStock();
     if(G.level===LAST&&first)UI.banner('The last star is safe','You finished the campaign. Endless Rifts are open','#ffe9b0',6);else UI.banner('Level cleared',first&&!G.info.rift?`Level ${G.level+1} is open`:`${Math.round(done*100)}% slain`,'#8fe0ff',3);toast(`Collect your loot, then use the portal. Press ${kb('use')} beside it, or ${kb('next')} from anywhere`,7000);save();},
   // a short breath of dark between two places
-  travel(go){if(UI.going)return;UI.going=true;SND.portal();const v=$('#fade');v.classList.add('on');G.paused=true;setTimeout(()=>{UI.going=false;if(G.title){v.classList.remove('on');return;}go();G.paused=false;setTimeout(()=>v.classList.remove('on'),260);},420);},
+  travel(go){if(UI.going)return;UI.going=true;SND.portal();const v=$('#fade');v.classList.add('on');G.paused=true;setTimeout(()=>{UI.going=false;if(G.title){v.classList.remove('on');return;}closeAll(true);go();G.paused=false;setTimeout(()=>v.classList.remove('on'),260);},420);},
   enterPortal(){G.portalLatch=true;openExit();},
   shard(k){const S=SHARDS[k];UI.got(S.n,'shard');if(!prog.seen['sh_'+k]){prog.seen['sh_'+k]=1;toast(`<b style="color:${S.c}">${S.n}</b>. ${S.d}. Use it in your bag`,6500);}},
   took(it){pushFeed(`<span class="r-${it.rarity}" style="color:var(--r)">${esc(it.name)}</span>`);save();},
@@ -197,14 +197,22 @@ function drawMini(dt){miniT-=dt;if(miniT>0||!P)return;miniT=.1;
 // ============================================================ windows
 let page='items',sel=null,msg='';
 const anyOpen=()=>!!document.querySelector('.veil.on')||$('#title').classList.contains('on');
-function openVeil(id){closeAll(true);$(id).classList.add('on');G.paused=true;hideTip();for(const k in pend)if(typeof pend[k]==='boolean')pend[k]=false;SND.open();}
+function openVeil(id){closeAll(true);$(id).classList.add('on');G.paused=id==='#vSet'||id==='#vDead';endDrag();hideTip(); // only the Esc menu stops the world
+  for(const k in pend)if(typeof pend[k]==='boolean')pend[k]=false;SND.open();}
 function closeAll(quiet){document.querySelectorAll('.veil.on').forEach(v=>v.classList.remove('on'));G.paused=false;hideTip();if(!quiet){SND.ui();save();}}
 let atSmith=false;const ROMAN=['I','II','III','IV','V','VI'];
 function openBook(p){page=p;msg='';armId=0;scrap=false;if(p==='items'){if(!sel||!owned(sel))sel=null;}openVeil('#vBook');renderBook();$('#page').scrollTop=0;if(p==='items')G.newBag=0;if(p==='skills'){G.newSkill=false;bookSel=null;}if(p==='build')G.newPow=false;}
 const owned=it=>inv.bag.includes(it)||Object.values(inv.equip).includes(it);
 const PAGES={items:['Bag','I'],skills:['Spellbook','K'],build:['Build','P'],codex:['Codex','C']};
-function renderBook(){
-  $('#tabs').innerHTML=Object.entries(PAGES).map(([k,v])=>`<button data-tab="${k}" class="${k===page?'on':''}">${v[0]}</button>`).join('')+`<button class="x" data-close>Close <span class="kb">Esc</span></button>`;
+// the world goes on behind the bag: your life shows at the top, and what you gain meanwhile appears, but never while the mouse is on an item, so nothing slides under a click
+const live=()=>G.state==='play'&&$('#vBook').classList.contains('on')&&!atSmith;
+let bookSig='',btnDown=false;const sigOf=()=>[inv.bag.length,inv.glimmer,inv.prism,prog.level,...Object.values(inv.shards),...Object.values(inv.equip).map(i=>i&&i.id)].join();
+addEventListener('mousedown',()=>{btnDown=true;},true);addEventListener('mouseup',()=>{btnDown=false;},true);
+function stepBook(){
+  if(!live())return;const l=$('#mylife');if(l){set(l.children[0],'s',`scaleX(${clamp(P.life/ST.maxLife,0,1).toFixed(3)})`);set(l.children[1],'t',`Life ${Math.ceil(P.life)}`);}
+  $('#book').classList.toggle('hurt',P.hurt>.1);if(hoverIt||btnDown||drag||bookSig===sigOf())return;const y=$('#page').scrollTop,q=$('.detail'),z=q?q.scrollTop:0;renderBook();$('#page').scrollTop=y;if(q)$('.detail').scrollTop=z;retip();}
+function renderBook(){bookSig=sigOf();
+  $('#tabs').innerHTML=Object.entries(PAGES).map(([k,v])=>`<button data-tab="${k}" class="${k===page?'on':''}">${v[0]}</button>`).join('')+(G.mode==='level'?'<span id="mylife"><i></i><b class="num"></b></span>':'')+`<button class="x" data-close>Close <span class="kb">Esc</span></button>`;
   $('#page').innerHTML={items:itemsPage,skills:skillsPage,build:buildPage,codex:codexPage}[page]();hideTip();portrait($('#me'),sel&&inv.equip[sel.slot]!==sel?{...inv.equip,[sel.slot]:sel}:inv.equip);
 }
 const cell=(it,slot,o={})=>`<button class="cell ${it?'r-'+it.rarity:''} ${it&&it===sel?'sel':''}" ${it?`data-item="${it.id}"`:''} aria-label="${it?esc(it.name):'Empty'}">${it?paint(picOf(it)):slot?icon(slot,'opacity=".5"'):''}${it&&o.up&&isUpgrade(it)?'<span class="up"></span>':''}${it&&it.corrupted?'<span class="cor"></span>':''}${!it&&slot?`<label>${SLOTN[slot]}</label>`:''}</button>`;

@@ -283,12 +283,13 @@ function drop(x,y,tier){
   loot.push(L);
 }
 // an item you put down yourself. It keeps its sound and its glow, but it is no new find, no filter touches it, and only a click picks it up again
+const TOSS=.26; // seconds in the air
 function toss(it){
   if(G.state!=='play')return false;const worn=inv.equip[it.slot]===it;if(!worn&&!inv.bag.includes(it))return false;
   let q=null,far=-1;for(let i=0;i<24;i++){const a=P.face+i*2.4,d=58+i%3*20,x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;if(!isOpen(x,y)||!los(P.x,P.y,x,y))continue;const m=Math.min(60,...loot.filter(l=>!l.done).map(l=>Math.hypot(l.tx-x,l.ty-y)));if(m>far){far=m;q=[x,y];}if(m>=60)break;}
   q=q||[P.x,P.y];if(worn){inv.equip[it.slot]=null;refresh();}else inv.bag=inv.bag.filter(i=>i!==it);const t=it.rarity;
-  loot.push({id:uid++,sx:P.x,sy:P.y,x:P.x,y:P.y,z:0,t:0,dur:t==='star'?1.25:t==='relic'?.62:.42,tx:q[0],ty:q[1],tier:t,landed:false,done:false,amt:1,item:it,name:it.name,mine:true});
-  G.tossT=2;if(t==='star')SND.starSwell();else if(t==='common')SND.pickup();else SND.drop(t);return true;}
+  loot.push({id:uid++,sx:P.x,sy:P.y,x:P.x,y:P.y,z:0,t:0,dur:TOSS,tx:q[0],ty:q[1],tier:t,landed:false,done:false,amt:1,item:it,name:it.name,mine:true});
+  if(t==='star'||t==='relic')SND.toss(t);return true;}
 // what you put down is never lost: it is saved as if it lay in your stash, and goes there when you leave the place
 const onFloor=()=>[...loot,...(away?away.l.loot:[])].filter(l=>l.mine&&!l.done).map(l=>l.item);
 function gather(list){const l=list.filter(q=>q.mine&&!q.done);if(!l.length||G.title)return;for(const q of l){q.done=true;(inv.stash.length<STASH||inv.bag.length>=BAG?inv.stash:inv.bag).push(q.item);}UI.gathered(l.length);}
@@ -381,7 +382,7 @@ function step(dt){
   for(const t of timers)t.t-=dt;if(timers.some(t=>t.t<=0)){const due=timers.filter(t=>t.t<=0);timers=timers.filter(t=>t.t>0);for(const t of due)t.fn();}
   stepPlayer(dt);if(G.state!=='play')return;
   flowT-=dt;if(flowT<=0){flowT=.18;buildFlow(P.x,P.y);reveal(P.x,P.y);}
-  buildGrid();if(G.mode==='town'){stepTown(dt);return;}
+  buildGrid();if(G.mode==='town'){stepLoot(dt);stepTown(dt);return;}
   stepMobs(dt);stepSpells(dt);updateEvents(dt);stepLoot(dt);roam(dt);
   if(frameKills){SND.kill(frameKills,lastDead);G.trauma=Math.min(1,G.trauma+Math.min(.25,.03*Math.pow(frameKills,.8)));if(frameKills>=9)G.hitstop=Math.max(G.hitstop,.055);frameKills=0;}
   if(mobs.some(m=>m.dead))mobs=mobs.filter(m=>!m.dead);
@@ -497,9 +498,9 @@ function stepSpells(dt){
   for(const e of shots){e.x+=e.vx*dt;e.y+=e.vy*dt;e.life-=dt;if(!isOpen(e.x,e.y))e.life=0;else if((e.x-P.x)**2+(e.y-P.y)**2<(P.r+(e.big?9:6))**2){e.life=0;hurt(e.dmg);FX.ring(e.x,e.y,26,e.c);}}shots=shots.filter(e=>e.life>0);
   for(const t of teles){t.t+=dt;if(t.own&&(t.own.dead||t.own.frz>0)){t.done=true;continue;}if(t.t>=t.dur){t.done=true;if(!t.dmg)continue;let inside;if(t.k==='c')inside=Math.hypot(P.x-t.x,P.y-t.y)<t.r+4;else{const dx=t.x2-t.x,dy=t.y2-t.y,L=Math.hypot(dx,dy),al=((P.x-t.x)*dx+(P.y-t.y)*dy)/L;inside=al>0&&al<L&&Math.abs((P.x-t.x)*dy-(P.y-t.y)*dx)/L<t.w+4;}if(inside){hurt(t.dmg);if(t.slow)P.slow=Math.max(P.slow,t.slow);}if(!t.quiet){FX.teleHit(t);if(t.big){SND.boom(.6);G.trauma=Math.min(1,G.trauma+.35);}else SND.thud();}}}teles=teles.filter(t=>!t.done);
 }
-function stepLoot(dt,own=false){
-  for(const L of loot){if(own&&(!L.mine||L.landed))continue;L.t+=(L.tier==='star'||L.tier==='relic')&&!L.landed?dt/Math.max(.2,G.timeScale):dt;
-    if(!L.landed){const k=Math.min(1,L.t/L.dur);L.x=lerp(L.sx,L.tx,k);L.y=lerp(L.sy,L.ty,k);L.z=Math.sin(k*Math.PI)*(L.tier==='star'?210:70);if(k>=1){L.landed=true;L.z=0;L.t=0;FX.land(L);if(L.mine){if(L.tier==='star')SND.starLand();G.flash=L.tier==='star'?.5:L.tier==='relic'?.2:0;G.flashC=L.tier==='star'?[1,1,1]:[1,.5,.15];}else if(L.tier==='star'){SND.starLand();G.flash=1;G.flashC=[1,1,1];G.trauma=1;UI.star(L);}else if(L.tier==='relic'){G.flash=.3;G.flashC=[1,.5,.15];G.trauma=Math.max(G.trauma,.6);}}}
+function stepLoot(dt){
+  for(const L of loot){L.t+=(L.tier==='star'||L.tier==='relic')&&!L.landed?dt/Math.max(.2,G.timeScale):dt;
+    if(!L.landed){const k=Math.min(1,L.t/L.dur);L.x=lerp(L.sx,L.tx,k);L.y=lerp(L.sy,L.ty,k);L.z=Math.sin(k*Math.PI)*(L.tier==='star'?210:70);if(k>=1){L.landed=true;L.z=0;L.t=0;FX.land(L);if(L.mine){if(L.tier==='common')SND.pickup();else if(L.tier!=='star'&&L.tier!=='relic')SND.drop(L.tier);G.flash=L.tier==='star'?.5:L.tier==='relic'?.2:0;G.flashC=L.tier==='star'?[1,1,1]:[1,.5,.15];}else if(L.tier==='star'){SND.starLand();G.flash=1;G.flashC=[1,1,1];G.trauma=1;UI.star(L);}else if(L.tier==='relic'){G.flash=.3;G.flashC=[1,.5,.15];G.trauma=Math.max(G.trauma,.6);}}}
     else if(!L.mine){const d=Math.hypot(P.x-L.x,P.y-L.y);if((!L.item||junk(L.item))&&d<150){ // a filtered item lies there as shards, so it comes to you like shards
       const s=Math.min(1,dt*(3+(150-d)/12));L.x=lerp(L.x,P.x,s);L.y=lerp(L.y,P.y,s);}if(d<(L.item?28:22))pickup(L);}}
   if(loot.some(l=>l.done))loot=loot.filter(l=>!l.done);

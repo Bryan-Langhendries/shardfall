@@ -68,6 +68,7 @@ function press(a){
   if(a==='salvage'&&book&&page==='items'){const it=hoverIt||(sel&&inv.bag.includes(sel)?sel:null);if(it){quickSalvage(it);save();renderBook();retip();}return;}
   if(a==='drop'){if(book&&page==='items'&&!drag){const it=hoverIt||sel;if(it&&owned(it)){letGo(it);save();renderBook();retip();}}return;}
   if(a==='mute'){opt.mute=!opt.mute;setVolumes();toast(opt.mute?'Sound off':'Sound on',1200);save();return;}
+  if(live()&&(WALK[a]||a==='dash'||a==='flask')){if(WALK[a])keys.add(WALK[a]);else pend[a]=true;return;} // with the bag open you can still run, dash and drink
   if(anyOpen()){if(a==='use'&&$('#vNpc').classList.contains('on'))closeTop();return;}
   if(a==='next'){if(G.cleared)openExit();return;}
   if(a==='portal'){if(G.mode==='town'){if(G.portal&&P)P.goal={x:G.portal.x,y:G.portal.y,portal:true};}else if(G.state==='play'){if(G.bossAwake)toast('Not while a Guardian is watching',1500);else openTown();}return;}
@@ -87,7 +88,7 @@ addEventListener('keydown',e=>{
   if(!a||e.repeat)return;heldBy[k]=a;press(a);
 });
 addEventListener('keyup',e=>{const k=keyName(e);if(k==='escape'){if(!escDown)onEsc();escDown=false;return;}const a=heldBy[k];if(a){release(a);delete heldBy[k];}});
-addEventListener('blur',()=>{setComparing(false);for(const k in heldBy)delete heldBy[k];keys.clear();for(const k of HOLD)pend[k]=false;if(G.state==='play'&&!anyOpen())openSet();});
+addEventListener('blur',()=>{setComparing(false);for(const k in heldBy)delete heldBy[k];keys.clear();for(const k of HOLD)pend[k]=false;if(G.state==='play'&&(!anyOpen()||(G.mode==='level'&&!G.paused)))openSet();});
 addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
 $('#gl').addEventListener('mousedown',e=>{initAudio();if(anyOpen()||G.state!=='play')return;if(e.button===1)e.preventDefault();
   const q=G.portalBox,onP=q&&e.clientX>q.x&&e.clientX<q.x+q.w&&e.clientY>q.y&&e.clientY<q.y+q.h&&(G.mode==='town'||!mobs.some(m=>!m.dead&&m.awake&&Math.hypot(m.x-P.x,m.y-P.y)<420));
@@ -101,6 +102,7 @@ addEventListener('wheel',e=>{if(anyOpen()||G.state==='title')return;e.preventDef
 function readInput(){
   // screen directions become world directions: the camera looks along the grid's diagonal
   const sx=(keys.has('r')?1:0)-(keys.has('l')?1:0),sy=(keys.has('d')?1:0)-(keys.has('u')?1:0);pend.mx=(sx+sy)*Math.SQRT1_2;pend.my=(sy-sx)*Math.SQRT1_2;
+  if(live()){if(pend.mx||pend.my){pend.ax=P.x+pend.mx*200;pend.ay=P.y+pend.my*200;}cursor('point');return;}
   const a=groundAt(mouse.x,mouse.y,.9);pend.ax=a[0];pend.ay=a[1];cursor(hoverL||(G.portalBox&&mouse.x>G.portalBox.x&&mouse.x<G.portalBox.x+G.portalBox.w&&mouse.y>G.portalBox.y&&mouse.y<G.portalBox.y+G.portalBox.h)||(G.mode==='town'&&npcs.some(n=>n.box&&mouse.x>n.box.x&&mouse.x<n.box.x+n.box.w&&mouse.y>n.box.y&&mouse.y<n.box.y+n.box.h))?'hand':G.mode==='town'?'point':'aim');
 }
 
@@ -115,7 +117,6 @@ function watchPerf(rdt){
   if(f>.0235&&i<3){autoQ=STEPS[Math.min(3,Math.max(i+1,f>.05?2:0))];setQuality(autoQ);LS.set('shardfall-quality',autoQ);calm=2;}
 }
 function advance(rdt){ // game time for one drawn frame, in short steps
-  if(G.paused&&G.tossT>0&&G.state==='play'){G.tossT-=rdt;stepLoot(rdt,true);stepFx(rdt);} // what you drop from the bag falls while the bag is open
   if(G.state==='title'||(G.paused&&G.state!=='dead'))return;
   if(G.slowT>0){G.slowT-=rdt;G.timeScale+=(G.slowTo-G.timeScale)*Math.min(1,rdt*14);}else G.timeScale+=(1-G.timeScale)*Math.min(1,rdt*6);
   if(G.hitstop>0){G.hitstop-=rdt;stepFx(rdt*.12);return;}
@@ -128,12 +129,12 @@ let last=0;
 function frame(ts){
   requestAnimationFrame(frame);const rdt=Math.min(.05,(ts-last)/1000||.016);watchPerf((ts-last)/1000);last=ts;tick(rdt);}
 function tick(rdt){
-  if(P&&!anyOpen())readInput();else{pend.mx=pend.my=0;}
+  if(P&&(!anyOpen()||live()))readInput();else{pend.mx=pend.my=0;}
   if(G.state==='title'){titleShot();stepFx(rdt);}else R3.dist+=((G.mode==='town'?34:G.bossAwake&&G.boss?52:41)-R3.dist)*Math.min(1,rdt*2.5);
   R3.zoom=(R3.zoom||1)+(clamp(opt.zoom||1,ZOOM_IN,1)-(R3.zoom||1))*Math.min(1,rdt*9);
   advance(rdt);if(G.portalLatch&&G.portal&&P&&Math.hypot(P.x-G.portal.x,P.y-G.portal.y)>105)G.portalLatch=false;
   G.trauma=Math.max(0,G.trauma-rdt*1.9);G.dim=Math.max(0,G.dim-rdt*(G.slowT>0?0:.8));G.flash=Math.max(0,G.flash-rdt*2.6);
-  draw(rdt);if(G.state!=='title'){updateHud(rdt);drawOverlay();drawMini(rdt);}stepMusic(rdt);
+  draw(rdt);if(G.state!=='title'){updateHud(rdt);stepBook();drawOverlay();drawMini(rdt);}stepMusic(rdt);
 }
 let booted=false;
 async function boot(){

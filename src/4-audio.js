@@ -55,6 +55,8 @@ const Synth={
     else if(t==='prism'||t==='shard'){duck(.3,1.5);if(gate('dp',.12)&&!big('dropS',.85)){clip('glass',.6,{rate:.8,rev:.5});clip('shard',.45,{at:.1,rate:.9,rev:.5});clip('shard',.3,{at:.21,rate:1.05,rev:.5});clip('soft',.4);}}
     else if(t==='relic'){duck(.08,2.6);if(big('dropX',1))return;clip('drum',.75,{rate:.9});clip('plateH',.8,{rate:.72,rev:.6});clip('anvil',.6,{at:.05,rate:.8,rev:.6});clip('coins',.4,{at:.2});clip('heal',.34,{at:.1,rate:.9,rev:.4});}},
   // Starforged: the same hit with lightning on top. Everything is sucked away while the item flies, and the blow falls when it lands
+  // put down by hand: the same sound without the long breath before it, so the blow still falls on the landing
+  toss(t){duck(.08,2.6);const o={from:.62-TOSS,a:.05};if(big(t==='star'?'dropZ':'dropX',t==='star'?1.15:1,o))return;if(t==='star')Synth.starLand();else Synth.drop('relic');},
   starSwell(){duck(.05,4.2);if(big('dropZ',1.15,{at:.63})){Au.starAt=performance.now();return;}clip('gate',.6,{rate:.72,a:.5,rev:.5});clip('fire',.4,{at:.55,rate:.6,a:.3});},
   starLand(){duck(.05,3);if(Au.buf2&&performance.now()-(Au.starAt||0)<4000)return;if(big('dropZ',1.15))return;clip('drumX',1,{fix:1});clip('gong',.8,{rate:.85,rev:.7});clip('quake',.65,{rate:.8});clip('thunder',.55,{at:.05,rev:.5});clip('anvil',.7,{at:.02,rate:.7,rev:.8});clip('glassH',.45,{at:.06,rate:.7,rev:.6});clip('heal',.5,{at:.35,rate:.8,rev:.6});},
   deny(){clip('wood',.7,{rate:.8,len:.2});},
@@ -128,7 +130,7 @@ const Synth={
   node(){clip('book',.35,{rate:1.1});clip('tick',.25,{rate:.8});},keystone(){clip('latch',.5,{rate:.8});clip('ward',.55,{rev:.4});clip('drum',.4);},
 };
 // calls before the first click are silent, and one bad sound never stops the game
-const LOOTS=new Set(['drop','starSwell','starLand','coin','salvage','craft','buy','equip','pickup','shatter']);
+const LOOTS=new Set(['drop','toss','starSwell','starLand','coin','salvage','craft','buy','equip','pickup','shatter']);
 function play(k,a,off=0){if(!Au.ctx||!Synth[k]||opt.mute)return;const loot=LOOTS.has(k);if((loot?opt.loot:opt.sfx)<=0)return;Au.cur1=loot?Au.loot:Au.fight;Au.off=off;try{Synth[k](...a);}catch(e){}Au.cur1=Au.fight;Au.off=0;}
 SND=new Proxy({},{get:(o,k)=>k==='later'?(t,n,...a)=>play(n,a,t):(...a)=>play(k,a)});
 
