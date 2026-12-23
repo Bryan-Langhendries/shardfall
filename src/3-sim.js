@@ -274,7 +274,7 @@ function rollLoot(m){
   rollShard(m);
 }
 function drop(x,y,tier){
-  const L={id:uid++,sx:x,sy:y,x,y,z:0,t:0,dur:tier==='star'?1.25:tier==='relic'?.42:tier==='shard'||tier==='prism'?.27:rnd(.5,.65),tier,landed:false,done:false,amt:1};
+  const L={id:uid++,sx:x,sy:y,x,y,z:0,t:0,dur:tier==='star'?1.25:tier==='relic'?.62:tier==='shard'||tier==='prism'?.27:rnd(.5,.65),tier,landed:false,done:false,amt:1};
   let tx=x,ty=y;for(let i=0;i<10;i++){const a=rnd(0,TAU),d=rnd(25,95);if(isOpen(x+Math.cos(a)*d,y+Math.sin(a)*d)){tx=x+Math.cos(a)*d;ty=y+Math.sin(a)*d;break;}}L.tx=tx;L.ty=ty;
   if(tier==='glimmer'){L.amt=ri(2,4)+(ST.sp.keen?1:0);L.name=L.amt>1?`${L.amt} Glimmer Shards`:'Glimmer Shard';}else if(tier==='prism')L.name='Void Prism';else if(tier==='shard'){L.shard=wpick(Object.entries(SHARDS).map(([k,s])=>[k,s.w]));L.name=SHARDS[L.shard].n;}else{L.item=makeItem(tier);L.name=L.item.name;}
   G.runDrops[tier]=(G.runDrops[tier]||0)+1;

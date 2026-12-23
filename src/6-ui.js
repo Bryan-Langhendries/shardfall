@@ -142,20 +142,24 @@ function drawOverlay(){
       c.fillStyle=near?'#0f3550f2':'#0a1a2ae0';c.fillRect(x-w/2,y-46,w,46);c.strokeStyle='#8fe0ff';c.lineWidth=near?2.5:1.5;c.strokeRect(x-w/2+.5,y-45.5,w-1,45);c.font=f;c.fillStyle='#d8f4ff';c.fillText(t,x,y-30);c.font='500 14px '+FONT;c.fillStyle='#9fd4ea';c.fillText(s,x,y-12);
       const b=project(p.x,p.y,0);G.portalBox=off?{x:x-w/2,y:y-46,w,h:46}:{x:Math.min(x-w/2,x-60),y:y-46,w:Math.max(w,120),h:b[1]-y+66};}}
   overMobs(c);}
+// the better the loot, the bigger its name. An item that beats what you wear gets a step extra, small things shrink when a lot lies around
+const NAMEPX={common:12,glimmer:13,magic:14,rare:18,prism:21,shard:21,relic:27,star:36};
+const better=l=>{if(l.upS!==ST){l.upS=ST;l.up=isUpgrade(l.item);}return l.up;};
+function namePx(l,tier,crowd){const s=NAMEPX[tier],small=s<16;return s+(l.item&&tier===l.tier&&!l.item.special&&better(l)?small?2:4:0)-(small&&crowd?2:0);}
 function overMobs(c){
   // rare leaders carry their name, magic ones only a bar once hurt
   for(const m of mobs){if(m.dead||m.type==='boss'||m.rar==='normal')continue;const rare=m.rar==='rare';if(!m.awake||(!rare&&m.hp>=m.maxhp))continue;const [x,y]=project(m.x,m.y,(m.type==='brute'?2.9:m.type==='gnasher'?1.3:2.4)*m.scale);if(x<-80||y<-40||x>innerWidth+80||y>innerHeight+40)continue;
     const w=rare?92:44,k=clamp(m.hp/m.maxhp,0,1);c.fillStyle='#000b';c.fillRect(x-w/2-1,y-4,w+2,rare?7:5);c.fillStyle=rare?'#ffcf4a':'#6d9bff';c.fillRect(x-w/2,y-3,w*k,rare?5:3);
     if(rare){c.font='700 15px '+FONT;c.lineWidth=3;c.strokeStyle='#000c';c.fillStyle='#ffe066';c.strokeText(m.name,x,y-28);c.fillText(m.name,x,y-28);c.font='700 13px '+FONT;const s=m.mods.map(k=>ELITE[k].n).join('  ');c.strokeText(s,x,y-13);c.fillStyle='#e9d8b0';c.fillText(s,x,y-13);}}
   // labels: the best loot is placed first, others move out of its way
-  const L=[];for(const l of loot){if(!l.landed||hidden(l))continue;const [x,y]=project(l.x,l.y,.9);if(x<-60||y<-20||x>innerWidth+60||y>innerHeight+20)continue;const gl=asShards(l),tier=gl?'glimmer':l.tier,name=gl?shardName(gl):l.name;const big=l.tier==='star'?24:l.tier==='relic'?19:l.tier==='prism'||l.tier==='shard'?18:15,f=`${tier==='common'?500:700} ${big}px ${FONT}`,h=big+9,pi=l.item&&!gl?picOf(l.item):PICN[l.shard||tier],w=tw(name,f)+16+h;L.push({l,tier,name,x:x-w/2,y:y-h-6,w,h,f,pi});}
+  const L=[],crowd=loot.reduce((n,l)=>n+(l.landed&&!hidden(l)&&Math.abs(l.x-P.x)+Math.abs(l.y-P.y)<800?1:0),0)>14,fight=mobs.some(m=>!m.dead&&m.awake&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)<480);for(const l of loot){if(!l.landed||hidden(l))continue;const [x,y]=project(l.x,l.y,.9);if(x<-60||y<-20||x>innerWidth+60||y>innerHeight+20)continue;const gl=asShards(l),tier=gl?'glimmer':l.tier,name=gl?shardName(gl):l.name;const big=namePx(l,tier,crowd),f=`${tier==='common'?500:700} ${big}px ${FONT}`,h=big+9,pi=l.item&&!gl?picOf(l.item):PICN[l.shard||tier],w=tw(name,f)+16+h;L.push({l,tier,name,x:x-w/2,y:y-h-6,w,h,f,pi});}
   const ord={star:0,relic:1,shard:2,prism:2,rare:3,magic:4,glimmer:5,common:6};L.sort((a,b)=>ord[a.tier]-ord[b.tier]||b.y-a.y);
   for(const a of L){for(let n=0;n<14;n++){const o=labels.find(b=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h+2&&a.y+a.h+2>b.y);if(!o)break;a.y=o.y-a.h-2;}labels.push(a);}
   hoverL=null;if(!anyOpen())for(const a of labels)if(mouse.x>a.x&&mouse.x<a.x+a.w&&mouse.y>a.y&&mouse.y<a.y+a.h)hoverL=a;
-  for(let i=labels.length-1;i>=0;i--){const a=labels[i],t=a.tier,R=RARITY[t],hv=a===hoverL;let col=t==='star'?`hsl(${(G.t*120)%360} 100% 82%)`:R.c;
-    c.fillStyle=t==='relic'?'#5a2408ee':t==='star'?'#101018ee':t==='prism'?'#3a0a30e8':t==='shard'?'#06362cf0':hv?'#2a2337f2':'#0a0810c8';c.fillRect(a.x,a.y,a.w,a.h);if(hv||R.beam){c.strokeStyle=col;c.lineWidth=hv?2:1;c.strokeRect(a.x+.5,a.y+.5,a.w-1,a.h-1);}
+  for(let i=labels.length-1;i>=0;i--){const a=labels[i],t=a.tier,R=RARITY[t],hv=a===hoverL;c.globalAlpha=fight&&!hv&&!R.beam?.72:1;let col=t==='star'?`hsl(${(G.t*120)%360} 100% 82%)`:R.c;
+    c.fillStyle=t==='relic'?'#5a2408ee':t==='star'?'#101018ee':t==='prism'?'#3a0a30e8':t==='shard'?'#06362cf0':hv?'#2a2337f2':'#0a0810c8';c.fillRect(a.x,a.y,a.w,a.h);if(hv||R.beam){c.strokeStyle=col;c.lineWidth=hv||t==='relic'||t==='star'?2:1;c.strokeRect(a.x+.5,a.y+.5,a.w-1,a.h-1);}
     c.font=a.f;c.fillStyle=col;c.fillText(a.name,a.x+a.w/2+a.h/2-2,a.y+a.h/2+1);if(PICS.width&&a.pi!==undefined)c.drawImage(PICS,a.pi%8*96,Math.floor(a.pi/8)*96,96,96,a.x+3,a.y-1,a.h+2,a.h+2);}
-  for(const t of texts){const [x,y]=project(t.x,t.y,t.h+t.t*2.2);const a=t.t<.5?1:1-(t.t-.5)/.25,s=t.crit?21+7*Math.max(0,1-t.t*7):16;c.globalAlpha=Math.max(0,a);c.font=`700 ${s.toFixed(0)}px ${FONT}`;c.lineWidth=3;c.strokeStyle='#000b';c.strokeText(t.s,x,y);c.fillStyle=t.c;c.fillText(t.s,x,y);}c.globalAlpha=1;
+  c.globalAlpha=1;for(const t of texts){const [x,y]=project(t.x,t.y,t.h+t.t*2.2);const a=t.t<.5?1:1-(t.t-.5)/.25,s=t.crit?21+7*Math.max(0,1-t.t*7):16;c.globalAlpha=Math.max(0,a);c.font=`700 ${s.toFixed(0)}px ${FONT}`;c.lineWidth=3;c.strokeStyle='#000b';c.strokeText(t.s,x,y);c.fillStyle=t.c;c.fillText(t.s,x,y);}c.globalAlpha=1;
   // arrows at the screen edge toward loot worth walking back for
   for(const l of loot){if(!l.landed||!(l.tier==='relic'||l.tier==='star'||l.tier==='prism'||l.tier==='shard'))continue;const [x,y]=project(l.x,l.y,0);const m=46;if(x>m&&y>m&&x<innerWidth-m&&y<innerHeight-m)continue;const cx=innerWidth/2,cy=innerHeight/2,dx=x-cx,dy=y-cy,k=Math.min((cx-m)/Math.abs(dx||1),(cy-m)/Math.abs(dy||1)),a=Math.atan2(dy,dx);c.save();c.translate(cx+dx*k,cy+dy*k);c.rotate(a);c.fillStyle=RARITY[l.tier].c;c.beginPath();c.moveTo(14,0);c.lineTo(-9,-9);c.lineTo(-4,0);c.lineTo(-9,9);c.fill();c.restore();}
   drawGuide(c);
