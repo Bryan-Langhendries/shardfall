@@ -94,7 +94,15 @@ const AFF=[
   {id:'mdmg', f:v=>`+${v}% Fire Damage`,min:10,max:40,w:4},
   {id:'vdmg', f:v=>`+${v}% Void Damage`,min:10,max:40,w:4},
   {id:'lok',  f:v=>`+${v} Life gained on Kill`,min:1,max:4,w:4,cap:1},
-  {id:'xproj',f:v=>`Spark Volley fires +${v} Spark${v>1?'s':''}`,min:1,max:1,w:2},
+  {id:'srk',  f:v=>`+${v} to Lightning Spells`,min:1,max:5,w:4},
+  {id:'nrk',  f:v=>`+${v} to Frost Spells`,min:1,max:5,w:4},
+  {id:'mrk',  f:v=>`+${v} to Fire Spells`,min:1,max:5,w:4},
+  {id:'vrk',  f:v=>`+${v} to Void Spells`,min:1,max:5,w:4},
+  {id:'pro',  f:v=>`+${v}% Projectile Damage`,min:12,max:45,w:3},
+  {id:'aoe',  f:v=>`+${v}% Area Spell Damage`,min:12,max:45,w:3},
+  {id:'mel',  f:v=>`+${v}% Melee Damage`,min:12,max:45,w:3},
+  {id:'tot',  f:v=>`+${v}% Totem Damage`,min:12,max:45,w:3},
+  {id:'xproj',f:v=>`+${v} Projectile${v>1?'s':''} on left click`,min:1,max:1,w:2},
 ];
 const AFFBY=Object.fromEntries(AFF.map(a=>[a.id,a]));
 const fmtAff=(id,v)=>AFFBY[id].f(v).replace('+-','−').replace(/^-/,'−');
@@ -103,7 +111,7 @@ const RP=['Grim','Dusk','Storm','Bitter','Ember','Hollow','Rune','Wraith','Soul'
 const RS=['Bane','Coil','Song','Grasp','Veil','Spiral','Mark','Brand','Shroud','Heart','Loop','Ward','Knot','Call','Edge','Whisper','Thorn','Oath'];
 const RELICS=[
   {name:'Cinderwake Treads',slot:'boots',base:'Strider Boots',aff:[['move',18],['life',30]],special:'trail',desc:'You leave a trail of burning cinders that scorch enemies'},
-  {name:'The Thousandfold Eye',slot:'ring',base:'Opal Ring',aff:[['dmg',20],['cast',10]],special:'sparks',desc:'Spark Volley fires 4 additional sparks'},
+  {name:'The Thousandfold Eye',slot:'ring',base:'Opal Ring',aff:[['dmg',20],['cast',10]],special:'sparks',desc:'Your left click fires extra projectiles'},
   {name:"Gravemother's Embrace",slot:'armor',base:'Warden Plate',aff:[['life',60],['area',10]],special:'corpse',desc:'Slain enemies explode for 12% of their Life, in chains'},
   {name:'Echo of the Deep Tide',slot:'weapon',base:'Runed Rod',aff:[['ndmg',35],['area',15]],special:'echo',desc:'Frost Nova repeats a second time'},
   {name:'Crown of Hungering Light',slot:'amulet',base:'Moon Pendant',aff:[['rar',45],['quant',15]],special:'hunger',desc:'Rare monsters you slay drop a shower of extra loot'},
@@ -111,8 +119,8 @@ const RELICS=[
   {name:'Stormstep Sandals',slot:'boots',base:'Soft Wraps',aff:[['move',14],['sdmg',30]],special:'step',desc:'Blink strikes both ends with lightning and recovers 40% faster'},
   {name:'Briar of the Regent',slot:'armor',base:'Scaled Vest',aff:[['life',70],['dr',6]],special:'thorn',desc:'Being hit releases a free Frost Nova, at most every 1.5 seconds'},
   {name:"The Headsman's Hourglass",slot:'amulet',base:'Bone Charm',aff:[['crit',8],['cmul',35]],special:'cull',desc:'Enemies you hit below 15% Life die instantly. Guardians are immune'},
-  {name:'Halo of the Sunwheel',slot:'helm',base:'Seer Circlet',aff:[['mdmg',30],['area',12]],special:'wheel',desc:'Three Ember Cyclone blades circle you at all times'},
-  {name:'Hands of the Hollow Star',slot:'gloves',base:'Channeler Gloves',aff:[['vdmg',35],['cast',10]],special:'hollow',desc:'Gravity Well collapses for double damage'},
+  {name:'Halo of the Sunwheel',slot:'helm',base:'Seer Circlet',aff:[['mdmg',30],['area',12]],special:'wheel',desc:'Three Fire Blades blades circle you at all times'},
+  {name:'Hands of the Hollow Star',slot:'gloves',base:'Channeler Gloves',aff:[['vdmg',35],['cast',10]],special:'hollow',desc:'Black Hole collapses for double damage'},
   {name:'The Bottomless Vial',slot:'ring',base:'Hollow Loop',aff:[['life',35],['lok',3]],special:'vial',desc:'Your flask holds 2 more charges and refills twice as fast'},
 ];
 const STARS=[
@@ -133,34 +141,84 @@ const RARITY={
 
 // ============================================================ skills
 const EL={bolt:{n:'Lightning',k:'sdmg',c:'#8fd0ff',rgb:0x7cc4ff},frost:{n:'Frost',k:'ndmg',c:'#a8f0ff',rgb:0x9aecff},fire:{n:'Fire',k:'mdmg',c:'#ffa050',rgb:0xff8a30},void:{n:'Void',k:'vdmg',c:'#d890ff',rgb:0xb85cff}};
+// tags say what a spell is, and gear speaks about the same tags. x: what one extra projectile is worth, for the free left-click spells
+const TAG={pro:'Projectile',aoe:'Area',mel:'Melee',tot:'Totem'};
 const SKILLS={
-  spark:  {n:'Spark Volley', el:'bolt', lv:1, mana:0, cd:.32,dmg:13, d:'Throw a fan of 5 sparks. Costs nothing, and every enemy hit gives 2 mana back for your bigger spells.'},
-  nova:   {n:'Frost Nova',   el:'frost',lv:1, mana:13,cd:.7, dmg:28, d:'Blast everything around you, chill it, and sometimes freeze it solid.'},
-  meteor: {n:'Meteor',       el:'fire', lv:1, mana:20,cd:2.8,dmg:125,d:'Call a meteor onto the cursor. The ground keeps burning.'},
-  arc:    {n:'Storm Arc',    el:'bolt', lv:3, mana:5, cd:.42,dmg:33, d:'Lightning leaps to the enemy at your cursor, then through 5 more.'},
-  cyclone:{n:'Ember Cyclone',el:'fire', lv:6, mana:14,cd:1.1,dmg:15, d:'Three fire blades circle you for 7 seconds. Casts stack up to 9 blades.'},
-  well:   {n:'Gravity Well', el:'void', lv:10,mana:17,cd:4.5,dmg:115,d:'Drag every enemy at the cursor into one point, then collapse on them.'},
-  lance:  {n:'Void Lance',   el:'void', lv:14,mana:11,cd:.85,dmg:88, d:'A beam that goes through everything until it meets a wall.'},
-  orb:    {n:'Glacial Orb',  el:'frost',lv:24,mana:18,cd:2.6,dmg:19, d:'A slow orb that sprays ice shards in every direction as it drifts.'},
-  wave:   {n:'Pyre Wave',    el:'fire', lv:30,mana:15,cd:1.7,dmg:92, d:'A wall of fire rolls forward through everything and leaves the ground burning.'},
-  totem:  {n:'Storm Totem',  el:'bolt', lv:19,mana:18,cd:3.5,dmg:22, d:'Plant a totem that strikes 3 enemies twice a second for 9 seconds. Up to 2.'},
+  spark:  {n:'Sparks',          el:'bolt', tags:['pro'],      mana:0, cd:.32,dmg:13, x:.2, d:'Throws a fan of 5 sparks.'},
+  arc:    {n:'Chain Lightning', el:'bolt', tags:[],           mana:5, cd:.42,dmg:33, d:'Jumps from enemy to enemy, up to 6 of them.'},
+  strike: {n:'Lightning Strike',el:'bolt', tags:['aoe'],      mana:10,cd:.8, dmg:84, d:'One heavy bolt from the sky, right on your cursor.'},
+  tempest:{n:'Thunderstorm',    el:'bolt', tags:['aoe'],      mana:24,cd:8,  dmg:62, d:'A storm strikes everything at your cursor for 5 seconds.'},
+  fbolt:  {n:'Frost Bolt',      el:'frost',tags:['pro'],      mana:0, cd:.4, dmg:40, x:.45,d:'Shoots a bolt of ice that slows enemies.'},
+  nova:   {n:'Frost Nova',      el:'frost',tags:['aoe'],      mana:13,cd:.7, dmg:28, d:'Blasts everything around you with ice. Can freeze.'},
+  orb:    {n:'Frost Orb',       el:'frost',tags:['pro'],      mana:18,cd:2.6,dmg:19, d:'A slow orb that sprays ice in every direction.'},
+  blizzard:{n:'Blizzard',       el:'frost',tags:['aoe'],      mana:22,cd:7,  dmg:34, d:'Ice rains down on your cursor for 5 seconds.'},
+  ball:   {n:'Ball Lightning',  el:'bolt', tags:['pro'],      mana:0, cd:.55,dmg:11, x:.6, d:'A slow ball that zaps everything it floats past.'},
+  totem:  {n:'Lightning Totem', el:'bolt', tags:['tot'],      mana:18,cd:3.5,dmg:22, d:'A totem that shoots lightning for you. You can have 2.'},
+  field:  {n:'Static Field',    el:'bolt', tags:['aoe'],      mana:16,cd:7,  dmg:24, d:'Lightning crackles around you for 5 seconds.'},
+  colossus:{n:'Thunder Totem',  el:'bolt', tags:['tot','aoe'],mana:26,cd:10, dmg:92, d:'A giant totem that shakes the ground with lightning.'},
+  flame:  {n:'Flamethrower',    el:'fire', tags:['pro'],      mana:0, cd:.13,dmg:9,  x:.5, d:'Hold to breathe fire. Sets enemies on fire.'},
+  wave:   {n:'Fire Wave',       el:'fire', tags:['aoe'],      mana:12,cd:1.3,dmg:44, d:'A wall of fire that rolls through everything.'},
+  combust:{n:'Combust',         el:'fire', tags:['aoe'],      mana:15,cd:2.4,dmg:78, d:'Explodes at your cursor. Burning enemies explode too.'},
+  meteor: {n:'Meteor',          el:'fire', tags:['aoe'],      mana:20,cd:2.8,dmg:125,d:'Drops a meteor on your cursor.'},
+  cinder: {n:'Fireball',        el:'fire', tags:['pro','aoe'],mana:0, cd:.4, dmg:27, x:.34,d:'Throws a ball of fire that explodes.'},
+  rain:   {n:'Rain of Fire',    el:'fire', tags:['aoe'],      mana:18,cd:5,  dmg:46, d:'14 burning rocks fall around your cursor.'},
+  phoenix:{n:'Phoenix',         el:'fire', tags:['pro'],      mana:20,cd:5,  dmg:120,d:'A bird of fire flies out and comes back.'},
+  slash:  {n:'Fire Slash',      el:'fire', tags:['mel'],      mana:0, cd:.38,dmg:39, x:.24,d:'A burning swing at everything in front of you.'},
+  cyclone:{n:'Fire Blades',     el:'fire', tags:['mel'],      mana:14,cd:1.1,dmg:15, d:'3 blades of fire circle around you. Up to 9.'},
+  fjump:  {n:'Fire Jump',       el:'fire', tags:['mel','aoe'],mana:12,cd:3.2,dmg:78, d:'Jump to your cursor and land in an explosion.'},
+  inferno:{n:'Inferno',         el:'fire', tags:['aoe'],      mana:24,cd:9,  dmg:46, d:'Everything around you burns for 5 seconds.'},
+  cleave: {n:'Void Slash',      el:'void', tags:['mel'],      mana:0, cd:.38,dmg:37, x:.24,d:'A wide swing at everything in front of you. Heals you.'},
+  leap:   {n:'Leap Slam',       el:'void', tags:['mel','aoe'],mana:12,cd:2.2,dmg:62, d:'Jump to your cursor and crash down. Heals you.'},
+  harrow: {n:'Void Spikes',     el:'void', tags:['aoe'],      mana:18,cd:3.6,dmg:135,d:'Spikes burst out of the ground in a long line.'},
+  well:   {n:'Black Hole',      el:'void', tags:['aoe'],      mana:17,cd:4.5,dmg:115,d:'Pulls every enemy to your cursor, then explodes.'},
+  slam:   {n:'Ground Slam',     el:'void', tags:['mel','aoe'],mana:0, cd:.55,dmg:56, x:.18,d:'Smashes the ground in front of you. Heals you.'},
+  guard:  {n:'Dark Shield',     el:'void', tags:['aoe'],      mana:20,cd:10, dmg:26, d:'A shield soaks up damage and hurts enemies close to you.'},
+  grip:   {n:'Dark Grip',       el:'void', tags:['aoe'],      mana:10,cd:4,  dmg:48, d:'Yanks everything around you toward you.'},
+  quake:  {n:'Earthquake',      el:'void', tags:['mel','aoe'],mana:20,cd:6,  dmg:88, d:'3 shockwaves roll out, each one wider.'},
+  vblades:{n:'Shadow Blades',   el:'void', tags:['pro'],      mana:0, cd:.38,dmg:18, x:.3, d:'Throws 3 blades that cut through enemies.'},
+  lance:  {n:'Void Beam',       el:'void', tags:[],           mana:12,cd:1,  dmg:72, d:'A beam that goes through everything.'},
+  swarm:  {n:'Blade Swarm',     el:'void', tags:['pro'],      mana:16,cd:5,  dmg:30, d:'8 blades hunt enemies on their own.'},
 };
 // two choices per skill, at rank 3 and rank 8. Each one changes what the skill does, and can be swapped for free
 const MODRANK=[3,8];
 const MODS={
-  spark:[[['Storm Ring','4 more sparks, thrown in a full circle'],['Seeking Sparks','Sparks turn toward the nearest enemy']],[['Overload','The blast at the end is much larger and deals double damage'],['Skewer','Pierces 2 more enemies and flies further']]],
-  nova:[[['Far Frost','Bursts at your cursor instead of around you'],['Shatter','Enemies it kills explode into ice']],[['Aftershock','A second nova follows at half strength and pulls enemies back in'],['Deep Freeze','Freezes three times as often, for longer']]],
-  meteor:[[['Cluster','Four small meteors land around the big one'],['Swift Star','Falls twice as fast and recovers 35% faster']],[['Magma','The ground burns twice as long and much hotter'],['Cataclysm','30% larger and 40% more damage, for 40% more mana']]],
-  arc:[[['Long Chain','Leaps to 4 more enemies'],['Overcharge','Leaps to 2 fewer enemies for 70% more damage']],[['Static Burst','Every leap pops in a small blast'],['Twin Bolt','A second bolt strikes another enemy at 60% damage']]],
-  cyclone:[[['Blade Storm','5 blades per cast, up to 12'],['Wide Orbit','Blades are larger and circle much further out']],[['Ember Toss','Blades hurl fire at enemies nearby'],['Blood Flame','Every blade hit heals you a little']]],
-  well:[[['Long Pull','Pulls for longer, from further away'],['Twin Wells','A second, weaker well opens beside it']],[['Double Collapse','Collapses a second time at 70% damage'],['Crushing Dark','Enemies caught in it take 30% more damage for 4 seconds']]],
-  lance:[[['Split Lance','Three beams at 55% damage each'],['Wide Lance','The beam is twice as wide']],[['Both Ways','Also fires behind you'],['Executioner','Kills what it leaves below 15% Life. Guardians are immune']]],
-  totem:[[['Third Totem','You can have 3 totems at once'],['Rapid Totem','Strikes 60% faster']],[['Conductor','Each strike leaps to 2 more enemies'],['Last Word','Explodes when its time runs out']]],
-  orb:[[['Hailstorm','Sprays 50% more shards'],['Guided Orb','Follows your cursor']],[['Shatterstar','Ends in a much larger explosion'],['Twin Orbs','Two orbs at 65% damage each']]],
-  wave:[[['Both Ways','A second wave rolls out behind you'],['Wide Wave','The wall of fire is 50% wider']],[['Scorched Earth','The burning ground lasts longer and hurts far more'],['Breaker','35% more damage, and throws enemies twice as far']]],
+  spark:[[['Full Circle','Sparks 5 → 9, all around you'],['Seeking','Sparks fly to enemies']],[['Bigger Blast','Blast size +95%, double blast damage'],['Pierce','Pierces 1 → 3 enemies']]],
+  arc:[[['Long Chain','Jumps 6 → 10'],['Overcharge','Damage +70%, jumps 6 → 4']],[['Static Burst','Every jump explodes'],['Twin Bolt','Bolts 1 → 2']]],
+  strike:[[['Double Strike','Strikes 1 → 2'],['Wide Strike','Area +40%']],[['Chain','Jumps on to 4 enemies'],['Heavy Strike','Damage +50%, a bit slower']]],
+  tempest:[[['Moving Storm','Follows your cursor'],['Wide Storm','Area +40%']],[['Splash','Every strike explodes'],['Frozen Rain','Strikes slow and freeze']]],
+  fbolt:[[['More Bolts','Bolts 1 → 3, 55% damage each'],['Pierce','Pierces 1 → 5 enemies']],[['Shatter','Splits into 3 when it hits'],['Deep Freeze','Freezes far more often']]],
+  nova:[[['Far Nova','Bursts at your cursor'],['Shatter','Enemies it kills explode']],[['Aftershock','Novas 1 → 2, and pulls enemies in'],['Deep Freeze','Freezes 3× as often']]],
+  orb:[[['Hailstorm','Ice shards +50%'],['Guided Orb','Follows your cursor']],[['Big Finish','Ends in a huge explosion'],['Twin Orbs','Orbs 1 → 2, 65% damage each']]],
+  blizzard:[[['Moving Storm','Follows your cursor'],['Wide Storm','Area +40%']],[['Long Winter','Lasts 5 → 8 seconds'],['Deep Freeze','Freezes far more often']]],
+  ball:[[['Twin Balls','Balls 1 → 2, 65% damage each'],['More Zaps','Zaps 3 → 5 enemies']],[['Big Finish','Explodes at the end'],['Long Life','Lasts 60% longer']]],
+  totem:[[['Third Totem','Totems 2 → 3'],['Fast Totem','Shoots 60% faster']],[['Chain','Shots jump to 2 more enemies'],['Last Word','Explodes at the end']]],
+  field:[[['Wide Field','Area +35%'],['Long Field','Lasts 5 → 8 seconds']],[['Safe Field','Take 25% less damage inside'],['Stunning','Sometimes stuns enemies']]],
+  colossus:[[['Lasting','Lasts 8 → 12 seconds'],['Wide Quake','Area +30%']],[['Fast','Strikes 40% faster'],['Magnet','Pulls enemies in']]],
+  flame:[[['Long Flame','Range +40%'],['Wide Flame','Flames 1 → 3, 50% damage each']],[['Hotter','Damage +35%'],['Burning Ground','Leaves fire on the ground']]],
+  wave:[[['Both Ways','Waves 1 → 2, front and back'],['Wide Wave','Width +50%']],[['Hot Ground','The fire it leaves burns far hotter'],['Breaker','Damage +35%, big knockback']]],
+  combust:[[['Flash Fire','Every enemy explodes, burning or not'],['Big Blasts','Blast size +35%']],[['Fuel','Every blast gives 3 mana'],['Burn Out','Damage +60%, but puts fires out']]],
+  meteor:[[['Cluster','4 small meteors around it'],['Swift Star','Falls 2× faster, ready 35% sooner']],[['Magma','The ground burns longer and hotter'],['Cataclysm','Damage +40%, area +30%, mana +40%']]],
+  cinder:[[['Twin Fireballs','Fireballs 1 → 2, 65% damage each'],['Pierce','Goes through 2 enemies']],[['Big Blast','Blast size +45%'],['Burning Ground','Leaves fire on the ground']]],
+  rain:[[['More Rocks','Rocks 14 → 20'],['Big Rocks','Rock size +35%']],[['Moving Rain','Follows your cursor'],['Heavy Rocks','Damage +35%']]],
+  phoenix:[[['Second Flight','Flies 1 → 2 times'],['Great Wings','Size +50%']],[['Rebirth','Explodes and heals you 10%'],['Burning Trail','Leaves fire behind it']]],
+  slash:[[['Full Circle','Hits all around you'],['Long Reach','Range +40%']],[['Fireball','Every 3rd swing throws a fireball'],['Life Fire','Heals you on every hit']]],
+  cyclone:[[['More Blades','Blades 3 → 5, up to 12'],['Wide Circle','Bigger blades, wider circle']],[['Fire Throw','Blades throw fire'],['Life Fire','Heals you on every hit']]],
+  fjump:[[['Quick Jump','Ready 35% sooner'],['Big Landing','Area +35%']],[['Burning Ground','Leaves a burning crater'],['Double Blast','Also explodes where you jump off']]],
+  inferno:[[['Wide Inferno','Area +30%'],['Long Inferno','Lasts 5 → 8 seconds']],[['Hotter','Damage +40%'],['Life Fire','Heals you while it burns']]],
+  cleave:[[['Full Circle','Hits all around you'],['Long Reach','Range +40%']],[['Third Strike','Every 3rd swing hits twice as hard'],['Drain','Heals 2× as much']]],
+  leap:[[['Long Leap','Range +50%, ready 25% sooner'],['Big Landing','Area +35%']],[['Dark Landing','Opens a small Black Hole'],['Tough Landing','Take 30% less damage for 3 s']]],
+  harrow:[[['Fan','Lines 1 → 3, 55% damage each'],['Long Line','Range +60%']],[['Again','Spikes come up 1 → 2 times'],['Hold','Holds enemies in place']]],
+  well:[[['Long Pull','Pulls longer, from further away'],['Twin Holes','Black Holes 1 → 2']],[['Double Blast','Explosions 1 → 2'],['Weaken','Enemies take 30% more damage']]],
+  slam:[[['Big Slam','Area +35%'],['Crack','Spikes burst out in front']],[['Third Slam','Every 3rd slam hits twice as hard'],['Stunning','Sometimes stuns enemies']]],
+  guard:[[['Thick Shield','Soaks up 60% more'],['Long Shield','Lasts 6 → 10 seconds']],[['Explode','Explodes when it ends'],['Drain','Heals you for every enemy close by']]],
+  grip:[[['Long Arms','Range +35%'],['Quick Hands','Ready 35% sooner']],[['Weaken','Enemies take 30% more damage'],['Drain','Heals you for every enemy']]],
+  quake:[[['Aftershocks','Shockwaves 3 → 5'],['Wide Quake','Area +25%']],[['Stunning','Stuns enemies'],['Heavy Quake','Damage +40%']]],
+  vblades:[[['More Blades','Blades 3 → 5'],['Return','Blades fly back to you']],[['Seeking','Blades fly to enemies'],['Pierce','Pierces 2 → 7 enemies']]],
+  lance:[[['Triple Beam','Beams 1 → 3, 55% damage each'],['Wide Beam','Width ×2']],[['Both Ways','Also fires behind you'],['Finisher','Kills anything below 15% Life']]],
+  swarm:[[['More Blades','Blades 8 → 12'],['Long Hunt','Lasts 3 → 5 seconds']],[['Drain','Every hit heals you'],['Sharp Blades','Damage +40%']]],
 };
 const RANKMAX=20,rankCost=n=>Math.round(12+7*n+.6*n*n); // Glimmer for the next rank, each worth +8% damage
-const SKILL_SLOTS=[{id:'l',label:'Left click'},{id:'r',label:'Right click'},{id:'e',label:'E'},{id:'f',label:'R'}];
+const SKILL_SLOTS=[{id:'l'},{id:'r'},{id:'e'},{id:'f'}];
 
 // ============================================================ sigils
 const SIGILS=[

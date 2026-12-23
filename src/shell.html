@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Shardfall</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="claude:search" content="Shardfall, a 3D browser action RPG about mowing down huge packs of monsters for loot. Start in the town of Lanternrest, talk to its smith, trader, teacher and bounty captain, then fight through 60 levels in six acts with 12 bosses. Play a Stormcaller, an Ember Witch or a Void Knight, each with six skills of their own, three builds to swap between and a skill borrowed from another hero, hunt Relics and very rare Starforged items, and push Endless Rifts after the campaign.">
+<meta name="claude:search" content="Shardfall, a 3D browser action RPG about mowing down huge packs of monsters for loot. Start in the town of Lanternrest, talk to its smith, trader, teacher and bounty captain, then fight through 60 levels in six acts with 12 bosses. Play a Stormcaller, an Ember Witch or a Void Knight, each with three builds that play with spells of their own, 34 spells in all, hunt Relics and very rare Starforged items, and push Endless Rifts after the campaign.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700&family=Cinzel:wght@600;700&display=swap">
 <style>
@@ -13,18 +13,19 @@
 </head>
 <body>
 <canvas id="gl"></canvas><canvas id="ov"></canvas>
-<div id="fade" aria-hidden="true"></div><div id="hud" class="off">
+<div id="fade" aria-hidden="true"></div><div id="ver">/*VER*/</div>
+<div id="hud" class="off">
   <div id="rift"><h2 id="rName"></h2><div class="t" id="rInfo"></div><div id="prog"><i></i></div><div class="t num" id="rKills"></div><div id="buffs"></div><div id="track"></div></div>
   <div id="boss" hidden><h3></h3><div><s></s><i></i></div></div>
   <div id="tr"><canvas id="mini" width="420" height="420"></canvas><div id="cur" class="num"></div>
-    <div id="menu"><button data-open="items">Bag <mark hidden></mark><kbd>I</kbd></button><button data-open="skills">Skills <mark hidden></mark><kbd>K</kbd></button><button data-open="build">Build <mark hidden></mark><kbd>P</kbd></button><button data-open="set">Menu <kbd>Esc</kbd></button></div></div>
+    <div id="menu"><button data-open="items">Bag <mark hidden></mark><kbd data-kb="bag">I</kbd></button><button data-open="skills">Spells <mark hidden></mark><kbd data-kb="skills">K</kbd></button><button data-open="build">Build <mark hidden></mark><kbd data-kb="build">P</kbd></button><button data-open="set">Menu <kbd>Esc</kbd></button></div></div>
   <div id="banner"><h1></h1><p></p></div>
   <div id="streak" style="opacity:0"><b class="num"></b><span></span></div>
   <div id="feed"></div><div id="toast"></div>
-  <div id="dock"><div class="orb life"><i></i><b class="num"></b></div><div id="mid"><div id="lvl"></div><div id="bar"></div><div id="xp"><i></i></div></div><div class="orb mana"><i></i><b class="num"></b></div></div>
+  <div id="dock"><div class="orb life"><i></i><b class="num"></b></div><div id="mid"><div id="aur"></div><div id="lvl"></div><div id="bar"></div><div id="xp"><i></i></div></div><div class="orb mana"><i></i><b class="num"></b><s id="rsv"></s></div></div>
 </div>
 <div id="title"><h1>Shardfall</h1><p>Sixty levels lie under Lanternrest, each one worse than the last. Fight down to the bottom, and take everything you find.</p><div id="heroes"><p id="load">Bringing in the monsters<i></i></p></div>
-  <dl><dt><span class="kb">Z</span><span class="kb">Q</span><span class="kb">S</span><span class="kb">D</span></dt><dd>Move (WASD and arrows work too)</dd><dt><span class="kb">Mouse</span></dt><dd>Aim. Hold left or right button to cast</dd><dt><span class="kb">E</span><span class="kb">R</span></dt><dd>Your other two skills</dd><dt><span class="kb">Space</span></dt><dd>Dash through danger</dd><dt><span class="kb">1</span></dt><dd>Drink your flask</dd><dt><span class="kb">F</span></dt><dd>Talk to people in town</dd><dt><span class="kb">T</span></dt><dd>Open a portal to town</dd><dt><span class="kb">Esc</span></dt><dd>Leave a conversation or window</dd></dl></div>
+  <dl><dt><span class="kb" data-kb="up"></span><span class="kb" data-kb="left"></span><span class="kb" data-kb="down"></span><span class="kb" data-kb="right"></span></dt><dd>Move</dd><dt><span class="kb" data-kb="l"></span></dt><dd>Hold to attack</dd><dt><span class="kb" data-kb="r"></span><span class="kb" data-kb="e"></span><span class="kb" data-kb="f"></span></dt><dd>Your other spells</dd><dt><span class="kb" data-kb="dash"></span></dt><dd>Dash through danger</dd><dt><span class="kb" data-kb="flask"></span></dt><dd>Drink your flask</dd><dt><span class="kb" data-kb="use"></span></dt><dd>Talk to people in town</dd><dt><span class="kb" data-kb="portal"></span></dt><dd>Open a portal to town</dd><dt><button class="btn" data-keys>Change controls</button></dt><dd></dd></dl></div>
 <div class="veil" id="vBook"><div class="win" id="book"><nav id="tabs"></nav><div id="page"></div></div></div>
 <div class="veil" id="vDev"><div class="win" id="dev"></div></div>
 <div class="veil" id="vNpc"><div class="win" id="npc"></div></div>

@@ -9,7 +9,9 @@ const head=(n,line)=>`<div class="hd"><div><h2>${n.name}</h2><p>${line}</p></div
 let who=null,line='',note='',selL=1,sigils=[];
 function openNpc(n){who=n;note='';line=LINES[n.id]?pick(LINES[n.id]):'';P.goal=null;SND.talk(n.id);
   if(n.id==='way'){openWay();return;}
-  if(n.id==='smith'){atSmith=true;msg='';openBook('items');toast('Orsa: '+line,3500);return;}
+  if(n.id==='smith'){atSmith=true;msg='';openBook('items');
+    // start on the worn item that has fallen furthest behind
+    sel=Object.values(inv.equip).filter(i=>i&&!i.corrupted).sort((a,b)=>(a.ilvl||1)-(b.ilvl||1)||RK[b.rarity]-RK[a.rarity])[0]||null;renderBook();toast(prog.seen.orsa?'Orsa: '+line:'Orsa: Bring me gear you like and I make it as strong as you are. Found a rare crafting shard? Those are below your bag, each changes one stat you choose',prog.seen.orsa?3500:9000);prog.seen.orsa=1;save();return;}
   if(n.id==='capt'){const a=clamp(Math.floor((G.maxLevel-1)/10),0,5);if(prog.told!==a){prog.told=a;line=REALMS[a].story;}}
   openVeil('#vNpc');renderNpc();}
 function renderNpc(){hideTip();$('#npc').innerHTML=head(who,line)+{trade:tradePage,sage:sagePage,capt:captPage,stash:stashPage}[who.id]()+(note?`<div class="msg" role="status">${esc(note)}</div>`:'');}
@@ -18,10 +20,10 @@ function renderNpc(){hideTip();$('#npc').innerHTML=head(who,line)+{trade:tradePa
 const price=it=>({magic:8,rare:45,relic:380,star:9999}[it.rarity]||4)+it.affixes.filter(a=>a.t===1).length*15+it.affixes.filter(a=>a.t===2).length*6;
 function newStock(keep){if(keep&&prog.shop.length)return;prog.shop=Array.from({length:8},()=>{const it=makeItem(wpick([['magic',50],['rare',47],['relic',3]]),Math.min(G.maxLevel,prog.level+2));return{it,p:price(it)};});}
 function tradePage(){return `<div class="goods">${prog.shop.map((o,i)=>`<button class="good1 r-${o.it.rarity}" data-buy="${i}" data-shop="${i}" ${inv.glimmer>=o.p?'':'disabled'}>${cell(o.it,null,{up:true}).replace(/<(\/?)button/g,'<$1span').replace(/data-item="\d+"/,'')}<span><b>${esc(o.it.name)}</b>${cost(o.p,'glimmer')}</span></button>`).join('')||'<p class="lab">Sold out. Clear a level and I will have more.</p>'}</div>
-  <div class="altar" style="grid-template-columns:1fr 1fr"><button data-t="prism" ${inv.glimmer>=60?'':'disabled'}><b>Void Prism ${cost(60,'glimmer')}</b><span>For exalting, corrupting, sigils and Attunement</span></button><button data-t="gamble" ${inv.glimmer>=gambleCost()?'':'disabled'}><b>Mystery bundle ${cost(gambleCost(),'glimmer')}</b><span>A magic item or better. Once in a blue moon, much better</span></button></div>`;}
+  <div class="altar" style="grid-template-columns:1fr 1fr"><button data-t="prism" ${inv.glimmer>=60?'':'disabled'}><b>Void Prism ${cost(60,'glimmer')}</b><span>Adds a stat to an item at Orsa. Also for sigils and Attunement</span></button><button data-t="gamble" ${inv.glimmer>=gambleCost()?'':'disabled'}><b>Mystery bundle ${cost(gambleCost(),'glimmer')}</b><span>A magic item or better. Once in a blue moon, much better</span></button></div>`;}
 // ---- teacher: skill ranks and permanent growth
 function sagePage(){const m=mastCost(),a=attCost();return `<div class="altar" style="grid-template-columns:1fr 1fr;margin:0 0 14px"><button data-t="mast" ${inv.glimmer>=m?'':'disabled'}><b>Mastery ${inv.mastery} ${cost(m,'glimmer')}</b><span>Forever: +3% damage with everything, +2 Life</span></button><button data-t="att" ${inv.prism>=a?'':'disabled'}><b>Attunement ${inv.attune} ${cost(a,'prism')}</b><span>Forever: +4% item rarity, +1% item quantity</span></button></div>
-  <p class="lab" style="margin-bottom:10px">You can also raise skills anywhere, with <span class="kb">K</span>.</p><div class="goods sage">${mySkills().map(id=>{const k=SKILLS[id],lock=lvOf(id)>prog.level;return `<article style="--c:${EL[k.el].c}"><div class="good1">${icon(id)}<span><b>${k.n}</b><span class="lab">${lock?`Unlocks at level ${lvOf(id)}`:`Rank ${prog.ranks[id]||0} of ${RANKMAX}`}</span></span></div>${lock?'':`<div style="padding:0 11px 8px">${rankBtn(id)}</div>`+modsHtml(id)}</article>`;}).join('')}</div>`;}
+  <p class="lab" style="margin-bottom:10px">You can also do this anywhere in your spellbook, with ${kb('skills')}.</p><div class="four">${SLOTORD.map((s,i)=>spellCard(prog.skills[s]||BU().k[i],s,prog.skills[s]?0:KITLV[i])).join('')}</div>`;}
 // ---- captain: three bounties at a time
 const PLUR={gnasher:'Gnashers',husk:'Husks',spitter:'Spitters',brute:'Brutes',bloater:'Bloaters',hexer:'Hexers',leaper:'Leapers',archer:'Bone Archers',shaman:'Shamans',wisp:'Wisps'};
 function newBounty(){

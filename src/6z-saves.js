@@ -6,7 +6,7 @@ const parse=s=>{try{const d=JSON.parse(s);return d&&d.inv?d:null;}catch(e){retur
 const read=i=>{const s=LS.get(KEYS[i]);return s?parse(s)||parse(LS.get(bak(i))):null;},readBin=()=>{try{return JSON.parse(LS.get(BIN))||[];}catch(e){return [];}};
 const freeSlot=()=>KEYS.findIndex((_,i)=>!read(i)),slotOf=id=>KEYS.findIndex((_,i)=>{const d=read(i);return d&&d.id===id;});
 function save(){
-  if(G.title||!hid)return;const body={v:6,id:hid,inv,prog,opt,maxLevel:G.maxLevel,riftMax:G.riftMax,uid,totalKills:G.totalKills,relicsFound:G.relicsFound,starsFound:G.starsFound,comboBest:G.comboBest},s=JSON.stringify(body);
+  if(G.title||!hid)return;const body={v:7,id:hid,inv,prog,opt,maxLevel:G.maxLevel,riftMax:G.riftMax,uid,totalKills:G.totalKills,relicsFound:G.relicsFound,starsFound:G.starsFound,comboBest:G.comboBest},s=JSON.stringify(body);
   if(s===lastBody)return;const cur=read(slot);if(cur&&cur.id!==hid){const j=slotOf(hid),f=j>=0?j:freeSlot();if(f<0)return;slot=f;}
   const at=Date.now();if(LS.set(KEYS[slot],JSON.stringify({...body,at})))lastBody=s;else if(gate2('full disk',60000))toast('This browser refused to save your hero. Free some space or allow storage for this page',7000);LS.set('shardfall-slot',slot);Cloud.queue(hid);
 }

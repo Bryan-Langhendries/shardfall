@@ -13,46 +13,50 @@ function initAudio(ctx){
   Au.rev=C.createConvolver();Au.rev.buffer=ir;Au.revG=C.createGain();Au.rev.connect(Au.revG);Au.revG.connect(glue);
   setVolumes();
   if(!ctx)fetch('audio/sfx.mp3').then(r=>r.arrayBuffer()).then(b=>C.decodeAudioData(b)).then(useClips).catch(()=>{});
+  if(!ctx)fetch('audio/drops.mp3').then(r=>r.arrayBuffer()).then(b=>C.decodeAudioData(b)).then(b=>{Au.shift2=mark(b);Au.buf2=b;}).catch(()=>{});
 }
 // the file opens with a marker, so a decoder that adds a little silence at the front cannot shift the clips
-function useClips(b){const d=b.getChannelData(0),n=b.sampleRate*.3|0;let i=0;while(i<n&&Math.abs(d[i])<.25)i++;Au.shift=i<n?i/b.sampleRate-.1:0;Au.buf=b;}
+const mark=b=>{const d=b.getChannelData(0),n=b.sampleRate*.3|0;let i=0;while(i<n&&Math.abs(d[i])<.25)i++;return i<n?i/b.sampleRate-.1:0;};
+function useClips(b){Au.shift=mark(b);Au.buf=b;}
+// one of the four big drop sounds. They were mixed with their own hall, so they stay out of the shared one
+const big=(k,v,o)=>{if(!Au.buf2)return false;clip(k,v,{fix:1,rev:0,top:1,...o});return true;};
 function setVolumes(){if(!Au.ctx)return;const t=Au.ctx.currentTime,m=opt.mute?0:1,s=opt.sfx*opt.sfx*m,l=opt.loot*opt.loot*m;Au.sfx.gain.setTargetAtTime(s*.95,t,.03);Au.loot.gain.setTargetAtTime(l*1.05,t,.03);Au.revG.gain.setTargetAtTime(Math.max(s,l)*.8,t,.03);}
 const now=()=>Au.ctx.currentTime;
 // limits how often one sound may start, so a hundred kills never turn into mush
 function gate(k,s){const t=now();if(t-(Au.last[k]??-9)<s)return false;Au.last[k]=t;return true;}
 // play a recording. Families such as metal0..3 never repeat the same take twice in a row
 function clip(name,v=1,o={}){
-  if(!Au.buf||Au.live>54)return;const C=Au.ctx,f=FAMILY[name];if(!f)return;let k=f[Math.random()*f.length|0];if(f.length>1&&k===Au.prev[name])k=f[(f.indexOf(k)+1)%f.length];Au.prev[name]=k;
+  const f=FAMILY[name];if(!Au.buf||!f||(Au.live>54&&!o.top))return;const C=Au.ctx;let k=f[Math.random()*f.length|0];if(f.length>1&&k===Au.prev[name])k=f[(f.indexOf(k)+1)%f.length];Au.prev[name]=k;
   const c=CLIPS[k],r=(o.rate||1)*(o.fix?1:rnd(.94,1.06)),t=now()+(o.at||0)+Au.off,len=Math.min(c[1]-(o.from||0),(o.len||99)*r)/r,s=C.createBufferSource(),g=C.createGain();
-  s.buffer=Au.buf;s.playbackRate.value=r;v*=o.fix?1:rnd(.86,1.1);const a=o.a||0;if(a){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);}else g.gain.setValueAtTime(v,t);
+  const B=c[2]&&Au.buf2?1:0;s.buffer=B?Au.buf2:Au.buf;s.playbackRate.value=r;v*=o.fix?1:rnd(.86,1.1);const a=o.a||0;if(a){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);}else g.gain.setValueAtTime(v,t);
   if(o.len&&o.len<c[1]/r){g.gain.setValueAtTime(v,t+Math.max(a,len*(o.hold??.35)));g.gain.exponentialRampToValueAtTime(.001,t+len);}
   let n=s;if(o.lp||o.hp){const q=C.createBiquadFilter();q.type=o.hp?'highpass':'lowpass';q.frequency.value=o.lp||o.hp;q.Q.value=.6;n.connect(q);n=q;}n.connect(g);n=g;
   if(o.pan&&C.createStereoPanner){const p=C.createStereoPanner();p.pan.value=clamp(o.pan,-1,1);n.connect(p);n=p;}n.connect(Au.cur1);if(o.rev!==0){const e=C.createGain();e.gain.value=o.rev??.16;n.connect(e);e.connect(Au.rev);}
-  Au.live++;s.onended=()=>Au.live--;s.start(t,c[0]+Au.shift+(o.from||0),len*r);
+  Au.live++;s.onended=()=>Au.live--;s.start(t,c[0]+(B?Au.shift2:Au.shift)+(o.from||0),len*r);
 }
 function duck(k,t){Au.duckK=k;Au.duckT=t;if(k<.35){const f=Au.fight.gain;f.cancelScheduledValues(now());f.setTargetAtTime(.45,now(),.03);f.setTargetAtTime(1,now()+t*.6,.25);}}
 const side=()=>rnd(-.35,.35);
-// the last sound each kind of monster makes
-const DIES={gnasher:['goblin',1.12],husk:['zombie',1],spitter:['antlion',1.15],brute:['minotaur',.92],bloater:['zombie',.75],hexer:['grave',1.1],leaper:['antlion',1.3],archer:['skeleton',1],shaman:['goblin',.72],wisp:['wyvern',1.35],boss:['minotaur',.6]};
+// the last sound each kind of monster makes: clip, speed, loudness, and how many seconds before any monster may cry out again
+const DIES={gnasher:['goblin',.8,.2,1.6],husk:['zombie',.82,.2,1.6],spitter:['antlion',1.15],brute:['minotaur',.92],bloater:['zombie',.75],hexer:['grave',1.1],leaper:['antlion',1.3],archer:['skeleton',1],shaman:['goblin',.72],wisp:['wyvern',1.35],boss:['minotaur',.6]};
 
 const Synth={
-  hit(){if(gate('hit',.05))clip('slap',.3,{pan:side(),rev:.05});},
+  hit(){if(gate('hit',.075))clip('slap',.2,{pan:side(),rev:.05,lp:2600,rate:.92});},
   // a body going down. A pack dying together gets heavier, not louder and louder
-  kill(n,type){if(!gate('kill',.055))return;const k=Math.min(1,n/12);clip('thump',.72+.2*k,{rate:1.06-.2*k,pan:side(),rev:.1});clip('punch',.4+.1*k,{pan:side(),rate:.95,rev:.05});
+  kill(n,type){if(!gate('kill',.055))return;const k=Math.min(1,n/12);clip('thump',.72+.2*k,{rate:1.06-.2*k,pan:side(),rev:.1});clip('punch',.3+.14*k,{pan:side(),rate:.92,rev:.05,lp:3200});
     if(type==='archer'||type==='brute')clip('plank',.2,{pan:side(),rate:1.1});
-    const d=DIES[type];if(d&&gate('cry',n>6?.12:.17))clip(d[0],.46,{rate:d[1]*rnd(.92,1.08),pan:side(),len:.75,hold:.5});
+    const d=DIES[type];if(d&&gate('cry',d[3]||.6))clip(d[0],d[2]||.34,{rate:d[1]*rnd(.92,1.08),pan:side(),len:.7,hold:.4,lp:3000});
     if(n>=4)clip('rock',.24*k+.1,{at:.02,rate:.8});if(n>=8&&gate('kroar',.4))clip('slam',.3,{rate:.95,len:.9});},
   streak(i){clip('drum',.42+.05*i,{rate:1-.03*i});if(i>1)clip('warcry',.16,{len:1.4,at:.05,rev:.4});},
   // what a thing sounds like when it hits the floor. The better it is, the heavier the metal
   drop(t){
     if(t==='magic'){if(gate('dm',.09))clip('tick',.3,{rate:.95});}
     else if(t==='glimmer'){if(gate('dg',.07))clip('gem',.8,{rate:rnd(1,1.2)});}
-    else if(t==='rare'){if(gate('dr',.1)){clip('metal',.55,{rate:.9,rev:.3});clip('maille',.4,{at:.07});clip('soft',.35);}}
-    else if(t==='prism'||t==='shard'){duck(.6,.7);clip('glass',.6,{rate:.8,rev:.5});clip('shard',.45,{at:.1,rate:.9,rev:.5});clip('shard',.3,{at:.21,rate:1.05,rev:.5});clip('soft',.4);}
-    else if(t==='relic'){duck(.25,2);clip('drum',.75,{rate:.9});clip('plateH',.8,{rate:.72,rev:.6});clip('anvil',.6,{at:.05,rate:.8,rev:.6});clip('coins',.4,{at:.2});clip('heal',.34,{at:.1,rate:.9,rev:.4});}},
+    else if(t==='rare'){if(gate('dr',.1)&&!big('dropR',.46)){clip('metal',.55,{rate:.9,rev:.3});clip('maille',.4,{at:.07});clip('soft',.35);}}
+    else if(t==='prism'||t==='shard'){duck(.3,1.5);if(gate('dp',.12)&&!big('dropS',.85)){clip('glass',.6,{rate:.8,rev:.5});clip('shard',.45,{at:.1,rate:.9,rev:.5});clip('shard',.3,{at:.21,rate:1.05,rev:.5});clip('soft',.4);}}
+    else if(t==='relic'){duck(.1,3.4);if(big('dropX',1))return;clip('drum',.75,{rate:.9});clip('plateH',.8,{rate:.72,rev:.6});clip('anvil',.6,{at:.05,rate:.8,rev:.6});clip('coins',.4,{at:.2});clip('heal',.34,{at:.1,rate:.9,rev:.4});}},
   // Starforged: the world holds its breath, then the sky lands
   starSwell(){duck(.08,2.4);clip('gate',.6,{rate:.72,a:.5,rev:.5});clip('fire',.4,{at:.55,rate:.6,a:.3});},
-  starLand(){duck(.12,4.5);clip('drumX',1,{fix:1});clip('gong',.8,{rate:.85,rev:.7});clip('quake',.65,{rate:.8});clip('thunder',.55,{at:.05,rev:.5});clip('anvil',.7,{at:.02,rate:.7,rev:.8});clip('glassH',.45,{at:.06,rate:.7,rev:.6});clip('heal',.5,{at:.35,rate:.8,rev:.6});},
+  starLand(){duck(.05,6);if(big('dropZ',1.1))return;clip('drumX',1,{fix:1});clip('gong',.8,{rate:.85,rev:.7});clip('quake',.65,{rate:.8});clip('thunder',.55,{at:.05,rev:.5});clip('anvil',.7,{at:.02,rate:.7,rev:.8});clip('glassH',.45,{at:.06,rate:.7,rev:.6});clip('heal',.5,{at:.35,rate:.8,rev:.6});},
   deny(){clip('wood',.7,{rate:.8,len:.2});},
   shatter(){clip('glassH',.7,{rev:.3});clip('shard',.45,{at:.06});clip('shard',.35,{at:.13,rate:.85});clip('soft',.4);},
   levelUp(){duck(.35,1.6);clip('lvl',.75,{fix:1,rev:.3});clip('drum',.6,{rate:1.05});},
@@ -68,6 +72,16 @@ const Synth={
   implode(){clip('quake',.55,{rate:1.1,len:.9});clip('slam',.3,{len:.8});},
   lance(){clip('shoot',.5,{rate:.75});clip('shock',.32,{rate:.7,len:.5});},
   totem(){clip('wood',.6,{rate:.75});clip('rock',.35);clip('shock',.2,{at:.1,len:.3});},
+  strike(){if(!gate('strike',.07))return;clip('thunder',.42,{rate:rnd(1.15,1.35),len:.9,rev:.3});clip('shock',.4,{rate:rnd(.7,.85),len:.35});clip('slam',.26,{rate:1.1,len:.5});},
+  fbolt(){if(gate('fbolt',.05)){clip('shard',.26,{rate:rnd(.95,1.15),len:.4,pan:side()});clip('shoot',.2,{rate:1.25,len:.25});}},
+  icicle(){if(gate('icicle',.09))clip('shard',.17,{rate:rnd(.8,1.1),len:.35,pan:side()});},
+  ball(){if(gate('ball',.08)){clip('shock',.3,{rate:.8,len:.35,a:.03,pan:side()});clip('blink',.12,{rate:1.3,len:.3});}},
+  flame(){if(gate('flame',.17))clip('fire',.24,{rate:rnd(1,1.2),len:.5,hold:.4,a:.04});},
+  burn(){if(gate('burnA',.4))clip('burn',.28,{rate:rnd(.85,1),len:.8});},
+  slam(n){if(!gate('slam',.08))return;clip('slam',.34,{rate:rnd(1.1,1.25),len:.45,pan:side()});clip('rock',.28,{rate:rnd(.9,1.05),len:.5});if(n)clip('thump',.35,{at:.02});},
+  grip(){clip('blink',.45,{rate:.55});clip('swing',.4,{rate:.5});clip('chop',.25,{at:.12,rate:.7});},
+  quake(){clip('quake',.55,{rate:rnd(.95,1.1),len:.9});clip('slam',.4,{rate:.85,len:.8});clip('rock',.35,{rate:.75});},
+  blades(){if(gate('blades',.06)){clip('swing',.32,{rate:rnd(1.2,1.4),pan:side()});clip('metal',.1,{rate:1.4,len:.25});}},
   zap(){if(gate('zap',.1))clip('shock',.17,{rate:rnd(1.5,1.9),len:.16,pan:side()});},
   cinder(){if(gate('cinder',.06)){clip('fire',.34,{rate:rnd(1.35,1.6),len:.35,pan:side()});clip('shoot',.16,{rate:1.2,len:.25});}},
   phoenix(){clip('wyvern',.4,{rate:1.15,rev:.35});clip('fire',.45,{rate:.75});clip('burn',.3);},
@@ -87,7 +101,7 @@ const Synth={
   // Orsa at the anvil
   craft(k){
     if(k==='temper'||k==='reforge'){const n=k==='temper'?2:3;for(let i=0;i<n;i++)clip('anvil',.55+.1*i,{at:i*.3,rate:k==='temper'?1.05:.9,rev:.3});clip('ice',.2,{at:n*.3+.02,rate:1.3,hp:900});}
-    else if(k==='exalt'){clip('anvil',.75,{rev:.45});clip('glass',.4,{at:.06,rate:.8,rev:.4});clip('heal',.5,{at:.12,rev:.4});clip('drum',.4);}
+    else if(k==='exalt'){duck(.3,1.6);clip('anvil',.6,{rate:.95,rev:.4});if(!big('dropS',.85,{at:.12})){clip('glass',.4,{at:.06,rate:.8,rev:.4});clip('heal',.5,{at:.12,rev:.4});}}
     else{clip('graA',.5,{len:.9,a:.1});clip('quake',.6,{at:.6,rate:.8});clip('anvil',.6,{at:.6,rate:.65,rev:.6});clip('burn',.45,{at:.62});}},
   equip(slot){if(slot==='weapon'){clip('draw',.5);clip('latch',.3,{at:.12});}else if(slot==='armor'||slot==='helm'){clip('armor',.5);clip('maille',.45,{at:.09});clip('belt',.35,{at:.2});}else if(slot==='gloves'||slot==='boots'){clip('leather',.36);clip('belt',.25,{at:.14});}else{clip('gem',.5);clip('cloth',.3,{at:.05});}},
   buy(){clip('coins',.6);clip('cloth',.3,{at:.2});},

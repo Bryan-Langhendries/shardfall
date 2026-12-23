@@ -35,12 +35,12 @@ function leaveLevel(){
   away={g:Object.fromEntries(G_KEEP.map(k=>[k,G[k]])),w:{...World,cells:World.cells.slice(),seen:World.seen.slice()},p:P,l:{mobs,fires,loot,events,timers,totems,boxes}};G.leaving=true;enterTown();G.leaving=false;}
 function resumeLevel(){
   const a=away;away=null;clearLists();({mobs,fires,loot,events,timers,totems,boxes}=a.l);const cells=World.cells,seen=World.seen,flow=World.flow;cells.set(a.w.cells);seen.set(a.w.seen);Object.assign(World,a.w,{cells,seen,flow});
-  Object.assign(G,a.g,{mode:'level',state:'play',combo:0,comboT:0,slowT:0,timeScale:1});if(G.portal&&G.portal.town)G.portal=G.portal.prev||null;G.portalLatch=true;P=a.p;P.life=ST.maxLife;P.mana=ST.maxMana;P.ifr=2;P.goal=null;P.mx=P.my=0;refresh();buildFlow(P.x,P.y);FX.newMap();UI.resumed();}
+  Object.assign(G,a.g,{mode:'level',state:'play',combo:0,comboT:0,slowT:0,timeScale:1});if(G.portal&&G.portal.town)G.portal=G.portal.prev||null;G.portalLatch=true;P=a.p;P.life=ST.maxLife;P.mana=ST.manaCap;P.ifr=2;P.goal=null;P.mx=P.my=0;refresh();buildFlow(P.x,P.y);FX.newMap();UI.resumed();}
 // both portals work the same way: walk in, press F beside it, or click it from anywhere
 function usePortal(){const p=G.portal;if(!p||p.t<0)return;P.goal=null;if(p.back)UI.travel(resumeLevel);else if(p.town)UI.travel(()=>{leaveLevel();save();});else UI.enterPortal();}
 // T tears open a way home beside you. It needs a moment to form, and nothing happens until you step in
 const OPENING=1.6;
-function openTown(){if(G.state!=='play'||G.mode!=='level')return;const o=G.portal;if(o&&o.town){if(o.t<0)return;if(Math.hypot(P.x-o.x,P.y-o.y)<260){toast('Step into the portal, or press <span class="kb">F</span> beside it',2000);return;}}
+function openTown(){if(G.state!=='play'||G.mode!=='level')return;const o=G.portal;if(o&&o.town){if(o.t<0)return;if(Math.hypot(P.x-o.x,P.y-o.y)<260){toast(`Step into the portal, or press ${kb('use')} beside it`,2000);return;}}
   let q=null;for(let i=0;i<16&&!q;i++){const a=P.face+(i%2?1:-1)*Math.ceil(i/2)*.4,x=P.x+Math.cos(a)*115,y=P.y+Math.sin(a)*115;if([[0,0],[30,0],[-30,0],[0,30],[0,-30]].every(([u,v])=>isOpen(x+u,y+v))&&los(P.x,P.y,x,y))q=[x,y];}q=q||[P.x,P.y];
   G.portal={x:q[0],y:q[1],t:-OPENING,town:true,prev:o?(o.town?o.prev:o):null};G.portalLatch=q[0]===P.x;SND.portal();}
 function stepPortal(dt){const p=G.portal;G.nearPortal=false;if(!p)return;p.t+=dt;if(p.t<0){if(p.town&&Math.hypot(P.x-p.x,P.y-p.y)<62)G.portalLatch=true;return;}const d=Math.hypot(P.x-p.x,P.y-p.y);G.nearPortal=p.t>(p.town?0:.3)&&d<150;p.inT=d<62?(p.inT||0)+dt:0;

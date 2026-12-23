@@ -1,5 +1,5 @@
 // ============================================================ loading a hero
-function blank0(){for(const s of SLOTS)inv.equip[s]=null;Object.assign(inv,{bag:[],stash:[],glimmer:0,prism:0,mastery:0,attune:0,shards:noShards()});armS=null;Object.assign(prog,{level:1,xp:0,build:'thunder',picks:{},borrow:null,skills:{...CLASSES.storm.start,f:null},ranks:{},mods:{},codex:{},best:{},seen:{},bounties:[],shop:[],look:'storm'});Object.assign(G,{maxLevel:1,riftMax:0,totalKills:0,relicsFound:0,starsFound:0,comboBest:0,migrated:false,newBag:0});uid=1;}
+function blank0(){for(const s of SLOTS)inv.equip[s]=null;Object.assign(inv,{bag:[],stash:[],glimmer:0,prism:0,mastery:0,attune:0,shards:noShards()});armS=null;Object.assign(prog,{level:1,xp:0,build:'thunder',picks:{},borrow:null,skills:{...CLASSES.storm.start,f:null},auras:[],ranks:{},mods:{},codex:{},best:{},seen:{},bounties:[],shop:[],look:'storm'});Object.assign(G,{maxLevel:1,riftMax:0,totalKills:0,relicsFound:0,starsFound:0,comboBest:0,migrated:false,newBag:0});uid=1;}
 blank0();
 const oldLevel=t=>1+Math.round((t-1)/PK); // tiers from before the campaign, placed on the same power curve
 function load(i){
@@ -15,14 +15,15 @@ function load(i){
   if(CLASSES[p.look])prog.look=p.look;prog.build=buildsOf(prog.look)[0].id;Object.assign(prog.skills,CL().start);
   if(d.v>=6){if(BUILDS[p.build]&&BUILDS[p.build].cls===prog.look)prog.build=p.build;for(const b in p.picks||{})if(BUILDS[b]&&Array.isArray(p.picks[b]))prog.picks[b]=TIERS.map((_,i)=>p.picks[b][i]|0);if(SKILLS[p.borrow]&&SKILLS[p.borrow].cls!==prog.look)prog.borrow=p.borrow;}
   if(d.v>=5&&p.skills)for(const s of SKILL_SLOTS){const k=p.skills[s.id];prog.skills[s.id]=SKILLS[k]&&(SKILLS[k].cls===prog.look&&lvOf(k)<=prog.level||k===prog.borrow)?k:null;}
-  for(const k in p.ranks||{})if(SKILLS[k])prog.ranks[k]=clamp(p.ranks[k]|0,0,RANKMAX);for(const k in p.mods||{})if(MODS[k]&&Array.isArray(p.mods[k]))prog.mods[k]=[0,1].map(t=>[1,2].includes(p.mods[k][t])?p.mods[k][t]:0);if(!p.mods&&opt.filter<1){opt.filter=1;G.hidNote=true;}prog.codex=p.codex||{};prog.seen=p.seen||{};if(!old)prog.best=p.best||{};
+  for(const k in p.ranks||{})if(SKILLS[k])prog.ranks[k]=clamp(p.ranks[k]|0,0,RANKMAX);for(const k in p.mods||{})if(MODS[k]&&Array.isArray(p.mods[k]))prog.mods[k]=[0,1].map(t=>[1,2].includes(p.mods[k][t])?p.mods[k][t]:0);if(!p.mods&&opt.filter<1){opt.filter=1;G.hidNote=true;}prog.auras=Array.isArray(p.auras)?[...new Set(p.auras)].filter(k=>AURAS[k]):[];while(heldPct()>90)prog.auras.pop();prog.codex=p.codex||{};prog.seen=p.seen||{};if(!old)prog.best=p.best||{};
+  if(!isFree(prog.skills.l))prog.skills.l=basic();if(!LS.get('shardfall-keys'))setBinds(opt.keys);
   prog.bounties=(p.bounties||[]).filter(b=>b&&b.n>0);prog.shop=(p.shop||[]).filter(o=>o&&ok(o.it));
   for(const it of all)if(RK[it.rarity]>2&&!prog.codex[it.name])prog.codex[it.name]=1;
   return true;
 }
 let eraseArm=-1,pickNew=-1,pickAuto=false,newLook='storm',newBuild='thunder';
 const heroLine=d=>{const old=!(d.v>=4),L=old?clamp(oldLevel(d.maxTier||1),1,LAST):d.maxLevel||1,lv=old?Math.max((d.prog&&d.prog.level)||1,Math.round(L*.9)):d.prog.level;return `Level ${lv}, reached ${d.riftMax?'Endless Rift '+d.riftMax:'level '+L}`;},lookOf=d=>d&&d.prog&&CLASSES[d.prog.look]?d.prog.look:'storm';
-function classSheet(id){const c=CLASSES[id];return `<div class="sheet" style="--c:${c.c}"><h3>${c.n}</h3><p>${c.role}. ${c.stTxt}.</p><p class="lab"><b>${c.pas[0]}:</b> ${c.pas[1]}.</p><p class="lab"><b>${c.dash[0]}:</b> ${c.dash[1]}.</p><div class="kit">${c.skills.map(k=>{const L=BUILDS[newBuild].k[0]===k?1:SKILLS[k].lv;return `<div title="${esc(SKILLS[k].d)}">${icon(k)}<span><b>${SKILLS[k].n}</b>${L>1?'Level '+L:'From the start'}</span></div>`;}).join('')}</div><h4>How do you want to play? You can change this at any time</h4><div class="bcards">${buildsOf(id).map(b=>buildCard(b,b.id===newBuild,`data-newbuild="${b.id}"`)).join('')}</div><p>${BUILDS[newBuild].play}</p></div>`;}
+function classSheet(id){const c=CLASSES[id],b=BUILDS[newBuild];return `<div class="sheet" style="--c:${c.c}"><h3>${c.n}</h3><p>${c.role}. ${c.stTxt}.</p><h4>How do you want to play? You can always change this</h4><div class="bcards tall">${buildsOf(id).map(b=>buildCard(b,b.id===newBuild,`data-newbuild="${b.id}"`)).join('')}</div><div class="kit" style="--c:${EL[b.el].c}">${b.k.map((k,i)=>`<div>${photo(k)}<b>${SKILLS[k].n}</b><small>${keyOf(SLOTORD[i])}</small></div>`).join('')}</div></div>`;}
 // who stands in front of the menu: the hero you point at in their own gear, or a new one in the best of what is waiting
 const DREAM={storm:['Threadbare Hood','Wayfarer Robe','Channeler Gloves','Strider Boots','Gloam Scepter'],ember:['Seer Circlet','Wayfarer Robe','Channeler Gloves','Strider Boots','Sunfire Scepter'],void:['Iron Visage','Warden Plate','Studded Grips','Iron Greaves','Hollow Greatsword']};let titleOf=-1;
 function titleGear(){const d=pickNew<0&&titleOf>=0?read(titleOf):null;if(titleGear.k===titleOf+prog.look+pickNew)return titleGear.v;titleGear.k=titleOf+prog.look+pickNew;return titleGear.v=d&&d.inv.equip?d.inv.equip:Object.fromEntries(['helm','armor','gloves','boots','weapon'].map((s,i)=>[s,{base:DREAM[prog.look][i],name:DREAM[prog.look][i],rarity:'rare'}]));}
@@ -36,51 +37,63 @@ function showTitle(){
   prog.look=pickNew>=0?newLook:lookOf(have[last]);titleOf=pickNew>=0?-1:last;titleGear.k=null;setCursors();cursor('point');
   for(const b of document.querySelectorAll('#heroes [data-hero]'))if(pickNew<0)b.onmouseenter=()=>{titleOf=+b.dataset.hero;prog.look=lookOf(read(titleOf));};
 }
+// a hero from before builds had their own spells: the new four take over the ranks you paid for
+function toKits(){moveRanks(Object.keys(prog.ranks).filter(k=>SKILLS[k].cls===prog.look),BU().k);if(prog.borrow&&!Object.values(prog.skills).includes(prog.borrow))prog.borrow=null;buildBarFor(BU());}
 function playHero(i){
   const d=read(i);if(d&&!(d.v>=5)&&pickNew!==i){pickNew=i;pickAuto=false;newLook=lookOf(d);newBuild=buildsOf(newLook)[0].id;showTitle();return;}
-  if(d)LS.set(bak(i),JSON.stringify(d));const had=load(i);let back=-1,moved=false;if(!had){prog.look=newLook;prog.build=newBuild;buildBarFor(BU());hid=newId();starter();}else if(!(d.v>=5)){back=toClass(newLook);prog.build=newBuild;buildBarFor(BU());prog.shop=[];}else if(d.v<6){LS.set('shardfall-before-builds-'+hid,JSON.stringify(d));prog.build=guessBuild();moved=true;}
+  if(d)LS.set(bak(i),JSON.stringify(d));const had=load(i);let back=-1,moved=false;if(!had){prog.look=newLook;prog.build=newBuild;buildBarFor(BU());hid=newId();starter();}else if(!(d.v>=5)){back=toClass(newLook);prog.build=newBuild;buildBarFor(BU());prog.shop=[];}else if(d.v<7){LS.set('shardfall-before-kits-'+hid,JSON.stringify(d));if(d.v<6)prog.build=guessBuild();moved=true;}if(had&&!(d.v>=7))toKits();
   pickNew=-1;pickAuto=false;G.title=false;R3.shot=null;refresh();setCursors();applyQuality();setVolumes();newStock(true);fillBounties();$('#title').classList.remove('on');$('#heroes').innerHTML='';$('#hud').classList.remove('off');G.paused=false;enterTown();save();Cloud.queue(hid,true);
-  if(back>=0)toast(`You are a ${CL().n} now. ${back?`. ${back} Glimmer came back from skills you no longer have`:''}`,10000);
-  else if(moved){openBook('build');toast(`The passive tree is gone. Your level is worth the same power, and now it comes from a build. ${BU().n} fits the skills you use, and you can switch for free`,14000);}
-  else if(G.hidNote){G.hidNote=false;toast('Common items are now hidden and turn into Glimmer when you walk over them. Press <span class="kb">F</span> in a level to change that',9000);}
-  else if(!had||G.maxLevel===1)toast(`Walk with <span class="kb">Z</span> <span class="kb">Q</span> <span class="kb">S</span> <span class="kb">D</span>. The blue Waygate takes you to level 1`,9000);
+  if(back>=0)toast(`You are a ${CL().n} now.${back?` ${back} Glimmer came back from skills you no longer have`:''}`,10000);
+  else if(moved){openBook('skills');toast(`Every build has four spells of its own now. You are a ${BU().n}. All your spell ranks moved along, and your old spells are further down`,14000);}
+  else if(G.hidNote){G.hidNote=false;toast(`Common items are now hidden and turn into Glimmer when you walk over them. Press ${kb('use')} in a level to change that`,9000);}
+  else if(prog.level>=AURALV&&!prog.seen.aura){G.newSkill=true;toast(`New: auras. They stay on and make you stronger, but hold back some of your mana. Press ${kb('skills')} to switch one on`,11000);}
+  else if(!had||G.maxLevel===1)toast(`Walk with ${walkKeys()}. The blue Waygate takes you to level 1`,9000);
 }
 
 // ============================================================ input. Letters follow the keyboard layout, so ZQSD and WASD both work
 const mouse={x:innerWidth/2,y:innerHeight/2,l:false,r:false},keys=new Set();
-const DIR={z:'u',w:'u',arrowup:'u',q:'l',a:'l',arrowleft:'l',s:'d',arrowdown:'d',d:'r',arrowright:'r'};
 const FILT=['Showing every item','Hiding common items. Glimmer always shows','Hiding common and magic items. Glimmer always shows']; // hidden items still turn into Glimmer when you walk over them
 // Esc always steps back once: out of a conversation or window first. A second quick tap never opens the menu by accident
 let escDown=false,escAt=0;
 const talking=()=>$('#vNpc').classList.contains('on')||$('#vDev').classList.contains('on')||(atSmith&&$('#vBook').classList.contains('on'));
 function onEsc(){const t=performance.now();if(G.title){if((pickNew>=0&&!pickAuto)||eraseArm>=0){pickNew=eraseArm=-1;showTitle();}return;}
   if($('.veil.on')){closeTop();escAt=t;}else if(t-escAt>450)openSet();}
-addEventListener('keydown',e=>{
-  const k=(e.key||'').toLowerCase();if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.target.tagName==='INPUT'&&k!=='escape')return;
-  if([' ','tab','arrowup','arrowdown'].includes(k))e.preventDefault();
-  if(k==='escape'){e.preventDefault();e.stopPropagation();escDown=true;if(!e.repeat)onEsc();return;}
-  if(DIR[k]&&talking()&&!e.repeat){closeAll();}
-  if(e.repeat)return;const book=$('#vBook').classList.contains('on'),p={i:'items',tab:'items',b:'items',k:'skills',p:'build',c:'codex'}[k];
+const HOLD=['l','r','e','f'];
+// one action begins, whichever key or button it is on
+function press(a){
+  if(a==='cmp'){setComparing(true);return;}
+  if(WALK[a]&&talking())closeAll();
+  const book=$('#vBook').classList.contains('on'),p={bag:'items',skills:'skills',build:'build',codex:'codex'}[a];
   if(p&&!$('#title').classList.contains('on')){atSmith=false;if(book&&page===p)closeTop();else if(book){page=p;if(p==='items')G.newBag=0;if(p==='build')G.newPow=false;if(p==='skills')G.newSkill=false;renderBook();}else if(!$('.veil.on'))openBook(p);return;}
-  if(k==='x'&&book&&page==='items'){const it=hoverIt||(sel&&inv.bag.includes(sel)?sel:null);if(it){quickSalvage(it);save();renderBook();retip();}return;}
-  if(k==='m'){opt.mute=!opt.mute;setVolumes();toast(opt.mute?'Sound off':'Sound on',1200);save();return;}
-  if(anyOpen()){if(k==='f'&&$('#vNpc').classList.contains('on'))closeTop();return;}
-  if(k==='n'&&G.cleared){openExit();return;}
-  if(k==='t'){if(G.mode==='town'){if(G.portal&&P)P.goal={x:G.portal.x,y:G.portal.y,portal:true};}else if(G.state==='play'){if(G.bossAwake)toast('Not while a Guardian is watching',1500);else openTown();}return;}
-  if(k==='f'&&G.portal&&G.portal.t<0&&Math.hypot(P.x-G.portal.x,P.y-G.portal.y)<150)return; // still forming
-  if(k==='f'&&G.nearPortal&&!(G.nearNpc&&Math.hypot(P.x-G.nearNpc.x,P.y-G.nearNpc.y)<Math.hypot(P.x-G.portal.x,P.y-G.portal.y))){usePortal();return;}
-  if(k==='f'&&G.mode==='town'){if(G.nearNpc)openNpc(G.nearNpc);return;}
-  if(k==='f'){opt.filter=(opt.filter+1)%3;toast(FILT[opt.filter],1500);save();return;}
-  if(DIR[k])keys.add(DIR[k]);else if(k==='e')pend.e=true;else if(k==='r')pend.f=true;else if(k===' ')pend.dash=true;else if(e.code==='Digit1'||k==='1'||k==='&')pend.flask=true;
+  if(a==='salvage'&&book&&page==='items'){const it=hoverIt||(sel&&inv.bag.includes(sel)?sel:null);if(it){quickSalvage(it);save();renderBook();retip();}return;}
+  if(a==='mute'){opt.mute=!opt.mute;setVolumes();toast(opt.mute?'Sound off':'Sound on',1200);save();return;}
+  if(anyOpen()){if(a==='use'&&$('#vNpc').classList.contains('on'))closeTop();return;}
+  if(a==='next'){if(G.cleared)openExit();return;}
+  if(a==='portal'){if(G.mode==='town'){if(G.portal&&P)P.goal={x:G.portal.x,y:G.portal.y,portal:true};}else if(G.state==='play'){if(G.bossAwake)toast('Not while a Guardian is watching',1500);else openTown();}return;}
+  if(a==='use'){if(G.portal&&G.portal.t<0&&Math.hypot(P.x-G.portal.x,P.y-G.portal.y)<150)return; // still forming
+    if(G.nearPortal&&!(G.nearNpc&&Math.hypot(P.x-G.nearNpc.x,P.y-G.nearNpc.y)<Math.hypot(P.x-G.portal.x,P.y-G.portal.y))){usePortal();return;}
+    if(G.mode==='town'){if(G.nearNpc)openNpc(G.nearNpc);return;}opt.filter=(opt.filter+1)%3;toast(FILT[opt.filter],1500);save();return;}
+  if(WALK[a])keys.add(WALK[a]);else if(HOLD.includes(a)||a==='dash'||a==='flask')pend[a]=true;
+}
+function release(a){if(a==='cmp'){setComparing(false);return;}if(WALK[a])keys.delete(WALK[a]);else if(HOLD.includes(a))pend[a]=false;}
+const heldBy={}; // a key lets go of what it started, even when its action changed in between
+addEventListener('keydown',e=>{
+  const k=keyName(e);if(catching){e.preventDefault();e.stopPropagation();if(!e.repeat)caught(k);if(k==='escape')escDown=true;return;}
+  if(e.code==='KeyQ'&&(k==='a'||k==='q'))learnLayout(k==='a');
+  const a=keyMap[k];if((e.ctrlKey||e.metaKey||e.altKey)&&!['control','alt'].includes(k))return;if(e.target.tagName==='INPUT'&&k!=='escape')return;
+  if([' ','tab','arrowup','arrowdown','alt','/',"'"].includes(k))e.preventDefault();
+  if(k==='escape'){e.preventDefault();e.stopPropagation();escDown=true;if(!e.repeat)onEsc();return;}
+  if(!a||e.repeat)return;heldBy[k]=a;press(a);
 });
-addEventListener('keyup',e=>{const k=(e.key||'').toLowerCase();if(k==='escape'){if(!escDown)onEsc();escDown=false;return;}if(DIR[k])keys.delete(DIR[k]);if(k==='e')pend.e=false;if(k==='r')pend.f=false;});
-addEventListener('blur',()=>{keys.clear();for(const k of ['l','r','e','f'])pend[k]=false;if(G.state==='play'&&!anyOpen())openSet();});
+addEventListener('keyup',e=>{const k=keyName(e);if(k==='escape'){if(!escDown)onEsc();escDown=false;return;}const a=heldBy[k];if(a){release(a);delete heldBy[k];}});
+addEventListener('blur',()=>{setComparing(false);for(const k in heldBy)delete heldBy[k];keys.clear();for(const k of HOLD)pend[k]=false;if(G.state==='play'&&!anyOpen())openSet();});
 addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
-$('#gl').addEventListener('mousedown',e=>{initAudio();if(anyOpen()||G.state!=='play')return;
+$('#gl').addEventListener('mousedown',e=>{initAudio();if(anyOpen()||G.state!=='play')return;if(e.button===1)e.preventDefault();
   const q=G.portalBox,onP=q&&e.clientX>q.x&&e.clientX<q.x+q.w&&e.clientY>q.y&&e.clientY<q.y+q.h&&(G.mode==='town'||!mobs.some(m=>!m.dead&&m.awake&&Math.hypot(m.x-P.x,m.y-P.y)<420));
   if(e.button===0){const l=labels.find(a=>e.clientX>a.x&&e.clientX<a.x+a.w&&e.clientY>a.y&&e.clientY<a.y+a.h);if(l){P.goal=l.l;return;}if(onP){if(G.nearPortal)usePortal();else P.goal={x:G.portal.x,y:G.portal.y,portal:true};return;}
-    if(G.mode==='town'){const n=npcs.find(n=>n.box&&e.clientX>n.box.x&&e.clientX<n.box.x+n.box.w&&e.clientY>n.box.y&&e.clientY<n.box.y+n.box.h);if(n)P.goal=n;else{const g=groundAt(e.clientX,e.clientY,0);P.goal={x:g[0],y:g[1],npc:true,walk:true};}return;}pend.l=true;}else if(e.button===2)pend.r=true;});
-addEventListener('mouseup',e=>{if(e.button===0)pend.l=false;else if(e.button===2)pend.r=false;});
+    if(G.mode==='town'){const n=npcs.find(n=>n.box&&e.clientX>n.box.x&&e.clientX<n.box.x+n.box.w&&e.clientY>n.box.y&&e.clientY<n.box.y+n.box.h);if(n)P.goal=n;else{const g=groundAt(e.clientX,e.clientY,0);P.goal={x:g[0],y:g[1],npc:true,walk:true};}return;}}
+  const k='m'+e.button,a=keyMap[k];if(a){heldBy[k]=a;press(a);}});
+addEventListener('mouseup',e=>{const k='m'+e.button,a=heldBy[k];if(a){release(a);delete heldBy[k];}});
 function readInput(){
   // screen directions become world directions: the camera looks along the grid's diagonal
   const sx=(keys.has('r')?1:0)-(keys.has('l')?1:0),sy=(keys.has('d')?1:0)-(keys.has('u')?1:0);pend.mx=(sx+sy)*Math.SQRT1_2;pend.my=(sy-sx)*Math.SQRT1_2;
@@ -88,10 +101,14 @@ function readInput(){
 }
 
 // ============================================================ quality and loop
-let perfN=0,perfT=0,autoQ='high';
-function applyQuality(){autoQ='high';perfN=perfT=0;setQuality(opt.quality==='auto'?autoQ:opt.quality);}
-function watchPerf(rdt){ // on Auto, step down when the machine cannot hold 45 frames per second
-  if(opt.quality!=='auto'||G.state!=='play'||document.hidden||rdt>.2)return;perfN++;perfT+=rdt;if(perfT<3)return;const f=perfT/perfN;perfN=perfT=0;if(f>.0225&&autoQ!=='low'){autoQ=autoQ==='high'?'medium':'low';setQuality(autoQ);perfT=-1;}
+let perfN=[],perfT=0,autoQ='high',calm=0;
+const STEPS=['high','medium','low','tiny'];
+function applyQuality(){const w=LS.get('shardfall-quality');autoQ=STEPS.includes(w)?w:'high';perfN=[],perfT=0;calm=2;setQuality(opt.quality==='auto'?autoQ:opt.quality);}
+// on Auto, step down when the machine cannot hold 45 frames per second, and jump further when it is far off. What worked is kept for the next visit
+function watchPerf(rdt){
+  if(opt.quality!=='auto'||G.state!=='play'||G.paused||document.hidden||rdt>1.5){perfN=[],perfT=0;return;}
+  if(calm>0){calm-=rdt;return;}perfN.push(rdt);perfT+=rdt;if(perfT<2||perfN.length<3)return;const f=perfN.sort((a,b)=>a-b)[perfN.length>>1],i=STEPS.indexOf(autoQ);perfN=[],perfT=0;
+  if(f>.0235&&i<3){autoQ=STEPS[Math.min(3,Math.max(i+1,f>.05?2:0))];setQuality(autoQ);LS.set('shardfall-quality',autoQ);calm=2;}
 }
 function advance(rdt){ // game time for one drawn frame, in short steps
   if(G.state==='title'||(G.paused&&G.state!=='dead'))return;
@@ -116,7 +133,7 @@ let booted=false;
 async function boot(){
   let good=true,why='';try{if(typeof THREE==='undefined')throw 0;try{await loadArt();}catch(e){why='art';throw e;}initRender($('#gl'));if(!ren.capabilities.isWebGL2)throw 0;}catch(e){good=false;}
   if(!good){$('#lost').style.display='grid';if(typeof THREE==='undefined'||why)$('#lost h2').textContent='Shardfall could not load',$('#lost p').textContent='Some files did not arrive. Check your connection and reload the page.';return;}
-  FX=RFX;sizeOverlay();refresh();applyQuality();Cloud.start();showTitle();
+  FX=RFX;sizeOverlay();refresh();applyQuality();Cloud.start();try{setBinds(JSON.parse(LS.get('shardfall-keys'))||{});}catch(e){setBinds({});}showTitle();
   addEventListener('resize',()=>{sizeTargets();sizeOverlay();});setInterval(()=>{if(!G.title&&!G.paused)save();if(Cloud.state==='on')Cloud.run();},15000);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(!G.title)Cloud.queue(hid,true);}});
   booted=true;requestAnimationFrame(frame);
 }

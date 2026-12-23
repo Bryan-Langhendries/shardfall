@@ -64,6 +64,11 @@ const N3=`vec4 nz(vec3 x){vec3 i=floor(x),w=fract(x);vec3 u=w*w*w*(w*(w*6.-15.)+
 float a=HH(vec3(0)),b=HH(vec3(1,0,0)),c=HH(vec3(0,1,0)),e=HH(vec3(1,1,0)),f=HH(vec3(0,0,1)),g=HH(vec3(1,0,1)),h=HH(vec3(0,1,1)),k=HH(vec3(1,1,1));
 float k1=b-a,k2=c-a,k3=f-a,k4=a-b-c+e,k5=a-c-f+h,k6=a-b-f+g,k7=-a+b+c-e+f-g-h+k;
 return vec4(a+k1*u.x+k2*u.y+k3*u.z+k4*u.x*u.y+k5*u.y*u.z+k6*u.z*u.x+k7*u.x*u.y*u.z,d*vec3(k1+k4*u.y+k6*u.z+k7*u.y*u.z,k2+k5*u.z+k4*u.x+k7*u.z*u.x,k3+k6*u.x+k5*u.y+k7*u.x*u.y));}\n`;
+// the same body with far fewer triangles, for slower computers: vertices that share a small cell and a bone become one
+function thin(P,J,idx,cells){let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<P.length;i++){const k=i%3;if(P[i]<lo[k])lo[k]=P[i];if(P[i]>hi[k])hi[k]=P[i];}
+  const s=Math.max(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/cells,at=new Map(),to=i=>{const k=((((P[i*3]-lo[0])/s|0)*128+((P[i*3+1]-lo[1])/s|0))*128+((P[i*3+2]-lo[2])/s|0))*256+J[i*4],v=at.get(k);if(v!==undefined)return v;at.set(k,i);return i;};
+  const seen=new Set(),out=[];for(let i=0;i<idx.length;i+=3){const a=to(idx[i]),b=to(idx[i+1]),c=to(idx[i+2]);if(a===b||b===c||a===c)continue;const m=Math.min(a,b,c),M=Math.max(a,b,c),k=(m*65536+M)*65536+(a+b+c-m-M);if(seen.has(k%9007199254740881))continue;seen.add(k%9007199254740881);out.push(a,b,c);}
+  return new Uint16Array(out);}
 class Skin{
   constructor(key,max){const L=LOOK[key],R=RAW[L.m],n=R.v,C=MOVES[L.m],still=!R.f;this.L=L;this.C=C;this.still=still;this.max=max;this.n=0;
     const q=R.q,pu=new Uint16Array(b64(R.p).buffer),ni=new Int8Array(b64(R.n).buffer),mi=b64(R.m),ao=b64(R.ao),J=still?new Uint8Array(n*4):b64(R.j),W=still?new Uint8Array(n*4).map((_,i)=>i%4?0:255):b64(R.w),I0=new Uint16Array(b64(R.i).buffer),vc=R.c&&b64(R.c);
@@ -75,6 +80,7 @@ class Skin{
       if(L.fat){const y=P0[i*3+1],b=Math.exp(-Math.pow((y-1.02)/.3,2)),r=Math.hypot(P0[i*3]-.0,P0[i*3+2]);if(r<.42){P0[i*3]*=1+b*2.1;P0[i*3+2]*=1+b*1.3;P0[i*3]+=b*L.fat;}}}
     const idx=L.hide?Array.from(I0).filter((_,i)=>!L.hide.test(R.mats[mi[I0[i-i%3]]][0])):I0;
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P0,3));g.setAttribute('normal',new THREE.BufferAttribute(ni,3,true));g.setAttribute('aC',new THREE.BufferAttribute(col,4));g.setAttribute('aO',new THREE.BufferAttribute(x,2));g.setAttribute('aJ',new THREE.BufferAttribute(J,4));g.setAttribute('aW',new THREE.BufferAttribute(W,4,true));if(R.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Uint16Array(b64(R.uv).buffer),2,true));g.setIndex(new THREE.BufferAttribute(L.gear?idx.slice():idx instanceof Uint16Array?idx:new Uint16Array(idx),1));if(L.gear){this.mi=mi;this.I0=I0;}
+    if(!L.gear&&!still&&idx.length>4500){this.full=g.index;this.thin=()=>this.lo||(this.lo=new THREE.BufferAttribute(thin(P0,J,idx,30),1));}
     this.a=new THREE.InstancedBufferAttribute(new Float32Array(max*4),4);this.b=new THREE.InstancedBufferAttribute(new Float32Array(max*4),4);this.a.setUsage(THREE.DynamicDrawUsage);this.b.setUsage(THREE.DynamicDrawUsage);g.setAttribute('iA',this.a);g.setAttribute('iB',this.b);
     // bone matrices, one row per frame, plus one free row for a pose mixed by hand
     const hf=still?[]:new Uint16Array(b64(R.f).buffer),bw=still?3:R.b*3,rows=still?1:R.fr+1;this.F=new Float32Array(bw*rows*4);for(let i=0;i<hf.length;i++)this.F[i]=half(hf[i]);if(still)this.F.set([1,0,0,0,0,1,0,0,0,0,1,0]);this.bw=bw;this.fr=R.fr;
@@ -105,6 +111,7 @@ class Skin{
     if(o.pb>0){o.pb-=rdt/.09;if(o.pb>0){A[0]=o.pl*256+(m<.5?a:b);A[1]=1-o.pb;return;}}
     o.pf=m<.5?a:b;A[0]=a*256+b;A[1]=m;}
 }
+Skin.prototype.detail=function(q){if(this.full)this.m.geometry.setIndex(q?this.full:this.thin());};
 const WHITE=[1,1,1,0],NOA=[0,0,0,0];Skin.prototype.begin=Crowd.prototype.begin;Skin.prototype.put=function(x,y,z,r,s,A,B,q){Crowd.prototype.put.call(this,x,y,z,r,this.still?s*this.L.s:s,this.still?NOA:A,B||(this.still?WHITE:null),q);};Skin.prototype.end=Crowd.prototype.end;
 const _yq=new THREE.Quaternion(),_lq=new THREE.Quaternion(),_X=new THREE.Vector3(0,0,1),_Y=new THREE.Vector3(0,1,0);
 // some kinds come in more than one body, by act

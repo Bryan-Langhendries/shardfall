@@ -39,13 +39,13 @@ const PICN={};[...SLOTS.flatMap(k=>BASES[k]),...RELICS.map(r=>r.name),...STARS.m
 const picOf=it=>PICN[it.name]??PICN[it.base]??PICN[BASES[it.slot][0]],PICS=new Image();PICS.src='assets/items.webp';
 const paint=i=>`<i class="pic" style="background-position:${i%8/7*100}% ${Math.floor(i/8)/9*100}%"></i>`;
 const hexs=n=>'#'+n.toString(16).padStart(6,'0'), pct=v=>(v>=0?'+':'−')+Math.abs(v*100).toFixed(Math.abs(v)<.0995?1:0)+'%';
-const KEYLAB={l:'Left',r:'Right',e:'E',f:'R'};
 const cost=(n,c)=>`<span class="cost ${c==='glimmer'?'g':'p'}">${n} ${c==='glimmer'?'Glimmer':n===1?'Prism':'Prisms'}</span>`;
 
 // ---- item description, shared by the tooltip and the detail pane
 const SLOTN={weapon:'Weapon',helm:'Helm',armor:'Armor',gloves:'Gloves',boots:'Boots',ring:'Ring',amulet:'Amulet'};
+const helps=a=>{if(a!=='xproj'&&!ELK[a]&&!TAGS.includes(a))return '';const l=Object.values(prog.skills).filter(k=>k&&boosts(a,k));return `<small>${l.length?l.length===4?'All your spells':l.map(k=>SKILLS[k].n).join(', '):'None of your spells'}</small>`;};
 function itemHtml(it,cmp=true){
-  const line=a=>{const rng=a.lo!==undefined&&a.lo!==a.hi?`${a.lo}–${a.hi}`:'';return `<div class="af ${a.imp?'imp':a.cor?'corr':''} ${suits(a.id)?'suit':''}"><span>${fmtAff(a.id,a.v)}${a.lock?' <b class="held">held</b>':a.z?' <b class="zen">perfect</b>':''}</span><i>${rng}${a.t?` <b class="t${a.t}">T${a.t}</b>`:''}</i></div>`;};
+  const line=a=>{const rng=a.lo!==undefined&&a.lo!==a.hi?`${a.lo}–${a.hi}`:'';return `<div class="af ${a.imp?'imp':a.cor?'corr':''} ${suits(a.id)?'suit':''}"><span>${fmtAff(a.id,a.v)}${a.lock?' <b class="held">held</b>':a.z?' <b class="zen">perfect</b>':''}${helps(a.id)}</span><i>${rng}${a.t?` <b class="t${a.t}">T${a.t}</b>`:''}</i></div>`;};
   let h=`<div class="it r-${it.rarity}">${paint(picOf(it))}<h3>${esc(it.name)}</h3><div class="sub">${it.corrupted?'Corrupted ':''}${RARITY[it.rarity].n} ${SLOTN[it.slot]}, item level ${it.ilvl||1}</div>${it.affixes.filter(a=>a.imp).map(line).join('')}${it.affixes.filter(a=>!a.imp).map(line).join('')}`;
   if(it.special){const R0=RELICS.find(r=>r.special===it.special);h+=`<div class="spec">${esc(descOf(it))}</div>${it.soul?`<div class="lab">The power of ${esc(it.soul)}</div>`:''}${R0&&R0.b?`<div class="lab">Made for ${BUILDS[R0.b].n}</div>`:''}`;}if(it.affixes.some(a=>suits(a.id)))h+=`<div class="lab suitn"><i></i>Suits ${BU().n}</div>`;
   if(cmp){const w=inv.equip[it.slot]===it;if(w)h+=`<div class="cmp lab">You are wearing this</div>`;else{const c=compare(it),r=(n,v)=>`<div class="af"><span>${n}</span><b class="${v>.0005?'good':v<-.0005?'badc':''}">${pct(v)}</b></div>`;
@@ -55,6 +55,16 @@ function itemHtml(it,cmp=true){
 const tip=$('#tip');
 function showTip(html,x,y,rar){tip.className=rar?'r-'+rar:'';tip.innerHTML=html;tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=clamp(x+22+w>innerWidth-8?x-w-18:x+22,8,innerWidth-w-8)+'px';tip.style.top=clamp(y-30,8,Math.max(8,innerHeight-h-8))+'px';}
 const hideTip=()=>{tip.style.display='none';};
+// hold the compare key: the item, the one you are wearing next to it, and what changes if you swap
+let comparing=false;
+function setComparing(v){if(v===comparing)return;comparing=v;if(anyOpen())retip();}
+function swapHtml(it,w){const d={};for(const a of it.affixes)d[a.id]=(d[a.id]||0)+a.v;for(const a of w.affixes)d[a.id]=(d[a.id]||0)-a.v;
+  const l=Object.entries(d).map(([k,v])=>[k,Math.round(v*10)/10]).filter(e=>e[1]).sort((a,b)=>(b[1]>0)-(a[1]>0)),c=compare(it),big=(n,v)=>`<b class="${v>.0005?'good':v<-.0005?'badc':''}">${n} ${pct(v)}</b>`;
+  return `<div class="swap"><h4>If you swap</h4><div class="tot">${big('Damage',c.off)}${big('Toughness',c.def)}</div>${l.map(([k,v])=>`<span class="${v>0?'good':'badc'}">${v>0?fmtAff(k,v):fmtAff(k,-v).replace(/^\+/,'−')}</span>`).join('')}${w.special?`<span class="badc">You lose: ${esc(descOf(w))}</span>`:''}${it.special?`<span class="good">You get: ${esc(descOf(it))}</span>`:''}</div>`;}
+function showItem(it,x,y,extra=''){const w=inv.equip[it.slot];
+  if(!w||w===it){showTip(itemHtml(it)+extra,x,y,it.rarity);return;}
+  if(!comparing){showTip(itemHtml(it)+`<p class="lab" style="margin-top:8px">Hold ${kb('cmp')} to compare with yours</p>`+extra,x,y,it.rarity);return;}
+  showTip(`<div class="pair"><div><p class="lab">This one</p>${itemHtml(it,false)}</div><div><p class="lab">You are wearing</p>${itemHtml(w,false)}</div></div>${swapHtml(it,w)}`,x,y,it.rarity);tip.classList.add('two');const W=tip.offsetWidth,H=tip.offsetHeight;tip.style.left=clamp(x+22+W>innerWidth-8?x-W-18:x+22,8,Math.max(8,innerWidth-W-8))+'px';tip.style.top=clamp(y-30,8,Math.max(8,innerHeight-H-8))+'px';}
 
 // ============================================================ heads-up display
 const FEED=[];let feedDirty=false,bannerT=null,toastT=null,lastMana=0;
@@ -64,27 +74,29 @@ function pushFeed(html){FEED.unshift({html,t:4.5});if(FEED.length>7)FEED.pop();f
 UI={
   rift(){const I=G.info;$('#rName').textContent=I.name;$('#rInfo').textContent=`${I.rift?'Monster level '+I.L:`Level ${I.L}, ${I.realm.name}`}${G.modIds.length?'. '+G.modIds.map(i=>SIGILS.find(s=>s.id===i).name).join(', '):''}`;
     if(!I.rift&&I.L%10===1&&!prog.seen[I.act]){prog.seen[I.act]=1;UI.banner(`Act ${ROMAN[I.act]}`,I.realm.name,'#ffdf8a',4);}else UI.banner(I.name,I.boss?`Guarded by ${BOSSES[I.boss].name}`:I.rift?'':'Level '+I.L,'#ece5d6',2.6);FEED.length=0;feedDirty=true;buildBar();save();},
-  town(){$('#rName').textContent=TOWN.name;$('#rInfo').textContent=away?'The blue portal beside you leads back. Walk in, click it, or press T':'A safe place';if(!G.title)UI.banner(TOWN.name,'','#ffd9a0',2);FEED.length=0;feedDirty=true;buildBar();G.nearNpc=null;},
+  auraOff(a,b){toast(`${a} was switched off, or there would not be enough mana for ${b}`,5000);},
+  town(){if(!G.title&&prog.level>=3&&!prog.seen.craft&&inv.glimmer>=4){prog.seen.craft=1;setTimeout(()=>toast('<b>Orsa the Smith</b> can bring gear you like up to your level, so you never have to throw a good item away',8000),2600);}$('#rName').textContent=TOWN.name;$('#rInfo').textContent=away?'The blue portal beside you leads back. Walk in, click it, or press '+keyOf('portal'):'A safe place';if(!G.title)UI.banner(TOWN.name,'','#ffd9a0',2);FEED.length=0;feedDirty=true;buildBar();G.nearNpc=null;},
   resumed(){const I=G.info;UI.rift();$('#rName').textContent=I.name;},
   talk(n){openNpc(n);},
   slain(m){bounty('kill',m.type);if(m.rar==='rare')bounty('elite');if(m.type==='boss')bounty('boss');},
   eventDone(k){bounty(k);},
   banner(t,sub,color,d=2,minor){const n=performance.now();if(minor&&n<(UI.hold||0))return;UI.hold=minor?0:n+d*900;const b=$('#banner');b.classList.remove('on');b.children[0].textContent=t;b.children[0].style.color=color||'';b.children[1].textContent=sub||'';b.style.setProperty('--d',d+'s');void b.offsetWidth;b.classList.add('on');},
   streak(mi,n){UI.banner(STREAKN[mi],n+' kills in a row',STREAKC[mi],1.5,true);},
-  levelUp(){const un=CL().skills.map(k=>[k,SKILLS[k]]).find(([k,s])=>lvOf(k)===prog.level&&s.lv>1);let extra='';if(un){const free=['f','e'].find(k=>!prog.skills[k]);if(free){prog.skills[free]=un[0];buildBar();extra=`<br>New skill <b style="color:${EL[un[1].el].c}">${un[1].n}</b>, ready on <span class="kb">${KEYLAB[free]}</span>`;}else{extra=`<br>New skill <b style="color:${EL[un[1].el].c}">${un[1].n}</b>. Open Skills with <span class="kb">K</span> to use it`;G.newSkill=true;}}
-    const T=TIERS.findIndex(t=>t.lv===prog.level),b=BU(),o=T>=0&&b.t[T][pickOf(b,T)];if(o){G.newPow=true;extra=`<br>New power: <b style="color:${CL().c}">${o[0]}</b>. ${o[1]}<br>Press <span class="kb">P</span> to see the other choice`+extra;}
-    if(prog.level===BORROW)extra+=`<br>You can borrow one skill from another hero now. Open Skills with <span class="kb">K</span>`,G.newSkill=true;
+  levelUp(){const i=KITLV.indexOf(prog.level),b=BU(),un=i>=0&&b.k[i];let extra='';if(un){const s=SLOTORD[i];if(!prog.skills[s]){prog.skills[s]=un;buildBar();}extra=`<br>New spell: <b style="color:${EL[SKILLS[un].el].c}">${SKILLS[un].n}</b>, on ${kb(s)}`;G.newSkill=true;}
+    const T=TIERS.findIndex(t=>t.lv===prog.level),o=T>=0&&b.t[T][pickOf(b,T)];if(o){G.newPow=true;extra=`<br>New power: <b style="color:${CL().c}">${o[0]}</b>. ${o[1]}<br>Press ${kb('build')} to choose another`+extra;}
+    if(prog.level===AURALV)extra+=`<br>You can switch on auras now. They stay on and hold back some of your mana. Press ${kb('skills')}`,G.newSkill=true;
+    if(prog.level===BORROW)extra+=`<br>You can try any spell now, even one from another hero. Press ${kb('skills')}`,G.newSkill=true;
     UI.banner('Level '+prog.level,o?o[0]:'','#ffdf8a',o?3:1.8);if(extra)toast(extra.replace(/^<br>/,''),9000);save();},
   noMana(){const t=performance.now();if(t-lastMana<450)return;lastMana=t;const o=$('.orb.mana');o.classList.remove('empty');void o.offsetWidth;o.classList.add('empty');SND.deny();},
   dead(){save();setTimeout(()=>{if(G.state==='dead')openDead();},1500);},
   cleared(first,done){const s=G.runTime,k=G.level,b=prog.best[k];if(!b||s<b)prog.best[k]=Math.round(s);bounty('clear');newStock();
-    if(G.level===LAST&&first)UI.banner('The last star is safe','You finished the campaign. Endless Rifts are open','#ffe9b0',6);else UI.banner('Level cleared',first&&!G.info.rift?`Level ${G.level+1} is open`:`${Math.round(done*100)}% slain`,'#8fe0ff',3);toast('Collect your loot, then use the portal. Press <span class="kb">F</span> beside it, or <span class="kb">N</span> from anywhere',7000);save();},
+    if(G.level===LAST&&first)UI.banner('The last star is safe','You finished the campaign. Endless Rifts are open','#ffe9b0',6);else UI.banner('Level cleared',first&&!G.info.rift?`Level ${G.level+1} is open`:`${Math.round(done*100)}% slain`,'#8fe0ff',3);toast(`Collect your loot, then use the portal. Press ${kb('use')} beside it, or ${kb('next')} from anywhere`,7000);save();},
   // a short breath of dark between two places
   travel(go){if(UI.going)return;UI.going=true;SND.portal();const v=$('#fade');v.classList.add('on');G.paused=true;setTimeout(()=>{UI.going=false;if(G.title){v.classList.remove('on');return;}go();G.paused=false;setTimeout(()=>v.classList.remove('on'),260);},420);},
   enterPortal(){G.portalLatch=true;openExit();},
   shard(k){const S=SHARDS[k];UI.got(S.n,'shard');if(!prog.seen['sh_'+k]){prog.seen['sh_'+k]=1;toast(`<b style="color:${S.c}">${S.n}</b>. ${S.d}. Use it in your bag`,6500);}},
   got(n,t){pushFeed(`<span class="r-${t}" style="color:var(--r)">${esc(n)}</span>`);if(t==='relic'||t==='star'){prog.codex[n]=(prog.codex[n]||0)+1;save();}},
-  bagFull(){if(gate2('full',2500)){toast('Your bag is full. Press <span class="kb">I</span> and salvage what you do not need');SND.deny();}},
+  bagFull(){if(gate2('full',2500)){toast(`Your bag is full. Press ${kb('bag')} and salvage what you do not need`);SND.deny();}},
   equipped(it,c){pushFeed(`<span class="good">Equipped, ${pct(c.off)} damage, ${pct(c.def)} toughness</span>`);},
   star(L){UI.banner('A star has fallen',L.name,'#ffffff',5);},
 };
@@ -92,14 +104,14 @@ const gates={};function gate2(k,ms){const t=performance.now();if(t-(gates[k]||-1
 // what your hero's passive is doing right now
 function heroBuff(){if(G.mode==='town')return '';const s=(t,on)=>`<span style="--c:${on?CL().c:'#8d86a0'}">${t}</span>`;return (prog.look==='storm'?s(`Echo ${P.echo||0} of 6`,P.echo>=5):prog.look==='ember'&&P.heat>=1?s(`Heat ${Math.floor(P.heat)}`,true):'')+(P.guard?s(`Guard ${Math.ceil(P.guard.hp)}`,true):'')+(P.tough>0?s('Unbroken',true):'');}
 function buildBar(){
-  $('#bar').innerHTML=SKILL_SLOTS.map(s=>{const id=prog.skills[s.id];return `<div class="sk" data-s="${s.id}" style="--c:${id?EL[SKILLS[id].el].c:'#4a4358'}"><em>${KEYLAB[s.id]}</em>${id?icon(id):''}<u></u></div>`;}).join('')+`<div class="sk gap" data-s="dash" style="--c:#8fe0ff"><em>Space</em>${icon('dash')}<u></u></div><div class="sk" data-s="flask" style="--c:#ff7a6a"><em>1</em>${paint(PICN.flask)}<u></u><small class="num"></small></div>`;
+  $('#bar').innerHTML=SKILL_SLOTS.map(s=>{const id=prog.skills[s.id];return `<div class="sk" data-s="${s.id}" style="--c:${id?EL[SKILLS[id].el].c:'#4a4358'}"><em data-kb="${s.id}" data-sh="1">${keyOf(s.id,1)}</em>${id?photo(id):`<i class="soon">Lv ${KITLV[SLOTORD.indexOf(s.id)]}</i>`}<u></u></div>`;}).join('')+`<div class="sk gap" data-s="dash" style="--c:#8fe0ff"><em data-kb="dash">${keyOf('dash')}</em>${icon('dash')}<u></u></div><div class="sk" data-s="flask" style="--c:#ff7a6a"><em data-kb="flask">${keyOf('flask')}</em>${paint(PICN.flask)}<u></u><small class="num"></small></div>`;
   hudC.sk=[...document.querySelectorAll('#bar .sk')];
 }
 const hudC={};let hudT=0;
 function set(el,k,v){if(el['_'+k]!==v){el['_'+k]=v;if(k==='t')el.textContent=v;else el.style.transform=v;}}
 function updateHud(dt){
   if(!P)return;const lf=$('.orb.life'),mn=$('.orb.mana'),f=(v)=>`scaleY(${clamp(v,0,1).toFixed(3)})`;
-  set(lf.children[0],'s',f(P.life/ST.maxLife));set(lf.children[1],'t',String(Math.ceil(P.life)));set(mn.children[0],'s',f(P.mana/ST.maxMana));set(mn.children[1],'t',String(Math.floor(P.mana)));lf.classList.toggle('low',P.life<ST.maxLife*.3&&G.state==='play');
+  set(lf.children[0],'s',f(P.life/ST.maxLife));set(lf.children[1],'t',String(Math.ceil(P.life)));set(mn.children[0],'s',f(P.mana/ST.maxMana));set(mn.children[1],'t',String(Math.floor(P.mana)));set($('#rsv'),'s',f(ST.sp.blood?0:ST.held));const au=prog.level>=AURALV?prog.auras.join():'';if(hudC.au!==au){hudC.au=au;$('#aur').innerHTML=prog.auras.map(k=>`<span style="--c:${AURAS[k].c}">${auraIcon(k)}</span>`).join('');}lf.classList.toggle('low',P.life<ST.maxLife*.3&&G.state==='play');
   for(const el of hudC.sk||[]){const s=el.dataset.s,u=el.querySelector('u');
     if(s==='flask'){set(u,'s',f(P.flask>=ST.flaskMax?0:1-P.flaskP/28));set(el.querySelector('small'),'t',P.flask+'/'+ST.flaskMax);el.classList.toggle('dry',P.flask<=0);continue;}
     const m=(P.cdMax&&P.cdMax[s])||1,c=P.cd[s]||0;set(u,'s',f(c>0?c/m:0));const id=prog.skills[s];if(id)el.classList.toggle('dry',!ST.sp.blood&&!(P.buffs.flow>0)&&P.mana<skCost(id));}
@@ -124,8 +136,8 @@ function drawOverlay(){
   const c=octx;c.clearRect(0,0,innerWidth,innerHeight);labels=[];if(!P||G.state==='title')return;c.textAlign='center';c.textBaseline='middle';
   if(G.mode==='town')for(const n of npcs){const [x,y]=project(n.x,n.y,n.id==='way'?5.6:n.id==='stash'?2:3.7);n.box=null;if(x>innerWidth-190&&y<430)continue;const near=G.nearNpc===n,f=`700 ${near?19:17}px ${FONT}`,w=Math.max(tw(n.name,f),tw(n.role,'500 14px '+FONT))+22;c.fillStyle=near?'#2a2337ee':'#0a0810b8';c.fillRect(x-w/2,y-42,w,42);if(near){c.strokeStyle='#ffd080';c.lineWidth=1.5;c.strokeRect(x-w/2+.5,y-41.5,w-1,41);}
     c.font=f;c.fillStyle='#ffe2ac';c.fillText(n.name,x,y-28);c.font='500 14px '+FONT;c.fillStyle='#cfc6d8';c.fillText(n.role,x,y-11);if(n.id==='capt'&&prog.bounties.some(b=>b.have>=b.n)){c.font='700 34px '+FONT;c.fillStyle='#ffe066';c.fillText('!',x,y-62);}
-    if(near){c.font='700 15px '+FONT;c.fillStyle='#fff';c.fillText('Press F',x,y-55);}n.box={x:x-w/2,y:y-42,w,h:110};}
-  G.portalBox=null;if(G.portal&&G.portal.t>(G.portal.town?0:.3)){const p=G.portal,[x0,y0]=project(p.x,p.y,4.6);if(p.town&&(x0<0||y0<0||x0>innerWidth||y0>innerHeight+120))return overMobs(c);const near=G.nearPortal,t=p.back?'Back to '+(away?away.g.info.rift?away.g.info.name:'level '+away.g.level:'the level'):p.town?'Portal to town':'Portal out',f=`700 ${near?20:18}px ${FONT}`,s=near?'Press F or walk in':'Click to go there',w=Math.max(tw(t,f),tw(s,'500 14px '+FONT))+26;
+    if(near){c.font='700 15px '+FONT;c.fillStyle='#fff';c.fillText('Press '+keyOf('use'),x,y-55);}n.box={x:x-w/2,y:y-42,w,h:110};}
+  G.portalBox=null;if(G.portal&&G.portal.t>(G.portal.town?0:.3)){const p=G.portal,[x0,y0]=project(p.x,p.y,4.6);if(p.town&&(x0<0||y0<0||x0>innerWidth||y0>innerHeight+120))return overMobs(c);const near=G.nearPortal,t=p.back?'Back to '+(away?away.g.info.rift?away.g.info.name:'level '+away.g.level:'the level'):p.town?'Portal to town':'Portal out',f=`700 ${near?20:18}px ${FONT}`,s=near?`Press ${keyOf('use')} or walk in`:'Click to go there',w=Math.max(tw(t,f),tw(s,'500 14px '+FONT))+26;
     const x=clamp(x0,w/2+14,innerWidth-w/2-(y0<430?250:14)),y=clamp(y0,innerWidth>900?64:110,innerHeight-190),off=Math.hypot(x-x0,y-y0)>40;{ // never leaves the screen, so it can always be clicked
       c.fillStyle=near?'#0f3550f2':'#0a1a2ae0';c.fillRect(x-w/2,y-46,w,46);c.strokeStyle='#8fe0ff';c.lineWidth=near?2.5:1.5;c.strokeRect(x-w/2+.5,y-45.5,w-1,45);c.font=f;c.fillStyle='#d8f4ff';c.fillText(t,x,y-30);c.font='500 14px '+FONT;c.fillStyle='#9fd4ea';c.fillText(s,x,y-12);
       const b=project(p.x,p.y,0);G.portalBox=off?{x:x-w/2,y:y-46,w,h:46}:{x:Math.min(x-w/2,x-60),y:y-46,w:Math.max(w,120),h:b[1]-y+66};}}
@@ -147,7 +159,7 @@ function overMobs(c){
   // arrows at the screen edge toward loot worth walking back for
   for(const l of loot){if(!l.landed||!(l.tier==='relic'||l.tier==='star'||l.tier==='prism'||l.tier==='shard'))continue;const [x,y]=project(l.x,l.y,0);const m=46;if(x>m&&y>m&&x<innerWidth-m&&y<innerHeight-m)continue;const cx=innerWidth/2,cy=innerHeight/2,dx=x-cx,dy=y-cy,k=Math.min((cx-m)/Math.abs(dx||1),(cy-m)/Math.abs(dy||1)),a=Math.atan2(dy,dx);c.save();c.translate(cx+dx*k,cy+dy*k);c.rotate(a);c.fillStyle=RARITY[l.tier].c;c.beginPath();c.moveTo(14,0);c.lineTo(-9,-9);c.lineTo(-4,0);c.lineTo(-9,9);c.fill();c.restore();}
   drawGuide(c);
-  if(hoverL&&hoverL.l.item&&hoverL.tier===hoverL.l.tier)showTip(itemHtml(hoverL.l.item),mouse.x,mouse.y,hoverL.l.item.rarity),tip._loot=1;else if(hoverL)showTip(`<div class="it r-${hoverL.tier}"><h3>${hoverL.name}</h3><div>${hoverL.l.shard?SHARDS[hoverL.l.shard].d:hoverL.tier==='glimmer'?'Pays for tempering, reforging, gambling and Mastery':'Pays for exalting, corrupting, sigils and Attunement'}</div></div>`,mouse.x,mouse.y,hoverL.tier),tip._loot=1;else if(tip._loot){tip._loot=0;hideTip();}
+  if(hoverL&&hoverL.l.item&&hoverL.tier===hoverL.l.tier)showItem(hoverL.l.item,mouse.x,mouse.y),tip._loot=1;else if(hoverL)showTip(`<div class="it r-${hoverL.tier}"><h3>${hoverL.name}</h3><div>${hoverL.l.shard?SHARDS[hoverL.l.shard].d:hoverL.tier==='glimmer'?'Orsa the Smith uses it to improve your gear. Also pays for skill ranks and Mastery':'Adds a stat to an item at Orsa. Also pays for sigils and Attunement'}</div></div>`,mouse.x,mouse.y,hoverL.tier),tip._loot=1;else if(tip._loot){tip._loot=0;hideTip();}
 }
 // ---- when nothing is around, an arrow by your feet shows the way along the corridors
 const guide={t:0,a:null,txt:''};
@@ -181,9 +193,9 @@ const anyOpen=()=>!!document.querySelector('.veil.on')||$('#title').classList.co
 function openVeil(id){closeAll(true);$(id).classList.add('on');G.paused=true;hideTip();for(const k in pend)if(typeof pend[k]==='boolean')pend[k]=false;SND.open();}
 function closeAll(quiet){document.querySelectorAll('.veil.on').forEach(v=>v.classList.remove('on'));G.paused=false;hideTip();if(!quiet){SND.ui();save();}}
 let atSmith=false;const ROMAN=['I','II','III','IV','V','VI'];
-function openBook(p){page=p;msg='';armId=0;scrap=false;if(p==='items'){if(!sel||!owned(sel))sel=null;}openVeil('#vBook');renderBook();$('#page').scrollTop=0;if(p==='items')G.newBag=0;if(p==='skills')G.newSkill=false;if(p==='build')G.newPow=false;}
+function openBook(p){page=p;msg='';armId=0;scrap=false;if(p==='items'){if(!sel||!owned(sel))sel=null;}openVeil('#vBook');renderBook();$('#page').scrollTop=0;if(p==='items')G.newBag=0;if(p==='skills'){G.newSkill=false;bookSel=null;}if(p==='build')G.newPow=false;}
 const owned=it=>inv.bag.includes(it)||Object.values(inv.equip).includes(it);
-const PAGES={items:['Bag','I'],skills:['Skills','K'],build:['Build','P'],codex:['Codex','C']};
+const PAGES={items:['Bag','I'],skills:['Spellbook','K'],build:['Build','P'],codex:['Codex','C']};
 function renderBook(){
   $('#tabs').innerHTML=Object.entries(PAGES).map(([k,v])=>`<button data-tab="${k}" class="${k===page?'on':''}">${v[0]}</button>`).join('')+`<button class="x" data-close>Close <span class="kb">Esc</span></button>`;
   $('#page').innerHTML={items:itemsPage,skills:skillsPage,build:buildPage,codex:codexPage}[page]();hideTip();portrait($('#me'),sel&&inv.equip[sel.slot]!==sel?{...inv.equip,[sel.slot]:sel}:inv.equip);
@@ -196,13 +208,13 @@ function itemsPage(){
   const row=(a,b)=>`<dt>${a}</dt><dd class="num">${b}</dd>`;
   const junk=inv.bag.filter(i=>i.rarity==='common'||i.rarity==='magic').length,weak=weaker().length;
   return `<div class="items"><section><div class="doll">${D.map(k=>k?cell(inv.equip[k],k):'<span></span>').join('')}</div>
-    <dl class="stats">${row('Damage',num(r.off*100))}${row('Toughness',num(r.def))}${row('Life',num(s.maxLife))}${row('Mana',num(s.maxMana))}${row('Mana per second',s.manaReg.toFixed(1))}${row('Critical chance',s.crit.toFixed(0)+'%')}${row('Critical damage',(s.critX*100).toFixed(0)+'%')}${row('Cast speed','+'+s.cast+'%')}${row('Area','+'+s.area+'%')}${row('Movement speed','+'+s.move+'%')}${row('Damage taken','−'+s.dr+'%')}${row('Build',BU().n)}${row('Item rarity','+'+s.rar+'%')}${row('Item quantity','+'+s.quant+'%')}</dl></section>
-  <section><div class="rowx" style="justify-content:space-between;margin-bottom:8px"><span class="lab">${inv.bag.length} of ${BAG}. ${atSmith?'Pick an item for Orsa to work on':scrap?'Click an item to salvage it':'Click to inspect, right-click to equip'}</span><span class="rowx num"><span class="cost g">${inv.glimmer} Glimmer</span><span class="cost p">${inv.prism} Prisms</span></span></div>
-    <div class="scrap ${scrap?'on':''}"><button class="btn ${scrap?'bad':''}" data-do="mode">${scrap?'Stop salvaging':'Salvage by clicking'}</button><span>${scrap?'One click, one item.':'Or point and press <span class="kb">X</span>'}</span><button class="btn" data-do="undo" ${undo.length?'':'disabled'} title="Take back the last salvage"><b>Undo</b> ${undo.length?undo[undo.length-1].items.length>1?undo[undo.length-1].items.length+' items':esc(undo[undo.length-1].items[0].name):''}</button></div>
+    <dl class="stats">${row('Damage',num(r.off*100))}${row('Toughness',num(r.def))}${row('Life',num(s.maxLife))}${row('Mana',s.held&&!s.sp.blood?`${num(s.manaCap)} of ${num(s.maxMana)}`:num(s.maxMana))}${row('Mana per second',s.manaReg.toFixed(1))}${row('Critical chance',s.crit.toFixed(0)+'%')}${row('Critical damage',(s.critX*100).toFixed(0)+'%')}${row('Cast speed','+'+s.cast+'%')}${row('Area','+'+s.area+'%')}${row('Movement speed','+'+s.move+'%')}${row('Damage taken','−'+s.dr+'%')}${row('Build',BU().n)}${row('Item rarity','+'+s.rar+'%')}${row('Item quantity','+'+s.quant+'%')}</dl></section>
+  <section><div class="rowx" style="justify-content:space-between;margin-bottom:8px"><span class="lab">${inv.bag.length} of ${BAG}. ${atSmith?'Pick an item to improve':scrap?'Click an item to salvage it':'Click to inspect, right-click to equip'}</span><span class="rowx num"><span class="cost g">${inv.glimmer} Glimmer</span><span class="cost p">${inv.prism} Prisms</span></span></div>
+    <div class="scrap ${scrap?'on':''}"><button class="btn ${scrap?'bad':''}" data-do="mode">${scrap?'Stop salvaging':'Salvage by clicking'}</button><span>${scrap?'One click, one item.':`Or point and press ${kb('salvage')}`}</span><button class="btn" data-do="undo" ${undo.length?'':'disabled'} title="Take back the last salvage"><b>Undo</b> ${undo.length?undo[undo.length-1].items.length>1?undo[undo.length-1].items.length+' items':esc(undo[undo.length-1].items[0].name):''}</button></div>
     <div class="grid ${scrap?'scrapping':''}">${Array.from({length:BAG},(_,i)=>cell(bag[i],null,{up:true})).join('')}</div>
     <div class="altar"><button data-do="junk" ${junk?'':'disabled'}><b>Salvage commons and magic</b><span>${junk} items into Glimmer</span></button><button data-do="weak" ${weak?'':'disabled'}><b>Salvage all non-upgrades</b><span>${weak} items. Relics are kept</span></button>
       <button data-do="auto"><b>Auto-equip ${opt.autoEquip?'on':'off'}</b><span>Wear clear upgrades as you pick them up</span></button></div>
-    <div class="tray">${Object.entries(SHARDS).map(([k,S])=>`<button data-shard="${k}" class="${armS===k?'on':''} ${inv.shards[k]?'':'none'}" style="--c:${S.c}" aria-pressed="${armS===k}">${paint(PICN[k])}<b class="num">${inv.shards[k]}</b><span>${S.n.replace(' Shard','')}</span></button>`).join('')}</div></section>
+    <h4 class="trayh">Crafting shards <small>Found on rare monsters and guardians. Pick an item, then a shard</small></h4><div class="tray">${Object.entries(SHARDS).map(([k,S])=>`<button data-shard="${k}" class="${armS===k?'on':''} ${inv.shards[k]?'':'none'}" style="--c:${S.c}" aria-pressed="${armS===k}">${paint(PICN[k])}<b class="num">${inv.shards[k]}</b><span>${S.s}</span></button>`).join('')}</div></section>
   <section class="detail">${detail()}</section></div>`;
 }
 let scrap=false,armId=0;const undo=[]; // salvage by clicking, the Relic waiting for a second press, and what can still be taken back
@@ -212,11 +224,14 @@ const ME='<canvas class="me" id="me" width="560" height="760" role="img" aria-la
 let armS=null; // the shard in hand
 function shardBox(it){const S=SHARDS[armS],own=inv.shards[armS],P0=shardPicks(armS,it),cur=it&&armS!=='soul';
   return `<div class="use" style="--c:${S.c}"><div class="useh">${paint(PICN[armS])}<div><h3>${S.n}</h3><span class="lab">${own?`You have ${own}`:'You have none yet'}</span></div><button class="btn" data-shard="${armS}">Put away</button></div><p>${S.d}.</p>${!own?`<p class="lab">Rare monsters, guardians and chests drop these from level ${SHARD_MIN} on.</p>`:P0.length?`<p><b>${S.ask}</b></p><div class="opsx">${P0.map((a,i)=>`<button data-usesh="${i}"><b>${cur?fmtAff(a.id,a.v):esc(a.name)}</b><span>${cur?(a.t?`Tier ${a.t}, rolled between ${a.lo} and ${a.hi}`:`Rolled between ${a.lo} and ${a.hi}`):esc(descOf(a))}</span></button>`).join('')}</div>`:`<p class="lab">${shardWhy(armS,it)}.</p>`}</div>`;}
+// before you pay, every stat shows what it becomes
+function raiseBox(it){const no=raiseWhy(it),c=raiseCost(it),R1=no?[]:raised(it);
+  return `<div class="raise"><h3>Bring it to level ${no&&!it.corrupted?it.ilvl:raiseTo()}</h3>${no?`<p class="lab">${no}.</p>`:`<p class="lab">No luck involved. This is what you get:</p>${it.affixes.map((a,i)=>`<div class="af ${R1[i].v>a.v?'':'lab'}"><span>${fmtAff(a.id,a.v)}</span><b class="${R1[i].v>a.v?'good':''}">${R1[i].v>a.v?'→ '+R1[i].v:'same'}</b></div>`).join('')}<button class="btn pri" data-raise="1" ${inv.glimmer<c?'disabled':''}>Raise it ${cost(c,'glimmer')}</button>${inv.glimmer<c?`<p class="lab">You have ${inv.glimmer} Glimmer. Salvage gear to get more.</p>`:''}`}</div>`;}
 function detail(){
-  const it=sel;if(armS)return (it?itemHtml(it,false):'')+(msg?`<div class="msg" role="status">${esc(msg)}</div>`:'')+shardBox(it);if(!it)return ME+`<p class="lab">Pick an item to see what it does and to change it.</p><p class="lab" style="margin-top:12px">A green arrow marks an upgrade. T1 is the best a modifier can roll, T5 the worst. Better tiers only start to drop in deeper rifts.</p>${msg?`<div class="msg">${esc(msg)}</div>`:''}`;
+  const it=sel;if(armS)return (it?itemHtml(it,false):'')+(msg?`<div class="msg" role="status">${esc(msg)}</div>`:'')+shardBox(it);if(!it)return ME+`<p class="lab">Pick an item to see what it does and to change it.</p><p class="lab" style="margin-top:12px">A green arrow marks an upgrade. T1 is the best a stat can roll, T5 the worst. Better tiers only start to drop in deeper rifts.</p>${msg?`<div class="msg">${esc(msg)}</div>`:''}`;
   const worn=inv.equip[it.slot]===it,big=RK[it.rarity]>=2;
-  return itemHtml(it)+`<div class="msg" role="status">${esc(msg)}</div><div class="rowx" style="margin-top:4px">${worn?`<button class="btn" data-do="unequip">Take off</button>`:`<button class="btn pri" data-do="equip">Equip</button><button class="btn ${armId===it.id?'bad':''}" data-do="salvage">${armId===it.id?'Really salvage it?':'Salvage'} <span class="kb">X</span></button>`}</div>
-  ${atSmith?'':`<p class="lab" style="margin-top:14px">Orsa the Smith in ${TOWN.name} can reroll, upgrade and corrupt this item.${G.mode==='level'?' Press <span class="kb">T</span> to open a portal to town.':''}</p>${PIECE[it.base]?ME.replace('"me" id','"me sm" id')+`<p class="lab" style="text-align:center">${worn?'You are wearing it':'How it would look on you'}</p>`:''}`}<div class="ops" ${atSmith?'':'hidden'}>${!atSmith?'':Object.entries(CRAFT).map(([k,c])=>{const no=it.corrupted?'Corrupted items cannot be changed':c.can(it),poor=inv[c.cur]<c.cost;return `<button data-craft="${k}" ${no||poor?'disabled':''}><b>${c.n}</b>${cost(c.cost,c.cur)}<span>${no||c.d}</span></button>`;}).join('')}</div>`;
+  return itemHtml(it)+`<div class="msg" role="status">${esc(msg)}</div><div class="rowx" style="margin-top:4px">${worn?`<button class="btn" data-do="unequip">Take off</button>`:`<button class="btn pri" data-do="equip">Equip</button><button class="btn ${armId===it.id?'bad':''}" data-do="salvage">${armId===it.id?'Really salvage it?':'Salvage'} ${kb('salvage')}</button>`}</div>
+  ${atSmith?'':`<p class="lab" style="margin-top:14px">Orsa the Smith in ${TOWN.name} can bring this item up to your level.${G.mode==='level'?` Press ${kb('portal')} to open a portal to town.`:''}</p>${PIECE[it.base]?ME.replace('"me" id','"me sm" id')+`<p class="lab" style="text-align:center">${worn?'You are wearing it':'How it would look on you'}</p>`:''}`}${atSmith?raiseBox(it):''}<div class="ops" ${atSmith?'':'hidden'}>${atSmith?'<span>Or try your luck</span>':''}${!atSmith?'':Object.entries(CRAFT).map(([k,c])=>{const no=it.corrupted?'Corrupted items cannot be changed':c.can(it),poor=inv[c.cur]<c.cost;return `<button data-craft="${k}" ${no||poor?'disabled':''}><b>${c.n}</b>${cost(c.cost,c.cur)}<span>${no||c.d}</span></button>`;}).join('')}</div>`;
 }
 function equip(it){const i=inv.bag.indexOf(it);if(i<0)return;const cur=inv.equip[it.slot];if(cur)inv.bag[i]=cur;else inv.bag.splice(i,1);inv.equip[it.slot]=it;refresh();SND.equip(it.slot);msg='Equipped';}
 function gain(v){return !v.g&&!v.p?'no Glimmer this time':`+${v.g} Glimmer${v.p?`, +${v.p} Prism${v.p>1?'s':''}`:''}`;}
@@ -237,35 +252,17 @@ const DOIT={
   auto(){opt.autoEquip=!opt.autoEquip;SND.ui();},
 };
 // ---- skills
-// the two upgrade choices of a skill, shown in full before you commit. The one that suits your build says so
-const modsHtml=id=>`<div class="mods">${MODS[id].map((pair,t)=>{const n=prog.ranks[id]||0,open=n>=MODRANK[t],cur=up(id,t);return `<div class="lab">${open?(cur?'Upgrade':'<b style="color:#8fe07a">Pick an upgrade</b>'):`Upgrade at rank ${MODRANK[t]}`}</div><div class="pair">${pair.map((m,i)=>`<button data-mod="${id}:${t}:${i+1}" class="${cur===i+1?'on':''}" ${open?'':'disabled'} aria-pressed="${cur===i+1}"><b>${m[0]}</b><span>${m[1]}</span>${fits(id,t,i+1)?`<em>Suits ${BU().n}</em>`:''}</button>`).join('')}</div>`;}).join('')}</div>`;
-function pickMod(v){const [id,t,i]=v.split(':');if(!MODS[id]||(prog.ranks[id]||0)<MODRANK[t])return;const m=prog.mods[id]=prog.mods[id]||[0,0];m[t]=+i;if(id==='totem')totems=[];SND.rank();save();}
-// raising a skill: what it costs and what it becomes, on the skill itself
-const dmgAt=(id,n)=>num(SKILLS[id].dmg*(1+.08*n)*ST.mult[SKILLS[id].el]);
-const rankBtn=id=>{const n=prog.ranks[id]||0,c=rankCost(n);return n>=RANKMAX?`<div class="lab">Mastered, rank ${n}</div>`:`<button class="rank" data-rank="${id}" ${inv.glimmer<c?'disabled':''}><span><b>Raise to rank ${n+1}</b>${dmgAt(id,n)} to ${dmgAt(id,n+1)} damage${MODRANK.includes(n+1)?', and an upgrade':''}</span>${cost(c,'glimmer')}</button>`;};
-function skillCard(id,lent){const k=SKILLS[id],e=EL[k.el],L=lvOf(id),lock=prog.level<L,on=Object.values(prog.skills).includes(id),core=BU().k.includes(id);
-  return `<article class="scard ${on?'on':''} ${lock?'lock':''}" style="--c:${e.c}"><header>${icon(id)}<div><h3>${k.n}</h3><span>${e.n}${lent?`, borrowed from the ${CLASSES[k.cls].n}`:''}</span></div>${core?`<em class="suit">${BU().n}</em>`:''}</header><p>${k.d}</p><div class="lab num">${num(SD(id)*ST.mult[k.el])} damage, ${skCost(id)?`${Math.round(skCost(id))} ${ST.sp.blood?'Life':'mana'}`:'free'}, every ${skCd(id).toFixed(2)} s</div>${lock?`<div class="lab">Unlocks at level ${L}</div>`:rankBtn(id)+modsHtml(id)+`<div class="seg">${SKILL_SLOTS.map(s=>`<button data-bind="${s.id}:${id}" class="${prog.skills[s.id]===id?'on':''}">${KEYLAB[s.id]}</button>`).join('')}</div>`}</article>`;}
-let lending=false;
-function borrowCard(){if(prog.level<BORROW)return `<article class="scard lock"><header>${icon('dash')}<div><h3>Borrowed skill</h3></div></header><p>From level ${BORROW} you can borrow one skill from another hero. A Stormcaller with a sword, a knight who throws fire, whatever you like.</p></article>`;
-  const o=Object.keys(CLASSES).filter(c=>c!==prog.look);return `<article class="scard lend"><header><div><h3>${prog.borrow?'Borrow another skill':'Borrow a skill'}</h3><span>One skill from another hero. Swap it whenever you like</span></div></header>${o.map(c=>`<div><div class="lab" style="color:${CLASSES[c].c}">${CLASSES[c].n}</div><div class="lends">${CLASSES[c].skills.map(k=>`<button data-borrow="${k}" class="${prog.borrow===k?'on':''}" style="--c:${EL[SKILLS[k].el].c}" aria-label="${SKILLS[k].n}">${icon(k)}<small>${SKILLS[k].n}</small></button>`).join('')}</div></div>`).join('')}</article>`;}
-function borrow(k){if(!SKILLS[k]||SKILLS[k].cls===prog.look||prog.level<BORROW)return;const old=prog.borrow;if(old===k){for(const s in prog.skills)if(prog.skills[s]===k)prog.skills[s]=CL().skills.find(q=>lvOf(q)<=prog.level&&!Object.values(prog.skills).includes(q)&&(s!=='l'||!SKILLS[q].mana))||(s==='l'?CL().start.l:null);prog.borrow=null;}
-  else{prog.borrow=k;let at=Object.keys(prog.skills).find(s=>prog.skills[s]===old&&old);if(at==='l'&&SKILLS[k].mana){prog.skills.l=CL().start.l;at=null;}at=at||(SKILLS[k].mana?['f','e','r'].find(s=>!prog.skills[s])||'f':'l');for(const s in prog.skills)if(prog.skills[s]===k)prog.skills[s]=null;prog.skills[at]=k;toast(`${SKILLS[k].n} is on ${{l:'the left button',r:'the right button',e:'E',f:'R'}[at]} now`,3000);}
-  blades=[];totems=[];refresh();buildBar();SND.keystone();save();}
-function skillsPage(){return `<div class="cls" style="--c:${CL().c}"><b>${CL().n}</b><span><b>${CL().pas[0]}:</b> ${CL().pas[1]}.</span><span><b>${CL().dash[0]}:</b> ${CL().dash[1]}.</span><span class="cost g num" style="position:absolute;right:14px;top:12px">${inv.glimmer} Glimmer</span></div><div class="skills">${[...CL().skills].sort((a,b)=>BU().k.includes(b)-BU().k.includes(a)).map(id=>skillCard(id)).join('')}${prog.borrow&&prog.level>=BORROW?skillCard(prog.borrow,true):''}${borrowCard()}</div>`;}
-function bindSkill(slot,id){const cur=Object.keys(prog.skills).find(k=>prog.skills[k]===id);if(cur===slot)return;const old=prog.skills[slot];prog.skills[slot]=id;if(cur)prog.skills[cur]=old;buildBar();refresh();SND.pickup();if(P)P.cd[slot]=Math.max(P.cd[slot],.4);}
 // ---- builds: three cards, then what the chosen one gives you and when
-const STATN={dmg:'Damage',area:'Area of Effect',cast:'Cast Speed',life:'Life',move:'Movement Speed',crit:'Critical Chance',cmul:'Critical Damage',mreg:'Mana Regeneration',mana:'Mana',dr:'Damage Reduction',sdmg:'Lightning Damage',ndmg:'Frost Damage',mdmg:'Fire Damage',vdmg:'Void Damage',lok:'Life on Kill'};
+const STATN={dmg:'Damage',area:'Area of Effect',cast:'Cast Speed',life:'Life',move:'Movement Speed',crit:'Critical Chance',cmul:'Critical Damage',mreg:'Mana Regeneration',mana:'Mana',dr:'Damage Reduction',sdmg:'Lightning Damage',ndmg:'Frost Damage',mdmg:'Fire Damage',vdmg:'Void Damage',lok:'Life on Kill',srk:'Lightning Spells',nrk:'Frost Spells',mrk:'Fire Spells',vrk:'Void Spells',pro:'Projectile Damage',aoe:'Area Spell Damage',mel:'Melee Damage',tot:'Totem Damage'};
 const statTxt=s=>Object.entries(s).map(([k,v])=>fmtAff(k,v)),chips=l=>l.map(k=>`<span class="chip">${STATN[k]}</span>`).join('');
-const buildCard=(b,on,attr)=>`<button class="bcard ${on?'on':''}" ${attr} aria-pressed="${on}" style="--c:${EL[b.el].c}">${icon(b.k[0])}<b>${b.n}</b><span>${b.role}</span></button>`;
 function buildPage(){const b=BU(),c=EL[b.el].c,own=RELICS.filter(r=>r.b===b.id);
-  const opt1=(o,i,j,open,on)=>`<button class="pow ${on?'on':''}" data-pick="${i}:${j}" ${open?'':'disabled'} aria-pressed="${on}"><b>${o[0]}${j?'':'<i>Easy first pick</i>'}</b><span>${o[1]}</span>${o[3]?`<em>${statTxt(o[3]).join(', ')}</em>`:''}</button>`;
-  return `<div class="bcards">${buildsOf(prog.look).map(x=>buildCard(x,x===b,`data-build="${x.id}"`)).join('')}</div>
+  const opt1=(o,i,j,open,on)=>`<button class="pow ${on?'on':''}" data-pick="${i}:${j}" ${open?'':'disabled'} aria-pressed="${on}"><b>${o[0]}</b><span>${o[1]}</span>${o[3]?`<em>${statTxt(o[3]).join(', ')}</em>`:''}</button>`;
+  return `<div class="bcards">${buildsOf(prog.look).map(x=>buildCard(x,x===b,`data-build="${x.id}"`)).join('')}</div><p class="lab" style="margin-top:8px">Switching is free, and your spell ranks come along.</p>
   <div class="build" style="--c:${c}"><section><div class="tier"><div class="when on"><b>1</b><span>Always yours</span></div><div class="pows"><div class="pow on fixed"><b>${b.pow[0]}</b><span>${b.pow[1]}</span></div></div></div>
     ${TIERS.map((T,i)=>{const open=prog.level>=T.lv,cur=pickOf(b,i);return `<div class="tier ${open?'':'shut'}"><div class="when ${open?'on':''}"><b>${T.lv}</b><span>${T.n}</span></div><div class="pows">${b.t[i].map((o,j)=>opt1(o,i,j,open,open&&j===cur)).join('')}</div></div>`;}).join('')}</section>
-  <aside><h3>How to play it</h3><p>${b.play}</p><h3>Skills it lives from</h3><div class="live">${b.k.map(k=>{const L=lvOf(k),no=prog.level<L;return `<div class="${no?'no':''}" style="--c:${EL[SKILLS[k].el].c}">${icon(k)}<span>${SKILLS[k].n}${no?`<small>Level ${L}</small>`:''}</span></div>`;}).join('')}</div>
-    <h3>Look for this on gear</h3><div class="chips">${chips(b.want)}</div><h3>Relics made for it</h3>${own.map(r=>`<div class="mini">${paint(PICN[r.name])}<span><b>${r.name}</b>${descOf(r)}. <i>${homeTxt(r)}</i></span></div>`).join('')}
+  <aside><h3>How to play</h3><p>${b.play}</p><h3>Good on gear</h3><div class="chips">${chips(b.want)}</div><h3>Its Relics</h3>${own.map(r=>`<div class="mini">${paint(PICN[r.name])}<span><b>${r.name}</b>${descOf(r)}. <i>${homeTxt(r)}</i></span></div>`).join('')}
     <details><summary>What your levels gave you</summary><p>${statTxt(growth(b,prog.level)).join('<br>')||'Nothing yet'}</p></details></aside></div>`;}
-function chooseBuild(id){const b=BUILDS[id];if(!b||b.cls!==prog.look||b===BU())return;prog.build=id;buildBarFor(b);blades=[];totems=[];storms=[];refresh();buildBar();SND.keystone();toast(`You play ${b.n} now. Its skills are on your buttons`,3500);save();}
+function chooseBuild(id){const b=BUILDS[id];if(!b||b.cls!==prog.look||b===BU())return;const was=BU().k;prog.build=id;moveRanks(was,b.k);buildBarFor(b);blades=[];totems=[];storms=[];balls=[];auras=[];refresh();buildBar();SND.keystone();toast(`You are a ${b.n} now, with four spells of its own`,3500);save();}
 function choosePow(v){const [i,j]=v.split(':').map(Number),b=BU();if(prog.level<TIERS[i].lv||!b.t[i][j]||pickOf(b,i)===j)return;(prog.picks[b.id]=prog.picks[b.id]||[0,0,0,0,0])[i]=j;storms=storms.filter(s=>!s.own);refresh();SND.node();save();}
 // ---- codex: the long hunt
 const homeTxt=r=>{const L=homeLv(r);return L<=G.maxLevel?`Hunt it from ${BOSSES[HOME[r.name]].name}, level ${L}`:`Hunt it from the guardian of level ${L}`;};
@@ -274,11 +271,11 @@ function codexPage(){const row=(r,k)=>{const n=prog.codex[r.name]||0,mine=r.b===
 
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 // ---- settings and death
-function openSet(){openVeil('#vSet');renderSet();}
+function openSet(){openVeil('#vSet');$('#set').classList.remove('wide');renderSet();}
 function renderSet(){
   const seg=(k,o)=>`<div class="seg">${o.map(([v,n])=>`<button data-opt="${k}" data-v="${v}" class="${String(opt[k])===String(v)?'on':''}">${n}</button>`).join('')}</div>`,rng=(k,n)=>`<label for="o-${k}">${n}</label><input id="o-${k}" type="range" min="0" max="1" step=".05" value="${opt[k]}" data-range="${k}">`;
-  $('#set').innerHTML=`<h2 style="font-size:28px">Paused</h2><div class="set">${rng('sfx','Combat volume')}${rng('loot','Loot and crafting volume')}${rng('music','Music volume')}${rng('shake','Screen shake')}<span>Graphics</span>${seg('quality',[['auto','Auto'],['low','Low'],['medium','Mid'],['high','High']])}<span>Damage numbers</span>${seg('numbers',[[true,'On'],[false,'Off']])}<span>Loot filter <span class="kb">F</span></span>${seg('filter',[[0,'All'],[1,'Magic+'],[2,'Rare+']])}</div>
-  <p class="lab" style="margin:-8px 0 18px">Filtered items show up as the Glimmer they are worth. Shards are never hidden.</p><div class="rowx"><button class="btn pri" data-close>Resume</button>${G.mode==='level'&&!G.bossAwake?`<button class="btn" data-leave>Open a portal to town</button>`:''}<button class="btn" data-title>Change hero</button></div><details class="lab" style="margin-top:16px"><summary style="cursor:pointer">Credits</summary><p style="margin-top:6px">Characters, monsters, their animations, scenery and item paintings from the game <a href="https://github.com/flareteam/flare-game">Flare</a> by Clint Bellanger, Justin Jacobs, Justin Nichol, Brandon Morris, Jessica Cox, Sarah Benalene, Stefan Beller and others, used under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, converted, recoloured and relit for this game. Stone giant and werewolf by Grab3D, village and dungeon pieces by Quaternius and KayKit, stone and ground photographs from ambientCG and Poly Haven (all CC0).</p><p style="margin-top:6px">Music and creature, spell and voice recordings from the game Flare: composers Brandon Morris and remaxim, sound Brandon Morris, Justin Jacobs and rubberduck, voices Brandon Morris and Holly Daniel. Used under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, trimmed and balanced for this game. Impact, metal and cloth recordings by <a href="https://kenney.nl">Kenney</a> (CC0). Drums and low hits from SFX Kit by Wyzowl (CC0).</p></details>`;
+  $('#set').innerHTML=`<h2 style="font-size:28px">Paused</h2><div class="set">${rng('sfx','Combat volume')}${rng('loot','Loot and crafting volume')}${rng('music','Music volume')}${rng('shake','Screen shake')}<span>Graphics</span>${seg('quality',[['auto','Auto'],['low','Low'],['medium','Mid'],['high','High']])}<span>Damage numbers</span>${seg('numbers',[[true,'On'],[false,'Off']])}<span>Loot filter ${kb('use')}</span>${seg('filter',[[0,'All'],[1,'Magic+'],[2,'Rare+']])}</div>
+  <p class="lab" style="margin:-8px 0 18px">Filtered items show up as the Glimmer they are worth. Shards are never hidden.</p><div class="rowx"><button class="btn pri" data-close>Resume</button>${G.mode==='level'&&!G.bossAwake?`<button class="btn" data-leave>Open a portal to town</button>`:''}<button class="btn" data-keys>Controls</button><button class="btn" data-title>Change hero</button></div><details class="lab" style="margin-top:16px"><summary style="cursor:pointer">Credits</summary><p style="margin-top:6px">Characters, monsters, their animations, scenery and item paintings from the game <a href="https://github.com/flareteam/flare-game">Flare</a> by Clint Bellanger, Justin Jacobs, Justin Nichol, Brandon Morris, Jessica Cox, Sarah Benalene, Stefan Beller and others, used under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, converted, recoloured and relit for this game. Stone giant and werewolf by Grab3D, village and dungeon pieces by Quaternius and KayKit, stone and ground photographs from ambientCG and Poly Haven (all CC0).</p><p style="margin-top:6px">Music and creature, spell and voice recordings from the game Flare: composers Brandon Morris and remaxim, sound Brandon Morris, Justin Jacobs and rubberduck, voices Brandon Morris and Holly Daniel. Used under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, trimmed and balanced for this game. Impact, metal and cloth recordings by <a href="https://kenney.nl">Kenney</a> (CC0). Drums and low hits from SFX Kit by Wyzowl (CC0).</p></details>`;
 }
 function openDead(){openVeil('#vDead');const I=G.info;$('#dead').innerHTML=`<h2 style="font-size:34px;color:#ff8a7a">You died</h2><p style="margin:10px 0 6px">${I.rift?I.name:`Level ${I.L}, ${I.name}`}. ${G.kills} monsters slain in ${mmss(Math.round(G.runTime))}.</p><p class="lab" style="margin-bottom:22px">You keep your items and experience. Anything left on the floor is gone.</p><div class="rowx"><button class="btn pri" data-again>Try again</button><button class="btn" data-town>Wake up in town</button><button class="btn" data-open="items">Bag</button></div>`;}
 
@@ -287,7 +284,7 @@ const findItem=id=>[...inv.bag,...inv.stash,...Object.values(inv.equip)].find(i=
 let backTo=null;
 function closeTop(){ // closing the bag over the death screen goes back there
   if($('#vBook').classList.contains('on')&&backTo){const b=backTo;backTo=null;if(b==='dead')openDead();return;}
-  if($('#vDead').classList.contains('on'))return;closeAll();}
+  if($('#vDead').classList.contains('on'))return;if(keysOpen()){closeKeys();return;}closeAll();}
 document.addEventListener('mousedown',e=>{if(e.target.classList&&e.target.classList.contains('veil')&&e.target.id!=='vDead')closeTop();});
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;const d=t.dataset;initAudio();if(document.activeElement&&t.tagName==='BUTTON')t.blur();
@@ -299,17 +296,22 @@ document.addEventListener('click',e=>{
   else if(d.do&&DOIT[d.do]){DOIT[d.do]();if(d.do!=='salvage')armId=0;save();renderBook();}
   else if(d.shard){armS=armS===d.shard?null:d.shard;msg='';SND.ui();renderBook();}
   else if(d.usesh){const r=useShard(armS,sel,+d.usesh);msg=r.msg;if(!inv.shards[armS])armS=null;save();renderBook();}
+  else if(d.jump){const q=$('#'+d.jump);if(q)q.scrollIntoView({block:'start'});}
+  else if(d.aura){if(flipAura(d.aura)){save();renderBook();}}
+  else if(d.raise){const r=raiseItem(sel);msg=r.msg;armId=0;save();renderBook();}
   else if(d.craft){const r=craft(d.craft,sel);msg=r.msg;armId=0;save();renderBook();}
   else if(d.bind){const [s,i]=d.bind.split(':');bindSkill(s,i);renderBook();}
   else if(d.build){chooseBuild(d.build);renderBook();}
   else if(d.pick){choosePow(d.pick);renderBook();}
-  else if(d.borrow){borrow(d.borrow);const y=$('#page').scrollTop;renderBook();$('#page').scrollTop=y;}
+  else if(d.spell){bookSel=bookSel===d.spell?null:d.spell;SND.ui();const y=$('#page').scrollTop;renderBook();$('#page').scrollTop=y;}
+  else if(d.catch){catching=d.catch;$('#set').innerHTML=keysPage();}
+  else if('keysdone' in d){SND.ui();closeKeys();}else if('keysreset' in d){resetKeys();openKeys();}else if('keys' in d)openKeys();
   else if(townClick(d,t)){}
   else if('again' in d)startLevel(G.level);
   else if('town' in d){away=null;closeAll(true);enterTown();save();}
   else if('leave' in d){closeAll(true);if($('#vNpc').contains(t))UI.travel(()=>{leaveLevel();save();});else openTown();}
   else if('title' in d){closeAll(true);save();showTitle();}
-  else if(d.opt){opt[d.opt]=d.v==='true'?true:d.v==='false'?false:isNaN(d.v)?d.v:+d.v;if(d.opt==='quality')applyQuality();SND.ui();renderSet();save();}
+  else if(d.opt){opt[d.opt]=d.v==='true'?true:d.v==='false'?false:isNaN(d.v)?d.v:+d.v;if(d.opt==='quality'){LS.set('shardfall-quality','');applyQuality();}SND.ui();renderSet();save();}
 });
 document.addEventListener('input',e=>{const k=e.target.dataset.range;if(k){opt[k]=+e.target.value;initAudio();setVolumes();if(k==='sfx')SND.coin();}});
 document.addEventListener('change',e=>{if(e.target.dataset.range)save();});
@@ -317,7 +319,7 @@ document.addEventListener('contextmenu',e=>{e.preventDefault();const t=e.target.
 // after the bag changes, the next item slides under the pointer, so its tooltip has to follow
 const ptr={x:0,y:0};let hoverIt=null;
 function retip(){const t=document.elementFromPoint(ptr.x,ptr.y);if(t)t.dispatchEvent(new MouseEvent('mousemove',{bubbles:true,clientX:ptr.x,clientY:ptr.y}));else hideTip();}
-document.addEventListener('mousemove',e=>{ptr.x=e.clientX;ptr.y=e.clientY;hoverIt=null;if(!anyOpen())return;const t=e.target.closest&&e.target.closest('[data-item],[data-borrow],[data-shop]');if(!t){hideTip();return;}
-  if(t.dataset.shop){const o=prog.shop[t.dataset.shop];if(o)showTip(itemHtml(o.it),e.clientX,e.clientY,o.it.rarity);return;}
-  if(t.dataset.item){const it=findItem(t.dataset.item);hoverIt=it&&inv.bag.includes(it)?it:null;if(it&&(it!==sel||scrap))showTip(itemHtml(it)+(hoverIt&&$('#vBook').classList.contains('on')?`<p class="lab" style="margin-top:8px">${armId===it.id?'<b style="color:#ff8a7a">Once more to salvage it</b>':scrap?'Click to salvage':'<span class="kb">X</span> salvage, right-click equip'}</p>`:''),e.clientX,e.clientY,it.rarity);else hideTip();}else{const k=SKILLS[t.dataset.borrow];showTip(`<h3 style="color:${EL[k.el].c};font-size:18px">${k.n}</h3><p>${k.d}</p><p class="lab" style="margin-top:6px">${prog.borrow===t.dataset.borrow?'Click to give it back':'Click to borrow it. It hits as hard as your own skills'}</p>`,e.clientX,e.clientY);}});
+document.addEventListener('mousemove',e=>{ptr.x=e.clientX;ptr.y=e.clientY;hoverIt=null;if(!anyOpen())return;const t=e.target.closest&&e.target.closest('[data-item],[data-spell],[data-shop]');if(!t){hideTip();return;}
+  if(t.dataset.shop){const o=prog.shop[t.dataset.shop];if(o)showItem(o.it,e.clientX,e.clientY);return;}
+  if(t.dataset.item){const it=findItem(t.dataset.item);hoverIt=it&&inv.bag.includes(it)?it:null;if(it&&(it!==sel||scrap||comparing))showItem(it,e.clientX,e.clientY,(hoverIt&&$('#vBook').classList.contains('on')?`<p class="lab" style="margin-top:8px">${armId===it.id?'<b style="color:#ff8a7a">Once more to salvage it</b>':scrap?'Click to salvage':`${kb('salvage')} salvage, right-click equip`}</p>`:''));else hideTip();}else{const k=SKILLS[t.dataset.spell];showTip(`<h3 style="color:${EL[k.el].c};font-size:18px">${k.n}</h3><p>${k.d}</p>${tagRow(t.dataset.spell)}`,e.clientX,e.clientY);}});
 document.querySelectorAll('.veil').forEach(v=>v.addEventListener('mousedown',e=>{if(e.target===v)closeTop();}));
