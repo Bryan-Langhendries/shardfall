@@ -1,0 +1,14 @@
+// ============================================================ Pell's stock. It changes with every map you clear, and everything on it has a reason to be bought
+const POWER1=it=>({magic:10,rare:45,relic:260+7*G.maxLevel}[it.rarity]||6)+it.affixes.filter(a=>a.t===1).length*18+it.affixes.filter(a=>a.t===2).length*8+(it.rune?70+3*G.maxLevel:0);
+const stockLv=()=>Math.max(1,Math.min(G.maxLevel,prog.level+2));
+// a clean piece to craft on: two of the best stats its level can hold, and room for four more
+function cleanBase(){const it=makeItem('rare',stockLv());delete it.rune;delete it.req;it.ilvl=stockLv();it.affixes=[];const w=BU().want.filter(k=>AFFBY[k]&&!useless(k)).sort(()=>Math.random()-.5);
+  for(const k of w)if(modCount(it)<2&&sideRoom(it,sideOf(k))>0)it.affixes.push(rollMod(AFFBY[k],Math.min(5,topTier(it)),1,it.ilvl));while(modCount(it)<2&&addOne(it));addImplicit(it);return it;}
+function newStock(keep){if(keep&&prog.shop.length&&prog.shop[0].g)return;const o=[],L=G.maxLevel,add=(g,it,p)=>o.push({g,it,p:Math.round(p)});
+  {let b=null,v=-1;for(let i=0;i<14;i++){const it=makeItem('rare',stockLv());delete it.req;it.ilvl=stockLv();const x=compare(it).all;if(!b||x>v){b=it;v=x;}}if(L>=RUNEMIN)b.rune=pick(Object.keys(RUNES));add('best',b,POWER1(b));}
+  if(L>=5&&Math.random()<.4){let r=makeItem('relic',stockLv());for(let i=0;i<12&&!wanted(r);i++)r=makeItem('relic',stockLv());add('best',r,POWER1(r));}
+  for(let i=0;i<2;i++){const it=cleanBase();add('base',it,30+1.2*L);}
+  const sh=(id,n,p)=>o.push({g:'shard',id,n,p:Math.round(p)});sh('chaos',10,30+L);sh(pick(['twist','seed','temper','sever']),6,22+.7*L);
+  if(Math.random()<.5)sh(pick(['whet','crown','anchor']),2,34+L);else if(Math.random()<.25)sh(pick(['zenith','soul']),1,150+5*L);
+  const d=pick(o);d.was=d.p;d.p=Math.round(d.p*.6);prog.shop=o;}
+const restock=()=>Math.round(15+G.maxLevel*.6);

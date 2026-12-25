@@ -3,15 +3,15 @@ const BREAK={crate:{r:17,s:1,c:0x8a5c34,odds:.13},barrel:{r:15,s:1,c:0x7a5030,od
 let boxes=[];
 function placeBoxes(){boxes=[];const F=World.flow,C=World.cells,at=[];
   for(let i=GN+1;i<GN*GN-GN-1;i++)if(C[i]===1&&F[i]>5&&F[i]<65535){const wall=[1,-1,GN,-GN].find(d=>C[i+d]!==1),free=[1,-1,GN,-GN].filter(d=>C[i+d]===1).length;if(wall&&free===3)at.push([(i%GN+.5)*CELL+(Math.abs(wall)===1?wall*8:0),(Math.floor(i/GN)+.5)*CELL+(Math.abs(wall)===GN?Math.sign(wall)*8:0)]);}
-  at.sort(()=>Math.random()-.5);const spots=[],want=Math.round(World.floorCount/70)+4,far=(s,d)=>spots.every(q=>Math.hypot(q[0]-s[0],q[1]-s[1])>d)&&events.every(e=>Math.hypot(e.x-s[0],e.y-s[1])>110);
-  for(const s of at){if(spots.length>=want)break;if(far(s,300))spots.push(s);}
-  const put=(k,x,y)=>boxes.push({k,x,y,r:BREAK[k].r,rot:rnd(0,TAU),s:BREAK[k].s*rnd(.92,1.12)}),chests=(Math.random()<.7?1:0)+(Math.random()<.25?1:0)+(ST.sp.trove?1:0);
+  at.sort(()=>Math.random()-.5);const spots=[],want=Math.round((World.floorCount/70+4)*(G.info.side&&SIDE[G.info.side].boxes||1)),near=G.info.side==='vault'?150:300,far=(s,d)=>spots.every(q=>Math.hypot(q[0]-s[0],q[1]-s[1])>d)&&events.every(e=>Math.hypot(e.x-s[0],e.y-s[1])>110);
+  for(const s of at){if(spots.length>=want)break;if(far(s,near))spots.push(s);}
+  const put=(k,x,y)=>boxes.push({k,x,y,r:BREAK[k].r,rot:rnd(0,TAU),s:BREAK[k].s*rnd(.92,1.12)}),chests=(G.info.side==='vault'?4:0)+(Math.random()<.7?1:0)+(Math.random()<.25?1:0)+(ST.sp.trove?1:0);
   spots.forEach((s,i)=>{if(i<chests){put('chest',s[0],s[1]);boxes[boxes.length-1].rot=rnd(-.3,.3);return;}
     for(let n=ri(2,5),t=0;n>0&&t<14;t++){const a=rnd(0,TAU),d=t?rnd(24,62):0,x=s[0]+Math.cos(a)*d,y=s[1]+Math.sin(a)*d;if(!isOpen(x,y)||boxes.some(b=>Math.hypot(b.x-x,b.y-y)<33))continue;put(wpick([['crate',4],['barrel',4],['bags',2]]),x,y);n--;}});}
 // everything breakable in this circle breaks
 function smash(x,y,r){if(!boxes.length)return;for(const b of boxes)if(!b.done&&Math.abs(b.x-x)<r+b.r&&Math.abs(b.y-y)<r+b.r&&Math.hypot(b.x-x,b.y-y)<r+b.r)breakBox(b);}
 function breakBox(b){b.done=true;const {q,r}=lootMult();FX.smash(b.x,b.y,BREAK[b.k].c,b.k==='chest');
-  if(b.k==='chest'){SND.chest();if(Math.random()<.07)dropShard(b.x,b.y);G.trauma=Math.min(1,G.trauma+.15);const n=Math.round(rnd(2.2,4.2)*Math.sqrt(q));for(let i=0;i<n;i++)after(.1+i*.09,()=>drop(b.x,b.y,wpick([['magic',42],['rare',11*r],['glimmer',34],['prism',1.5*r],['relic',.45*r*G.mod.relic]])));return;}
+  if(b.k==='chest'){SND.chest();if(Math.random()<.35)dropShard(b.x,b.y);G.trauma=Math.min(1,G.trauma+.15);const n=Math.round(rnd(2.2,4.2)*Math.sqrt(q));for(let i=0;i<n;i++)after(.1+i*.09,()=>drop(b.x,b.y,wpick([['magic',42],['rare',11*r],['glimmer',34],['prism',1.5*r],['relic',.22*r*G.mod.relic]])));return;}
   SND.smash(b.k);if(Math.random()<BREAK[b.k].odds*Math.sqrt(q))drop(b.x,b.y,rollRarity(r));
   else if(Math.random()<.05&&P.flask<ST.flaskMax){P.flask++;SND.flask();UI.got('A flask charge was inside','glimmer');}
   else if(Math.random()<.025&&mobs.length<300){for(let i=0;i<3;i++){const p=openNear(b.x+rnd(-40,40),b.y+rnd(-40,40),b.x,b.y),m=spawnMob('gnasher',p[0],p[1],'normal');m.awake=true;m.extra=true;collide(m,m.r);}}}

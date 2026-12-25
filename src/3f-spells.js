@@ -4,7 +4,7 @@ const extra=k=>ST.xproj+(ST.sp.sparks?(k==='spark'?4:SKILLS[k].tags.includes('me
 const stun=(m,s)=>{if(m.type!=='boss'&&m.rar!=='rare'&&!m.dead)m.frz=Math.max(m.frz,s);};
 const rumble=k=>{G.trauma=Math.min(1,G.trauma+k);};
 const fan=(i,n,w)=>n<2?0:(i/(n-1)-.5)*w;
-function shoot(x,y,a,v,o){const p={x:x+Math.cos(a)*18,y:y+Math.sin(a)*18,vx:Math.cos(a)*v,vy:Math.sin(a)*v,pierce:0,hit:new Set(),...o};projs.push(p);return p;}
+function shoot(x,y,a,v,o){const p={x:x+Math.cos(a)*18,y:y+Math.sin(a)*18,vx:Math.cos(a)*v,vy:Math.sin(a)*v,pierce:0,hit:new Set(),...o};if(ST.conv){p.sp=!p.el;p.el=ST.conv;}projs.push(p);return p;}
 // everything in reach of a swing
 function reach(R,half,cb){let n=0;query(P.x,P.y,R,(m,d)=>{const a=Math.atan2(m.y-P.y,m.x-P.x)-P.face;if(half<3&&d>26+m.r&&Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))>half)return;n++;cb(m,d||1);});return n;}
 function jumpTo(max,land){let dx=pend.ax-P.x,dy=pend.ay-P.y,L=Math.hypot(dx,dy)||1,d=Math.min(max,L);dx/=L;dy/=L;while(d>10&&!(isOpen(P.x+dx*d,P.y+dy*d)&&los(P.x,P.y,P.x+dx*d,P.y+dy*d)))d-=14;d=Math.max(0,d);

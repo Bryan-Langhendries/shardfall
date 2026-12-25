@@ -13,52 +13,66 @@ function initAudio(ctx){
   Au.rev=C.createConvolver();Au.rev.buffer=ir;Au.revG=C.createGain();Au.rev.connect(Au.revG);Au.revG.connect(glue);
   setVolumes();
   if(!ctx)fetch('audio/sfx.mp3').then(r=>r.arrayBuffer()).then(b=>C.decodeAudioData(b)).then(useClips).catch(()=>{});
-  if(!ctx)fetch('audio/drops.mp3').then(r=>r.arrayBuffer()).then(b=>C.decodeAudioData(b)).then(b=>{Au.shift2=mark(b);Au.buf2=b;}).catch(()=>{});
+  if(!ctx)fetch('audio/loot.mp3').then(r=>r.arrayBuffer()).then(b=>C.decodeAudioData(b)).then(b=>{Au.shift2=mark(b);Au.buf2=b;}).catch(()=>{});
 }
 // the file opens with a marker, so a decoder that adds a little silence at the front cannot shift the clips
 const mark=b=>{const d=b.getChannelData(0),n=b.sampleRate*.3|0;let i=0;while(i<n&&Math.abs(d[i])<.25)i++;return i<n?i/b.sampleRate-.1:0;};
 function useClips(b){Au.shift=mark(b);Au.buf=b;}
 // one of the four big drop sounds. They were mixed with their own hall, so they stay out of the shared one
 const big=(k,v,o)=>{if(!Au.buf2)return false;clip(k,v,{fix:1,rev:0,top:1,...o});return true;};
-function setVolumes(){if(!Au.ctx)return;const t=Au.ctx.currentTime,m=opt.mute?0:1,s=opt.sfx*opt.sfx*m,l=opt.loot*opt.loot*m;Au.sfx.gain.setTargetAtTime(s*.95,t,.03);Au.loot.gain.setTargetAtTime(l*1.05,t,.03);Au.revG.gain.setTargetAtTime(Math.max(s,l)*.8,t,.03);}
+function setVolumes(){if(!Au.ctx)return;const t=Au.ctx.currentTime,m=opt.mute?0:1,s=opt.sfx*opt.sfx*m,l=opt.loot*opt.loot*m;Au.sfx.gain.setTargetAtTime(s*.7,t,.03);Au.loot.gain.setTargetAtTime(l*1.05,t,.03);Au.revG.gain.setTargetAtTime(Math.max(s,l)*.8,t,.03);}
 const now=()=>Au.ctx.currentTime;
 // limits how often one sound may start, so a hundred kills never turn into mush
 function gate(k,s){const t=now();if(t-(Au.last[k]??-9)<s)return false;Au.last[k]=t;return true;}
+// the same recording played backwards, made once
+function backward(k,c){const M=Au.backs||(Au.backs={});if(M[k])return M[k];const b=Au.buf,R=b.sampleRate,a=Math.max(0,(c[0]+Au.shift)*R|0),n=c[1]*R|0,o=Au.ctx.createBuffer(b.numberOfChannels,n,R);for(let h=0;h<b.numberOfChannels;h++){const x=b.getChannelData(h),y=o.getChannelData(h);for(let i=0;i<n;i++)y[i]=x[a+n-1-i]||0;}return M[k]=o;}
+// how full the fight sounds right now. Every fight sound adds to it and it drains in half a second. The fuller it is, the softer the next one, and small details drop out, so ten things at once are heard as one fight
+// CLEAR sounds are the ones you need to hear, and they are never softened
+const CLEAR=new Set(['heavy','windup','hurt','death','levelUp','warn','horn','bossDie','step','ui','open','talk','page','flask','shrine','portal','streak','node','keystone','rank','trophy']);
+function crowd(v){const t=now()+Au.off,h=(Au.heat||0)*Math.exp(-Math.max(0,t-(Au.heatT||0))/.42),k=1/(1+Math.max(0,h-.45)*1.5);if(v*k<.15&&h>.45)return 0;Au.heat=h+v*k;Au.heatT=Math.max(t,Au.heatT||0);return v*k;}
 // play a recording. Families such as metal0..3 never repeat the same take twice in a row
 function clip(name,v=1,o={}){
-  const f=FAMILY[name];if(!Au.buf||!f||(Au.live>54&&!o.top))return;const C=Au.ctx;let k=f[Math.random()*f.length|0];if(f.length>1&&k===Au.prev[name])k=f[(f.indexOf(k)+1)%f.length];Au.prev[name]=k;
+  const f=FAMILY[name];if(!Au.buf||!f||(Au.live>(Au.cur1===Au.fight&&!Au.clear?20:44)&&!o.top)||CLIPS[f[0]][2]&&!Au.buf2)return;if(Au.cur1===Au.fight&&!Au.clear&&!(v=crowd(v)))return;const C=Au.ctx;let k=f[Math.random()*f.length|0];if(f.length>1&&k===Au.prev[name])k=f[(f.indexOf(k)+1)%f.length];Au.prev[name]=k;
   const c=CLIPS[k],r=(o.rate||1)*(o.fix?1:rnd(.94,1.06)),t=now()+(o.at||0)+Au.off,len=Math.min(c[1]-(o.from||0),(o.len||99)*r)/r,s=C.createBufferSource(),g=C.createGain();
-  const B=c[2]&&Au.buf2?1:0;s.buffer=B?Au.buf2:Au.buf;s.playbackRate.value=r;v*=o.fix?1:rnd(.86,1.1);const a=o.a||0;if(a){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);}else g.gain.setValueAtTime(v,t);
+  const B=c[2]&&Au.buf2?1:0;s.buffer=o.back?backward(k,c):B?Au.buf2:Au.buf;s.playbackRate.value=r;v*=o.fix?1:rnd(.86,1.1);const a=o.a||0;if(a){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);}else g.gain.setValueAtTime(v,t);
   if(o.len&&o.len<c[1]/r){g.gain.setValueAtTime(v,t+Math.max(a,len*(o.hold??.35)));g.gain.exponentialRampToValueAtTime(.001,t+len);}
   let n=s;if(o.lp||o.hp){const q=C.createBiquadFilter();q.type=o.hp?'highpass':'lowpass';q.frequency.value=o.lp||o.hp;q.Q.value=.6;n.connect(q);n=q;}n.connect(g);n=g;
   if(o.pan&&C.createStereoPanner){const p=C.createStereoPanner();p.pan.value=clamp(o.pan,-1,1);n.connect(p);n=p;}n.connect(Au.cur1);if(o.rev!==0){const e=C.createGain();e.gain.value=o.rev??.16;n.connect(e);e.connect(Au.rev);}
-  Au.live++;s.onended=()=>Au.live--;s.start(t,c[0]+(B?Au.shift2:Au.shift)+(o.from||0),len*r);
+  Au.live++;s.onended=()=>Au.live--;s.start(t,o.back?Math.max(0,c[1]-len*r):c[0]+(B?Au.shift2:Au.shift)+(o.from||0),len*r);
 }
 function duck(k,t){Au.duckK=k;Au.duckT=t;if(k<.35){const f=Au.fight.gain;f.cancelScheduledValues(now());f.setTargetAtTime(.45,now(),.03);f.setTargetAtTime(1,now()+t*.6,.25);}}
 const side=()=>rnd(-.35,.35);
 // the last sound each kind of monster makes: clip, speed, loudness, and how many seconds before any monster may cry out again
 const DIES={gnasher:['goblin',.8,.2,1.6],husk:['zombie',.82,.2,1.6],spitter:['antlion',1.15],brute:['minotaur',.92],bloater:['zombie',.75],hexer:['grave',1.1],leaper:['antlion',1.3],archer:['skeleton',1],shaman:['goblin',.72],wisp:['wyvern',1.35],boss:['minotaur',.6]};
 
+// what each kind of monster is made of: F flesh, B bone, S stone and armour, G slime, W light
+const MADE={gnasher:'F',husk:'F',shaman:'F',leaper:'G',spitter:'G',bloater:'G',archer:'B',hexer:'B',brute:'S',wisp:'W',boss:'S'};
+// drop sounds: clip, loudness, seconds until its blow falls, shortest time between two, how far the music steps back
+const FALLS={magic:['dropM',.24,0,.4],glimmer:['dropG',.28,0,.35],rare:['dropR',.4,0,.25],rareUp:['dropU',.74,.16,.3,.5],prism:['dropP',.7,.3,.4,.5],shard:['dropS',.6,0,.35,.6],shardTop:['dropT',.95,.5,0,.12],relic:['dropX',1,.62,0,.08],relicSet:['dropY',1.05,.62,0,.05]};
+
+const DRANK={magic:1,glimmer:1,rare:2,rareUp:4,prism:4,shard:3,shardTop:5,relic:6,relicSet:6};
 const Synth={
-  hit(){if(gate('hit',.075))clip('slap',.2,{pan:side(),rev:.05,lp:2600,rate:.92});},
-  // a body going down. A pack dying together gets heavier, not louder and louder
-  kill(n,type){if(!gate('kill',.055))return;const k=Math.min(1,n/12);clip('thump',.72+.2*k,{rate:1.06-.2*k,pan:side(),rev:.1});clip('punch',.3+.14*k,{pan:side(),rate:.92,rev:.05,lp:3200});
-    if(type==='archer'||type==='brute')clip('plank',.2,{pan:side(),rate:1.1});
-    const d=DIES[type];if(d&&gate('cry',d[3]||.6))clip(d[0],d[2]||.34,{rate:d[1]*rnd(.92,1.08),pan:side(),len:.7,hold:.4,lp:3000});
-    if(n>=4)clip('rock',.24*k+.1,{at:.02,rate:.8});if(n>=8&&gate('kroar',.4))clip('slam',.3,{rate:.95,len:.9});},
+  hit(){if(gate('hit',.16))clip('slap',.2,{pan:side(),rev:.05,lp:2600,rate:.92});},
+  // a body going down: what it is made of decides how it breaks. A pack that falls as one gets one deep blow instead of ten small ones
+  kill(n,type,big){if(!Au.buf2)return Synth.kill0(n,type);
+    if(big&&gate('killX',.3)){clip('killX',.74,{rev:.06,pan:side()*.4});Au.last.kill=now()+.12;}
+    else if(n>=5&&gate('killP',.45)){clip('killP',clamp(.46+n*.014,.5,.72),{rev:.05,rate:1.06-Math.min(.16,n*.008)});clip('kill'+(MADE[type]||'F'),.42,{pan:side(),rev:.05,at:.02});if(n>=12&&gate('kroar',1.5))clip('slam',.22,{rate:.95,len:.9});}
+    else if(gate('kill',.13)){const k=Math.min(1,n/6);clip('kill'+(MADE[type]||'F'),.6+.16*k,{rate:1.07-.12*k,pan:side(),rev:.05});if(n>1)clip('killF',.34,{pan:side(),at:.028,rev:.04});}
+    const d=DIES[type];if(d&&gate('cry',d[3]||1.1))clip(d[0],(d[2]||.34)*.9,{rate:d[1]*rnd(.92,1.08),pan:side(),len:.7,hold:.4,lp:3000,at:.02});},
+  kill0(n,type){if(!gate('kill',.055))return;const k=Math.min(1,n/12);clip('thump',.72+.2*k,{rate:1.06-.2*k,pan:side(),rev:.1});clip('punch',.3+.14*k,{pan:side(),rate:.92,rev:.05,lp:3200});},
   streak(i){clip('drum',.42+.05*i,{rate:1-.03*i});if(i>1)clip('warcry',.16,{len:1.4,at:.05,rev:.4});},
-  // what a thing sounds like when it hits the floor. The better it is, the heavier the metal
-  drop(t){
-    if(t==='magic'){if(gate('dm',.09))clip('tick',.3,{rate:.95});}
-    else if(t==='glimmer'){if(gate('dg',.07))clip('gem',.8,{rate:rnd(1,1.2)});}
-    else if(t==='rare'){if(gate('dr',.1)&&!big('dropR',.46)){clip('metal',.55,{rate:.9,rev:.3});clip('maille',.4,{at:.07});clip('soft',.35);}}
-    else if(t==='prism'||t==='shard'){duck(.3,1.5);if(gate('dp',.12)&&!big('dropS',.85)){clip('glass',.6,{rate:.8,rev:.5});clip('shard',.45,{at:.1,rate:.9,rev:.5});clip('shard',.3,{at:.21,rate:1.05,rev:.5});clip('soft',.4);}}
-    else if(t==='relic'){duck(.08,2.6);if(big('dropX',1))return;clip('drum',.75,{rate:.9});clip('plateH',.8,{rate:.72,rev:.6});clip('anvil',.6,{at:.05,rate:.8,rev:.6});clip('coins',.4,{at:.2});clip('heal',.34,{at:.1,rate:.9,rev:.4});}},
+  // what a thing sounds like when it hits the floor. Every kind of drop has its own, and the blow falls when the item lands, dur seconds from now
+  drop(t,dur=0){const [k,v,h,g,d]=FALLS[t]||FALLS.rare;const T=now()+Au.off,rk=DRANK[t]??3;if(g&&rk<(Au.dr||0)&&T-(Au.dT||0)<.7||g&&!gate('d'+k,g))return;Au.dr=rk;Au.dT=T; // a small drop stays quiet right after a better one
+    if(d)duck(d,d<.1?2.6:1.4);const o={at:Math.max(0,dur-h),rate:g&&rk<3?rnd(.94,1.08):1};if(h&&!dur)o.from=h-.03;if(big(k,v,o))return;
+    if(t==='magic')clip('tick',.3);else if(t==='glimmer')clip('gem',.8);else{clip('metal',.55,{rate:.9,rev:.3});clip('plateH',v*.7,{rate:.72,rev:.6});clip('drum',v*.6);}},
   // Starforged: the same hit with lightning on top. Everything is sucked away while the item flies, and the blow falls when it lands
   // put down by hand: the same sound without the long breath before it, so the blow still falls on the landing
   toss(t){duck(.08,2.6);const o={from:.62-TOSS,a:.05};if(big(t==='star'?'dropZ':'dropX',t==='star'?1.15:1,o))return;if(t==='star')Synth.starLand();else Synth.drop('relic');},
   starSwell(){duck(.05,4.2);if(big('dropZ',1.15,{at:.63})){Au.starAt=performance.now();return;}clip('gate',.6,{rate:.72,a:.5,rev:.5});clip('fire',.4,{at:.55,rate:.6,a:.3});},
   starLand(){duck(.05,3);if(Au.buf2&&performance.now()-(Au.starAt||0)<4000)return;if(big('dropZ',1.15))return;clip('drumX',1,{fix:1});clip('gong',.8,{rate:.85,rev:.7});clip('quake',.65,{rate:.8});clip('thunder',.55,{at:.05,rev:.5});clip('anvil',.7,{at:.02,rate:.7,rev:.8});clip('glassH',.45,{at:.06,rate:.7,rev:.6});clip('heal',.5,{at:.35,rate:.8,rev:.6});},
+  bow(big){if(gate('bow',.05)){clip('shoot',big?.34:.2,{rate:big?rnd(.82,.92):rnd(1.15,1.35),len:.4});clip('swing',big?.16:.07,{rate:big?1.2:1.8,len:.2});}},
+  arrowHit(){if(gate('arrh',.07))clip('chop',.12,{rate:rnd(1.5,1.9),pan:side(),len:.18});},
+  shield(){if(gate('shield',.12))clip('glass',.3,{rate:1.25,len:.3,pan:side()});},
   deny(){clip('wood',.7,{rate:.8,len:.2});},
   shatter(){clip('glassH',.7,{rev:.3});clip('shard',.45,{at:.06});clip('shard',.35,{at:.13,rate:.85});clip('soft',.4);},
   levelUp(){duck(.35,1.6);clip('lvl',.75,{fix:1,rev:.3});clip('drum',.6,{rate:1.05});},
@@ -89,13 +103,35 @@ const Synth={
   phoenix(){clip('wyvern',.4,{rate:1.15,rev:.35});clip('fire',.45,{rate:.75});clip('burn',.3);},
   tempest(){clip('thunder',.5,{rate:.8,rev:.4});clip('blink',.25,{rate:.7});},
   cleave(n){if(!gate('cleave',.06))return;clip('swing',.42,{rate:rnd(.8,.95),pan:side()});if(n)clip('chop',.2+.03*Math.min(6,n),{at:.03,rate:rnd(.85,1)});},
+  // a heavy skill: strength is gathered first, then one blow you feel
+  windup(el,t){if(el==='void'||el==='shade'||el==='poison'){clip('draw',.42,{rate:.72});clip('leather',.35,{at:.05,rate:.8});}else clip(el==='fire'?'fire':el==='frost'?'ice':'shock',.34,{rate:.6,a:t*.6,len:t+.15});clip('swing',.5,{back:1,rate:.6,at:Math.max(0,t-.45),len:.45,rev:.2});},
+  heavy(v=1){clip('drumX',.75*v,{rate:.95});clip('slam',.55*v,{rate:.8,len:1});clip('thump',.7*v,{rate:.75});},
+  // the Rogue: short, dry and close. Steel, cloth and breath, no magic hum
+  stab(n){if(!gate('stab',.05))return;clip('swing',.26,{rate:rnd(1.45,1.7),pan:side(),len:.22});if(n)clip('slice',.24,{at:.02,rate:rnd(1.05,1.25),pan:side(),len:.3});},
+  knives(){clip('draw',.34,{rate:1.35,len:.4});for(let i=0;i<3;i++)clip('swing',.2,{at:i*.035,rate:rnd(1.5,1.9),pan:side(),len:.2});},
+  throwK(){if(gate('throwK',.07)){clip('swing',.26,{rate:rnd(1.6,1.95),pan:side(),len:.2});clip('tick',.1,{rate:1.3});}},
+  gas(){clip('pot',.42,{rate:1.15,len:.4});clip('burn',.32,{at:.04,rate:.6,hp:900,len:1.6,a:.08});},
+  vburst(k=1){clip('pot',.4*k,{rate:.8});clip('thump',.5*k,{rate:.8});clip('burn',.4*k,{at:.02,rate:.75,hp:700,len:.8});clip('slap',.3*k,{at:.05,rate:.7});},
+  clones(){clip('blink',.3,{rate:.75,rev:.2});for(let i=0;i<3;i++)clip('cloth',.4,{at:i*.05,rate:rnd(1,1.25),pan:side()});clip('draw',.24,{at:.08,rate:1.3,len:.4});},
+  swap(i){if(!gate('swap',.2))return;clip('cloth',.4,{rate:1.2});if(i){clip('maille',.5,{at:.04});clip('ward',.3,{at:.03,rate:1.2});}else{clip('draw',.5,{at:.04,rate:1.1});}},
+  smoke(){clip('pot',.4,{rate:.9,len:.4});clip('burn',.42,{at:.03,rate:.45,lp:2400,len:1.8,a:.05});clip('cloth',.4,{at:.05,rate:.8});},
+  myriad(){duck(.5,1.2);clip('draw',.5,{rate:.9});clip('blink',.4,{rate:.5,rev:.35});clip('swing',.4,{at:.1,rate:.6});},
+  shade(n){if(!gate('shade',.055))return;clip('swing',.2,{rate:rnd(1.15,1.45),pan:side(),len:.26});if(n)clip('slice',.2,{at:.02,rate:rnd(.95,1.2),pan:side(),len:.3});},
+  // one flash: the air is sucked away, then the cut and the body behind it. n is how long the chain is, fast is Blade Frenzy
+  flash(n=0,fast){if(!gate('flash',.05))return;const k=Math.min(1,n/14),r=1+.16*k,p=side(),d=fast?.028:.05;clip('swing',1.25,{back:1,rate:2.1*r,len:fast?.06:.09,pan:-p,rev:.05});clip('cloth',.4,{rate:1.9*r,len:.1,pan:-p,hp:900,rev:.05});
+    clip('slice',1.15+.15*k,{at:d,rate:rnd(1.05,1.2)*r,len:fast?.17:.26,pan:p,rev:.14});clip('punch',.24+.1*k,{at:d+.012,rate:rnd(1,1.12),len:.2,pan:p,rev:.06,lp:3000});if(!fast||n%2)clip('thump',.17,{at:d+.012,rate:1.2,len:.2,rev:.06});if(n%4===3)clip('metalH',.24,{at:d+.01,rate:.95,pan:p,rev:.25});},
+  // Blade Frenzy starts with a drawn blade and ends in one heavy blow
+  frenzy(){clip('draw',.5,{rate:1.15});clip('swing',.6,{back:1,rate:.8,rev:.3});clip('warcry',.1,{len:.5,rate:1.2,rev:.4});},
+  frenzyEnd(){clip('swing',.6,{rate:.7});clip('slice',.6,{at:.03,rate:.72,rev:.35});clip('slam',.5,{at:.05,rate:1.05,len:.9});clip('thump',.7,{at:.05,rate:.85});},
+  rush(){clip('swing',.45,{rate:.75});clip('slice',.4,{at:.05,rate:.85});clip('cloth',.4);},
+  katana(){clip('draw',.5,{rate:1.1,len:.6});clip('slice',.5,{at:.05,rate:.75,rev:.2});},
   leap(){clip('swing',.45,{rate:.6});clip('cloth',.5);},
   crash(){clip('slam',.5,{len:.9});clip('rock',.42,{rate:.75});clip('plateH',.2,{rate:.8,len:.4});},
   guard(){clip('ward',.55,{rate:.75,rev:.4});clip('blink',.3,{rate:.6});},
   harrow(){clip('stone',.55,{rate:1,len:1});clip('quake',.45,{rate:1.15,len:.8});clip('graA',.2,{rate:1.3,len:.5});},
   flask(){clip('drink',.6);clip('potionI',.4,{at:.02});},
   dash(){if(!gate('dash',.05))return;clip('swing',.4,{rate:1.15});clip('cloth',.45);},
-  coin(){if(gate('coin',.09))clip('purse',.4,{rate:rnd(1,1.15),len:.35});},
+  coin(){if(gate('coin',.25))clip('purse',.4,{rate:rnd(1,1.15),len:.35});},
   // salvage: break it, crush it, and the pieces fall into the pouch. Better gear is heavier, a big pile takes longer
   salvage(g=1,n=1,big=0){const k=Math.min(1,n/12);clip(big?'pot':'chop',.6);clip(big>1?'plateH':'metal',.42+.08*big,{at:.03,rate:.92-.06*big,len:.6});clip('wood',.4,{at:.05,rate:.85});
     const m=Math.round(4*k);for(let i=0;i<m;i++)clip(['metal','plank','tin','leather'][i%4],.4,{at:.09+i*.085,rate:rnd(.85,1.05)});if(big>1)clip('anvil',.4,{at:.05,rate:.85,rev:.35});
@@ -105,13 +141,17 @@ const Synth={
     if(k==='temper'||k==='reforge'){const n=k==='temper'?2:3;for(let i=0;i<n;i++)clip('anvil',.55+.1*i,{at:i*.3,rate:k==='temper'?1.05:.9,rev:.3});clip('ice',.2,{at:n*.3+.02,rate:1.3,hp:900});}
     else if(k==='exalt'){duck(.3,1.6);clip('anvil',.6,{rate:.95,rev:.4});if(!big('dropS',.85,{at:.12})){clip('glass',.4,{at:.06,rate:.8,rev:.4});clip('heal',.5,{at:.12,rev:.4});}}
     else{clip('graA',.5,{len:.9,a:.1});clip('quake',.6,{at:.6,rate:.8});clip('anvil',.6,{at:.6,rate:.65,rev:.6});clip('burn',.45,{at:.62});}},
+  // the altar: something wakes, the stone beats faster, then one blow. What follows is good or bad news
+  altar(){duck(.15,2.4);clip('stone',.6,{rate:.6,rev:.4});clip('graA',.45,{at:.1,rate:.6,len:1.3,rev:.4});for(const [t,v] of [[.1,.5],[.5,.6],[.85,.7],[1.12,.8],[1.33,.85],[1.5,.9]])clip('thump',v,{at:t,rate:.7});clip('swing',.6,{back:1,rate:.5,at:1.1,len:.6,rev:.3});},
+  verdict(k){clip('quake',.6,{rate:.8});clip('slam',.45,{rate:.75,len:.9,rev:.4});if(k==='top'){Synth.drop('relic');clip('fire',.4,{rate:.7,rev:.4});clip('drumX',.6);}else if(k==='gift'){Synth.drop('rare');clip('fire',.4,{rate:.8,rev:.3});}else if(k==='less'){clip('burn',.5,{rate:.6});clip('rock',.4,{at:.05,rate:.6});}else if(k==='gone')this.shatter();},
+  lid(){clip('chest',.45,{rate:1.1});clip('purse',.3,{at:.08});clip('drum',.25,{at:.35,rate:1.2});},
   equip(slot){if(slot==='weapon'){clip('draw',.5);clip('latch',.3,{at:.12});}else if(slot==='armor'||slot==='helm'){clip('armor',.5);clip('maille',.45,{at:.09});clip('belt',.35,{at:.2});}else if(slot==='gloves'||slot==='boots'){clip('leather',.36);clip('belt',.25,{at:.14});}else{clip('gem',.5);clip('cloth',.3,{at:.05});}},
   buy(){clip('coins',.6);clip('cloth',.3,{at:.2});},
-  talk(who){const v={trade:['vm',1.03],capt:['vm',.9],smith:['vf',.9],sage:['vf',1.02]}[who];if(v)clip(v[0],.6,{fix:1,rate:v[1],rev:.06});else if(who==='stash')clip('chest',.55);else clip('page',.5);},
+  talk(who){const v={trade:['vm',1.03],capt:['vm',.9],smith:['vf',.9],sage:['vf',1.02],light:['vf',1.1],inn:['vm',.97]}[who];if(v)clip(v[0],.6,{fix:1,rate:v[1],rev:.06});else if(who==='stash')clip('chest',.55);else clip('page',.5);},
   rank(){clip('book',.5);clip('heal',.42,{at:.1,rate:1.05,rev:.3});clip('drum',.3,{at:.08});},
   orb(){clip('ice',.4,{rate:.7});clip('blink',.2,{rate:1.2});},
   wave(){clip('fire',.42,{rate:.8});clip('burn',.32,{rate:.85});},
-  pickup(){clip('leather',.45,{len:.35});clip('tick',.12,{at:.04});},
+  pickup(){if(gate('pick',.12))clip('leather',.4,{len:.35});},
   horn(){duck(.35,2);clip('minA',.6,{rate:.7,rev:.5});clip('drumX',.75,{rate:.95});clip('warcry',.3,{at:.2,rate:.75,rev:.5});},
   warn(){if(gate('warn',.3))clip('graA',.24,{rate:1.2,len:.6,hold:.2});},
   shot(v=1){if(gate('shot',.08))clip(v<.6?'arrow':'shoot',.26*v,{rate:1.1,len:.35,pan:side()});},
@@ -119,6 +159,23 @@ const Synth={
   bossDie(){duck(.08,3.2);clip('minotaur',.8,{rate:.6,rev:.6});clip('drumX',.9);clip('quake',.6,{at:.15,rate:.75});clip('rock',.6,{at:.35,rate:.6});clip('quake',.55,{at:.6,rate:.65});clip('thunder',.5,{at:.7,rev:.5});},
   trophy(){clip('fire',.6,{rate:.8,rev:.3});clip('drumX',.5,{rev:.4});clip('burn',.4,{at:.12});},
   portal(){clip('gate',.55,{rev:.3});},
+  // the Priest: warm and soft. The same few recordings of breath, glass and wind, never a bell
+  smite(){if(gate('smite',.07)){clip('shoot',.2,{rate:rnd(1.1,1.25),len:.25,pan:side()});clip('ward',.12,{rate:rnd(1.7,1.95),len:.22,pan:side()});}},
+  hnova(){if(!gate('hnova',.12))return;clip('ward',.4,{rate:1.1,len:.8,rev:.3});clip('thump',.35,{rate:1});clip('swing',.25,{rate:.7});},
+  grace(){if(gate('grace',.3)){clip('ward',.26,{rate:1.35,len:.5,rev:.25});clip('soft',.3,{rate:.9});}},
+  hground(){clip('heal',.4,{rate:.85,rev:.3});clip('stone',.22,{rate:1.1,len:.6});},
+  dawn(){duck(.6,1);clip('heal',.5,{rate:.7,rev:.4});clip('gate',.3,{rate:.8,rev:.3});clip('fire',.25,{rate:.6,a:.15});},
+  beamHit(){if(gate('beamH',.22))clip('burn',.2,{rate:rnd(1.1,1.3),len:.35,pan:side()});},
+  ray(){if(gate('ray',.09))clip('shoot',.22,{rate:rnd(1.35,1.5),len:.22,pan:side()});if(gate('ray2',.3))clip('ward',.12,{rate:1.6,len:.3});},
+  barrier(){clip('ward',.55,{rate:.95,rev:.35});clip('maille',.3,{at:.03,rate:.9});},
+  barEnd(){clip('glassH',.4,{rate:.9});clip('ward',.45,{rate:.8,len:.8,rev:.3});clip('thump',.55,{rate:.85});},
+  halo(){clip('swing',.4,{rate:1.05,pan:side()});clip('metalH',.12,{rate:.8,len:.4,rev:.3});},
+  wrath(){duck(.5,1);clip('drumX',.6,{rate:.9});clip('ward',.55,{rate:.7,rev:.4});clip('thunder',.3,{rate:.8,len:1.1});clip('slam',.35,{rate:.9,len:.7});},
+  sbolt(){if(gate('sbolt',.07))clip('cloth',.26,{rate:rnd(1.4,1.7),len:.25,pan:side()});if(gate('sbolt2',.25))clip('blink',.13,{rate:1.4,len:.3});},
+  spirits(){clip('blink',.3,{rate:1.05,rev:.3});clip('swing',.28,{at:.04,rate:.9});},
+  bless(){clip('heal',.55,{rate:1,rev:.35});clip('drum',.35);},
+  host(){duck(.55,1.2);clip('heal',.5,{rate:.75,rev:.4});clip('blink',.35,{rate:.65,rev:.3});},
+  descend(){if(gate('desc',.12)){clip('ward',.17,{rate:rnd(1.3,1.6),len:.35,pan:side()});clip('soft',.22,{rate:rnd(.9,1.1),pan:side()});}},
   shrine(){clip('heal',.6,{rev:.4});clip('stone',.25,{rate:1.3,len:.6});},
   fissure(){clip('stone',.7,{rate:.7,rev:.4});clip('quake',.6,{rate:.7});clip('graA',.35,{at:.2,rate:.7,rev:.5});},
   chest(){clip('chest',.7);clip('door',.45,{at:.05});clip('coins',.5,{at:.35});},
@@ -131,14 +188,14 @@ const Synth={
   node(){clip('book',.35,{rate:1.1});clip('tick',.25,{rate:.8});},keystone(){clip('latch',.5,{rate:.8});clip('ward',.55,{rev:.4});clip('drum',.4);},
 };
 // calls before the first click are silent, and one bad sound never stops the game
-const LOOTS=new Set(['drop','toss','starSwell','starLand','coin','salvage','craft','buy','equip','pickup','shatter']);
-function play(k,a,off=0){if(!Au.ctx||!Synth[k]||opt.mute)return;const loot=LOOTS.has(k);if((loot?opt.loot:opt.sfx)<=0)return;Au.cur1=loot?Au.loot:Au.fight;Au.off=off;try{Synth[k](...a);}catch(e){}Au.cur1=Au.fight;Au.off=0;}
+const LOOTS=new Set(['altar','verdict','lid','drop','toss','starSwell','starLand','coin','salvage','craft','buy','equip','pickup','shatter']);
+function play(k,a,off=0){if(!Au.ctx||!Synth[k]||opt.mute)return;const loot=LOOTS.has(k);if((loot?opt.loot:opt.sfx)<=0)return;Au.cur1=loot?Au.loot:Au.fight;Au.clear=CLEAR.has(k);Au.off=off;try{Synth[k](...a);}catch(e){}Au.cur1=Au.fight;Au.clear=false;Au.off=0;}
 SND=new Proxy({},{get:(o,k)=>k==='later'?(t,n,...a)=>play(n,a,t):(...a)=>play(k,a)});
 
 // ---- music and the air around you. Tracks keep their place, so coming back from a fight picks the tune up where it was
 // the ogg files loop without a gap. Browsers that cannot play them get the mp3. The arena and boss songs are mastered 5 dB louder than the calm one, so SONGV brings them all to about the same loudness.
 // Acts 3 and 5 have a song of their own for exploring, the other acts share the calm one
-const SONGV={boss:.45,arena:.42,calm:.85,fire:.7,ice:.85},ACTSONG={3:'fire',5:'ice'};
+const SONGV={boss:.45,arena:.42,calm:.85,fire:.7,ice:.85,town:.7},ACTSONG={3:'fire',5:'ice'};
 const songFile=n=>'audio/'+n+(n in SONGV&&new Audio().canPlayType('audio/ogg; codecs="vorbis"')?'.ogg':'.mp3');
 function track(name){let t=Au.tracks[name];if(!t){const e=new Audio(songFile(name));e.loop=true;e.volume=0;e.preload='auto';t=Au.tracks[name]={e,v:0,on:false};
     e.addEventListener('error',()=>{if(t.blob)return;t.blob=1;fetch(songFile(name)).then(r=>r.ok?r.blob():0).then(b=>{if(b){e.src=URL.createObjectURL(b);if(t.on)e.play().catch(()=>{});}}).catch(()=>{});});}
@@ -146,8 +203,8 @@ function track(name){let t=Au.tracks[name];if(!t){const e=new Audio(songFile(nam
 function stepMusic(dt){
   if(!Au.ctx)return;const near=G.mode==='level'&&G.state==='play'?mobs.reduce((n,m)=>n+(m.awake&&m.los!==false&&Math.abs(m.x-P.x)<520&&Math.abs(m.y-P.y)<520?1:0),0):0,boss=G.mode==='level'&&G.bossAwake&&G.boss;
   Au.mood+=(clamp(near/18+G.combo/160,0,1)-Au.mood)*Math.min(1,dt*(near>8?.5:.16));Au.war=Math.max(0,Au.war-dt);if(Au.mood>.62&&G.mode==='level')Au.war=Math.max(Au.war,14);
-  const act=1+Math.max(0,REALMS.indexOf(G.realm)),town=G.mode==='town',song=town?'calm':boss?'boss':Au.war>0?'arena':ACTSONG[act]||'calm',air=town?'camp':act===4||act===5?'wind':'cave';
-  Au.duckT=Math.max(0,Au.duckT-dt);const d=Au.duckT>0?Au.duckK:1,m=opt.mute?0:opt.music*opt.music,s=opt.mute?0:opt.sfx*opt.sfx,want={[song]:m*(town?.8:SONGV[song])*d*(G.paused?.55:1),[air]:s*(town?.4:.3)};
+  const act=1+Math.max(0,REALMS.indexOf(G.realm)),town=G.mode==='town',song=town?'town':boss?'boss':Au.war>0?'arena':ACTSONG[act]||'calm',air=town?'camp':act===4||act===5?'wind':'cave';
+  Au.duckT=Math.max(0,Au.duckT-dt);const d=Au.duckT>0?Au.duckK:1,m=opt.mute?0:opt.music*opt.music,s=opt.mute?0:opt.sfx*opt.sfx,want={[song]:m*SONGV[song]*d*(G.paused?.55:1),[air]:s*(town?.4:.3)};
   for(const k in want)track(k);
   for(const k in Au.tracks){const t=Au.tracks[k],w=want[k]||0;t.v+=(w-t.v)*Math.min(1,dt*(w<t.v?(Au.duckT>0?8:1.1):.9));if(w===0&&t.v<.004){t.v=0;if(t.on){t.on=false;t.e.pause();}continue;}t.e.volume=clamp(t.v,0,1);if(!t.on&&w>0){t.on=true;const p=t.e.play();if(p)p.catch(()=>{t.on=false;});}}
   // footsteps

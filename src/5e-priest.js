@@ -1,0 +1,20 @@
+// ============================================================ how light looks: soft gold with a white heart, thin rings and tall beams. Nothing here stays on screen for long
+TINT.holy=[1.15,.72,.2];HUES.sun=[30,60];
+Object.assign(RFX,{
+  hnova(x,y,r){const c=tint('holy');ringFx(x,y,r*1.06,EL[pEl('holy')].rgb,.36,.75);if(transient.length<4)light(x,y,1.6,EL[pEl('holy')].rgb,.7,r*U*1.5,.18);for(let i=0;i<30;i++){const a=i/30*TAU+rnd(-.05,.05),s=r*U*rnd(3,4);spark(x*U,rnd(.2,.8),y*U,Math.cos(a)*s,rnd(.3,2.4),Math.sin(a)*s,rnd(.28,.5),rnd(.2,.4),c,-3,3.2);}},
+  // a beam that comes down once: wide and faint around a thin white line
+  pillar(x,y,r){const c=tint('holy'),R=Math.min(r,95)*U;for(const [w,k,t] of [[.62,.13,.26],[.09,1,.2]])bolts.push({pts:[[x*U,8,y*U],[x*U,.05,y*U]],ty:2,t,m:t,w:R*w,c:w>.5?c.map(v=>v*k):[.85,.72,.42],rc:1});while(bolts.length>90)bolts.shift();if(PT.busy<1100)for(let i=0;i<8;i++){const a=rnd(0,TAU),d=Math.sqrt(Math.random())*R*.7;spark(x*U+Math.cos(a)*d,rnd(.1,.8),y*U+Math.sin(a)*d,0,rnd(2,5),0,rnd(.35,.7),rnd(.16,.3),c,-1,1);}if(r>70)ringFx(x,y,r*1.1,EL[pEl('holy')].rgb,.4,.6);},
+  ray(x0,y0,x1,y1,w){const c=tint('holy'),L=[[x0*U,1.1,y0*U],[x1*U,1.05,y1*U]];bolts.push({pts:L,t:.16,m:.16,w:w*U*.8,c:c.map(v=>v*.26),rc:1},{pts:L,t:.13,m:.13,w:w*U*.17,c:[1.2,1.05,.7],rc:1});while(bolts.length>90)bolts.shift();burst(x1,y1,1,4,c,6,{life:.25,size:.26});if(transient.length<2)light((x0+x1)/2,(y0+y1)/2,1.4,EL[pEl('holy')].rgb,.5,9,.1);},
+});
+function drawSunFx(Rb,Gd,t){const c=tint('holy'),mul=k=>c.map(v=>v*k);
+  for(const l of lights){const k=Math.min(1,l.t*2.5,l.age*5+.1),x=l.x*U,z=l.y*U,R=l.r*U;if(!visible(l.x,l.y))continue;
+    if(l.kind==='ground'){Gd(l.x,l.y,l.r,l.r,0,0,mul(.3),.35*k,0,.06);Gd(l.x,l.y,l.r,l.r,7,0,c,(l.pet?.16:.3)*k);
+      if(Math.random()<.22*k){const a=rnd(0,TAU),d=Math.sqrt(Math.random())*R;spark(x+Math.cos(a)*d,.1,z+Math.sin(a)*d,0,rnd(.8,2),0,rnd(.6,1.1),rnd(.14,.26),c,.3,1);}}
+    else{const w=R*(.92+.05*Math.sin(t*17+l.x));Rb.put({bA:[x,14,z],bB:[x,0,z],bC:[...mul(.12),.4*k],bW:[w*1.25,2]});Rb.put({bA:[x,14,z],bB:[x,0,z],bC:[...mul(.4),.5*k],bW:[w*.5,2]});Rb.put({bA:[x,14,z],bB:[x,0,z],bC:[1,.88,.55,.7*k],bW:[w*.09,2]});Gd(l.x,l.y,l.r*1.1,l.r*1.1,0,0,mul(.5),.5*k,0,.07);Gd(l.x,l.y,l.r,l.r,7,0,c,.3*k,0,.1);
+      if(Math.random()<.7*k){const a=rnd(0,TAU);spark(x+Math.cos(a)*R*.8,.1,z+Math.sin(a)*R*.8,Math.cos(a)*2,rnd(2,6),Math.sin(a)*2,rnd(.3,.6),rnd(.18,.34),c,-6,1);}}}
+  if(P&&P.bar){const b=P.bar,k=b.hp/b.max,r=74;Gd(P.x,P.y,r,r,7,0,c,.5+.5*k);for(let i=0;i<6;i++){const a=t*.9+i*TAU/6,p=n=>[P.x*U+Math.cos(a+n)*r*U,0,P.y*U+Math.sin(a+n)*r*U],A=p(-.3),B=p(.3);for(const h of [.5,1.1,1.7]){A[1]=B[1]=h;Rb.put({bA:[...A],bB:[...B],bC:[...mul(.35+.4*k),.3*(.4+.6*k)],bW:[.22,0]});}}}
+  if(P&&P.bless>0)for(let i=0;i<3;i++){const a=t*2.4+i*TAU/3,y=.6+.5*Math.sin(t*2+i*2);Rb.put({bA:[P.x*U+Math.cos(a)*.95,y,P.y*U+Math.sin(a)*.95],bB:[P.x*U+Math.cos(a-.5)*.95,y-.08,P.y*U+Math.sin(a-.5)*.95],bC:[...c,.7*Math.min(1,P.bless)],bW:[.17,2]});}
+  for(const p of projs){const l=Math.hypot(p.vx,p.vy)||1,q=p.vx/l,s=p.vy/l,x=p.x*U,z=p.y*U;
+    if(p.orbL){Rb.put({bA:[x-q*1.7,1.05,z-s*1.7],bB:[x,1.05,z],bC:[...c,1],bW:[.42,2]});Rb.put({bA:[x-q*.28,1.05,z-s*.28],bB:[x+q*.28,1.05,z+s*.28],bC:[1.8,1.7,1.4,1.5],bW:[.42,0]});}
+    else if(p.soul){const a=t*13+p.life*9,ox=-s*Math.sin(a)*.22,oz=q*Math.sin(a)*.22;Rb.put({bA:[x-q*1.5-ox,1,z-s*1.5-oz],bB:[x-q*.6+ox,1.05,z-s*.6+oz],bC:[...mul(.8),.6],bW:[.26,2]});Rb.put({bA:[x-q*.6+ox,1.05,z-s*.6+oz],bB:[x,1.1,z],bC:[...c,1.1],bW:[.34,2]});Rb.put({bA:[x-q*.12,1.1,z-s*.12],bB:[x+q*.12,1.1,z+s*.12],bC:[1.8,1.7,1.4,1.4],bW:[.26,0]});}
+    else if(p.disc){const R=.62*(p.big3||1),w=t*16;let ax,az;for(let i=0;i<=12;i++){const u=w+i/12*TAU,X=x+Math.cos(u)*R,Z=z+Math.sin(u)*R;if(i){Rb.put({bA:[ax,1,az],bB:[X,1,Z],bC:[...c,1.2],bW:[.26,0]});if(i%3===0)Rb.put({bA:[X,1,Z],bB:[x+Math.cos(u)*R*1.45,1,z+Math.sin(u)*R*1.45],bC:[1.7,1.55,1.1,1],bW:[.13,0]});}ax=X;az=Z;}Rb.put({bA:[x-q*1.9,1,z-s*1.9],bB:[x,1,z],bC:[...mul(.6),.5],bW:[.8,2]});}}}

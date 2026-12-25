@@ -37,11 +37,20 @@ const BUILDS={
   caller:{cls:'void',n:'Shadow Knight',el:'void',role:'Throws blades and pulls them together',play:'Black Hole on the pack, then beam through the pile.',k:['vblades','lance','swarm','well'],want:['pro','vdmg','vrk','area','mana'],up:['area','mana','vdmg'],down:['lok'],
     fit:{vblades:[1,2],lance:[2,1],swarm:[1,1],well:[2,2]},pow:['Event Horizon','Kills sometimes open a small Black Hole','horizon'],
     t:[[['Tidal Pull','Black Holes reach 40% further','tidal'],['Hungering Dark','Every kill gives 3 mana','leech',{mana:15}]],[LIVE.breath,LIVE.iron],LOOTING,[['Crushing Weight','Enemies in a Black Hole take 30% more damage','crush'],['Skewer','Void Beam hits harder the more it goes through','skewer']],[['Dark Star','Black Holes end in a ring of 8 blades','darkstar'],['Wandering Dark','Black Holes last longer and hunt enemies','wander']]]},
+  venom:{cls:'rogue',n:'Poison Rogue',el:'poison',role:'Poison the pack, then make it burst',play:'Knife Ring inside the pack, then R makes every poisoned enemy burst.',k:['fangs','knives','gas','vburst'],want:['tdmg','trk','area','aoe','cast','life'],up:['area','life','tdmg'],down:['crit','cmul'],
+    fit:{fangs:[1,1],knives:[1,1],gas:[2,2],vburst:[1,1]},pow:['Plague','Poison jumps to 3 more enemies when a poisoned one dies','plague'],
+    t:[[['Strong Venom','Poison hurts 50% more','strongv'],['Quick Poison','Poison does its damage 2× as fast','quickp']],[LIVE.iron,LIVE.breath],LOOTING,[['Weakness','Poisoned enemies take 25% more damage','weakp'],['Knife Coat','Knife Ring throws 8 more knives','moreknives']],[['Epidemic','Venom Burst is ready at once if it kills 4','epidemic'],['Living Poison','A small Poison Cloud follows you','miasma']]]},
+  shade:{cls:'rogue',n:'Shadow Rogue',el:'shade',role:'Your shadow clones do the killing',play:'Right click sends your clones into the pack. Slash next to them.',k:['sslash','clones','smoke','myriad'],want:['hdmg','hrk','mel','aoe','area','cast'],up:['area','cast','hdmg'],down:['life'],
+    fit:{sslash:[1,1],clones:[1,1],smoke:[1,1],myriad:[1,2]},pow:['Second Shadow','Every 3rd Shadow Slash sends out a clone','secshade'],
+    t:[[['More Clones','Shadow Clones 4 → 6','moreclones'],['Sharp Shadows','Clones hit 35% harder','sharpsh']],[LIVE.blood,LIVE.stone],LOOTING,[['Shadow Army','Kills sometimes call another clone','army'],['Vanish','Swapping auras makes you untouchable for 1.5 seconds, every 8 seconds','vanish']],[['Dark Ending','Clones explode when they vanish','shboom'],['Never Alone','A clone fights next to you at all times','alone']]]},
+  blinker:{cls:'rogue',n:'Flash Rogue',el:'shade',role:'Flashes from enemy to enemy',play:'Hold right click inside a pack. Every cut heals you, but enemies can still hit you.',k:['tknife','flash','srush','frenzy'],want:['crit','cmul','hdmg','hrk','mel','cast'],up:['crit','cast','hdmg'],down:['area','mana'],
+    fit:{tknife:[1,1],flash:[1,2],srush:[1,2],frenzy:[1,2]},pow:['Momentum','Every Flash Strike makes you 2% faster, up to 40%','momentum'],
+    t:[[['Wide Cuts','Flash Strike hits 30% further around you','widecut'],['Cold Steel','Much stronger critical hits',null,{cmul:40,crit:5}]],[LIVE.blood,LIVE.iron],LOOTING,[['First Strike','50% more damage to healthy enemies','opener'],['Afterimage','Flash Strike leaves a shadow that strikes too','afterimg']],[['Endless Frenzy','Every kill makes Blade Frenzy ready sooner','endfrenzy'],['Execution','Enemies below 15% Life die at once','cull']]]},
 };
 for(const id in BUILDS)BUILDS[id].id=id;
 const buildsOf=c=>Object.values(BUILDS).filter(b=>b.cls===c),BU=()=>{const b=BUILDS[prog.build];return b&&b.cls===prog.look?b:buildsOf(prog.look)[0];};
 // your build's own skills come first, every other one from level 8
-const BORROW=8,KITLV=[1,1,7,3],lvOf=k=>{const i=BU().k.indexOf(k);return i>=0?KITLV[i]:BORROW;},isFree=k=>!!k&&!SKILLS[k].mana,basic=()=>BU().k[0];
+const BORROW=8,KITLV=[1,1,7,3],lvOf=k=>{const i=BU().k.indexOf(k);return i>=0&&!(i===2&&prog.look==='rogue')?KITLV[i]:BORROW;},isFree=k=>!!k&&!SKILLS[k].mana,basic=()=>BU().k[0];
 const mySkills=()=>prog.borrow&&prog.level>=BORROW?[...CL().skills,prog.borrow]:CL().skills;
 // what a level is worth. A build gets half as much again of what it is good at, and less of what it is not
 const GROW={dmg:2,area:.75,cast:.36,crit:.13,cmul:.85,life:3.6,dr:.16,lok:.04,mana:.5,mreg:.3};
@@ -50,7 +59,7 @@ const pickOf=(b,i)=>{const c=prog.picks[b.id],n=c&&c[i]||0;return b.t[i][n]?n:0;
 function buildStats(s){const b=BU(),g=growth(b,prog.level),put=o=>{for(const k of [].concat(o[2]||[]))s.sp[k]=true;for(const k in o[3]||{})s[k]+=o[3][k];};for(const k in g)s[k]+=g[k];put(b.pow);TIERS.forEach((T,i)=>{if(prog.level>=T.lv)put(b.t[i][pickOf(b,i)]);});}
 const suits=id=>BU().want.includes(id),fits=(k,t,i)=>{const f=BU().fit[k];return !!f&&f[t]===i;};
 // puts the build's skills on the buttons, as far as you have learned them. A borrowed skill keeps its button
-function buildBarFor(b){const old={...prog.skills},at=prog.borrow&&prog.level>=BORROW&&Object.keys(old).find(s=>old[s]===prog.borrow);['l','r','e','f'].forEach((s,i)=>prog.skills[s]=KITLV[i]<=prog.level?b.k[i]:null);if(at)prog.skills[at]=prog.borrow;}
+function buildBarFor(b){const old={...prog.skills},at=prog.borrow&&prog.level>=BORROW&&Object.keys(old).find(s=>old[s]===prog.borrow);['l','r','e','f'].forEach((s,i)=>prog.skills[s]=KITLV[i]<=prog.level&&!(i===2&&b.cls==='rogue')?b.k[i]:null);if(at)prog.skills[at]=prog.borrow;}
 // what you paid for one kit moves along to the next, so switching never means starting over
 function moveRanks(from,to){const rk=k=>prog.ranks[k]||0,olds=from.filter(k=>!to.includes(k)).sort((a,b)=>rk(b)-rk(a));for(const n of to.filter(k=>!from.includes(k)).sort((a,b)=>rk(a)-rk(b))){const o=olds.shift();if(!o)break;if(rk(o)>rk(n)){const t=rk(n);prog.ranks[n]=rk(o);prog.ranks[o]=t;}}}
 // for heroes from before builds: the one that uses most of what is on the buttons now
@@ -85,8 +94,35 @@ RELICS.push(
   {name:"The Warden's Vow",slot:'amulet',base:'Jade Torc',cls:'void',b:'warden',aff:[['life',55],['vdmg',25]],special:'vow',desc:'Drinking from your flask raises Dark Shield for free'},
   {name:"Horizon's Edge",slot:'weapon',base:'Gravesteel Sword',cls:'void',b:'caller',aff:[['vdmg',40],['area',12]],special:'edge',desc:'Void Beam opens a small Black Hole on the first enemy it hits'},
   {name:'Loop of Nothing',slot:'ring',base:'Hollow Loop',cls:'void',b:'caller',aff:[['vdmg',30],['mana',25]],special:'loop',desc:'Black Hole is ready again twice as fast'},
+  // the Rogue's weapons. Each one drops in one place only: at names the guardian, only keeps it out of every other place
+  {name:'Coldlight',slot:'weapon',base:'Serpent Blade',cls:'rogue',at:'regent',only:1,aff:[['tdmg',35],['cast',12]],special:'coldl',desc:'Glows cold blue. Everything you hit is chilled, and chilled enemies take 20% more damage'},
+  {name:'The Broken Mirror',slot:'weapon',base:'Serpent Blade',cls:'rogue',b:'shade',at:'choir',only:1,aff:[['hdmg',35],['area',12]],special:'bmirror',desc:'Blades of broken glass. Every clone you send out brings a weaker second one along'},
+  {name:'Moonrakes',slot:'weapon',base:'Serpent Blade',cls:'rogue',at:'maw',only:1,aff:[['dmg',35],['move',10]],special:'rakes',desc:'Two curved glaives. Every 3rd attack throws one that cuts its way out and back'},
+  {name:'Silent Tide',slot:'weapon',base:'Serpent Blade',cls:'rogue',b:'blinker',at:'weaver',only:1,aff:[['crit',8],['cmul',30]],special:'katana',desc:'A long, quiet sword. Every 5th attack is a draw cut that goes through everything in front of you'},
+  {name:'The Last Thunder',slot:'weapon',base:'Serpent Blade',cls:'rogue',at:'colossus',only:1,aff:[['dmg',35],['cast',12]],special:'thund',desc:'Your hits sometimes call lightning that jumps through 5 enemies'},
+  {name:'Shardfang',slot:'weapon',base:'Serpent Blade',cls:'rogue',at:'sovereign',only:1,aff:[['crit',7],['dmg',30]],special:'gshard',desc:'Blades of raw crystal. Critical hits break off splinters that fly at enemies'},
+  {name:'Needle of the Deep',slot:'weapon',base:'Serpent Blade',cls:'rogue',b:'venom',at:'matriarch',only:1,aff:[['tdmg',40],['cmul',25]],special:'needle',desc:'A needle of blue light. Critical hits poison twice as hard'},
+  {name:'Viper Coil',slot:'ring',base:'Copper Band',cls:'rogue',b:'venom',aff:[['tdmg',30],['area',12]],special:'vcoil',desc:'Venom Burst leaves far more poison on everything it touches'},
+  {name:"Plaguebearer's Coat",slot:'armor',base:'Wayfarer Robe',cls:'rogue',b:'venom',aff:[['tdmg',30],['life',50]],special:'pcoat',desc:'A strong Poison Cloud follows you at all times'},
+  {name:'Hood of the Many',slot:'helm',base:'Threadbare Hood',cls:'rogue',b:'shade',aff:[['hdmg',35],['area',10]],special:'hoodm',desc:'Thousand Shadows calls 12 more clones'},
+  {name:'Second Hands',slot:'gloves',base:'Channeler Gloves',cls:'rogue',b:'shade',aff:[['hdmg',30],['cast',12]],special:'hands2',desc:'Your shadow repeats Shadow Slash one more time'},
+  {name:'Stepless Boots',slot:'boots',base:'Soft Wraps',cls:'rogue',b:'blinker',aff:[['move',18],['hdmg',25]],special:'stepless',desc:'Flash Strike is free and reaches enemies much further away'},
+  {name:'The Held Breath',slot:'amulet',base:'Bone Charm',cls:'rogue',b:'blinker',aff:[['crit',7],['cmul',35]],special:'hbreath',desc:'Blade Frenzy flashes 10 more times'},
+  // the rest of the three outfits, so each way to play has one from head to toe
+  {name:'The Long Beak',slot:'helm',base:'Threadbare Hood',cls:'rogue',b:'venom',aff:[['tdmg',35],['life',40]],special:'beak',desc:'Poisoned enemies close to you take 30% more damage'},
+  {name:'Nest of Needles',slot:'gloves',base:'Channeler Gloves',cls:'rogue',b:'venom',aff:[['tdmg',30],['cast',12]],special:'nest',desc:'Knife Ring throws a second ring a moment later'},
+  {name:'Fenwalkers',slot:'boots',base:'Strider Boots',cls:'rogue',b:'venom',aff:[['move',16],['tdmg',25]],special:'fen',desc:'You leave a trail of poison wherever you walk'},
+  {name:'Cloak of a Thousand Ravens',slot:'armor',base:'Wayfarer Robe',cls:'rogue',b:'shade',aff:[['life',60],['hdmg',25]],special:'ravens',desc:'You take 3% less damage for each of your clones, up to 30%'},
+  {name:'Quiet Soles',slot:'boots',base:'Soft Wraps',cls:'rogue',b:'shade',aff:[['move',16],['hdmg',25]],special:'quiet',desc:'Shadow Step sends out 3 clones'},
+  {name:'Crescent of the Last Cut',slot:'helm',base:'Iron Visage',cls:'rogue',b:'blinker',aff:[['cmul',35],['hdmg',25]],special:'crest',desc:'Every 4th Flash Strike is always a critical hit'},
+  {name:'Lightfall Harness',slot:'armor',base:'Scaled Vest',cls:'rogue',b:'blinker',aff:[['life',55],['hdmg',25]],special:'lightf',desc:'Your dash is ready again twice as fast'},
+  {name:'Quickhand Guards',slot:'gloves',base:'Channeler Gloves',cls:'rogue',b:'blinker',aff:[['cast',14],['crit',6]],special:'quickh',desc:'Flash Strike also throws 3 knives'},
 );
+// a Relic is rare, so its plain stats must hold up against a good rare item too: what it was made with grows, and it gets two more that suit its place
+const RELMORE={weapon:[['dmg',55],['cmul',35]],amulet:[['dmg',45],['cmul',30]],ring:[['dmg',40],['crit',6]],gloves:[['dmg',35],['cast',14]],helm:[['dmg',40],['life',45]],armor:[['life',70],['dmg',45]],boots:[['dmg',35],['life',45]]};
+for(const r of RELICS){r.aff=r.aff.map(([id,v])=>[id,AFFBY[id].cap?v:Math.round(v*1.5)]);for(const [id,v] of RELMORE[r.slot]){const h=r.aff.find(a=>a[0]===id);if(h)h[1]=Math.max(h[1],Math.round(v*1.25));else r.aff.push([id,v]);}}
 // every guardian keeps a few Relics that it drops far more often than anything else does
-const HOME={};(function(){const b=['gorehide','regent','matriarch','choir','firebelly','maw','packmother','weaver','warlord','colossus','archon','sovereign'],n={};RELICS.forEach((r,i)=>{const j=r.cls?(n[r.cls]=(n[r.cls]||0)+1)*2-1:i<12?i%6*2:[1,3,5,7,9,11,0,4][i-12];HOME[r.name]=b[j%12];});})();
+const HOME={};(function(){const b=['gorehide','regent','matriarch','choir','firebelly','maw','packmother','weaver','warlord','colossus','archon','sovereign'],n={};RELICS.forEach((r,i)=>{const j=r.cls?(n[r.cls]=(n[r.cls]||0)+1)*2-1:i<12?i%6*2:[1,3,5,7,9,11,0,4][i-12];HOME[r.name]=r.at||b[j%12];});})();
+const HOMEB=['gorehide','regent','matriarch','choir','firebelly','maw','packmother','weaver','warlord','colossus','archon','sovereign'],hereToo=r=>!r.only||G.mode!=='town'&&REALMS[HOMEB.indexOf(HOME[r.name])>>1]===G.realm;
 const homeLv=r=>{for(let L=5;L<=60;L+=5)if(levelInfo(L).boss===HOME[r.name])return L;return 60;};
 const relicPool=()=>RELICS.filter(r=>!r.cls||r.cls===prog.look);

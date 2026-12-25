@@ -32,6 +32,7 @@ const LAST=60; // campaign length
 function levelInfo(L){if(L>LAST){const r=REALMS[(L-LAST)%6],n=Math.round((L-LAST)/2);return{L,rift:n,act:-1,realm:r,name:'Endless Rift '+n,boss:r.boss};}
   const act=Math.floor((L-1)/10),i=(L-1)%10,realm=REALMS[act];return{L,act,realm,name:realm.maps[i],boss:i===9?realm.boss:i===4?realm.mid:null};}
 const MT={
+  dummy:  {hp:200,r:20,sp:0,dmg:0,xp:0,wind:1,reach:0,gib:0xb0904e}, // the straw men in the training yard
   gnasher:{hp:27, r:10,sp:228,dmg:5, xp:1,  wind:.24,reach:12,  gib:0x86a83e},
   husk:   {hp:62, r:13,sp:172,dmg:9, xp:1.4,wind:.34,reach:16, gib:0x9a86b0},
   spitter:{hp:42, r:12,sp:96, dmg:9, xp:1.6,ranged:300,       gib:0x45b5a8},
@@ -72,8 +73,8 @@ const ELITE={
 // ============================================================ items
 const SLOTS=['weapon','helm','armor','gloves','boots','ring','amulet'];
 const BASES={weapon:['Ashwood Wand','Runed Rod','Gloam Scepter'],helm:['Threadbare Hood','Iron Visage','Seer Circlet'],armor:['Wayfarer Robe','Scaled Vest','Warden Plate'],gloves:['Linen Wraps','Studded Grips','Channeler Gloves'],boots:['Soft Wraps','Iron Greaves','Strider Boots'],ring:['Copper Band','Opal Ring','Hollow Loop'],amulet:['Bone Charm','Jade Torc','Moon Pendant']};
-const IMPL={'Ashwood Wand':['dmg',4,10],'Runed Rod':['area',5,10],'Gloam Scepter':['crit',2,4],'Threadbare Hood':['mana',5,10],'Iron Visage':['life',10,20],'Seer Circlet':['crit',1,3],
-  'Wayfarer Robe':['mreg',10,20],'Scaled Vest':['life',10,20],'Warden Plate':['life',20,35],'Linen Wraps':['mreg',8,15],'Studded Grips':['life',8,16],'Channeler Gloves':['cast',3,7],
+const IMPL={'Ashwood Wand':['dmg',4,10],'Runed Rod':['area',5,10],'Gloam Scepter':['crit',2,4],'Threadbare Hood':['es',8,16],'Iron Visage':['life',10,20],'Seer Circlet':['crit',1,3],
+  'Wayfarer Robe':['es',15,28],'Scaled Vest':['life',10,20],'Warden Plate':['life',20,35],'Linen Wraps':['es',6,12],'Studded Grips':['life',8,16],'Channeler Gloves':['cast',3,7],
   'Soft Wraps':['mreg',8,15],'Iron Greaves':['life',10,20],'Strider Boots':['move',4,8],'Copper Band':['life',5,12],'Opal Ring':['cast',3,7],'Hollow Loop':['rar',5,12],
   'Bone Charm':['crit',1,3],'Jade Torc':['life',8,16],'Moon Pendant':['quant',2,5]};
 const AFF=[
@@ -81,6 +82,7 @@ const AFF=[
   {id:'area', f:v=>`+${v}% Area of Effect`,min:5,max:20,w:7},
   {id:'cast', f:v=>`+${v}% Cast Speed`,min:4,max:14,w:7},
   {id:'life', f:v=>`+${v} Maximum Life`,min:10,max:45,w:11},
+  {id:'es',   f:v=>`+${v} Energy Shield`,min:8,max:34,w:8},
   {id:'move', f:v=>`+${v}% Movement Speed`,min:3,max:12,w:5,cap:1},
   {id:'crit', f:v=>`+${v}% Critical Strike Chance`,min:2,max:8,w:6,cap:1},
   {id:'cmul', f:v=>`+${v}% Critical Damage`,min:8,max:30,w:5},
@@ -93,17 +95,24 @@ const AFF=[
   {id:'ndmg', f:v=>`+${v}% Frost Damage`,min:10,max:40,w:4},
   {id:'mdmg', f:v=>`+${v}% Fire Damage`,min:10,max:40,w:4},
   {id:'vdmg', f:v=>`+${v}% Void Damage`,min:10,max:40,w:4},
-  {id:'lok',  f:v=>`+${v} Life gained on Kill`,min:1,max:4,w:4,cap:1},
+  {id:'tdmg', f:v=>`+${v}% Poison Damage`,min:10,max:40,w:4},
+  {id:'hdmg', f:v=>`+${v}% Shadow Damage`,min:10,max:40,w:4},
+  {id:'lok',  f:v=>`+${v} Life and Mana on Kill`,min:1,max:4,w:4,cap:1},
   {id:'srk',  f:v=>`+${v} to Lightning Spells`,min:1,max:5,w:4},
   {id:'nrk',  f:v=>`+${v} to Frost Spells`,min:1,max:5,w:4},
   {id:'mrk',  f:v=>`+${v} to Fire Spells`,min:1,max:5,w:4},
   {id:'vrk',  f:v=>`+${v} to Void Spells`,min:1,max:5,w:4},
+  {id:'trk',  f:v=>`+${v} to Poison Skills`,min:1,max:5,w:4},
+  {id:'hrk',  f:v=>`+${v} to Shadow Skills`,min:1,max:5,w:4},
   {id:'pro',  f:v=>`+${v}% Projectile Damage`,min:12,max:45,w:3},
   {id:'aoe',  f:v=>`+${v}% Area Spell Damage`,min:12,max:45,w:3},
   {id:'mel',  f:v=>`+${v}% Melee Damage`,min:12,max:45,w:3},
   {id:'tot',  f:v=>`+${v}% Totem Damage`,min:12,max:45,w:3},
-  {id:'xproj',f:v=>`+${v} Projectile${v>1?'s':''} on left click`,min:1,max:1,w:2},
+  {id:'xproj',f:v=>`+${v} Projectile${v>1?'s':''}`,min:1,max:1,w:2},
 ];
+// rings and necklaces that are made against one kind of magic. The last of each guards against all four and only falls deep down
+const RESBASE=[['Ruby','fres'],['Sapphire','nres'],['Topaz','sres'],['Onyx','xres'],['Prism','ares']],RESITEMS=['Ring','Necklace'].flatMap(t=>RESBASE.map(([n])=>`${n} ${t}`)),DEEPBASE=20;
+for(const [n,k] of RESBASE){const r=k==='ares'?[5,9]:[14,22];IMPL[n+' Ring']=[k,...r];IMPL[n+' Necklace']=[k,...r];BASES.ring.push(n+' Ring');BASES.amulet.push(n+' Necklace');}
 const AFFBY=Object.fromEntries(AFF.map(a=>[a.id,a]));
 const fmtAff=(id,v)=>AFFBY[id].f(v).replace('+-','−').replace(/^-/,'−');
 const MAGSUF=['the Fox','Embers','the Gale','Sorrow','the Lynx','Frost','Haste','the Owl','Ruin','Plenty','Dusk','the Viper'];
@@ -135,12 +144,13 @@ const RARITY={
   glimmer:{n:'Currency',c:'#ecd2a0',rgb:0xe8c888,snd:'glimmer'},
   prism:{n:'Currency',c:'#ff7ae6',rgb:0xff4fd8,snd:'prism',beam:7},
   shard:{n:'Rare shard',c:'#7dffd8',rgb:0x40ffc0,snd:'shard',beam:8},
-  relic:{n:'Relic',c:'#ff9440',rgb:0xff7a1f,snd:'relic',beam:11},
+  relic:{n:'Legendary',c:'#ff9440',rgb:0xff7a1f,snd:'relic',beam:11},
   star:{n:'Starforged',c:'#ffffff',rgb:0xffffff,beam:30},
 };
 
 // ============================================================ skills
-const EL={bolt:{n:'Lightning',k:'sdmg',c:'#8fd0ff',rgb:0x7cc4ff},frost:{n:'Frost',k:'ndmg',c:'#a8f0ff',rgb:0x9aecff},fire:{n:'Fire',k:'mdmg',c:'#ffa050',rgb:0xff8a30},void:{n:'Void',k:'vdmg',c:'#d890ff',rgb:0xb85cff}};
+const EL={bolt:{n:'Lightning',k:'sdmg',c:'#8fd0ff',rgb:0x7cc4ff},frost:{n:'Frost',k:'ndmg',c:'#a8f0ff',rgb:0x9aecff},fire:{n:'Fire',k:'mdmg',c:'#ffa050',rgb:0xff8a30},void:{n:'Void',k:'vdmg',c:'#d890ff',rgb:0xb85cff},
+  poison:{n:'Poison',k:'tdmg',c:'#b4e85a',rgb:0xa2e23c},shade:{n:'Shadow',k:'hdmg',c:'#6fe8cc',rgb:0x3fd8b4}};
 // tags say what a spell is, and gear speaks about the same tags. x: what one extra projectile is worth, for the free left-click spells
 const TAG={pro:'Projectile',aoe:'Area',mel:'Melee',tot:'Totem'};
 const SKILLS={
@@ -148,10 +158,10 @@ const SKILLS={
   arc:    {n:'Chain Lightning', el:'bolt', tags:[],           mana:5, cd:.42,dmg:33, d:'Jumps from enemy to enemy, up to 6 of them.'},
   strike: {n:'Lightning Strike',el:'bolt', tags:['aoe'],      mana:10,cd:.8, dmg:84, d:'One heavy bolt from the sky, right on your cursor.'},
   tempest:{n:'Thunderstorm',    el:'bolt', tags:['aoe'],      mana:24,cd:8,  dmg:62, d:'A storm strikes everything at your cursor for 5 seconds.'},
-  fbolt:  {n:'Frost Bolt',      el:'frost',tags:['pro'],      mana:0, cd:.4, dmg:40, x:.45,d:'Shoots a bolt of ice that slows enemies.'},
-  nova:   {n:'Frost Nova',      el:'frost',tags:['aoe'],      mana:13,cd:.7, dmg:28, d:'Blasts everything around you with ice. Can freeze.'},
-  orb:    {n:'Frost Orb',       el:'frost',tags:['pro'],      mana:18,cd:2.6,dmg:19, d:'A slow orb that sprays ice in every direction.'},
-  blizzard:{n:'Blizzard',       el:'frost',tags:['aoe'],      mana:22,cd:7,  dmg:34, d:'Ice rains down on your cursor for 5 seconds.'},
+  fbolt:  {n:'Frost Bolt',      el:'frost',tags:['pro'],      mana:0, cd:.4, dmg:66, x:.45,d:'Shoots a bolt of ice that slows enemies.'},
+  nova:   {n:'Frost Nova',      el:'frost',tags:['aoe'],      mana:13,cd:.7, dmg:48, d:'Blasts everything around you with ice. Can freeze.'},
+  orb:    {n:'Frost Orb',       el:'frost',tags:['pro'],      mana:18,cd:2.6,dmg:34, d:'A slow orb that sprays ice in every direction.'},
+  blizzard:{n:'Blizzard',       el:'frost',tags:['aoe'],      mana:22,cd:7,  dmg:62, d:'Ice rains down on your cursor for 5 seconds.'},
   ball:   {n:'Ball Lightning',  el:'bolt', tags:['pro'],      mana:0, cd:.55,dmg:11, x:.6, d:'A slow ball that zaps everything it floats past.'},
   totem:  {n:'Lightning Totem', el:'bolt', tags:['tot'],      mana:18,cd:3.5,dmg:22, d:'A totem that shoots lightning for you. You can have 2.'},
   field:  {n:'Static Field',    el:'bolt', tags:['aoe'],      mana:16,cd:7,  dmg:24, d:'Lightning crackles around you for 5 seconds.'},
@@ -163,10 +173,10 @@ const SKILLS={
   cinder: {n:'Fireball',        el:'fire', tags:['pro','aoe'],mana:0, cd:.4, dmg:27, x:.34,d:'Throws a ball of fire that explodes.'},
   rain:   {n:'Rain of Fire',    el:'fire', tags:['aoe'],      mana:18,cd:5,  dmg:46, d:'14 burning rocks fall around your cursor.'},
   phoenix:{n:'Phoenix',         el:'fire', tags:['pro'],      mana:20,cd:5,  dmg:120,d:'A bird of fire flies out and comes back.'},
-  slash:  {n:'Fire Slash',      el:'fire', tags:['mel'],      mana:0, cd:.38,dmg:39, x:.24,d:'A burning swing at everything in front of you.'},
-  cyclone:{n:'Fire Blades',     el:'fire', tags:['mel'],      mana:14,cd:1.1,dmg:15, d:'3 blades of fire circle around you. Up to 9.'},
-  fjump:  {n:'Fire Jump',       el:'fire', tags:['mel','aoe'],mana:12,cd:3.2,dmg:78, d:'Jump to your cursor and land in an explosion.'},
-  inferno:{n:'Inferno',         el:'fire', tags:['aoe'],      mana:24,cd:9,  dmg:46, d:'Everything around you burns for 5 seconds.'},
+  slash:  {n:'Fire Slash',      el:'fire', tags:['mel'],      mana:0, cd:.38,dmg:50, x:.24,d:'A burning swing at everything in front of you.'},
+  cyclone:{n:'Fire Blades',     el:'fire', tags:['mel'],      mana:14,cd:1.1,dmg:25, d:'3 blades of fire circle around you. Up to 9.'},
+  fjump:  {n:'Fire Jump',       el:'fire', tags:['mel','aoe'],mana:12,cd:3.2,dmg:105, d:'Jump to your cursor and land in an explosion.'},
+  inferno:{n:'Inferno',         el:'fire', tags:['aoe'],      mana:24,cd:9,  dmg:75, d:'Everything around you burns for 5 seconds.'},
   cleave: {n:'Void Slash',      el:'void', tags:['mel'],      mana:0, cd:.38,dmg:37, x:.24,d:'A wide swing at everything in front of you. Heals you.'},
   leap:   {n:'Leap Slam',       el:'void', tags:['mel','aoe'],mana:12,cd:2.2,dmg:62, d:'Jump to your cursor and crash down. Heals you.'},
   harrow: {n:'Void Spikes',     el:'void', tags:['aoe'],      mana:18,cd:3.6,dmg:135,d:'Spikes burst out of the ground in a long line.'},
@@ -178,6 +188,18 @@ const SKILLS={
   vblades:{n:'Shadow Blades',   el:'void', tags:['pro'],      mana:0, cd:.38,dmg:18, x:.3, d:'Throws 3 blades that cut through enemies.'},
   lance:  {n:'Void Beam',       el:'void', tags:[],           mana:12,cd:1,  dmg:72, d:'A beam that goes through everything.'},
   swarm:  {n:'Blade Swarm',     el:'void', tags:['pro'],      mana:16,cd:5,  dmg:30, d:'8 blades hunt enemies on their own.'},
+  fangs:  {n:'Twin Fangs',      el:'poison',tags:['mel'],     mana:0, cd:.3, dmg:40, x:.24,d:'Two quick stabs. Poisons and heals you.'},
+  knives: {n:'Knife Ring',      el:'poison',tags:['pro'],     mana:12,cd:1.1,dmg:58, d:'16 poisoned knives fly out in a circle.'},
+  gas:    {n:'Poison Cloud',    el:'poison',tags:['aoe'],     mana:16,cd:4.5,dmg:23, d:'A cloud of poison at your cursor for 5 seconds.'},
+  vburst: {n:'Venom Burst',     el:'poison',tags:['aoe'],     mana:20,cd:3.4,dmg:70, d:'Every poisoned enemy bursts at once.'},
+  sslash: {n:'Shadow Slash',    el:'shade', tags:['mel'],     mana:0, cd:.36,dmg:37, x:.24,d:'A wide slash. Your shadow does it again. Heals you.'},
+  clones: {n:'Shadow Clones',   el:'shade', tags:['mel','aoe'],mana:15,cd:2.4,dmg:41, d:'4 clones rush into the pack and slash 3 times each.'},
+  smoke:  {n:'Smoke Bomb',      el:'shade', tags:['aoe'],     mana:14,cd:7,  dmg:26, d:'Thick smoke for 5 seconds. You take 40% less damage in it.'},
+  myriad: {n:'Thousand Shadows',el:'shade', tags:['mel','aoe'],mana:26,cd:9,  dmg:56, d:'24 clones cut through everything around your cursor.'},
+  tknife: {n:'Throwing Knives', el:'shade', tags:['pro'],     mana:0, cd:.32,dmg:23, x:.3, d:'Throws 3 fast knives.'},
+  flash:  {n:'Flash Strike',    el:'shade', tags:['mel'],     mana:3, cd:.24,dmg:42, d:'Hold to flash from enemy to enemy. Cuts and kills give Life and mana.'},
+  srush:  {n:'Shadow Rush',     el:'shade', tags:['mel','aoe'],mana:13,cd:2.2,dmg:112,d:'Dash through a whole line of enemies and cut them all.'},
+  frenzy: {n:'Blade Frenzy',    el:'shade', tags:['mel'],     mana:24,cd:9,  dmg:92, d:'14 flashes in one second. Nothing can touch you.'},
 };
 // two choices per skill, at rank 3 and rank 8. Each one changes what the skill does, and can be swapped for free
 const MODRANK=[3,8];
@@ -216,6 +238,18 @@ const MODS={
   vblades:[[['More Blades','Blades 3 → 5'],['Return','Blades fly back to you']],[['Seeking','Blades fly to enemies'],['Pierce','Pierces 2 → 7 enemies']]],
   lance:[[['Triple Beam','Beams 1 → 3, 55% damage each'],['Wide Beam','Width ×2']],[['Both Ways','Also fires behind you'],['Finisher','Kills anything below 15% Life']]],
   swarm:[[['More Blades','Blades 8 → 12'],['Long Hunt','Lasts 3 → 5 seconds']],[['Drain','Every hit heals you'],['Sharp Blades','Damage +40%']]],
+  fangs:[[['Four Fangs','Stabs 2 → 4, 60% damage each'],['Long Fangs','Range +40%']],[['Deep Venom','Poison from it hurts 60% more'],['Drain','Heals 2× as much']]],
+  knives:[[['More Knives','Knives 16 → 24'],['Return','Knives fly back to you']],[['Pierce','Pierces 1 → 5 enemies'],['Double Throw','Throws a second, smaller ring']]],
+  gas:[[['Drifting Cloud','Follows your cursor'],['Big Cloud','Area +40%']],[['Long Cloud','Lasts 5 → 8 seconds'],['Choking','Enemies inside take 30% more damage']]],
+  vburst:[[['Big Burst','Burst size +40%'],['Stay Poisoned','Enemies keep their poison']],[['Fuel','Every burst gives 3 mana'],['Heavy Burst','Damage +40%']]],
+  sslash:[[['Full Circle','Hits all around you'],['Long Reach','Range +40%']],[['Two Shadows','Shadows 1 → 2'],['Drain','Heals 2× as much']]],
+  clones:[[['More Clones','Clones 4 → 6'],['Long Fight','Slashes 3 → 5 times']],[['Last Breath','Clones explode when they vanish'],['Drain','Clones heal you when they hit']]],
+  smoke:[[['Big Smoke','Area +40%'],['Long Smoke','Lasts 5 → 8 seconds']],[['Ambush','2 clones step out of the smoke'],['Blind','Enemies in the smoke get stunned']]],
+  myriad:[[['More Shadows','Clones 24 → 36'],['Wide','Area +40%']],[['Follow','Follows your cursor'],['Heavy Cuts','Damage +40%']]],
+  tknife:[[['More Knives','Knives 3 → 5'],['Return','Knives fly back to you']],[['Bounce','Knives jump on to 2 more enemies'],['Pierce','Pierces 1 → 5 enemies']]],
+  flash:[[['Wide Cut','Area +40%'],['Double Cut','Cuts twice, 65% damage each']],[['Drain','Cuts and kills give twice as much Life and mana'],['Killer Step','A kill makes your next Flash Strike free']]],
+  srush:[[['Long Rush','Range +50%'],['Quick Rush','Ready 40% sooner']],[['And Back','Your shadow runs the same line again'],['Bleed','Enemies you cut take 30% more damage']]],
+  frenzy:[[['Longer Frenzy','Flashes 14 → 22'],['Wide Cuts','Area +40%']],[['Finisher','Ends in an explosion'],['Drain','Every flash gives Life and mana']]],
 };
 const RANKMAX=20,rankCost=n=>Math.round(12+7*n+.6*n*n); // Glimmer for the next rank, each worth +8% damage
 const SKILL_SLOTS=[{id:'l'},{id:'r'},{id:'e'},{id:'f'}];
@@ -229,6 +263,6 @@ const SIGILS=[
   {id:'elite',name:'Elite Hosts',d:'Twice as many rare leaders',b:'+30% Rarity',cost:2,elite:2,rar:30},
   {id:'fracture',name:'Fractured',d:'Two more Fissures tear open',b:'Fissures give twice the reward',cost:2,fiss:2},
   {id:'deep',name:'Deep Void',d:'Monsters have 40% more Life and damage',b:'Drops are +4 item level',cost:3,hp:1.4,dmg:1.4,ilvl:4},
-  {id:'fortune',name:'Star-Crossed',d:'Monsters have twice the Life',b:'Relics ×2, Starforged ×3',cost:5,hp:2,relic:2,star:3},
+  {id:'fortune',name:'Star-Crossed',d:'Monsters have twice the Life',b:'Legendaries ×2, Starforged ×3',cost:5,hp:2,relic:2,star:3},
 ];
 const SHRINES={haste:{n:'Shrine of Haste',d:'+40% move and cast speed',c:0x7dffb0},wrath:{n:'Shrine of Wrath',d:'+60% damage',c:0xff5a4a},flow:{n:'Shrine of Flow',d:'Spells are free',c:0x6ab8ff},greed:{n:'Shrine of Greed',d:'Twice the drops',c:0xffd84a}};

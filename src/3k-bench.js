@@ -1,0 +1,19 @@
+// ============================================================ the bench of Orsa. Shards are luck, the bench is choice: it lets you pick, or it takes away the worst of the luck, and it asks for it
+const glim=(it,b)=>Math.round(b*(1+(it.ilvl||1)/12));
+const noWork=it=>!it?'Put an item on the anvil':it.corrupted?'Corrupted items cannot be changed':fixedIt(it)?FIXED:!isRM(it)?'Only for magic and rare items':'';
+// big: what makes the next shard safer. [name, what it does, glimmer, prisms, why not, do it]
+const BENCH={
+  keepP:{n:'Keep the prefixes',d:'The next shard that changes this item cannot touch its prefixes',g:20,p:4,no:it=>it.keep?'One side is already kept':'',run(it){it.keep='P';return 'The prefixes are safe for one shard';}},
+  keepS:{n:'Keep the suffixes',d:'The next shard that changes this item cannot touch its suffixes',g:20,p:4,no:it=>it.keep?'One side is already kept':'',run(it){it.keep='S';return 'The suffixes are safe for one shard';}},
+  sure:{n:'Guide the storm',d:'The next Storm Shard surely gives one ★ stat of your build',g:15,p:3,no:it=>it.sure?'Already guided':'',run(it){it.sure=1;return 'The next Storm Shard brings a stat your build lives off';}},
+  strip:{n:'Cut a stat you pick',d:'Removes exactly the stat you choose',g:15,p:2,pick:1,no:it=>it.affixes.some(real)?'':'There is nothing to cut',run(it,i){const a=it.affixes[i];if(!a||!real(a))return null;it.affixes.splice(i,1);return `${say(a)} is gone`;}},
+};
+// small: one stat you pick yourself, of a middling tier. An item carries one of these at a time
+const ADDS=[['fres',12],['nres',12],['sres',12],['xres',12],['life',14],['es',14],['dmg',18],['flat',18],['mana',10],['cast',20],['crit',20],['area',16],['move',20]];
+function benchAdds(it){const b=Object.keys(BU().fitS.best).filter(k=>!ADDS.some(a=>a[0]===k)).map(k=>[k,26,1]);return[...b,...ADDS].filter(([k])=>!useless(k)&&(k!=='move'||it&&it.slot==='boots')).sort((x,y)=>fitOf(y[0])-fitOf(x[0]));}
+const benchT=it=>Math.max(3,topTier(it));
+function addWhy(it,k){const n=noWork(it);if(n)return n;const o=it.affixes.find(a=>a.ben);if(it.affixes.some(a=>real(a)&&a.id===k&&a!==o))return 'Already on this item';return sideRoom(it,sideOf(k))+(o&&sideOf(o.id)===sideOf(k)?1:0)>0?'':`No free ${SIDEN[sideOf(k)].toLowerCase()}`;}
+const short=(g,p)=>inv.glimmer<g?`Needs ${g} Glimmer`:inv.prism<p?`Needs ${p} Prism${p>1?'s':''}`:'';
+function bench(k,it,i){const B=BENCH[k];const no=noWork(it)||B.no(it)||short(glim(it||{},B.g),B.p);if(no){SND.deny();return{ok:false,msg:no};}const msg=B.run(it,i);if(!msg)return{ok:false,msg:''};inv.glimmer-=glim(it,B.g);inv.prism-=B.p;refresh();SND.craft(k==='strip'?'reforge':'exalt');return{ok:true,msg};}
+function benchAdd(k,it){const e=it&&benchAdds(it).find(a=>a[0]===k);const no=!e?noWork(it)||'?':addWhy(it,k)||short(glim(it,e[1]),e[2]||0);if(no){SND.deny();return{ok:false,msg:no};}
+  const o=it.affixes.find(a=>a.ben);if(o)it.affixes.splice(it.affixes.indexOf(o),1);const a=rollMod(AFFBY[k],benchT(it),1,it.ilvl||1);a.ben=1;it.affixes.push(a);inv.glimmer-=glim(it,e[1]);inv.prism-=e[2]||0;refresh();SND.craft('temper');return{ok:true,msg:`Added ${say(a)}`+(o?`, in place of ${say(o)}`:'')};}

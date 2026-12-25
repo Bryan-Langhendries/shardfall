@@ -1,5 +1,5 @@
 // ============================================================ loading a hero
-function blank0(){for(const s of SLOTS)inv.equip[s]=null;Object.assign(inv,{bag:[],stash:[],glimmer:0,prism:0,mastery:0,attune:0,shards:noShards()});armS=null;Object.assign(prog,{level:1,xp:0,build:'thunder',picks:{},borrow:null,skills:{...CLASSES.storm.start,f:null},auras:[],ranks:{},mods:{},codex:{},best:{},seen:{},bounties:[],shop:[],look:'storm'});Object.assign(G,{maxLevel:1,riftMax:0,totalKills:0,relicsFound:0,starsFound:0,comboBest:0,migrated:false,newBag:0});uid=1;}
+function blank0(){for(const s of SLOTS)inv.equip[s]=null;Object.assign(inv,{bag:[],stash:[],glimmer:0,prism:0,mastery:0,attune:0,shards:noShards()});armS=null;Object.assign(prog,{level:1,xp:0,build:'thunder',picks:{},borrow:null,pair:0,skills:{...CLASSES.storm.start,f:null},auras:[],ranks:{},mods:{},path:null,tal:{},codex:{},best:{},seen:{},bounties:[],shop:[],boon:null,hunt:null,stamps:0,dry:0,perks:{},offer:[],look:'storm'});Object.assign(G,{maxLevel:1,riftMax:0,totalKills:0,relicsFound:0,starsFound:0,comboBest:0,migrated:false,newBag:0});uid=1;}
 blank0();
 const oldLevel=t=>1+Math.round((t-1)/PK); // tiers from before the campaign, placed on the same power curve
 function load(i){
@@ -12,20 +12,23 @@ function load(i){
   const all=[...inv.bag,...inv.stash,...Object.values(inv.equip)].filter(Boolean);uid=Math.max(d.uid||1,1,...all.map(i=>(i.id||0)+1));for(const it of all)if(!it.id)it.id=uid++;
   if(d.opt)for(const k in opt)if(typeof d.opt[k]===typeof opt[k])opt[k]=d.opt[k];
   prog.level=clamp(p.level|0,1,MAXLV);if(old){prog.level=clamp(Math.max(prog.level,Math.round(G.maxLevel*.9)),1,MAXLV);G.migrated=G.maxLevel>1||prog.level>1;}else prog.xp=+p.xp||0;
-  if(CLASSES[p.look])prog.look=p.look;prog.build=buildsOf(prog.look)[0].id;Object.assign(prog.skills,CL().start);
+  loadTals(p);if(CLASSES[p.look])prog.look=p.look;prog.build=buildsOf(prog.look)[0].id;Object.assign(prog.skills,CL().start);
   if(d.v>=6){if(BUILDS[p.build]&&BUILDS[p.build].cls===prog.look)prog.build=p.build;for(const b in p.picks||{})if(BUILDS[b]&&Array.isArray(p.picks[b]))prog.picks[b]=TIERS.map((_,i)=>p.picks[b][i]|0);if(SKILLS[p.borrow]&&SKILLS[p.borrow].cls!==prog.look)prog.borrow=p.borrow;}
   if(d.v>=5&&p.skills)for(const s of SKILL_SLOTS){const k=p.skills[s.id];prog.skills[s.id]=SKILLS[k]&&(SKILLS[k].cls===prog.look&&lvOf(k)<=prog.level||k===prog.borrow)?k:null;}
-  for(const k in p.ranks||{})if(SKILLS[k])prog.ranks[k]=clamp(p.ranks[k]|0,0,RANKMAX);for(const k in p.mods||{})if(MODS[k]&&Array.isArray(p.mods[k]))prog.mods[k]=[0,1].map(t=>[1,2].includes(p.mods[k][t])?p.mods[k][t]:0);if(!p.mods&&opt.filter<1){opt.filter=1;G.hidNote=true;}prog.auras=Array.isArray(p.auras)?[...new Set(p.auras)].filter(k=>AURAS[k]):[];while(heldPct()>90)prog.auras.pop();prog.codex=p.codex||{};prog.seen=p.seen||{};if(!old)prog.best=p.best||{};
-  if(!isFree(prog.skills.l))prog.skills.l=basic();if(!LS.get('shardfall-keys'))setBinds(opt.keys);
-  prog.bounties=(p.bounties||[]).filter(b=>b&&b.n>0);prog.shop=(p.shop||[]).filter(o=>o&&ok(o.it));
+  for(const k in p.ranks||{})if(SKILLS[k])prog.ranks[k]=clamp(p.ranks[k]|0,0,RANKMAX);for(const k in p.mods||{})if(MODS[k]&&Array.isArray(p.mods[k]))prog.mods[k]=[0,1].map(t=>[1,2].includes(p.mods[k][t])?p.mods[k][t]:0);if(!p.mods&&opt.filter<1){opt.filter=1;G.hidNote=true;}prog.auras=Array.isArray(p.auras)?[...new Set(p.auras)].filter(k=>AURAS[k]):[];prog.pair=p.pair===1?1:0;while(heldPct()>90)prog.auras.pop();prog.codex=p.codex||{};prog.seen=p.seen||{};if(!old)prog.best=p.best||{};
+  if(hasPair()&&prog.skills.e){ // the Rogue's third button swaps auras now: what stood there leaves, and what its ranks cost comes back
+    const k=prog.skills.e;prog.skills.e=null;if(k===prog.borrow)prog.borrow=null;let c=0;for(let n=0;n<(prog.ranks[k]||0);n++)c+=rankCost(n);if(SKILLS[k].cls==='rogue'){prog.ranks[k]=0;inv.glimmer+=c;}G.pairNote=true;for(const [s,i] of [['r',1],['f',3]])if(!prog.skills[s]&&KITLV[i]<=prog.level&&!Object.values(prog.skills).includes(BU().k[i]))prog.skills[s]=BU().k[i];}
+  if(!prog.skills.l)prog.skills.l=basic();if(!LS.get('shardfall-keys'))setBinds(opt.keys);
+  prog.bounties=(p.bounties||[]).filter(b=>b&&b.n>0&&b.rw&&b.t);prog.stamps=Math.max(0,p.stamps|0);prog.dry=Math.max(0,p.dry|0);prog.lastW=p.lastW;prog.perks={};for(const k in p.perks||{})if(PERKS[k])prog.perks[k]=clamp(p.perks[k]|0,0,PERKMAX);prog.offer=(p.offer||[]).filter(k=>PERKS[k]);prog.shop=(p.shop||[]).filter(o=>o&&o.g&&(o.it?ok(o.it):SHARDS[o.id]&&o.n>0));
+  for(const it of all)renewRelic(it);
   for(const it of all)if(RK[it.rarity]>2&&!prog.codex[it.name])prog.codex[it.name]=1;
   return true;
 }
 let eraseArm=-1,pickNew=-1,pickAuto=false,newLook='storm',newBuild='thunder';
 const heroLine=d=>{const old=!(d.v>=4),L=old?clamp(oldLevel(d.maxTier||1),1,LAST):d.maxLevel||1,lv=old?Math.max((d.prog&&d.prog.level)||1,Math.round(L*.9)):d.prog.level;return `Level ${lv}, reached ${d.riftMax?'Endless Rift '+d.riftMax:'level '+L}`;},lookOf=d=>d&&d.prog&&CLASSES[d.prog.look]?d.prog.look:'storm';
-function classSheet(id){const c=CLASSES[id],b=BUILDS[newBuild];return `<div class="sheet" style="--c:${c.c}"><h3>${c.n}</h3><p>${c.role}. ${c.stTxt}.</p><h4>How do you want to play? You can always change this</h4><div class="bcards tall">${buildsOf(id).map(b=>buildCard(b,b.id===newBuild,`data-newbuild="${b.id}"`)).join('')}</div><div class="kit" style="--c:${EL[b.el].c}">${b.k.map((k,i)=>`<div>${photo(k)}<b>${SKILLS[k].n}</b><small>${keyOf(SLOTORD[i])}</small></div>`).join('')}</div></div>`;}
+function classSheet(id){const c=CLASSES[id],b=BUILDS[newBuild];return `<div class="sheet" style="--c:${c.c}"><h3>${c.n}</h3><p>${c.role}. ${c.stTxt}.</p><h4>How do you want to play? You can always change this</h4><div class="bcards tall">${buildsOf(id).map(b=>buildCard(b,b.id===newBuild,`data-newbuild="${b.id}"`)).join('')}</div><div class="kit" style="--c:${EL[b.el].c}">${b.k.map((k,i)=>i===2&&b.cls==='rogue'?`<div><i class="twoa">${auraIcon('fury')}${auraIcon('stone')}</i><b>Auras</b><small>${keyOf('e')}</small></div>`:`<div>${photo(k)}<b>${SKILLS[k].n}</b><small>${keyOf(SLOTORD[i])}</small></div>`).join('')}</div></div>`;}
 // who stands in front of the menu: the hero you point at in their own gear, or a new one in the best of what is waiting
-const DREAM={storm:['Threadbare Hood','Wayfarer Robe','Channeler Gloves','Strider Boots','Gloam Scepter'],ember:['Seer Circlet','Wayfarer Robe','Channeler Gloves','Strider Boots','Sunfire Scepter'],void:['Iron Visage','Warden Plate','Studded Grips','Iron Greaves','Hollow Greatsword']};let titleOf=-1;
+const DREAM={storm:['Threadbare Hood','Wayfarer Robe','Channeler Gloves','Strider Boots','Gloam Scepter'],ember:['Seer Circlet','Wayfarer Robe','Channeler Gloves','Strider Boots','Sunfire Scepter'],void:['Iron Visage','Warden Plate','Studded Grips','Iron Greaves','Hollow Greatsword'],rogue:['Threadbare Hood','Wayfarer Robe','Linen Wraps','Strider Boots','Serpent Blade'],sun:['Seer Circlet','Wayfarer Robe','Channeler Gloves','Strider Boots','Dawn Scepter']};let titleOf=-1;
 function titleGear(){const d=pickNew<0&&titleOf>=0?read(titleOf):null;if(titleGear.k===titleOf+prog.look+pickNew)return titleGear.v;titleGear.k=titleOf+prog.look+pickNew;return titleGear.v=d&&d.inv.equip?d.inv.equip:Object.fromEntries(['helm','armor','gloves','boots','weapon'].map((s,i)=>[s,{base:DREAM[prog.look][i],name:DREAM[prog.look][i],rarity:'rare'}]));}
 function showTitle(){
   if(!G.title){save();Cloud.queue(hid,true);}G.title=true;away=null;enterTown();G.state='title';$('#hud').classList.add('off');$('#title').classList.add('on');octx.clearRect(0,0,innerWidth,innerHeight);
@@ -46,7 +49,9 @@ function playHero(i){
   if(back>=0)toast(`You are a ${CL().n} now.${back?` ${back} Glimmer came back from skills you no longer have`:''}`,10000);
   else if(moved){openBook('skills');toast(`Every build has four spells of its own now. You are a ${BU().n}. All your spell ranks moved along, and your old spells are further down`,14000);}
   else if(G.hidNote){G.hidNote=false;toast(`Common items are now hidden and turn into Glimmer when you walk over them. Press ${kb('use')} in a level to change that`,9000);}
-  else if(prog.level>=AURALV&&!prog.seen.aura){G.newSkill=true;toast(`New: auras. They stay on and make you stronger, but hold back some of your mana. Press ${kb('skills')} to switch one on`,11000);}
+  else if(G.pairNote){G.pairNote=false;toast(`Rogues have two main skills now, and two pairs of auras. ${kb('e')} swaps between attack and defence. Ranks in your old third skill came back as Glimmer`,14000);}
+  else if(prog.level>=AURALV&&!hasPair()&&!prog.seen.aura){G.newSkill=true;toast(`New: auras. They stay on and make you stronger, but hold back some of your mana. Press ${kb('skills')} to switch one on`,11000);}
+  else if(had&&perkFree()>1&&!perkUsed())toast(`New: perks. You have ${perkFree()} to pick. Click <b>Perk</b> on the right`,11000);
   else if(!had||G.maxLevel===1)toast(`Walk with ${walkKeys()}. The blue Waygate takes you to level 1`,9000);
 }
 
@@ -75,6 +80,7 @@ function press(a){
   if(a==='use'){if(G.portal&&G.portal.t<0&&Math.hypot(P.x-G.portal.x,P.y-G.portal.y)<150)return; // still forming
     if(G.nearPortal&&!(G.nearNpc&&Math.hypot(P.x-G.nearNpc.x,P.y-G.nearNpc.y)<Math.hypot(P.x-G.portal.x,P.y-G.portal.y))){usePortal();return;}
     if(G.mode==='town'){if(G.nearNpc)openNpc(G.nearNpc);return;}opt.filter=(opt.filter+1)%3;toast(FILT[opt.filter],1500);save();return;}
+  if(a==='e'&&hasPair()){if(!swapPair()&&prog.level<PAIRLV)toast(`Your auras come at level ${PAIRLV}`,1500);save();return;}
   if(WALK[a])keys.add(WALK[a]);else if(HOLD.includes(a)||a==='dash'||a==='flask')pend[a]=true;
 }
 function release(a){if(a==='cmp'){setComparing(false);return;}if(WALK[a])keys.delete(WALK[a]);else if(HOLD.includes(a))pend[a]=false;}
@@ -93,8 +99,8 @@ addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
 $('#gl').addEventListener('mousedown',e=>{initAudio();if(anyOpen()||G.state!=='play')return;if(e.button===1)e.preventDefault();
   const q=G.portalBox,onP=q&&e.clientX>q.x&&e.clientX<q.x+q.w&&e.clientY>q.y&&e.clientY<q.y+q.h&&(G.mode==='town'||!mobs.some(m=>!m.dead&&m.awake&&Math.hypot(m.x-P.x,m.y-P.y)<420));
   if(e.button===0){const l=labels.find(a=>e.clientX>a.x&&e.clientX<a.x+a.w&&e.clientY>a.y&&e.clientY<a.y+a.h);if(l){P.goal=l.l;return;}if(onP){if(G.nearPortal)usePortal();else P.goal={x:G.portal.x,y:G.portal.y,portal:true};return;}
-    if(G.mode==='town'){const n=npcs.find(n=>n.box&&e.clientX>n.box.x&&e.clientX<n.box.x+n.box.w&&e.clientY>n.box.y&&e.clientY<n.box.y+n.box.h);if(n)P.goal=n;else{const g=groundAt(e.clientX,e.clientY,0);P.goal={x:g[0],y:g[1],npc:true,walk:true};}return;}}
-  const k='m'+e.button,a=keyMap[k];if(a){heldBy[k]=a;press(a);}});
+    if(G.mode==='town'){const n=npcs.find(n=>n.box&&e.clientX>n.box.x&&e.clientX<n.box.x+n.box.w&&e.clientY>n.box.y&&e.clientY<n.box.y+n.box.h);if(n){P.goal=n;return;}if(!G.yard){const g=groundAt(e.clientX,e.clientY,0);P.goal={x:g[0],y:g[1],npc:true,walk:true};return;}}}
+  if(touchOn)return;const k='m'+e.button,a=keyMap[k];if(a){heldBy[k]=a;press(a);}});
 addEventListener('mouseup',e=>{const k='m'+e.button,a=heldBy[k];if(a){release(a);delete heldBy[k];}});
 // the wheel brings the camera closer. All the way out is the normal view. Open windows keep the wheel for scrolling
 const ZOOM_IN=.4;
@@ -102,8 +108,9 @@ addEventListener('wheel',e=>{if(anyOpen()||G.state==='title')return;e.preventDef
 function readInput(){
   // screen directions become world directions: the camera looks along the grid's diagonal
   const sx=(keys.has('r')?1:0)-(keys.has('l')?1:0),sy=(keys.has('d')?1:0)-(keys.has('u')?1:0);pend.mx=(sx+sy)*Math.SQRT1_2;pend.my=(sy-sx)*Math.SQRT1_2;
+  if(touchOn){touchInput();return;}
   if(live()){if(pend.mx||pend.my){pend.ax=P.x+pend.mx*200;pend.ay=P.y+pend.my*200;}cursor('point');return;}
-  const a=groundAt(mouse.x,mouse.y,.9);pend.ax=a[0];pend.ay=a[1];cursor(hoverL||(G.portalBox&&mouse.x>G.portalBox.x&&mouse.x<G.portalBox.x+G.portalBox.w&&mouse.y>G.portalBox.y&&mouse.y<G.portalBox.y+G.portalBox.h)||(G.mode==='town'&&npcs.some(n=>n.box&&mouse.x>n.box.x&&mouse.x<n.box.x+n.box.w&&mouse.y>n.box.y&&mouse.y<n.box.y+n.box.h))?'hand':G.mode==='town'?'point':'aim');
+  const a=groundAt(mouse.x,mouse.y,.9);pend.ax=a[0];pend.ay=a[1];cursor(hoverL||(G.portalBox&&mouse.x>G.portalBox.x&&mouse.x<G.portalBox.x+G.portalBox.w&&mouse.y>G.portalBox.y&&mouse.y<G.portalBox.y+G.portalBox.h)||(G.mode==='town'&&npcs.some(n=>n.box&&mouse.x>n.box.x&&mouse.x<n.box.x+n.box.w&&mouse.y>n.box.y&&mouse.y<n.box.y+n.box.h))?'hand':calmTown()?'point':'aim');
 }
 
 // ============================================================ quality and loop
@@ -123,7 +130,7 @@ function advance(rdt){ // game time for one drawn frame, in short steps
   let t=rdt*G.timeScale;while(t>1e-5){const d=Math.min(t,1/50);if(G.state==='play')step(d);stepFx(d);t-=d;if(G.hitstop>0)break;}
 }
 // the title: your hero up close, with the town behind
-function titleShot(){R3.dist=38;P.x=World.start.x+40;P.y=World.start.y+34;camTarget.x=P.x;camTarget.y=P.y;P.moving=false;P.face=.62+Math.sin(R3.time*.35)*.1;const a=.8+Math.sin(R3.time*.16)*.1,x=P.x*U,z=P.y*U,k=Math.min(1.7,innerWidth/innerHeight*.85);
+function titleShot(){R3.dist=38;P.x=World.show[0]+40;P.y=World.show[1]+34;camTarget.x=P.x;camTarget.y=P.y;P.moving=false;P.face=.62+Math.sin(R3.time*.35)*.1;const a=.8+Math.sin(R3.time*.16)*.1,x=P.x*U,z=P.y*U,k=Math.min(1.7,innerWidth/innerHeight*.85);
   R3.shot=[x+Math.cos(a)*8,2.1,z+Math.sin(a)*8,x+Math.sin(a)*-k,1.62,z+Math.cos(a)*k];}
 let last=0;
 function frame(ts){
