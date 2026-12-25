@@ -13,7 +13,7 @@ function initAudio(ctx){
   Au.rev=C.createConvolver();Au.rev.buffer=ir;Au.revG=C.createGain();Au.rev.connect(Au.revG);Au.revG.connect(glue);
   setVolumes();
   if(!ctx)fetch('audio/sfx.mp3').then(r=>r.arrayBuffer()).then(b=>C.decodeAudioData(b)).then(useClips).catch(()=>{});
-  if(!ctx)fetch('audio/loot.mp3').then(r=>r.arrayBuffer()).then(b=>C.decodeAudioData(b)).then(b=>{Au.shift2=mark(b);Au.buf2=b;}).catch(()=>{});
+  if(!ctx)fetch('audio/loot2.mp3').then(r=>r.arrayBuffer()).then(b=>C.decodeAudioData(b)).then(b=>{Au.shift2=mark(b);Au.buf2=b;}).catch(()=>{});
 }
 // the file opens with a marker, so a decoder that adds a little silence at the front cannot shift the clips
 const mark=b=>{const d=b.getChannelData(0),n=b.sampleRate*.3|0;let i=0;while(i<n&&Math.abs(d[i])<.25)i++;return i<n?i/b.sampleRate-.1:0;};
@@ -147,7 +147,14 @@ const Synth={
   lid(){clip('chest',.45,{rate:1.1});clip('purse',.3,{at:.08});clip('drum',.25,{at:.35,rate:1.2});},
   equip(slot){if(slot==='weapon'){clip('draw',.5);clip('latch',.3,{at:.12});}else if(slot==='armor'||slot==='helm'){clip('armor',.5);clip('maille',.45,{at:.09});clip('belt',.35,{at:.2});}else if(slot==='gloves'||slot==='boots'){clip('leather',.36);clip('belt',.25,{at:.14});}else{clip('gem',.5);clip('cloth',.3,{at:.05});}},
   buy(){clip('coins',.6);clip('cloth',.3,{at:.2});},
-  talk(who){const v={trade:['vm',1.03],capt:['vm',.9],smith:['vf',.9],sage:['vf',1.02],light:['vf',1.1],inn:['vm',.97]}[who];if(v)clip(v[0],.6,{fix:1,rate:v[1],rev:.06});else if(who==='stash')clip('chest',.55);else clip('page',.5);},
+  // only Pell asks what you want to buy. Maerin has a line of her own, and the others are heard at their work
+  talk(who){if(who==='trade')clip('vm',.6,{fix:1,rate:1.03,rev:.06});
+    else if(who==='sage'&&Au.buf2)clip('vsage',.6,{fix:1,rev:.06});
+    else if(who==='smith'){clip('metal',.4,{rate:.7,lp:2200,len:.25});clip('plank',.6,{rate:.9});clip('metal',.3,{rate:.75,lp:2200,len:.22,at:.32});clip('plank',.45,{rate:.95,at:.32});}
+    else if(who==='capt'){clip('armor',.6,{rate:.85});clip('stepI',.5,{at:.2});clip('page',.45,{at:.34});}
+    else if(who==='light'){clip('book',.5,{rate:.9});clip('page',.45,{at:.15});clip('fire',.14,{at:.1,rate:1.2,len:.9,a:.15});}
+    else if(who==='inn'){clip('plank',.4,{rate:1.2});clip('potionI',.5,{at:.12});clip('drink',.4,{at:.3});}
+    else if(who==='stash')clip('chest',.55);else clip('page',.5);},
   rank(){clip('book',.5);clip('heal',.42,{at:.1,rate:1.05,rev:.3});clip('drum',.3,{at:.08});},
   orb(){clip('ice',.4,{rate:.7});clip('blink',.2,{rate:1.2});},
   wave(){clip('fire',.42,{rate:.8});clip('burn',.32,{rate:.85});},

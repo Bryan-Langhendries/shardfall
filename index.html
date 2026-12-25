@@ -512,7 +512,7 @@ body.dragging .anv{outline:2px solid #ffc27a;outline-offset:6px;background:#ff9a
 </head>
 <body>
 <canvas id="gl"></canvas><canvas id="ov"></canvas>
-<div id="fade" aria-hidden="true"></div><div id="ver">v43, 25 Dec</div>
+<div id="fade" aria-hidden="true"></div><div id="ver">v44, 25 Dec</div>
 <div id="hud" class="off">
   <div id="rift"><h2 id="rName"></h2><div class="t" id="rInfo"></div><div id="prog"><i></i></div><div class="t num" id="rKills"></div><div id="lives" class="lives" title="Lives left on this map"></div><div id="buffs"></div><div id="track"></div><div id="places" hidden></div></div>
   <div id="boss" hidden><h3></h3><div><s></s><i></i></div></div>
@@ -3045,40 +3045,41 @@ const CLIPS={"thump0": [0.2005, 0.527],
 "gong": [101.6248, 2.771],
 "slam": [104.4462, 1.798]};
 
-// the drop and kill sounds in audio/loot.mp3, made by art/drops2.py: [start, length, second file]
+// the drop and kill sounds in audio/loot2.mp3, made by art/drops2.py: [start, length, second file]
 Object.assign(CLIPS,{"dropM0": [0.2005, 0.49, 1],
 "dropM1": [0.7502, 0.488, 1],
 "dropM2": [1.2983, 0.485, 1],
-"dropG0": [1.8433, 0.422, 1],
-"dropG1": [2.3252, 0.422, 1],
-"dropG2": [2.8068, 0.414, 1],
-"dropR": [3.2809, 1.054, 1],
-"dropU": [4.3946, 1.617, 1],
-"dropP": [6.0716, 2.468, 1],
-"dropS": [8.6, 1.717, 1],
-"dropT": [10.3771, 3.436, 1],
-"dropX": [13.8732, 3.233, 1],
-"dropZ": [17.1664, 4.838, 1],
-"dropY": [22.0646, 4.23, 1],
-"killF0": [26.3543, 0.443, 1],
-"killF1": [26.8569, 0.38, 1],
-"killF2": [27.2966, 0.343, 1],
-"killF3": [27.6993, 0.388, 1],
-"killB0": [28.1471, 0.505, 1],
-"killB1": [28.7117, 0.508, 1],
-"killB2": [29.28, 0.531, 1],
-"killS0": [29.8712, 0.708, 1],
-"killS1": [30.6395, 0.713, 1],
-"killS2": [31.4126, 0.759, 1],
-"killG0": [32.2313, 0.413, 1],
-"killG1": [32.7043, 0.421, 1],
-"killG2": [33.1857, 0.426, 1],
-"killW0": [33.6717, 0.55, 1],
-"killW1": [34.2816, 0.532, 1],
-"killX0": [34.8737, 1.301, 1],
-"killX1": [36.2345, 1.353, 1],
-"killP0": [37.6478, 1.052, 1],
-"killP1": [38.76, 1.027, 1]});
+"dropG0": [1.8433, 0.649, 1],
+"dropG1": [2.5528, 0.697, 1],
+"dropG2": [3.3097, 0.603, 1],
+"dropR": [3.9724, 1.054, 1],
+"dropU": [5.0861, 1.349, 1],
+"dropP": [6.4949, 2.174, 1],
+"dropS": [8.7293, 0.942, 1],
+"dropT": [9.7309, 2.974, 1],
+"dropX": [12.7653, 3.233, 1],
+"dropZ": [16.0585, 4.838, 1],
+"dropY": [20.9567, 4.23, 1],
+"killF0": [25.2464, 0.443, 1],
+"killF1": [25.749, 0.38, 1],
+"killF2": [26.1888, 0.343, 1],
+"killF3": [26.5915, 0.388, 1],
+"killB0": [27.0393, 0.505, 1],
+"killB1": [27.6039, 0.508, 1],
+"killB2": [28.1721, 0.531, 1],
+"killS0": [28.7633, 0.708, 1],
+"killS1": [29.5316, 0.713, 1],
+"killS2": [30.3047, 0.759, 1],
+"killG0": [31.1234, 0.413, 1],
+"killG1": [31.5965, 0.421, 1],
+"killG2": [32.0778, 0.426, 1],
+"killW0": [32.5639, 0.55, 1],
+"killW1": [33.1737, 0.532, 1],
+"killX0": [33.7658, 1.301, 1],
+"killX1": [35.1266, 1.353, 1],
+"killP0": [36.54, 1.052, 1],
+"killP1": [37.6522, 1.027, 1],
+"vsage": [38.7396, 1.159, 1]});
 
 // ============================================================ sound: recordings, not synthesis. One file holds every clip, music streams from its own files
 const Au={ctx:null,buf:null,last:{},prev:{},live:0,mood:0,off:0,tracks:{},cur:null,war:0,duckT:0,duckK:1};
@@ -3095,7 +3096,7 @@ function initAudio(ctx){
   Au.rev=C.createConvolver();Au.rev.buffer=ir;Au.revG=C.createGain();Au.rev.connect(Au.revG);Au.revG.connect(glue);
   setVolumes();
   if(!ctx)fetch('audio/sfx.mp3?v=b0eecef7').then(r=>r.arrayBuffer()).then(b=>C.decodeAudioData(b)).then(useClips).catch(()=>{});
-  if(!ctx)fetch('audio/loot.mp3?v=eee59465').then(r=>r.arrayBuffer()).then(b=>C.decodeAudioData(b)).then(b=>{Au.shift2=mark(b);Au.buf2=b;}).catch(()=>{});
+  if(!ctx)fetch('audio/loot2.mp3?v=43ecb596').then(r=>r.arrayBuffer()).then(b=>C.decodeAudioData(b)).then(b=>{Au.shift2=mark(b);Au.buf2=b;}).catch(()=>{});
 }
 // the file opens with a marker, so a decoder that adds a little silence at the front cannot shift the clips
 const mark=b=>{const d=b.getChannelData(0),n=b.sampleRate*.3|0;let i=0;while(i<n&&Math.abs(d[i])<.25)i++;return i<n?i/b.sampleRate-.1:0;};
@@ -3229,7 +3230,14 @@ const Synth={
   lid(){clip('chest',.45,{rate:1.1});clip('purse',.3,{at:.08});clip('drum',.25,{at:.35,rate:1.2});},
   equip(slot){if(slot==='weapon'){clip('draw',.5);clip('latch',.3,{at:.12});}else if(slot==='armor'||slot==='helm'){clip('armor',.5);clip('maille',.45,{at:.09});clip('belt',.35,{at:.2});}else if(slot==='gloves'||slot==='boots'){clip('leather',.36);clip('belt',.25,{at:.14});}else{clip('gem',.5);clip('cloth',.3,{at:.05});}},
   buy(){clip('coins',.6);clip('cloth',.3,{at:.2});},
-  talk(who){const v={trade:['vm',1.03],capt:['vm',.9],smith:['vf',.9],sage:['vf',1.02],light:['vf',1.1],inn:['vm',.97]}[who];if(v)clip(v[0],.6,{fix:1,rate:v[1],rev:.06});else if(who==='stash')clip('chest',.55);else clip('page',.5);},
+  // only Pell asks what you want to buy. Maerin has a line of her own, and the others are heard at their work
+  talk(who){if(who==='trade')clip('vm',.6,{fix:1,rate:1.03,rev:.06});
+    else if(who==='sage'&&Au.buf2)clip('vsage',.6,{fix:1,rev:.06});
+    else if(who==='smith'){clip('metal',.4,{rate:.7,lp:2200,len:.25});clip('plank',.6,{rate:.9});clip('metal',.3,{rate:.75,lp:2200,len:.22,at:.32});clip('plank',.45,{rate:.95,at:.32});}
+    else if(who==='capt'){clip('armor',.6,{rate:.85});clip('stepI',.5,{at:.2});clip('page',.45,{at:.34});}
+    else if(who==='light'){clip('book',.5,{rate:.9});clip('page',.45,{at:.15});clip('fire',.14,{at:.1,rate:1.2,len:.9,a:.15});}
+    else if(who==='inn'){clip('plank',.4,{rate:1.2});clip('potionI',.5,{at:.12});clip('drink',.4,{at:.3});}
+    else if(who==='stash')clip('chest',.55);else clip('page',.5);},
   rank(){clip('book',.5);clip('heal',.42,{at:.1,rate:1.05,rev:.3});clip('drum',.3,{at:.08});},
   orb(){clip('ice',.4,{rate:.7});clip('blink',.2,{rate:1.2});},
   wave(){clip('fire',.42,{rate:.8});clip('burn',.32,{rate:.85});},
@@ -4572,7 +4580,7 @@ const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function openSet(){openVeil('#vSet');$('#set').classList.remove('wide');renderSet();}
 function renderSet(){
   const seg=(k,o)=>`<div class="seg">${o.map(([v,n])=>`<button data-opt="${k}" data-v="${v}" class="${String(opt[k])===String(v)?'on':''}">${n}</button>`).join('')}</div>`,rng=(k,n)=>`<label for="o-${k}">${n}</label><input id="o-${k}" type="range" min="0" max="1" step=".05" value="${opt[k]}" data-range="${k}">`;
-  $('#set').innerHTML=`<h2 style="font-size:28px">Paused</h2><div class="set">${rng('sfx','Combat volume')}${rng('loot','Loot and crafting volume')}${rng('music','Music volume')}${rng('shake','Screen shake')}<span>Graphics</span>${seg('quality',[['auto','Auto'],['low','Low'],['medium','Mid'],['high','High']])}<span>Damage numbers</span>${seg('numbers',[[true,'On'],[false,'Off']])}<span>Loot filter ${kb('use')}</span>${seg('filter',[[0,'All'],[1,'Magic+'],[2,'Rare+']])}</div>
+  $('#set').innerHTML=`<h2 style="font-size:28px">Paused</h2><div class="set">${rng('sfx','Combat volume')}${rng('loot','Loot and crafting volume')}${rng('music','Music volume')}${rng('shake','Screen shake')}<span>Graphics</span>${seg('quality',[['auto','Auto'],['low','Low'],['medium','Mid'],['high','High']])}<span>Damage numbers</span>${seg('numbers',[[true,'On'],[false,'Off']])}<span>Loot filter ${kb('filter')}</span>${seg('filter',[[0,'All'],[1,'Magic+'],[2,'Rare+']])}</div>
   <p class="lab" style="margin:-8px 0 18px">Filtered items show up as the Glimmer they are worth. Shards are never hidden.</p><div class="rowx"><button class="btn pri" data-close>Resume</button>${G.mode==='level'&&!G.bossAwake?`<button class="btn" data-leave>Open a portal to town</button>`:''}<button class="btn" data-keys>Controls</button><button class="btn" data-title>Change hero</button></div><details class="lab" style="margin-top:16px"><summary style="cursor:pointer">Credits</summary><p style="margin-top:6px">Characters, monsters, their animations, scenery and item paintings from the game <a href="https://github.com/flareteam/flare-game">Flare</a> by Clint Bellanger, Justin Jacobs, Justin Nichol, Brandon Morris, Jessica Cox, Sarah Benalene, Stefan Beller and others, used under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, converted, recoloured and relit for this game. Heroes and townspeople built on the character sets and movements by Quaternius, stone giant and werewolf by Grab3D, village and dungeon pieces by Quaternius and KayKit, stone and ground photographs from ambientCG and Poly Haven (all CC0).</p><p style="margin-top:6px">Music and creature, spell and voice recordings from the game Flare: composers Brandon Morris and remaxim, sound Brandon Morris, Justin Jacobs and rubberduck, voices Brandon Morris and Holly Daniel. Used under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, trimmed and balanced for this game. Impact, metal and cloth recordings by <a href="https://kenney.nl">Kenney</a> (CC0). Drums and low hits from SFX Kit by Wyzowl (CC0).</p></details>`;
 }
 function openDead(){openVeil('#vDead');const I=G.info,n=G.lives,hit=P.hitBy?`<p style="margin:0 0 6px">${resDot(P.hitBy)} damage finished you. You resist <b class="num">${resOf(P.hitBy)}%</b> of it.</p>`:'';
@@ -4639,8 +4647,8 @@ document.querySelectorAll('.veil').forEach(v=>v.addEventListener('mousedown',e=>
 const ACTS=[
   ['up','Walk up',['z','w','arrowup']],['left','Walk left',['q','a','arrowleft']],['down','Walk down',['s','arrowdown']],['right','Walk right',['d','arrowright']],
   ['l','Main spell',['m0']],['r','Second spell',['m2']],['e','Third spell',['e']],['f','Big spell',['r']],
-  ['dash','Dash',[' ']],['flask','Drink flask',['1']],['use','Talk, take portal, loot filter',['f']],['portal','Portal to town',['t']],['next','Next level',['n']],
-  ['bag','Bag',['i','tab','b']],['skills','Spellbook',['k']],['build','Build',['p']],['codex','Codex',['c']],['cmp','Compare with what you wear (hold)',['shift']],['salvage','Salvage item',['x']],['drop','Drop item on the ground',['g','j','u']],['mute','Sound on or off',['m']],
+  ['dash','Dash',[' ']],['flask','Drink flask',['1']],['use','Talk, take portal',['f']],['portal','Portal to town',['t']],['next','Next level',['n']],
+  ['bag','Bag',['i','tab','b']],['skills','Spellbook',['k']],['build','Build',['p']],['codex','Codex',['c']],['cmp','Compare with what you wear (hold)',['shift']],['salvage','Salvage item',['x']],['drop','Drop item on the ground',['g','j','u']],['filter','Loot filter',['l','o','y']],['mute','Sound on or off',['m']],
 ];
 const WALK={up:'u',left:'l',down:'d',right:'r'},ACTN=Object.fromEntries(ACTS.map(a=>[a[0],a]));
 let binds={},keyMap={},azerty=/^(fr|nl-be|fr-be)/i.test(navigator.language||''),catching=null;
@@ -5139,7 +5147,7 @@ function playHero(i){
   pickNew=-1;pickAuto=false;G.title=false;R3.shot=null;refresh();setCursors();applyQuality();setVolumes();newStock(true);fillBounties();$('#title').classList.remove('on');$('#heroes').innerHTML='';$('#hud').classList.remove('off');G.paused=false;enterTown();save();Cloud.queue(hid,true);
   if(back>=0)toast(`You are a ${CL().n} now.${back?` ${back} Glimmer came back from skills you no longer have`:''}`,10000);
   else if(moved){openBook('skills');toast(`Every build has four spells of its own now. You are a ${BU().n}. All your spell ranks moved along, and your old spells are further down`,14000);}
-  else if(G.hidNote){G.hidNote=false;toast(`Common items are now hidden and turn into Glimmer when you walk over them. Press ${kb('use')} in a level to change that`,9000);}
+  else if(G.hidNote){G.hidNote=false;toast(`Common items are now hidden and turn into Glimmer when you walk over them. Press ${kb('filter')} to change that`,9000);}
   else if(G.pairNote){G.pairNote=false;toast(`Rogues have two main skills now, and two pairs of auras. ${kb('e')} swaps between attack and defence. Ranks in your old third skill came back as Glimmer`,14000);}
   else if(prog.level>=AURALV&&!hasPair()&&!prog.seen.aura){G.newSkill=true;toast(`New: auras. They stay on and make you stronger, but hold back some of your mana. Press ${kb('skills')} to switch one on`,11000);}
   else if(had&&perkFree()>1&&!perkUsed())toast(`New: perks. You have ${perkFree()} to pick. Click <b>Perk</b> on the right`,11000);
@@ -5163,6 +5171,7 @@ function press(a){
   if(p&&!$('#title').classList.contains('on')){atSmith=false;if(book&&page===p)closeTop();else if(book){page=p;if(p==='items')G.newBag=0;if(p==='build')G.newPow=false;if(p==='skills')G.newSkill=false;renderBook();}else if(!$('.veil.on'))openBook(p);return;}
   if(a==='salvage'&&book&&page==='items'){const it=hoverIt||(sel&&inv.bag.includes(sel)?sel:null);if(it){quickSalvage(it);save();renderBook();retip();}return;}
   if(a==='drop'){if(book&&page==='items'&&!drag){const it=hoverIt||sel;if(it&&owned(it)){letGo(it);save();renderBook();retip();}}return;}
+  if(a==='filter'){if(book||anyOpen())return;opt.filter=(opt.filter+1)%3;toast(FILT[opt.filter],1500);save();return;}
   if(a==='mute'){opt.mute=!opt.mute;setVolumes();toast(opt.mute?'Sound off':'Sound on',1200);save();return;}
   if(live()&&(WALK[a]||a==='dash'||a==='flask')){if(WALK[a])keys.add(WALK[a]);else pend[a]=true;return;} // with the bag open you can still run, dash and drink
   if(anyOpen()){if(a==='use'&&$('#vNpc').classList.contains('on'))closeTop();return;}
@@ -5170,7 +5179,7 @@ function press(a){
   if(a==='portal'){if(G.mode==='town'){if(G.portal&&P)P.goal={x:G.portal.x,y:G.portal.y,portal:true};}else if(G.state==='play'){if(G.bossAwake)toast('Not while a Guardian is watching',1500);else openTown();}return;}
   if(a==='use'){if(G.portal&&G.portal.t<0&&Math.hypot(P.x-G.portal.x,P.y-G.portal.y)<150)return; // still forming
     if(G.nearPortal&&!(G.nearNpc&&Math.hypot(P.x-G.nearNpc.x,P.y-G.nearNpc.y)<Math.hypot(P.x-G.portal.x,P.y-G.portal.y))){usePortal();return;}
-    if(G.mode==='town'){if(G.nearNpc)openNpc(G.nearNpc);return;}opt.filter=(opt.filter+1)%3;toast(FILT[opt.filter],1500);save();return;}
+    if(G.mode==='town'){if(G.nearNpc)openNpc(G.nearNpc);}return;}
   if(a==='e'&&hasPair()){if(!swapPair()&&prog.level<PAIRLV)toast(`Your auras come at level ${PAIRLV}`,1500);save();return;}
   if(WALK[a])keys.add(WALK[a]);else if(HOLD.includes(a)||a==='dash'||a==='flask')pend[a]=true;
 }

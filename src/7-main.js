@@ -48,7 +48,7 @@ function playHero(i){
   pickNew=-1;pickAuto=false;G.title=false;R3.shot=null;refresh();setCursors();applyQuality();setVolumes();newStock(true);fillBounties();$('#title').classList.remove('on');$('#heroes').innerHTML='';$('#hud').classList.remove('off');G.paused=false;enterTown();save();Cloud.queue(hid,true);
   if(back>=0)toast(`You are a ${CL().n} now.${back?` ${back} Glimmer came back from skills you no longer have`:''}`,10000);
   else if(moved){openBook('skills');toast(`Every build has four spells of its own now. You are a ${BU().n}. All your spell ranks moved along, and your old spells are further down`,14000);}
-  else if(G.hidNote){G.hidNote=false;toast(`Common items are now hidden and turn into Glimmer when you walk over them. Press ${kb('use')} in a level to change that`,9000);}
+  else if(G.hidNote){G.hidNote=false;toast(`Common items are now hidden and turn into Glimmer when you walk over them. Press ${kb('filter')} to change that`,9000);}
   else if(G.pairNote){G.pairNote=false;toast(`Rogues have two main skills now, and two pairs of auras. ${kb('e')} swaps between attack and defence. Ranks in your old third skill came back as Glimmer`,14000);}
   else if(prog.level>=AURALV&&!hasPair()&&!prog.seen.aura){G.newSkill=true;toast(`New: auras. They stay on and make you stronger, but hold back some of your mana. Press ${kb('skills')} to switch one on`,11000);}
   else if(had&&perkFree()>1&&!perkUsed())toast(`New: perks. You have ${perkFree()} to pick. Click <b>Perk</b> on the right`,11000);
@@ -72,6 +72,7 @@ function press(a){
   if(p&&!$('#title').classList.contains('on')){atSmith=false;if(book&&page===p)closeTop();else if(book){page=p;if(p==='items')G.newBag=0;if(p==='build')G.newPow=false;if(p==='skills')G.newSkill=false;renderBook();}else if(!$('.veil.on'))openBook(p);return;}
   if(a==='salvage'&&book&&page==='items'){const it=hoverIt||(sel&&inv.bag.includes(sel)?sel:null);if(it){quickSalvage(it);save();renderBook();retip();}return;}
   if(a==='drop'){if(book&&page==='items'&&!drag){const it=hoverIt||sel;if(it&&owned(it)){letGo(it);save();renderBook();retip();}}return;}
+  if(a==='filter'){if(book||anyOpen())return;opt.filter=(opt.filter+1)%3;toast(FILT[opt.filter],1500);save();return;}
   if(a==='mute'){opt.mute=!opt.mute;setVolumes();toast(opt.mute?'Sound off':'Sound on',1200);save();return;}
   if(live()&&(WALK[a]||a==='dash'||a==='flask')){if(WALK[a])keys.add(WALK[a]);else pend[a]=true;return;} // with the bag open you can still run, dash and drink
   if(anyOpen()){if(a==='use'&&$('#vNpc').classList.contains('on'))closeTop();return;}
@@ -79,7 +80,7 @@ function press(a){
   if(a==='portal'){if(G.mode==='town'){if(G.portal&&P)P.goal={x:G.portal.x,y:G.portal.y,portal:true};}else if(G.state==='play'){if(G.bossAwake)toast('Not while a Guardian is watching',1500);else openTown();}return;}
   if(a==='use'){if(G.portal&&G.portal.t<0&&Math.hypot(P.x-G.portal.x,P.y-G.portal.y)<150)return; // still forming
     if(G.nearPortal&&!(G.nearNpc&&Math.hypot(P.x-G.nearNpc.x,P.y-G.nearNpc.y)<Math.hypot(P.x-G.portal.x,P.y-G.portal.y))){usePortal();return;}
-    if(G.mode==='town'){if(G.nearNpc)openNpc(G.nearNpc);return;}opt.filter=(opt.filter+1)%3;toast(FILT[opt.filter],1500);save();return;}
+    if(G.mode==='town'){if(G.nearNpc)openNpc(G.nearNpc);}return;}
   if(a==='e'&&hasPair()){if(!swapPair()&&prog.level<PAIRLV)toast(`Your auras come at level ${PAIRLV}`,1500);save();return;}
   if(WALK[a])keys.add(WALK[a]);else if(HOLD.includes(a)||a==='dash'||a==='flask')pend[a]=true;
 }
