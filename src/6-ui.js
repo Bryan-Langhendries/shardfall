@@ -108,14 +108,14 @@ UI={
   resHint(el){toast(`That was ${RES[el].n} damage. ${RES[el].n} Resistance on your gear makes it hurt less`,6000);},
   dead(){save();setTimeout(()=>{if(G.state==='dead')openDead();},1500);},
   cleared(first,done){const s=G.runTime,k=G.info.side||G.level,b=prog.best[k];if(!b||s<b)prog.best[k]=Math.round(s);jobCleared();newStock();
-    if(G.level===LAST&&first&&!G.info.side)UI.banner('The last star is safe','You finished the six acts. Maps are open at the Waygate','#ffe9b0',7);else UI.banner(inAct(G.info)?'Level cleared':'Map cleared',first?`${G.riftMax?'Map level':'Level'} ${mapNo(topL())} is open`:`${Math.round(done*100)}% slain`,'#8fe0ff',3);toast(`Collect your loot, then take the portal, or the door beside the map ${kb('next')}`,7000);save();},
+    if(G.level===LAST&&first&&!G.info.side)UI.banner('The last star is safe','You finished the six acts. Maps are open at the Waygate','#ffe9b0',7);else UI.banner(inAct(G.info)?'Level cleared':'Map cleared',first?`${G.riftMax?'Map level':'Level'} ${mapNo(topL())} is open`:'','#8fe0ff',3);toast(`Collect your loot, then take the portal, or the door beside the map ${kb('next')}`,7000);save();},
   // a short breath of dark between two places
   travel(go){if(UI.going)return;UI.going=true;SND.portal();const v=$('#fade');v.classList.add('on');G.paused=true;setTimeout(()=>{UI.going=false;if(G.title){v.classList.remove('on');return;}closeAll(true);go();G.paused=false;setTimeout(()=>v.classList.remove('on'),260);},420);},
   enterPortal(){G.portalLatch=true;openExit();},
   shard(k,n=1){const S=SHARDS[k];UI.got(n>1?`${n} ${S.n}s`:S.n,'shard');if(!prog.seen['sh_'+k]){prog.seen['sh_'+k]=1;toast(`<b style="color:${S.c}">${S.n}</b>. ${S.d}. Orsa the Smith can put it on an item`,6500);}},
-  took(it){pushFeed(`<span class="r-${it.rarity}" style="color:var(--r)">${esc(it.name)}</span>`);save();},
+  took(it){if(G.mode==='level')foundIt(it.name,it.rarity);pushFeed(`<span class="r-${it.rarity}" style="color:var(--r)">${esc(it.name)}</span>`);save();},
   gathered(n){toast(n>1?`The ${n} items you left on the ground are in your stash`:'The item you left on the ground is in your stash',5000);},
-  got(n,t){pushFeed(`<span class="r-${t}" style="color:var(--r)">${esc(n)}</span>`);if(t==='relic'||t==='star'){prog.codex[n]=(prog.codex[n]||0)+1;save();}},
+  got(n,t){if((t==='relic'||t==='star'||t==='rare')&&G.mode==='level')foundIt(n,t);pushFeed(`<span class="r-${t}" style="color:var(--r)">${esc(n)}</span>`);if(t==='relic'||t==='star'){prog.codex[n]=(prog.codex[n]||0)+1;save();}},
   bagFull(){if(gate2('full',2500)){toast(`Your bag is full. Press ${kb('bag')} and salvage what you do not need`);SND.deny();}},
   equipped(it,c){pushFeed(`<span class="good">Equipped, ${pct(c.off)} damage, ${pct(c.def)} toughness</span>`);},
   star(L){UI.banner('A star has fallen',L.name,'#ffffff',5);},
@@ -164,10 +164,11 @@ function drawOverlay(){
     const x=clamp(x0,w/2+14,innerWidth-w/2-(y0<430?250:14)),y=clamp(y0,innerWidth>900?64:110,innerHeight-190),off=Math.hypot(x-x0,y-y0)>40;{ // never leaves the screen, so it can always be clicked
       c.fillStyle=near?'#0f3550f2':'#0a1a2ae0';c.fillRect(x-w/2,y-46,w,46);c.strokeStyle='#8fe0ff';c.lineWidth=near?2.5:1.5;c.strokeRect(x-w/2+.5,y-45.5,w-1,45);c.font=f;c.fillStyle='#d8f4ff';c.fillText(t,x,y-30);c.font='500 14px '+FONT;c.fillStyle='#9fd4ea';c.fillText(s,x,y-12);
       const b=project(p.x,p.y,0);G.portalBox=off?{x:x-w/2,y:y-46,w,h:46}:{x:Math.min(x-w/2,x-60),y:y-46,w:Math.max(w,120),h:b[1]-y+66};}}
-  overMobs(c);drawEncText(c);}
+  overMobs(c);drawEncText(c);drawFissure(c);}
 // the better the loot, the bigger its name. A flawless base gets a step extra, small things shrink when a lot lies around
 const NAMEPX={glyph:22,fine:20,common:12,glimmer:13,magic:14,rare:18,prism:21,shard:21,relic:27,star:36};
-function namePx(l,tier,crowd){const s=NAMEPX[tier],small=s<16;return l.item&&tier===l.tier&&(isFine(l.item)||hasBx(l.item))?NAMEPX.fine:s-(small&&crowd?2:0);}
+function namePx(l,tier,crowd){const s=namePx1(l,tier,crowd);return touchOn?Math.min(16,s*.66):s;}
+function namePx1(l,tier,crowd){const s=NAMEPX[tier],small=s<16;return l.item&&tier===l.tier&&(isFine(l.item)||hasBx(l.item))?NAMEPX.fine:s-(small&&crowd?2:0);}
 function overMobs(c){
   // rare leaders carry their name, magic ones only a bar once hurt
   for(const m of mobs){if(m.dead||m.type==='boss'||m.rar==='normal')continue;const rare=m.rar==='rare';if(!m.awake||(!rare&&m.hp>=m.maxhp))continue;const [x,y]=project(m.x,m.y,(m.type==='brute'?2.9:m.type==='gnasher'?1.3:2.4)*m.scale);if(x<-80||y<-40||x>innerWidth+80||y>innerHeight+40)continue;
@@ -180,7 +181,7 @@ function overMobs(c){
   for(const a of L){for(let n=0;n<14;n++){const o=labels.find(b=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h+2&&a.y+a.h+2>b.y);if(!o)break;a.y=o.y-a.h-2;}labels.push(a);}
   hoverL=null;if(!anyOpen())for(const a of labels)if(mouse.x>a.x&&mouse.x<a.x+a.w&&mouse.y>a.y&&mouse.y<a.y+a.h)hoverL=a;
   for(let i=labels.length-1;i>=0;i--)plate(c,labels[i],labels[i]===hoverL,fight);
-  c.globalAlpha=1;for(const t of texts){const [x,y]=project(t.x,t.y,t.h+t.t*2.2);const a=t.t<.5?1:1-(t.t-.5)/.25,s=t.crit?21+7*Math.max(0,1-t.t*7):16;c.globalAlpha=Math.max(0,a);c.font=`700 ${s.toFixed(0)}px ${FONT}`;c.lineWidth=3;c.strokeStyle='#000b';c.strokeText(t.s,x,y);c.fillStyle=t.c;c.fillText(t.s,x,y);}c.globalAlpha=1;
+  c.globalAlpha=1;for(const t of texts){const [x,y]=project(t.x,t.y,t.h+t.t*2.2);const a=t.t<.5?1:1-(t.t-.5)/.25,s=(t.crit?17+5*Math.max(0,1-t.t*7):13)*(touchOn?.88:1);c.globalAlpha=Math.max(0,a);c.font=`700 ${s.toFixed(0)}px ${FONT}`;c.lineWidth=3;c.strokeStyle='#000b';c.strokeText(t.s,x,y);c.fillStyle=t.c;c.fillText(t.s,x,y);}c.globalAlpha=1;
   // arrows at the screen edge toward loot worth walking back for
   for(const l of loot){if(!l.landed||!(l.tier==='relic'||l.tier==='star'||l.tier==='prism'||l.tier==='shard'||l.gly))continue;const [x,y]=project(l.x,l.y,0);const m=46;if(x>m&&y>m&&x<innerWidth-m&&y<innerHeight-m)continue;const cx=innerWidth/2,cy=innerHeight/2,dx=x-cx,dy=y-cy,k=Math.min((cx-m)/Math.abs(dx||1),(cy-m)/Math.abs(dy||1)),a=Math.atan2(dy,dx);c.save();c.translate(cx+dx*k,cy+dy*k);c.rotate(a);{const K=lootK(l);c.fillStyle='#'+K.beam.toString(16).padStart(6,'0');c.strokeStyle='#fff';c.lineWidth=K.lvl>1?5:2;}c.beginPath();c.moveTo(14,0);c.lineTo(-9,-9);c.lineTo(-4,0);c.lineTo(-9,9);c.closePath();c.stroke();c.fill();c.restore();}
   drawGuide(c);
@@ -199,10 +200,14 @@ function drawGuide(c){const n=performance.now();if(n-guide.t>250){guide.t=n;find
 // ---- minimap, turned so that up on the map is up on the screen
 const mini=$('#mini'),mctx=mini.getContext('2d'),mapCv=document.createElement('canvas');mapCv.width=mapCv.height=GN*3;let miniT=0;
 const bigOn=()=>document.body.classList.contains('mapbig');
+// what a map was worth: shown at the door once it is cleared
+const foundIt=(n,t)=>{if(!G.find||RK[t]>RK[G.find.t])G.find={n,t};};
+const runSum=()=>`<span class="rsum"><b class="num">${mmss(G.runEnd||G.runTime)}</b><i>time</i><b class="num">${G.runKills||0}</b><i>slain</i>${G.find?`<b class="r-${G.find.t}" style="color:var(--r)">${esc(G.find.n)}</b><i>best find</i>`:''}</span>`;
 function bigMap(on){document.body.classList.toggle('mapbig',on);miniT=0;SND.ui();}
 function drawMini(dt){miniT-=dt;if(miniT>0||!P)return;miniT=.1;
   const m=mapCv.getContext('2d'),W=GN*3;m.clearRect(0,0,W,W);for(let y=1;y<GN-1;y++)for(let x=1;x<GN-1;x++){const i=y*GN+x;if(!World.seen[i])continue;if(World.cells[i]===1){m.fillStyle='#807969aa';m.fillRect(x*3,y*3,3,3);}else if(World.cells[i-1]===1||World.cells[i+1]===1||World.cells[i-GN]===1||World.cells[i+GN]===1){m.fillStyle='#c9b98d';m.fillRect(x*3,y*3,3,3);}}
-  const c=mctx,R=bigOn()?420:210,Z=G.mode==='town'?.16:.112,q=Math.SQRT1_2;c.setTransform(1,0,0,1,0,0);if(mctx.canvas.width!==R*2)mctx.canvas.width=mctx.canvas.height=R*2;c.clearRect(0,0,R*2,R*2);c.save();c.beginPath();c.arc(R,R,R-2,0,TAU);c.clip();c.translate(R,R);const at=(x,y)=>[((x-P.x)-(y-P.y))*q*Z,((x-P.x)+(y-P.y))*q*Z];
+  const c=mctx,R=bigOn()?420:210,BG=bigOn(),Z=G.mode==='town'?BG?.34:.16:.112,q=Math.SQRT1_2;c.setTransform(1,0,0,1,0,0);if(mctx.canvas.width!==R*2)mctx.canvas.width=mctx.canvas.height=R*2;c.clearRect(0,0,R*2,R*2);c.save();c.beginPath();c.arc(R,R,R-2,0,TAU);c.clip();c.translate(R,R);const at=(x,y)=>[((x-P.x)-(y-P.y))*q*Z,((x-P.x)+(y-P.y))*q*Z];
+  if(BG&&G.mode==='town'){const l=npcs.map(n=>at(n.x,n.y)),mid=i=>(Math.min(...l.map(v=>v[i]))+Math.max(...l.map(v=>v[i])))/2;c.translate(-mid(0),-mid(1));} // the whole town stays in view
   c.save();c.rotate(Math.PI/4);c.scale(Z*CELL/3,Z*CELL/3);c.translate(-P.x/CELL*3,-P.y/CELL*3);c.imageSmoothingEnabled=true;c.drawImage(mapCv,0,0);c.restore();
   const dot=(x,y,r,col)=>{const [a,b]=at(x,y);if(a*a+b*b>R*R)return;c.fillStyle=col;c.beginPath();c.arc(a,b,r,0,TAU);c.fill();},seen=(x,y)=>World.seen[ci(x,y)];
   for(const o of mobs)if(!o.dead&&o.rar==='rare'&&seen(o.x,o.y))dot(o.x,o.y,8,'#ffd34a'); // leaders only, the crowd is on the screen itself
@@ -217,7 +222,7 @@ function drawMini(dt){miniT-=dt;if(miniT>0||!P)return;miniT=.1;
     else{c.fillStyle=e.type==='hoard'?'#ffd040':'#ff8a5a';c.fillRect(-15,-11,30,23);c.strokeRect(-15,-11,30,23);c.fillStyle='#3a1208';c.fillRect(-15,-2,30,3);c.fillRect(-4,-5,8,9);} // a chest
     c.restore();}
   if(G.mode!=='town'&&G.wanted&&!G.wanted.dead){let [a,b]=at(G.wanted.x,G.wanted.y);const d=Math.hypot(a,b),mx=R-26;if(d>mx){a*=mx/d;b*=mx/d;}c.save();c.translate(a,b);c.fillStyle='#ff3a30';c.strokeStyle='#000';c.lineWidth=3;c.beginPath();c.arc(0,-3,14,Math.PI*.85,Math.PI*2.15);c.lineTo(8,8);c.lineTo(8,14);c.lineTo(-8,14);c.lineTo(-8,8);c.closePath();c.stroke();c.fill();c.fillStyle='#1a0504';c.beginPath();c.arc(-5.5,-2,4,0,TAU);c.arc(5.5,-2,4,0,TAU);c.fill();c.fillRect(-1.2,5,2.4,8);c.restore();} // the wanted one
-  if(G.mode==='town')for(const n of npcs)gem(n.x,n.y,n.id==='way'?'#8fe0ff':'#ffd080',12);
+  if(G.mode==='town')for(const n of npcs)townMark(c,n,at,BG);if(BG)mapLegend();
   const g=(G.portal&&!G.portal.town?G.portal:null)||(G.mode==='town'?null:World.boss);if(g){let [a,b]=at(g.x,g.y);const d=Math.hypot(a,b),mx=R-22;if(d>mx){a*=mx/d;b*=mx/d;}c.fillStyle=g===G.portal?'#8fe0ff':G.cleared?'#0000':'#ff5aa8';c.strokeStyle='#000';c.lineWidth=2;c.beginPath();for(let i=0;i<8;i++){const an=i/8*TAU-Math.PI/2,s=i%2?6:15;c.lineTo(a+Math.cos(an)*s,b+Math.sin(an)*s);}c.closePath();c.fill();if(!G.cleared||G.portal)c.stroke();}
   const an=Math.atan2(Math.sin(P.face)+Math.cos(P.face),Math.cos(P.face)-Math.sin(P.face));c.rotate(an);c.fillStyle='#fff';c.strokeStyle='#000';c.lineWidth=2;c.beginPath();c.moveTo(14,0);c.lineTo(-9,-9);c.lineTo(-4,0);c.lineTo(-9,9);c.closePath();c.fill();c.stroke();c.restore();
 }
@@ -271,6 +276,7 @@ let armId=0;const undo=[]; // the Relic waiting for a second press, and what can
 const RK={common:0,magic:1,rare:2,relic:3,star:4};
 const weaker=()=>inv.bag.filter(i=>RK[i.rarity]<3&&!i.special&&!i.rune&&canWear(i)&&!isUpgrade(i));
 const ME='<canvas class="me" id="me" width="560" height="760" role="img" aria-label="Your hero in full gear"></canvas>';
+const worse=it=>{const c=compare(it);return !!c.cur&&c.all<-.06;}; // clearly weaker than what you wear
 let vsOpen=false;document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('vsd'))vsOpen=e.target.open;},true);
 function detail(){
   const it=sel;if(!it)return '';
@@ -279,7 +285,7 @@ function detail(){
   // on a phone the comparison comes right under the name, so you see it without scrolling
   const vs=(rv.length?`<details class="vsd" ${vsOpen?'open':''}><summary class="btn">Compare with ${rv.length>1?'both':'yours'}</summary>${rv.map(s=>`<p class="lab">You are wearing${rv.length>1?', '+SPOTN(s).toLowerCase():''}</p>${itemHtml(inv.equip[s],false)}${swapHtml(it,inv.equip[s],s,rv.length>1?'If you swap this one':undefined)}`).join('')}</details>`:'');
   const full=itemHtml(it),bare=itemHtml(it,false),card=touchOn&&!worn?bare.replace('</div>',()=>'</div>'+full.slice(bare.length-6,-6)+vs):full;
-  return card+`<div class="msg" role="status">${esc(msg)}</div><div class="rowx" style="margin-top:4px">${worn?`<button class="btn" data-do="unequip">Take off</button>`:`${two.length>1?two.map((s,i)=>`<button class="btn pri" data-do="equip${i+1}">${touchOn?'Swap '+SPOTN(s).toLowerCase():'Swap with '+esc(inv.equip[s].name)}</button>`).join(''):`<button class="btn pri" data-do="equip">Equip</button>`}<button class="btn ${armId===it.id?'bad':''}" data-do="salvage">${armId===it.id?'Really salvage it?':'Salvage'} ${kb('salvage')}</button>`}<button class="btn" data-do="drop">Drop ${kb('drop')}</button></div>${worn?'':`<p class="lab" style="margin-top:8px">Salvage gives ${worth([it])}</p>`}
+  return card+`<div class="msg" role="status">${esc(msg)}</div><div class="rowx" style="margin-top:4px">${worn?`<button class="btn" data-do="unequip">Take off</button>`:`${two.length>1?two.map((s,i)=>`<button class="btn pri" data-do="equip${i+1}">${touchOn?'Swap '+SPOTN(s).toLowerCase():'Swap with '+esc(inv.equip[s].name)}</button>`).join(''):`<button class="btn ${worse(it)?'':'pri'}" data-do="equip">${worse(it)?'Equip anyway':'Equip'}</button>`}<button class="btn ${armId===it.id?'bad':''}" data-do="salvage">${armId===it.id?'Really salvage it?':'Salvage'} ${kb('salvage')}</button>`}<button class="btn" data-do="drop">Drop ${kb('drop')}</button></div>${worn?'':`<p class="lab" style="margin-top:8px">Salvage gives ${worth([it])}</p>`}
   ${atSmith?'':`<p class="lab" style="margin-top:14px">Orsa the Smith in ${TOWN.name} can bring this item up to your level.${G.mode==='level'?` Press ${kb('portal')} to open a portal to town.`:''}</p><button class="btn" data-do="mystats" style="margin-top:10px">Show my stats</button>`}`;
 }
 function equip(it,at){if(!inv.bag.includes(it))return;if(!canWear(it)){msg=`You need level ${needLv(it)} for this`;toast(msg,2500);SND.deny();return;}const s=at&&spotsOf(it).includes(at)?at:bestSpot(it);if(!s){msg='Your weapon needs both hands';toast(msg,2500);SND.deny();return;}if(!wearAt(it,s)){msg='Make room in your bag first';toast(msg,2500);SND.deny();return;}SND.equip(it.slot);msg='Equipped';}

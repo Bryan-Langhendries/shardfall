@@ -124,14 +124,18 @@ function salvageValue(it){const u=it.luck??(it.luck=Math.random()),k=1+(it.ilvl|
   return{g:Math.round(g*k),p:it.rarity==='star'?4:(it.rarity==='rare'&&u<.05)||(it.rarity==='relic'&&u<.5)?1:0};}
 function salvage(it){const v=salvageValue(it);inv.glimmer+=v.g;inv.prism+=v.p;return v;}
 
+// maps get harder with every map level, mostly in how hard they hit, and from map level MAPHARD on they climb much faster. Great bosses have numbers of their own
+const MAPHARD=80,mapSteps=L=>[Math.max(0,(L-60)/2),Math.max(0,60+(L-60)/2-MAPHARD)],mapDmgAt=L=>{const [a,b]=mapSteps(L);return Math.pow(1.03,a)*Math.pow(1.06,b);},mapHpAt=L=>Math.pow(1.06,mapSteps(L)[1]);
+const mapDmg=()=>G.info&&G.info.apex?1:mapDmgAt(G.level),mapHp=()=>G.info&&G.info.apex?1:mapHpAt(G.level);
+
 // ============================================================ spawning
 function newPlayer(){return{x:0,y:0,vx:0,vy:0,r:12,life:ST.maxLife,es:ST.maxEs,mana:ST.manaCap,face:0,cd:{l:0,r:0,e:0,f:0,dash:0},ifr:0,dashT:0,ddx:0,ddy:0,goal:null,hurt:0,moving:false,walk:0,trail:0,flask:3,flaskP:0,heal:0,castT:0,slow:0,buffs:{},thornT:0,darkT:0,dev:0,devT:0,shield:false,shieldT:0,mx:0,my:0};}
 // the first levels are calmer: smaller and slower packs, further apart. By level n it is all there
 const early=(a,n=14)=>a+(1-a)*clamp((G.level-1)/(n-1),0,1);
 function spawnMob(type,x,y,rar='normal',pack=null){
-  const t=MT[type],hs=hpScale(G.pw)*G.mod.hp*(type==='boss'?1:tough()),hm=rar==='magic'?2.4:rar==='rare'?7:1;
+  const t=MT[type],hs=hpScale(G.pw)*mapHp()*G.mod.hp*(type==='boss'?1:tough()),hm=rar==='magic'?2.4:rar==='rare'?7:1;
   const m={id:uid++,type,x,y,vx:0,vy:0,face:rnd(0,TAU),r:t.r*(rar==='rare'?1.4:rar==='magic'?1.15:1),scale:rar==='rare'?1.4:rar==='magic'?1.15:rnd(.92,1.08),hp:t.hp*hs*hm,sp:t.sp*(rar==='normal'?1:1.1)*rnd(.9,1.1)*G.mod.spd*early(.72),
-    dmg:t.dmg*dmgScale(G.pw)*learn()*1.08*G.mod.dmg*(rar==='rare'?1.5:rar==='magic'?1.2:1)*(ST.sp&&ST.sp.gilded?1.4:1),rar,pack,awake:false,flash:0,atk:0,wind:0,cd:rnd(.5,2),chill:0,frz:0,shk:0,ign:0,ignD:0,walk:rnd(0,9),dead:false,mods:[],los:false,losT:rnd(0,.3),ward:0,born:0,lunge:0};
+    dmg:t.dmg*dmgScale(G.pw)*mapDmg()*learn()*1.08*G.mod.dmg*(rar==='rare'?1.5:rar==='magic'?1.2:1)*(ST.sp&&ST.sp.gilded?1.4:1),rar,pack,awake:false,flash:0,atk:0,wind:0,cd:rnd(.5,2),chill:0,frz:0,shk:0,ign:0,ignD:0,walk:rnd(0,9),dead:false,mods:[],los:false,losT:rnd(0,.3),ward:0,born:0,lunge:0};
   m.maxhp=m.hp;
   if(rar==='rare'){const ks=Object.keys(ELITE).sort(()=>Math.random()-.5);m.mods=ks.slice(0,G.level<8?1:G.level<25?2:3);m.name=`${pick(RP)}${pick(['maw','claw','gut','spine','fang','hide'])} the ${pick(['Ravenous','Unbroken','Vile','Endless','Bitter','Hollow'])}`;if(m.mods.includes('frenzied'))m.sp*=1.45;}
   mobs.push(m);return m;
@@ -147,7 +151,7 @@ function spawnPack(x,y,awake,sizeX=1){
 }
 function clearLists(){if(!G.leaving)gather(loot);keepMins();hgrid.clear();boxes=[];lights=new Kept();guards=new Kept();traps=new Kept();servs=new Kept();storms=new Kept();birds=new Kept();falls=new Kept();marks=new Kept();mobs=[];projs=new Kept();shots=[];novas=new Kept();meteors=new Kept();blades=new Kept();wells=new Kept();totems=new Kept();stars=[];balls=new Kept();auras=new Kept();shades=new Kept();gases=new Kept();fires=new Kept();booms=new Kept();orbs=new Kept();waves=new Kept();npcs=[];teles=[];loot=[];events=[];timers=[];}
 function genRift(L=G.level,side=null,card=null){G.flash=0;
-  const I=side?levelInfo(L):cardInfo(card,L),AX=APEX[side],S=AX?null:SIDE[side];if(AX)Object.assign(I,{side,apex:side,rift:0,name:AX.at,shape:'arena',boss:side,realm:REALMS[AX.r]});if(S){Object.assign(I,{side,name:S.n,shape:S.shape,boss:null});for(const k in S.m)G.mod[k]=k==='quant'||k==='rar'||k==='fiss'?G.mod[k]+S.m[k]:G.mod[k]*S.m[k];}Object.assign(G,{level:L,pw:PW(L),info:I,realm:I.realm,mode:'level',roam:16,roamN:0,quiet:0,lives:LIVES});G.run++;logAdd('n');boonStart();clearLists();genMap(L<=2?4:Math.min(8,5+Math.floor(L/9)),shapeOf(I));refresh();
+  const I=side?levelInfo(L):cardInfo(card,L),AX=APEX[side],S=AX?null:SIDE[side];if(AX)Object.assign(I,{side,apex:side,rift:0,name:AX.at,shape:'arena',boss:side,realm:REALMS[AX.r]});if(S){Object.assign(I,{side,name:S.n,shape:S.shape,boss:null});for(const k in S.m)G.mod[k]=k==='quant'||k==='rar'||k==='fiss'?G.mod[k]+S.m[k]:G.mod[k]*S.m[k];}Object.assign(G,{level:L,pw:PW(L),info:I,realm:I.realm,mode:'level',roam:16,roamN:0,quiet:0,lives:LIVES,runKills:0,find:null,runEnd:0});G.run++;logAdd('n');boonStart();clearLists();genMap(L<=2?4:Math.min(8,5+Math.floor(L/9)),shapeOf(I));refresh();
   P=newPlayer();P.flask=ST.flaskMax;P.x=World.start.x;P.y=World.start.y;P.ifr=2;buildFlow(P.x,P.y);reveal(P.x,P.y);
   // packs, never close to the entrance and never in the guardian's chamber
   const spots=[];for(let i=0;i<GN*GN;i++)if(World.cells[i]===1&&World.flow[i]>17&&World.flow[i]<65535){const x=(i%GN+.5)*CELL,y=(Math.floor(i/GN)+.5)*CELL;if(Math.hypot(x-World.boss.x,y-World.boss.y)>World.boss.r+120)spots.push([x,y]);}
@@ -159,7 +163,7 @@ function genRift(L=G.level,side=null,card=null){G.flash=0;
   const add=(type,n)=>{for(let i=0;i<n;i++){const s=evSpot();events.push({type,x:s[0],y:s[1],state:'idle',t:0,kind:type==='shrine'?pick(Object.keys(SHRINES)):null,r:ENCR[type]||0,kills:0,wave:0,mobs:[]});}};
   if(!AX)placeMix(add,S);G.tw={};if(!AX)twistStart(spots,add);
   let B=null;
-  if(I.boss){const b=BOSSES[I.boss];B=spawnMob('boss',World.boss.x,World.boss.y,'boss');B.hp=B.maxhp=1.6*MT.boss.hp*(b.hp||1)*Math.pow(1.47,Math.min(G.pw,12)-1)*Math.pow(1.38,Math.max(0,G.pw-12))*G.mod.hp*Math.min(1,.35+L*.065)*ramp(G.pw,.9,2,12);B.def=b;B.name=b.name;bossReady(B);B.r=42;B.scale=1;B.atkT=2.2;}
+  if(I.boss){const b=BOSSES[I.boss];B=spawnMob('boss',World.boss.x,World.boss.y,'boss');B.hp=B.maxhp=1.6*MT.boss.hp*(b.hp||1)*Math.pow(1.47,Math.min(G.pw,12)-1)*Math.pow(1.38,Math.max(0,G.pw-12))*mapHp()*G.mod.hp*Math.min(1,.35+L*.065)*ramp(G.pw,.9,2,12);B.def=b;B.name=b.name;bossReady(B);B.r=42;B.scale=1;B.atkT=2.2;}
   else{const pack={awake:false},t=wpick(Object.entries(I.realm.mix).filter(e=>!['gnasher','wisp','bloater'].includes(e[0])));const c=spawnMob(t,World.boss.x,World.boss.y,'rare',pack);c.champ=true;c.scale*=1.35;c.r*=1.3;c.hp=c.maxhp*=2.2;G.champ=c;
     for(let i=0;i<Math.round(10*early(.5))+Math.min(8,L/4);i++){const a=i*2.4,d=50+i*7,x=World.boss.x+Math.cos(a)*d,y=World.boss.y+Math.sin(a)*d;if(isOpen(x,y))collide(spawnMob(wpick(Object.entries(I.realm.mix)),x,y,i<2?'magic':'normal',pack),14);}}
   Object.assign(G,{boss:B,bossAwake:false,cleared:false,portal:null,kills:0,mapTotal:mobs.length-1,combo:0,comboT:0,runTime:0,runDrops:{},slowT:0,timeScale:1,dim:0,hitstop:0,state:'play',skyN:0});
@@ -194,7 +198,7 @@ function explode(x,y,r,dmg,el,kb=160,o={}){
 }
 let lastDead='',lastBig=false;
 function kill(m,el,kx=0,ky=0,over=0){
-  if(m.dead||m.dummy||undying(m))return;m.dead=true;frameKills++;lastDead=m.type;if(m.rar==='rare'||m.type==='boss'||m.type==='brute')lastBig=true;G.totalKills++;if(!m.extra)G.kills++;
+  if(m.dead||m.dummy||undying(m))return;m.dead=true;frameKills++;G.runKills=(G.runKills||0)+1;lastDead=m.type;if(m.rar==='rare'||m.type==='boss'||m.type==='brute')lastBig=true;G.totalKills++;if(!m.extra)G.kills++;
   FX.death(m,el,kx,ky,over>m.maxhp*.5);
   UI.slain(m);if(ST.sp.devour){P.dev=P.devT>0?Math.min(40,(P.dev||0)+1):1;P.devT=4;}
   if(ST.sp.herald&&(G.herN=(G.herN||0)+1)>=10){G.herN=0;after(.03,()=>{const s=new Set();for(let i=0;i<5;i++){const t=nearest(m.x,m.y,300,s);if(!t)break;s.add(t);FX.bolt(t.x+20,t.y-20,260,t.x,t.y,16);hit(t,45,'bolt',0,0,{noCrit:true});}if(s.size)SND.zap();});}
@@ -208,10 +212,10 @@ function kill(m,el,kx=0,ky=0,over=0){
   if(ST.sp.star&&stars.length<30)stars.push({x:m.x,y:m.y,z:380,vx:rnd(-60,60),vy:rnd(-60,60),t:null});
   if(ST.sp.horizon&&Math.random()<.07&&wells.length<4)wells.push({x:m.x,y:m.y,t:0,dur:.9,r:150*ST.areaX,dmg:45});
   if(ST.sp.sky&&++G.skyN>=12){G.skyN=0;const t=nearest(m.x,m.y,420);if(t)meteors.push({x:t.x,y:t.y,t:0,dur:.5,r:160*ST.areaX,dmg:SD('meteor')});}
-  if(m.type==='bloater'){after(.05,()=>{const d=MT.bloater.hp*hpScale(G.pw)*G.mod.hp*.9;query(m.x,m.y,85,o=>rawDmg(o,d,'fire'));FX.blast(m.x,m.y,85,'acid');SND.pop();});}
+  if(m.type==='bloater'){after(.05,()=>{const d=MT.bloater.hp*hpScale(G.pw)*mapHp()*G.mod.hp*.9;query(m.x,m.y,85,o=>rawDmg(o,d,'fire'));FX.blast(m.x,m.y,85,'acid');SND.pop();});}
   if(m.mods.includes('molten'))teles.push({k:'c',x:m.x,y:m.y,r:125,t:0,dur:1.1,dmg:m.dmg*1.3,c:0xff6a20});
   if(m.mods.includes('splitter')){for(let i=0;i<6;i++){const a=i/6*TAU,s=spawnMob('gnasher',m.x+Math.cos(a)*18,m.y+Math.sin(a)*18);s.awake=true;s.extra=true;s.vx=Math.cos(a)*330;s.vy=Math.sin(a)*330;collide(s,s.r);}}
-  varKill(m);killExtra(m);apexKill(m);onKill(m,el);growKill(m);pathKill(m);if(m.ev)m.ev.kills++;
+  varKill(m);killExtra(m);apexKill(m);onKill(m,el);growKill(m);pathKill(m);if(m.ev)evKill(m);
   gTrig('kill',m);rollLoot(m);twistKill(m);if(m.type==='boss')bossDeath(m);else if(m.champ)champDeath(m);
 }
 function rawDmg(m,d,el){if(m.dead||m.type==='boss'&&!(d=bossTake(m,d)))return;m.hp-=d;m.flash=1;m.awake=true;if(m.hp<=0)kill(m,el);} // already-scaled damage: burns, corpse blasts
@@ -350,7 +354,7 @@ const dropOf=(b,t)=>{relicHint=G.info.boss||null;drop(b.x,b.y,t);relicHint=null;
 function hoard(b,n,w){n=Math.max(1,few(n));for(let i=0;i<n;i++)after(.35+i*.09,()=>dropOf(b,wpick(w)));}
 function areaDone(b,t){ // the way onward opens
   if(!G.info.side&&prog.maps)prog.maps.l=null;
-  G.cleared=true;logAdd('done');logAdd('time',G.runTime);const L=G.level,top0=topL();
+  G.cleared=true;G.runEnd=G.runTime;logAdd('done');logAdd('time',G.runTime);const L=G.level,top0=topL();
   if(G.info.side);else if(L<LAST)G.maxLevel=Math.max(G.maxLevel,L+1);else if(L===LAST){G.maxLevel=LAST;if(!G.riftMax&&(!G.info.card||G.info.boss===REALMS[5].boss))G.riftMax=1;}else G.riftMax=Math.max(G.riftMax,G.info.rift+1);
   const done=Math.min(1,(G.kills-1)/Math.max(1,G.mapTotal));
   after(t,()=>{G.portal={x:World.boss.x,y:World.boss.y,t:0};G.portalLatch=false; // beside the spoils, never on top of them, so picking up loot does not open it
@@ -374,14 +378,11 @@ function updateEvents(dt){
   for(const e of [...events]){if(e.type==='hoard'||e.type==='seal'||e.type==='brazier')continue;const d=Math.hypot(P.x-e.x,P.y-e.y);e.t+=dt;if(XEV[e.type]){XEV[e.type](e,dt,d);continue;}
     if(e.state==='idle'){if(d>46)continue;e.t=0;
       if(e.type==='shrine'){e.state='done';P.buffs[e.kind]=25;SND.shrine();UI.banner(SHRINES[e.kind].n,SHRINES[e.kind].d+' for 25 seconds','#'+SHRINES[e.kind].c.toString(16).padStart(6,'0'),2.2);FX.ring(e.x,e.y,260,SHRINES[e.kind].c);}
-      else if(e.type==='fissure'){e.state='open';e.next=0;SND.fissure();G.trauma=.4;UI.banner('Fissure','Kill what crawls out before it closes','#d890ff',2.2);}
+      else if(e.type==='fissure')fisOpen(e);
       else{e.state='open';e.wave=0;e.next=.5;SND.horn();UI.banner('Cursed Reliquary','Survive 3 waves to break the seal','#ff8f6a',2.2);}
     }else if(e.state==='open'){
-      if(e.type==='fissure'){const grow=5.5;e.r=e.t<grow?60+(e.t/grow)*340:400*Math.max(0,1-(e.t-grow)/4.5);
-        if(e.t<grow){e.next-=dt;if(e.next<=0){e.next=.42;for(let k=0,n=0;k<14&&n<4;k++){const a=rnd(0,TAU),r=e.r*rnd(.55,.98),x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r;if(!isOpen(x,y)||!los(e.x,e.y,x,y))continue;n++;const m=spawnMob(wpick([['gnasher',50],['husk',28],['spitter',10],['bloater',7],['brute',5]]),x,y,Math.random()<.1?'magic':Math.random()<.02?'rare':'normal');m.awake=true;m.extra=true;m.void=true;m.ev=e;collide(m,m.r);FX.ring(x,y,22,0xb85cff);}}}
-        else if(e.r<=2){e.state='done';UI.eventDone('fissure');for(const m of mobs)if(m.ev===e&&!m.dead){m.dead=true;FX.vanish(m);}
-          const n=few(e.kills/11*(G.mod.fiss?2:1)),{r}=lootMult();UI.banner('Fissure closed',`${e.kills} slain`,'#d890ff',2);SND.boom(.7);FX.blast(e.x,e.y,160,'void',true);for(let i=0;i<Math.max(1,n);i++)after(i*.1,()=>drop(e.x,e.y,wpick([['magic',34],['rare',16*r],['glimmer',34],['prism',5*r],['relic',.35*r*G.mod.relic]])));}
-      }else{e.mobs=e.mobs.filter(m=>!m.dead);e.next-=dt;if(e.next<=0&&e.mobs.length<4){if(e.wave<3){e.wave++;e.next=1.4;SND.summon();const n0=mobs.length;for(let i=0;i<9+e.wave*3;i++){const a=rnd(0,TAU),r=rnd(110,190),p=openNear(e.x+Math.cos(a)*r,e.y+Math.sin(a)*r,e.x,e.y+20);const m=spawnMob(wpick(Object.entries(G.realm.mix)),p[0],p[1],e.wave===3&&i===0?'rare':Math.random()<.16?'magic':'normal');m.awake=true;m.extra=true;collide(m,m.r);FX.ring(m.x,m.y,26,0xff7a50);}e.mobs=mobs.slice(n0);}
+      if(e.type==='fissure')stepFissure(e,dt,d);
+      else{e.mobs=e.mobs.filter(m=>!m.dead);e.next-=dt;if(e.next<=0&&e.mobs.length<4){if(e.wave<3){e.wave++;e.next=1.4;SND.summon();const n0=mobs.length;for(let i=0;i<9+e.wave*3;i++){const a=rnd(0,TAU),r=rnd(110,190),p=openNear(e.x+Math.cos(a)*r,e.y+Math.sin(a)*r,e.x,e.y+20);const m=spawnMob(wpick(Object.entries(G.realm.mix)),p[0],p[1],e.wave===3&&i===0?'rare':Math.random()<.16?'magic':'normal');m.awake=true;m.extra=true;collide(m,m.r);FX.ring(m.x,m.y,26,0xff7a50);}e.mobs=mobs.slice(n0);}
           else if(!e.mobs.length){e.state='done';UI.eventDone('cache');SND.chest();FX.blast(e.x,e.y,140,'fire',true);const {q,r}=lootMult(),n=Math.max(2,few(ri(5,7)*Math.sqrt(q)));for(let i=0;i<n;i++)after(i*.09,()=>drop(e.x,e.y,wpick([['magic',36],['rare',24*r],['glimmer',24],['prism',3.2*r],['relic',.6*r*G.mod.relic]])));}}}
     }}
 }

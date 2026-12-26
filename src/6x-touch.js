@@ -59,7 +59,7 @@ document.addEventListener('click',e=>{if(!touchOn||!e.target.closest)return;cons
   tapOn='';hideTip();},true);
 // two fingers, or the buttons, zoom the talent tree. The smallest size shows all of it, and what is between your fingers stays there
 let treeW=0;const treeFit=()=>{const m=$('.tmap');return Math.max(200,Math.min(m.clientWidth,m.clientHeight*1040/1024)-4);};
-function sizeTree(w,x,y){const m=$('.tmap'),s=m&&m.querySelector('svg');if(!s||!touchOn)return;const lo=treeFit(),old=s.getBoundingClientRect(),r=m.getBoundingClientRect();treeW=clamp(w||treeW||800,lo,1500);
+function sizeTree(w,x,y){const m=$('.tmap'),s=m&&m.querySelector('svg');if(!s||!touchOn)return;const lo=treeFit(),old=s.getBoundingClientRect(),r=m.getBoundingClientRect();treeW=clamp(w||treeW||lo,lo,1500);
   if(x===undefined){x=r.x+r.width/2;y=r.y+r.height/2;}const fx=(x-old.x)/old.width,fy=(y-old.y)/old.height;s.style.width=treeW+'px';s.style.height=treeW*1024/1040+'px';if(!w)return;
   const n=s.getBoundingClientRect();m.scrollLeft+=n.x+fx*n.width-x;m.scrollTop+=n.y+fy*n.height-y;}
 let pinch=null;const two=e=>{const [a,b]=e.touches;return{d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2};};
@@ -81,7 +81,7 @@ document.addEventListener('touchstart',e=>{noHold();const t=e.touches.length===1
   holdT=setTimeout(()=>{const it=findItem(t.dataset.item);if(!it||!inv.bag.includes(it))return;t._held=true;equip(it);if(!inv.bag.includes(it))sel=null;save();renderBook();},430);},{passive:true});
 addEventListener('touchcancel',noHold);
 // words for a mouse read as words for a thumb
-const tapWords=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(/click/i.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/\bleft click\b/g,'the big button').replace(/\bright click\b/g,'the second button').replace(/\bRight click\b/g,'The second button').replace(/\bLeft click\b/g,'The big button').replace(/\bClick/g,'Tap').replace(/\bclick/g,'tap');};
+const tapWords=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(/click/i.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/\b([Yy])our left click\b/g,'$1our big button').replace(/\b([Yy])our right click\b/g,'$1our second button').replace(/\b(the|The) left click\b/g,'$1 big button').replace(/\b(the|The) right click\b/g,'$1 second button').replace(/\bleft click\b/g,'the big button').replace(/\bright click\b/g,'the second button').replace(/\bRight click\b/g,'The second button').replace(/\bLeft click\b/g,'The big button').replace(/\bClick/g,'Tap').replace(/\bclick/g,'tap');};
 const tapSee=new MutationObserver(l=>{if(touchOn)for(const m of l)for(const n of m.addedNodes)if(n.nodeType===1)tapWords(n);else if(n.nodeType===3&&/click/i.test(n.nodeValue))tapWords(n.parentNode);});
 for(const q of ['#page','#npc','#dev','#set','#toast','#tip'])tapSee.observe($(q),{childList:true,subtree:true});
 // what the controls page shows on a phone

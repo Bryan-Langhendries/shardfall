@@ -25,8 +25,8 @@ function stepHoard(e){const d=Math.hypot(P.x-e.x,P.y-e.y);
     for(let i=0;i<e.n;i++)after(.15+i*.1,()=>drop(e.x,e.y,i===0?'rare':wpick([['magic',26],['rare',26*r],['glimmer',30],['prism',4*r],['relic',.7*r*G.mod.relic]])));if(e.n>=9)after(.5,()=>dropShard(e.x,e.y));}}
 // one crack: a warning on the ground, then it bursts and stays hot for a while. Monsters lose a share of their Life, so luring them pays at every level
 const CRACKD=7,CRACKW=.95;
-function crackAt(x,y,r){if(!isOpen(x,y))return;tele({k:'p',x,y,r,dur:CRACKW,stay:3,c:0xff6a20,dmg:CRACKD*.32*dmgScale(G.pw)*learn()*G.mod.dmg});
-  after(CRACKW,()=>{if(G.mode!=='level')return;FX.blast(x,y,r,'fire');SND.boom(.3);rumble(.1);if(P.life>0&&P.ifr<=0&&Math.hypot(P.x-x,P.y-y)<r+4)logAdd('hit'),hurt(CRACKD*dmgScale(G.pw)*learn()*G.mod.dmg,'fire');
+function crackAt(x,y,r){if(!isOpen(x,y))return;tele({k:'p',x,y,r,dur:CRACKW,stay:3,c:0xff6a20,dmg:CRACKD*.32*dmgScale(G.pw)*mapDmg()*learn()*G.mod.dmg});
+  after(CRACKW,()=>{if(G.mode!=='level')return;FX.blast(x,y,r,'fire');SND.boom(.3);rumble(.1);if(P.life>0&&P.ifr<=0&&Math.hypot(P.x-x,P.y-y)<r+4)logAdd('hit'),hurt(CRACKD*dmgScale(G.pw)*mapDmg()*learn()*G.mod.dmg,'fire');
     const l=[];query(x,y,r,m=>{if(m.type!=='boss'&&m.born>.3)l.push(m);});for(const m of l)rawDmg(m,m.maxhp*(m.rar==='rare'?.05:m.rar==='magic'?.1:.2),'fire');logAdd('burn',l.filter(m=>m.dead).length);});}
 function stepTwist(dt){if(G.mode!=='level'||G.state!=='play')return;for(const e of events)if(e.type==='hoard')stepHoard(e);
   if(!hasTwist('crack')||(G.crackT-=dt)>0)return;let near=0;query(P.x,P.y,520,m=>{if(m.awake)near++;});if(!near||G.cleared){G.crackT=.5;return;}G.crackT=G.bossAwake?3.6:rnd(2.1,2.8);
