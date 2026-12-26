@@ -221,8 +221,8 @@ SND=new Proxy({},{get:(o,k)=>k==='later'?(t,n,...a)=>play(n,a,t):(...a)=>play(k,
 
 // ---- music and the air around you. Tracks keep their place, so coming back from a fight picks the tune up where it was
 // the ogg files loop without a gap. Browsers that cannot play them get the mp3. The arena and boss songs are mastered 5 dB louder than the calm one, so SONGV brings them all to about the same loudness.
-// Acts 3 and 5 have a song of their own for exploring, the other acts share the calm one
-const SONGV={boss:.45,arena:.42,calm:.85,fire:.7,ice:.85,town:.7},ACTSONG={3:'fire',5:'ice'};
+// Acts 2 to 6 have a song of their own for exploring, maps in those places too. Act 1 keeps the calm one. Morvane has a fight song that nobody else gets
+const SONGV={boss:.45,arena:.42,calm:.85,fire:.7,ice:.85,town:.7,church:.8,crypt:.74,deep:.8,morvane:.43},ACTSONG={2:'church',3:'fire',4:'crypt',5:'ice',6:'deep'};
 const songFile=n=>'audio/'+n+(n in SONGV&&new Audio().canPlayType('audio/ogg; codecs="vorbis"')?'.ogg':'.mp3');
 function track(name){let t=Au.tracks[name];if(!t){const e=new Audio(songFile(name));e.loop=true;e.volume=0;e.preload='auto';t=Au.tracks[name]={e,v:0,on:false};
     e.addEventListener('error',()=>{if(t.blob)return;t.blob=1;fetch(songFile(name)).then(r=>r.ok?r.blob():0).then(b=>{if(b){e.src=URL.createObjectURL(b);if(t.on)e.play().catch(()=>{});}}).catch(()=>{});});}
@@ -230,9 +230,9 @@ function track(name){let t=Au.tracks[name];if(!t){const e=new Audio(songFile(nam
 function stepMusic(dt){
   if(!Au.ctx)return;const near=G.mode==='level'&&G.state==='play'?mobs.reduce((n,m)=>n+(m.awake&&m.los!==false&&Math.abs(m.x-P.x)<520&&Math.abs(m.y-P.y)<520?1:0),0):0,boss=G.mode==='level'&&G.bossAwake&&G.boss;
   Au.mood+=(clamp(near/18+G.combo/160,0,1)-Au.mood)*Math.min(1,dt*(near>8?.5:.16));Au.war=Math.max(0,Au.war-dt);if(Au.mood>.62&&G.mode==='level')Au.war=Math.max(Au.war,14);
-  const act=1+Math.max(0,REALMS.indexOf(G.realm)),town=G.mode==='town',song=town?'town':boss?'boss':Au.war>0?'arena':ACTSONG[act]||'calm',air=town?'camp':act===4||act===5?'wind':'cave';
+  const act=1+Math.max(0,REALMS.indexOf(G.realm)),town=G.mode==='town',sky=G.info&&G.info.boss==='sky',song=town?'town':boss?sky?'morvane':'boss':Au.war>0?'arena':ACTSONG[act]||'calm',air=town?'camp':act===4||act===5?'wind':'cave';
   Au.duckT=Math.max(0,Au.duckT-dt);const d=Au.duckT>0?Au.duckK:1,m=opt.mute?0:opt.music*opt.music,s=opt.mute?0:opt.sfx*opt.sfx,want={[song]:m*SONGV[song]*d*(G.paused?.55:1),[air]:s*(town?.4:.3)};
-  for(const k in want)track(k);
+  for(const k in want)track(k);if(sky&&!town)track('morvane'); // fetched on the way in, so it starts at once
   for(const k in Au.tracks){const t=Au.tracks[k],w=want[k]||0;t.v+=(w-t.v)*Math.min(1,dt*(w<t.v?(Au.duckT>0?8:1.1):.9));if(w===0&&t.v<.004){t.v=0;if(t.on){t.on=false;t.e.pause();}continue;}t.e.volume=clamp(t.v,0,1);if(!t.on&&w>0){t.on=true;const p=t.e.play();if(p)p.catch(()=>{t.on=false;});}}
   // footsteps
   if(P&&P.moving&&!G.paused&&G.state==='play'&&P.dashT<=0){Au.walk=(Au.walk||0)+dt*ST.speed/250;if(Au.walk>.34){Au.walk=0;SND.step(1);}}else Au.walk=.25;

@@ -5,7 +5,7 @@ SIGILS.push(
 TWISTS.push('crack','hoard','crack','hoard','crack','hoard'); // as often as the six that only change numbers
 const hasTwist=k=>G.mode==='level'&&G.modIds.includes(k);
 // the acts have them too, always on the same levels
-const actTwist=L=>L>LAST||L<6?null:L%10===3||L%10===8?'crack':L%10===6||L%10===9?'hoard':null;
+const ACTTW=['crack','hoard','moon','hunter','sand','dark'];const actTwist=L=>{if(L>LAST||L<6||L%5===0||L%10===1)return null;const n=Math.floor((L-1)/10)*7+[0,0,0,1,2,0,3,4,5,6][L%10];return L<8?'crack':ACTTW[n%6];};
 const HOARD=[12,4],hoardN=()=>Math.round(lerp(HOARD[0],HOARD[1],clamp(G.kills/Math.max(1,G.mapTotal*.8),0,1)));
 const hoardLv=()=>events.find(e=>e.type==='hoard');
 // after the map is made: put the hoard on the way, far from the entrance and from the guardian
@@ -40,9 +40,9 @@ function hoardGold(e,t){const n=e.n||hoardN();if(e.shown===undefined)e.shown=n;i
   for(let i=0;i<n;i++){const a=i*TAU/HOARD[0],s=i%3?1.5:1.9;R3.gem.put((e.x+Math.cos(a)*62)*U,.3+Math.sin(t*2+i)*.05,(e.y+Math.sin(a)*62)*U,a+t*.4,s,null,[1.9,1.25,.3,1.2]);}}
 
 // ============================================================ the play log: what really happens on maps with and without a twist, kept with the hero. It leaves this page only when somebody copies it
-const LOGK={none:'No twist',crack:'Breaking Ground',hoard:'Guarded Treasure',other:'Other twists or harder'},LOGF=['n','done','dead','time','good','hit','burn','took','sum','at'];
+const LOGK={none:'No twist',crack:'Breaking Ground',hoard:'Guarded Treasure',moon:'Blood Moon',hunter:'The Hunter',sand:'Hourglass',dark:'Lights Out',other:'Other twists or harder'},LOGF=['n','done','dead','time','good','hit','burn','took','sum','at'];
 const logRow=k=>{const l=prog.log||(prog.log={});return l[k]||(l[k]=Object.fromEntries(LOGF.map(f=>[f,0])));};
-const logKey=()=>G.mode!=='level'||!G.info||G.info.side?null:G.modIds.includes('crack')?'crack':G.modIds.includes('hoard')?'hoard':G.modIds.length?'other':'none';
+const logKey=()=>G.mode!=='level'||!G.info||G.info.side?null:ACTTW.find(k=>G.modIds.includes(k))||(G.modIds.length?'other':'none');
 function logAdd(f,v=1){const k=logKey();if(k&&v)logRow(k)[f]+=v;}
 function logHoard(e){logAdd('took');logAdd('sum',e.n);logAdd('at',Math.round(100*(e.at||0)));}
 function loadLog(l){prog.log={};if(l&&typeof l==='object')for(const k in LOGK)if(l[k]&&typeof l[k]==='object'){const r=logRow(k);for(const f of LOGF)if(Number.isFinite(l[k][f])&&l[k][f]>0)r[f]=l[k][f];}}

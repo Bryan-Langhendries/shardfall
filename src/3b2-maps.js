@@ -2,9 +2,12 @@
 const mapNo=L=>L>LAST?LAST+Math.round((L-LAST)/2):L,topL=()=>G.riftMax?LAST+2*G.riftMax:G.maxLevel,placesOpen=()=>Math.min(REALMS.length,1+Math.floor((G.maxLevel-1)/10));
 const stepL=(L,d)=>clamp(L+d*2,LAST,topL());
 const TWISTS=['swarm','hard','vicious','haste','elite','fracture'],HARDER=['h1','h2','h3'];
-function newCard(r=null){const n=placesOpen(),k=r??(Math.random()<.35?n-1:ri(0,n-1)),b=G.maxLevel<5?0:Math.random()<.28?1:Math.random()<.24?2:0;return{r:k,n:b===2?9:b===1?4:pick([0,1,2,3,5,6,7,8]),b,tw:G.maxLevel>=8&&Math.random()<.75?pick(TWISTS):null};}
+function newCard(r=null){const n=placesOpen(),k=r??(Math.random()<.35?n-1:ri(0,n-1)),b=G.maxLevel<5?0:Math.random()<.28?1:Math.random()<.24?2:0;return{r:k,n:b===2?9:b===1?4:pick([0,1,2,3,5,6,7,8]),b,tw:G.maxLevel>=8&&Math.random()<.85?pick(TWISTS):null,ev:drawMix(lastMix)};}
+let lastMix=[];
 function mapCards(fresh){const M=prog.maps=prog.maps||{},n=placesOpen();if(!(M.fav>=0&&M.fav<n))M.fav=null;
-  if(fresh||!Array.isArray(M.l)||M.l.length!==3||M.at!==n){M.at=n;M.l=[newCard(M.fav),newCard(),newCard()];if(G.maxLevel>=5&&!M.l.some(c=>c.b)){M.l[1].b=1;M.l[1].n=4;}for(let i=0;i<30&&new Set(M.l.map(c=>c.r+'-'+c.n)).size<3;i++)M.l[2]=newCard(i%2?null:ri(0,n-1));}
+  if(fresh||!Array.isArray(M.l)||M.l.length!==3||M.at!==n){M.at=n;M.l=[newCard(M.fav),newCard(),newCard()];if(G.maxLevel>=5&&!M.l.some(c=>c.b)){M.l[1].b=1;M.l[1].n=4;}for(let i=0;i<30&&new Set(M.l.map(c=>c.r+'-'+c.n)).size<3;i++)M.l[2]=newCard(i%2?null:ri(0,n-1));
+    // three cards, three different maps: no twist twice, and as few of the same encounters as there can be
+    if(G.info&&G.info.card&&G.info.card.ev)lastMix=G.info.card.ev;const used=[...lastMix];for(const c of M.l){for(let i=0;i<20&&c.tw&&M.l.some(o=>o!==c&&o.tw===c.tw);i++)c.tw=pick(TWISTS);c.ev=drawMix(used);used.push(...c.ev);}}
   return M.l;}
 const shuffleCost=()=>3+Math.floor(G.maxLevel/6);
 function cardInfo(c,L){const I=levelInfo(L);if(!c)return I;const R=REALMS[c.r];return Object.assign(I,{realm:R,name:R.maps[c.n],boss:c.b===2?R.boss:c.b===1?R.mid:null,shape:ACTSHAPE[c.r][c.n],card:c});}
