@@ -99,8 +99,8 @@ function townClick(d,t){
   else if(d.card){const l=cardsNow(),c=d.card==='any'?pick(l):l[+d.card];if(c){SND.portal();startLevel(selL,null,c);}}
   else if(d.side){SND.portal();startLevel(G.riftMax?LAST:G.maxLevel,d.side);}
   else if(d.skin!==undefined){newSkin=d.skin||null;showTitle();SND.ui();}
-  else if(d.look){newLook=d.look;newBuild=buildsOf(newLook)[0].id;showTitle();SND.equip(d.look==='void'?'armor':'gloves');}
-  else if(d.newbuild){newBuild=d.newbuild;SND.ui();showTitle();}
+  else if(d.look){newLook=d.look;newAsc=ascsOf(newLook)[0];newBuild=ASC[newAsc].b;showTitle();SND.equip(d.look==='void'?'armor':'gloves');}
+  else if(d.newasc){newAsc=d.newasc;newBuild=ASC[newAsc].b;SND.ui();showTitle();}
   else if(d.newhero){pickNew=+d.newhero;pickAuto=false;eraseArm=-1;SND.ui();showTitle();}
   else if(d.hero){eraseArm=-1;startHero(+d.hero);}
   else if(d.erase){const i=+d.erase;if(eraseArm===i){eraseHero(i);eraseArm=-1;}else eraseArm=i;showTitle();}

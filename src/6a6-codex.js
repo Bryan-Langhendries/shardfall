@@ -1,7 +1,7 @@
 // ============================================================ the codex: a book with one page for every build. How to play it, its skills, its stats, its talents and its legendary set
 let cxHero=null,cxPage=null,cxFor="";
 // the talent plan that fits each build
-const CXPLAN={thunder:'Chain caster',frost:'Living shield',totem:'Three elements',burn:'Burning heart',sky:'Chain caster',dance:'Burning heart',reaver:'Blood price',warden:'Burning heart',caller:'Blood price',venom:'Poison hunter',shade:'Berserker',blinker:'Berserker',archer:'Three elements',toxic:'Poison hunter',light:'Living shield',aegis:'Living shield',spirit:'Autopilot',choir:'Autopilot',twin:'Berserker',bulwark:'Burning heart',quaker:'Blood price'};
+const CXPLAN={army:'Three elements',grave:'Three elements',binder:'Blood price',thunder:'Chain caster',frost:'Living shield',totem:'Three elements',burn:'Burning heart',sky:'Chain caster',dance:'Burning heart',reaver:'Blood price',warden:'Burning heart',caller:'Blood price',venom:'Poison hunter',shade:'Berserker',blinker:'Berserker',archer:'Three elements',toxic:'Poison hunter',light:'Living shield',aegis:'Living shield',spirit:'Aura master',choir:'Aura master',twin:'Berserker',bulwark:'Burning heart',quaker:'Blood price'};
 const cxIs=r=>(prog.codex[r.name]||0)>0,cxCount=l=>`${l.filter(cxIs).length}/${l.length}`,cxSet=id=>SETS[id].p.map(setPiece);
 // the legendary items that belong to a build without being part of its set
 const cxMore=id=>RELICS.filter(r=>!r.apex&&r.b===id&&!SETS[id].p.includes(r.special));

@@ -20,6 +20,7 @@ const GLYPH=(()=>{
   const man=c=>`<g class="${c}"><path d="M1-9-7 7M-7 7 6 12 5 26M-7 7-19 11-28 23M1-8 11-2 19-9"/><circle cx="5" cy="-17" r="6.500"/><path class="sc" d="M1-13C-8-18-15-11-25-16"/></g>`;
   const rock=p('A r','M-8-12 6-14 14-4 11 9-1 14-13 8-15-3Z')+p('S r','M6-14 14-4 11 9-1 14 2 0Z'),cloud=c=>p(c,'M-20 13A10 10 0 0 1-20-7 14 14 0 0 1 5-13 12 12 0 0 1 21-3 8.500 8.500 0 0 1 20 13Z'),spike=p('A','M0-24 7 14H-7Z')+p('S','M0-24 7 14H1Z');
   const totem=p('G r','M-9-14H9L11 22H-11Z')+p('K','M-6-7-1-4-6-2ZM6-7 1-4 6-2ZM-5 6H5V9H-5Z')+p('A r','M-9-14-20-22-17-8-9-5ZM9-14 20-22 17-8 9-5Z')+p('A r','M-14 22H14V27H-14Z'),drop=c=>p(c,'M0-13C4-5 8-1 8 5A8 8 0 0 1-8 5C-8-1-4-5 0-13Z'),shard=p('A','M0-15 5-3 0 12-5-3Z')+p('S','M0-15 5-3 0 12Z');
+  const skullP=p('A r','M0-17C11-17 16-10 16-2 16 4 12 7 9 9V15H-9V9C-12 7-16 4-16-2-16-10-11-17 0-17Z')+dot('K',-6.5,-2,4.6)+dot('K',6.5,-2,4.6)+p('K','M0 3 2.6 8H-2.6ZM-4 11V15M0 11V15M4 11V15'),shardP=p('A','M0-16 4-6 3 13 0 16-4 8-3-7Z')+p('S','M0-16 4-6 3 13 0 16Z');
   const ground=p('LD','M4 55H60'),orbit=(r,c='LD')=>`<circle class="${c}" cx="32" cy="32" r="${r}"/>`;
   return {
    spark:()=>[-58,-29,0,29,58].map((a,i)=>`<g transform="translate(32 58) rotate(${a}) translate(0 ${i%2?-32:-36})">${at(0,0,8,.72,bolt('A'))}</g>`).join('')+dot('W',32,56,6),
@@ -104,6 +105,15 @@ const GLYPH=(()=>{
    serve:()=>at(16,30,0,.62,hood('B',1))+at(48,30,0,.62,hood('B',1))+at(32,36,0,.95,hood('A',1)),
    bburst:()=>at(32,32,0,1,p('B',star(10,30,17)))+at(32,33,0,1.55,drop('A'))+at(29,38,0,.6,drop('W')),
    prey:()=>`<circle class="L" cx="32" cy="32" r="24"/><circle class="LD" cx="32" cy="32" r="14"/>`+p('LW','M32 2V18M32 46V62M2 32H18M46 32H62')+at(32,32,45,.8,p('A','M-9-9H9V9H-9Z'))+dot('W',32,32,3),
+   // the Necromancer
+   bshard:()=>at(20,40,40,1.25,shardP)+at(33,28,40,1.55,shardP)+at(46,42,40,1.1,shardP)+p('LD','M4 52 12 46M10 60 20 52M26 58 32 52'),
+   raise:()=>at(32,23,0,1.05,skullP)+p('B','M12 60C12 50 16 46 20 40L24 43C21 48 20 52 20 60ZM52 60C52 50 48 46 44 40L40 43C43 48 44 52 44 60Z')+p('A','M17 41 12 31M20 39 18 28M47 41 52 31M44 39 46 28')+p('L','M17 41 12 31M20 39 18 28M47 41 52 31M44 39 46 28')+p('LW','M4 60H60'),
+   cexp:()=>at(32,32,0,1,p('B',star(12,30,16)))+at(32,31,0,1.02,skullP),
+   golem:()=>p('A m','M14 34C14 22 22 18 32 18S50 22 50 34L46 52H18Z')+p('G m','M4 32C4 24 12 22 16 26L17 38 12 50 4 48ZM60 32C60 24 52 22 48 26L47 38 52 50 60 48Z')+at(32,15,0,.66,skullP)+p('L','M24 34H40M25 41H39M27 47H37'),
+   smages:()=>at(22,24,0,.82,skullP)+p('G m','M46 12H50V60H46Z')+`<circle class="B" cx="48" cy="12" r="9"/>`+dot('W',48,12,4)+p('B','M8 60C8 46 14 40 22 40S36 46 36 60Z'),
+   pact:()=>at(32,24,0,1.15,drop('A'))+at(29,28,0,.45,drop('W'))+p('B','M6 46C14 40 22 42 28 47H40C44 47 44 52 40 53H30 44L56 45C60 44 61 49 58 51L44 60H18L6 56Z'),
+   wither:()=>`<ellipse class="LD" cx="32" cy="48" rx="28" ry="10"/><ellipse class="L" cx="32" cy="48" rx="18" ry="6"/>`+at(32,24,0,.95,skullP)+p('B','M12 44C8 36 14 32 11 24 18 30 18 38 16 44ZM52 44C56 36 50 32 53 24 46 30 46 38 48 44Z'),
+   bspear:()=>p('A m','M60 4 52 26 42 22 38 12Z')+p('H','M44 16 48 20 14 54 10 50Z')+p('G m','M14 44 20 50 8 60 4 56Z')+p('LW','M6 34 24 20M30 58 46 42'),
    // the Warrior
    dstrike:()=>at(25,35,40,1.05,axe)+`<g transform="translate(39 35) rotate(-40) scale(-1.05 1.05)">${axe}</g>`+at(32,42,0,.55,p('W',star(4,16,3))),
    wwind:()=>`<circle class="LD" cx="32" cy="32" r="27"/>`+around(3,17,.72,axe)+p('LW','M32 5A27 27 0 0 1 58 26M32 59A27 27 0 0 1 6 38'),
@@ -125,7 +135,7 @@ const iconSvg=k=>`<svg class="ico" viewBox="0 0 64 64" aria-hidden="true">${GLYP
 
 // ---- the painted pictures: a grey sheet with glow, material and warmth side by side. The colour of the skill's element goes on here, so one picture works in every colour
 const ICOS=new Image(),ICOCSS=document.createElement('style'),icoSeen={};document.head.append(ICOCSS);
-ICOS.onload=()=>{for(const c in icoSeen)icoRule(c);};ICOS.src='assets/icons.webp';
+ICOS.onload=()=>{for(const c in icoSeen)icoRule(c);};ICOS.src='assets/icons2.webp';
 function icoRule(cls){const [i,hex]=icoSeen[cls],S=144,W=11,cv=document.createElement('canvas');cv.width=S*3;cv.height=S;const x=cv.getContext('2d',{willReadFrequently:true});
   for(let j=0;j<3;j++)x.drawImage(ICOS,(j*W+i%W)*S,Math.floor(i/W)*S,S,S,j*S,0,S,S);
   const d=x.getImageData(0,0,S*3,S).data,o=x.createImageData(S,S),c=[1,3,5].map(k=>parseInt(hex.slice(k,k+2),16)/255),lo=c.map(v=>Math.pow(v,1.9)*.62),cool=[1,1.02,1.06],warm=[1.32,.98,.56],R=[0,1,2].map(k=>{const r=new Float32Array(256);for(let e=0;e<256;e++){const E=e/255;r[e]=E<.5?lo[k]*Math.pow(E/.5,1.35):E<.8?lo[k]+(c[k]-lo[k])*(E-.5)/.3:c[k]+(1-c[k])*(E-.8)/.2;}return r;});

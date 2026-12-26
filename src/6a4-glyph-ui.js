@@ -11,7 +11,9 @@ function glyphPage(){const L=glBar(),n=glSlots();if(!L.includes(glSkill))glSkill
     return `<button class="cg ${here?'on':''} ${id===G.glSel?'new':''}" data-gl="${id}">${glPic(id)}<span><b>${g.n} <small>level ${l}${l<GLMAX?`, ${c-GLNEED[l]}/${GLNEED[l+1]-GLNEED[l]}`:', the most'}</small></b><em>${id==='split'&&glSkill==='flash'?`You stay where you are, and your shadows flash to 3 enemies at once. The second and third cut deal ${gpc(.4,l)} damage`:g.d(l)}</em>${more.length?`<u>${here?'Also in':'In'} ${more.map(x=>skName(x)).join(', ')}</u>`:''}</span></button>`;}).join('')}</section>`).join('')}</div>
   <p class="lab">Finding a shard again makes it stronger, up to level ${GLMAX}. Skills that move you or stay around you cannot be copied, so their shape shards send out a blow of the same strength.</p></div>`;}
 function glyphClick(d){const again=()=>{const y=$('#page').scrollTop;renderBook();$('#page').scrollTop=y;};
-  if(d.auto){prog.auto=!prog.auto;while(heldPct()>90)prog.auras.pop();refresh();SND.keystone();save();again();}
+  if(d.paths!==undefined){pathOpen=!!d.paths;SND.ui();if(pathOpen)page='tree';renderBook();$('#page').scrollTop=0;}
+  else if(d.takepath){if(takePath(d.takepath))pathOpen=false;renderBook();}
+  else if(d.apay){if(swapPay(d.apay))save();again();}
   else if(d.elsh){pickElsh(d.elsh);again();}
   else if(d.glskill){glSkill=d.glskill;SND.ui();again();}
   else if(d.gl){if(!glSkill)return true;const q=GLYPHS[d.gl].k==='el'?putEl(glSkill,d.gl):{r:putGlyph(glSkill,d.gl),id:glSkill},r=q.r;glSkill=q.id;if(r==='dup'){SND.deny();toast(elSay(q),3200);return true;}if(r==='full'){SND.deny();toast(`${skName(glSkill)} holds ${glSlots()} for now. Take one out first, or wait for level ${GLSLOT[glSlots()]}`,3200);return true;}if(r==='in')SND.rank();else SND.ui();if(G.glSel===d.gl)G.glSel=null;refresh();save();again();}

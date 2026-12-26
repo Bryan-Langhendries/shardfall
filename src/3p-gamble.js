@@ -40,7 +40,7 @@ const keyDeep=()=>G.riftMax>0&&topL()>=BOSSLV,keyRw=t=>{const l=[...GREAT].sort(
 function rewardsFor(t){
   const s=1+G.maxLevel/30,common=['temper','chaos','sever','seed','twist'],good=['crown','whet','anchor'],top=['zenith','soul'],o=[];
   o.push(Math.random()<.5?{k:'glim',n:Math.round((35+30*t)*s*rnd(.9,1.15)/5)*5}:{k:'prism',n:1+t});
-  const g=t===3&&Math.random()<.3?[pick(top),1]:Math.random()<.25+.2*t?[pick(good),t]:[pick(common),2+2*t];
+  const g=t===3&&Math.random()<.3?[pick(top),1]:Math.random()<.25+.2*t?[pick(good),t]:[pick(common),G.maxLevel<30?1+t:2+2*t];
   o.push(G.maxLevel>=SHARD_MIN?{k:'shard',id:g[0],n:g[1]}:o[0].k==='prism'?{k:'glim',n:Math.round((35+30*t)*s/5)*5}:{k:'prism',n:1+t});
   o.push(Math.random()<[0,0,.05,.15][t]?{k:'relic'}:{k:'item',slot:pick(SLOTS),b:t});
   if(t>1&&keyDeep())o[0]=keyRw(t);
@@ -82,5 +82,5 @@ function claim(b,i){const r=b&&b.have>=b.n&&b.rw[i];if(!r)return{ok:false,msg:''
   let it=null;if(r.k==='key'){prog.keys=prog.keys||{};prog.keys[r.id]=keyN(r.id)+r.n;}else if(r.k==='glim')inv.glimmer+=r.n;else if(r.k==='prism')inv.prism+=r.n;else if(r.k==='shard')inv.shards[r.id]+=r.n;else{it=r.k==='relic'?makeItem('relic',rewardIl()):bestRare(r.slot,4+4*r.b);inv.bag.push(it);G.newBag++;if(r.k==='relic')G.relicsFound++;}
   prog.stamps=(prog.stamps||0)+b.t;prog.bounties.splice(prog.bounties.indexOf(b),1);fillBounties();return{ok:true,it,msg:`You got ${it?it.name:rwText(r)}, and ${b.t} stamp${b.t>1?'s':''}`};}
 // the chest also holds a whole key, or shards as long as the great bosses still sleep
-function chestExtra(){if(keyDeep()){const k=keyRw(1).id;prog.keys[k]=keyN(k)+KEYNEED;later(2.2,()=>toast(`The chest also held a whole key for <b>${APEX[k].name}</b>`,6000));}else{const a=pick(['crown','whet','anchor']),b=pick(['zenith','soul']);inv.shards[a]+=3;inv.shards[b]++;later(2.2,()=>toast(`The chest also held 3 ${SHARDS[a].n}s and a ${SHARDS[b].n}`,6000));}}
+function chestExtra(){if(keyDeep()){const k=keyRw(1).id;prog.keys[k]=keyN(k)+KEYNEED;later(2.2,()=>toast(`The chest also held a whole key for <b>${APEX[k].name}</b>`,6000));}else{const a=pick(['crown','whet','anchor']),b=pick(['zenith','soul']);const n3=G.maxLevel<30?1:3;inv.shards[a]+=n3;inv.shards[b]++;later(2.2,()=>toast(`The chest also held ${n3} ${SHARDS[a].n}${n3>1?'s':''} and a ${SHARDS[b].n}`,6000));}}
 function openChest(){if((prog.stamps||0)<STAMPS)return{ok:false,msg:''};if(inv.bag.length>=BAG)return{ok:false,msg:'Make room in your bag first'};prog.stamps-=STAMPS;chestExtra();const it=makeItem('relic',rewardIl());inv.bag.push(it);G.newBag++;G.relicsFound++;return{ok:true,it,msg:''};}

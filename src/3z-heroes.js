@@ -18,11 +18,10 @@ WEAP.hunt={bow:BOWS};delete WEAP.rogue.bow;
 for(const r of [...ARCHREL,...BOWREL,...TOXREL])r.cls='hunt';
 const HUNTAURA=['toxic','cut'];
 Object.assign(HEROES.find(h=>h.id==='storm'),{n:'Wizard'});HEROES.splice(HEROES.findIndex(h=>h.id==='ember'),1);HEROES.splice(HEROES.findIndex(h=>h.id==='rogue')+1,0,{id:'hunt',n:'Archer',c:CLASSES.hunt.c});
-// ---- a Priest that casts by herself
-BUILDS.choir=Object.assign(Object.create(BUILDS.spirit),{id:'choir',n:'Aura Priest',role:'Her skills cast themselves. You walk, and choose her auras',play:'Just walk through the pack. Everything on your buttons goes off by itself, and your auras hold back half as much mana, so switch on several.',k:['sbolt','halo','hnova','guardian'],auto:1});
+// ---- a Priest of many auras
+BUILDS.choir=Object.assign(Object.create(BUILDS.spirit),{id:'choir',n:'Aura Priest',role:'Many auras at once, paid with mana or Life',play:'Switch on as many auras as you can carry, and walk through the pack.',k:['sbolt','halo','hnova','guardian']});
 Object.defineProperty(SETS,'choir',{get:()=>SETS.spirit});FIT.choir=FIT.spirit;
-const selfCast=()=>prog.look==='sun'&&!!prog.auto,halfAuras=()=>hasTal('aura.K')||selfCast();
-const BODIES=['storm','ember','void','rogue','hunt','sun','war'];
+const BODIES=['storm','ember','void','rogue','hunt','sun','war','necro'];
 // ---- which body a hero has. The Wizard keeps the choice between the two they came from
 const bodyOf=(look=prog.look,skin=prog.skin)=>look==='storm'&&skin==='ember'?'ember':look;
 const isHunt=()=>prog.look==='hunt',fireDash=()=>prog.look==='storm'&&!!prog.skills.l&&!SKILLS[prog.skills.l].aura&&skEl(prog.skills.l)==='fire';

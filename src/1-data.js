@@ -98,6 +98,7 @@ const AFF=[
   {id:'tdmg', f:v=>`+${v}% Poison Damage`,min:10,max:40,w:4},
   {id:'hdmg', f:v=>`+${v}% Shadow Damage`,min:10,max:40,w:4},
   {id:'lok',  f:v=>`+${v} Life and Mana on Kill`,min:1,max:4,w:4,cap:1},
+  {id:'mok',  f:v=>`+${v} Mana on Kill`,min:1,max:5,w:7,cap:1},
   {id:'srk',  f:v=>`+${v} to Lightning Spells`,min:1,max:5,w:4},
   {id:'nrk',  f:v=>`+${v} to Frost Spells`,min:1,max:5,w:4},
   {id:'mrk',  f:v=>`+${v} to Fire Spells`,min:1,max:5,w:4},
@@ -198,7 +199,7 @@ const SKILLS={
   smoke:  {n:'Smoke Bomb',      el:'shade', tags:['aoe'],     mana:14,cd:7,  dmg:26, d:'Thick smoke for 5 seconds. You take 40% less damage in it.'},
   myriad: {n:'Thousand Shadows',el:'shade', tags:['mel','aoe'],mana:26,cd:9,  dmg:56, d:'24 clones cut through everything around your cursor.'},
   tknife: {n:'Throwing Knives', el:'shade', tags:['pro'],     mana:0, cd:.32,dmg:23, x:.3, d:'Throws 3 fast knives.'},
-  flash:  {n:'Flash Strike',    el:'shade', tags:['mel'],     mana:3, cd:.24,dmg:42, d:'Hold to flash from enemy to enemy. Cuts and kills give Life and mana.'},
+  flash:  {n:'Flash Strike',    el:'shade', tags:['mel'],     mana:3, cd:.24,dmg:42, d:'Hold to flash from enemy to enemy. Cuts and kills give Life.'},
   srush:  {n:'Shadow Rush',     el:'shade', tags:['mel','aoe'],mana:13,cd:2.2,dmg:112,d:'Dash through a whole line of enemies and cut them all.'},
   frenzy: {n:'Blade Frenzy',    el:'shade', tags:['mel'],     mana:24,cd:9,  dmg:92, d:'14 flashes in one second. Nothing can touch you.'},
 };
@@ -248,7 +249,7 @@ const MODS={
   smoke:[[['Big Smoke','Area +40%'],['Long Smoke','Lasts 5 → 8 seconds']],[['Ambush','2 clones step out of the smoke'],['Blind','Enemies in the smoke get stunned']]],
   myriad:[[['More Shadows','Clones 24 → 36'],['Wide','Area +40%']],[['Follow','Follows your cursor'],['Heavy Cuts','Damage +40%']]],
   tknife:[[['More Knives','Knives 3 → 5'],['Return','Knives fly back to you']],[['Bounce','Knives jump on to 2 more enemies'],['Pierce','Pierces 1 → 5 enemies']]],
-  flash:[[['Wide Cut','Area +40%'],['Double Cut','Cuts twice, 65% damage each']],[['Drain','Cuts and kills give twice as much Life and mana'],['Killer Step','A kill makes your next Flash Strike free']]],
+  flash:[[['Wide Cut','Area +40%'],['Double Cut','Cuts twice, 65% damage each']],[['Drain','Cuts and kills give twice as much Life'],['Killer Step','A kill makes your next Flash Strike free']]],
   srush:[[['Long Rush','Range +50%'],['Quick Rush','Ready 40% sooner']],[['And Back','Your shadow runs the same line again'],['Bleed','Enemies you cut take 30% more damage']]],
   frenzy:[[['Longer Frenzy','Flashes 14 → 22'],['Wide Cuts','Area +40%']],[['Finisher','Ends in an explosion'],['Drain','Every flash gives Life and mana']]],
 };

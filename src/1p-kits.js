@@ -30,6 +30,9 @@ const PWR={
   spirit:{sbolt:['01','+'],guardian:['P','00'],bless:['41','31'],host:['30','40']},
   twin:{dstrike:['00','01'],wwind:['30','P'],faxes:['31','+'],rampage:['40','41']},
   bulwark:{sbash:['00','P'],sthrow:['30','+'],swall:['01','40'],fslam:['31','41']},
+  army:{raise:['P','31'],smages:['40','+']},
+  grave:{cexp:['P','30'],wither:['00','01'],bshard:['40','+']},
+  binder:{golem:['P','30'],pact:['00','01']},
   quaker:{gcleave:['00','01'],eleap:['P','+'],fissure:['30','40'],cata:['41','31']},
 };
 const MOREP=['Raw Power','This skill hits 30% harder','+'],POW3={},PWAT={}; // PWAT: where an old choice went, by build
