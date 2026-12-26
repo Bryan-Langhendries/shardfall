@@ -9,5 +9,5 @@ const page=r('shell.html').replace('/*VER*/',tag).replace('/*CSS*/',()=>r('style
 fs.writeFileSync(__dirname+'/index.html',page);
 // the same page for the website. There every file the page names gets an address that changes with its content, so a browser that kept an old copy never mixes it with a new page
 const stamp=f=>f+'?v='+require('crypto').createHash('sha256').update(fs.readFileSync(__dirname+'/'+f)).digest('hex').slice(0,8);
-fs.writeFileSync(__dirname+'/index.web.html',page.replace(/(['"(])((?:assets|audio)\/[\w-]+\.\w+)(?=['")])/g,(_,q,f)=>q+stamp(f)));
+fs.writeFileSync(__dirname+'/index.web.html',page.replace('const WEB=false;','const WEB=true;').replace(/(['"(])((?:assets|audio)\/[\w-]+\.\w+)(?=['")])/g,(_,q,f)=>q+stamp(f)));
 console.log('index.html',tag,(fs.statSync(__dirname+'/index.html').size/1024).toFixed(0)+' KB');

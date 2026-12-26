@@ -635,8 +635,8 @@ body:not(.touch) #menu{position:fixed;right:20px;bottom:18px;flex-direction:row;
 #book[data-at=items]:not(.forging) .cell{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--r,#241c14) 20%,#1d1813),#100d0a 85%)}
 #book[data-at=items]:not(.forging) :is(.lab,.stats,.scrap){color:#d6cbbb}
 .items .hero{display:flex;flex-direction:column;align-items:center;min-height:0}.items .hero .me{flex:1 1 0;min-height:120px;width:100%;height:0;object-fit:contain;margin:0 0 8px;background:radial-gradient(ellipse at 50% 88%,#5a4a3480 0,transparent 58%)}.items .hero .doll{flex:none;width:100%;margin:0}
-.items .grid{grid-template-columns:repeat(8,1fr);gap:5px}.items .grid .cell{aspect-ratio:1/.95}.items .altar{margin-top:9px}.items .grid .undo{grid-column:span 4;padding:4px 10px;line-height:1.25;min-width:0;overflow:hidden}.undo b{display:block}.undo span{display:block;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim)}
-@media(max-height:800px){.items .grid .cell{aspect-ratio:1/.88}.items .grid{grid-template-columns:repeat(10,1fr);gap:4px}.items .grid .undo{grid-column:1/-1;padding:7px}.undo :is(b,span){display:inline;margin:0 4px}}
+.items .grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}.items .grid .cell{aspect-ratio:1/.95}.items .altar{margin-top:9px}.items .grid .undo{grid-column:span 4;padding:4px 10px;line-height:1.25;min-width:0;overflow:hidden}.undo b{display:block}.undo span{display:block;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim)}
+@media(max-height:800px){.items .grid .cell{aspect-ratio:1/.88}.items .grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.items .grid .undo{grid-column:1/-1;padding:7px}.undo :is(b,span){display:inline;margin:0 4px}}
 .items .stats{gap:1px 12px;font-size:16px;line-height:1.26}.stats h4{grid-column:1/-1;font:600 18px var(--head);color:#e6c98c;margin:12px 0 3px;padding-bottom:3px;border-bottom:1px solid #ffffff17}.stats h4:first-child{margin-top:0}.stats .full{grid-column:1/-1}.stats .full h4{border:0;font-size:16px;color:var(--bone)}
 /* raising a skill */
 .spell .top .slv{position:absolute;left:8px;bottom:8px;font-size:14px;line-height:22px;padding:0 8px;background:#141311e0;color:var(--bone);border-radius:3px}
@@ -662,7 +662,7 @@ body.touch{position:fixed;inset:0;overscroll-behavior:none;-webkit-touch-callout
 /* bag */
 .land .items{grid-template-columns:174px minmax(0,1fr) 278px;gap:12px;height:100%;align-items:stretch}.land .items>section{min-height:0;overflow:hidden auto;scrollbar-width:none;touch-action:pan-y}
 .land .items .hero{display:flex}.land .items .hero .me{order:2;flex:none}.land .items .hero .doll{gap:5px}.land .items .hero .me{display:block;height:auto;width:100%;margin:6px 0 0}
-.land .items .grid{grid-template-columns:repeat(7,1fr);gap:4px}.land .items .grid .cell{aspect-ratio:1}.land .items .grid .undo{grid-column:span 3}.land .items .grid .undo :is(b,span){display:block;margin:0}
+.land .items .grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.land .items .grid .cell{aspect-ratio:1}.land .items .grid .undo{grid-column:span 3}.land .items .grid .undo :is(b,span){display:block;margin:0}
 .land .items .altar{grid-template-columns:1fr}.land .detail{padding-left:12px;max-height:none!important;position:static!important}.land .detail>.rowx{position:sticky;bottom:0;order:9;margin-top:auto!important;padding:8px 0 2px;background:linear-gradient(#0000,#211b16 22%);gap:6px}.land .detail>.rowx .btn{flex:1;padding:8px 6px}
 .land .nlv{font-size:12px;line-height:15px;padding:0 4px}
 /* spellbook */
@@ -691,7 +691,7 @@ body.touch{position:fixed;inset:0;overscroll-behavior:none;-webkit-touch-callout
 .land .card12{grid-template-columns:minmax(0,1fr) auto auto;gap:12px;padding:8px 12px;margin-bottom:9px}.land .card12 h3{font-size:17px}.land .card12 .lab{font-size:14px;line-height:1.25}.land .jobs{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.land .jobs article{padding:10px 11px}.land .jobs h3{font-size:18px}.land .jobs .swap{min-height:38px}
 .land .bcards{grid-template-columns:repeat(3,minmax(0,1fr))}.land #npc[data-at=sage] .bcard b{font-size:17px}
 .land .alt{grid-template-columns:210px minmax(0,1fr) 215px;gap:12px;min-height:0;height:calc(100dvh - 72px)}.land .amid{order:0;overflow:auto}.land .agear,.land .aodds{max-height:none;overflow:auto;touch-action:pan-y;font-size:14px}.land .apit{width:150px;height:150px}.land .apit>u:nth-child(3){inset:32px}.land .apit p{font-size:14px;max-width:90px}.land .aitem .pic{width:72px;height:72px}
-.land .two.stash{grid-template-columns:1fr 1fr;gap:14px;height:calc(100dvh - 72px)}.land .stash section{overflow:auto;min-height:0;touch-action:pan-y;scrollbar-width:none}.land .stash .grid{grid-template-columns:repeat(7,1fr)}.land .stash h3{position:sticky;top:0;z-index:2;background:#1c1b18;margin:0!important;padding-bottom:6px;font-size:17px}
+.land .two.stash{grid-template-columns:1fr 1fr;gap:14px;height:calc(100dvh - 72px)}.land .stash section{overflow:auto;min-height:0;touch-action:pan-y;scrollbar-width:none}.land .stash .grid{grid-template-columns:repeat(7,minmax(0,1fr))}.land .stash h3{position:sticky;top:0;z-index:2;background:#1c1b18;margin:0!important;padding-bottom:6px;font-size:17px}
 /* the forge */
 .land #book.forging{width:100%!important;height:100%!important}.land #book.forging #page{height:calc(100% - 46px)}.land .forge{grid-template-columns:200px minmax(0,1fr) 330px;gap:10px}.land .fgear{padding:8px;display:block;overflow:hidden auto!important;touch-action:pan-y}.land .fgear .fbag{overflow:visible;min-height:0}.land .fworn{margin-bottom:8px}.land .fsrc button{height:38px}.land .fmid{align-content:start;touch-action:pan-y;scrollbar-width:none}.land .anv{--z:76px}.land .onanv.none{font-size:14px;padding:4px}.land .fmsg{font-size:15px}
 .land .fdo{padding:8px;touch-action:pan-y}.land .fdo .ftabs{grid-template-columns:repeat(4,1fr);position:sticky;top:-8px;z-index:2;margin:-8px -8px 8px;padding:8px 8px 6px;background:#0b0908}.land .ftabs button{font-size:14px;height:38px;padding:0}.land .fdo .fsh{grid-template-columns:repeat(2,1fr);gap:5px}.land .fsh button{min-height:46px;grid-template-columns:34px 1fr;font-size:14.5px}.land .fsh .pic{width:34px;height:34px}.land .fcard h3{font-size:18px}.land .fx{font-size:15px}.land button.fx{min-height:36px;align-items:center}
@@ -709,11 +709,16 @@ body.touch{position:fixed;inset:0;overscroll-behavior:none;-webkit-touch-callout
 .land .two.stash{align-items:stretch;grid-template-rows:minmax(0,1fr)}
 .land .apt{display:flex;flex-direction:column}.land .apt>*{order:3}.land .apt>:is(.lab:first-child,h3){order:1}.land .apt .btn.pri{order:2;margin:2px 0 8px;padding:9px;font-size:17px;flex:none}
 .land #title.pick #heroes>div:has(>[data-hero]){position:sticky;bottom:0;z-index:3;padding:8px 0 10px;background:linear-gradient(transparent,#0c0b0af2 35%)}
+
+.touch #menu .mi{padding:0;display:grid;place-items:center}.touch #menu .mi svg{display:block;margin:0}
+.land #tip.side{top:52px;bottom:auto;width:300px;max-width:300px}.land #tip.strip{left:0!important;right:72px;top:0!important;width:auto;max-width:none;min-height:50px;padding:14px 16px 8px;box-shadow:0 1px 0 var(--brass)}.land #tip.strip p{display:inline;margin:0 12px 0 0;font-size:14px;line-height:1.25}.land #tip.strip .taphint{white-space:nowrap}
+.land #toast{max-width:min(420px,52vw);font-size:14px;padding:4px 12px}.oldtips{margin:14px 0 4px}
+.land #tip.side{width:370px;max-width:370px;padding:9px 14px}.land #tip.side .af small{display:none}.land #tip.side .af,.land #tip.side .cmp{font-size:15px}.land #tip.side .sub{margin-bottom:3px;font-size:14px;line-height:1.25}.land #tip.side .cmp{margin-top:5px;padding-top:4px}.land #tip.side .cmp b{font-size:16px}.land #tip .taphint{margin:0 0 4px}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas><canvas id="ov"></canvas>
-<div id="fade" aria-hidden="true"></div><div id="ver">v78, 26 Dec</div>
+<div id="fade" aria-hidden="true"></div><div id="ver">v79, 26 Dec</div>
 <div id="hud" class="off">
   <div id="rift"><h2 id="rName"></h2><div class="t" id="rInfo"></div><div id="prog"><i></i></div><div class="t num" id="rKills"></div><div id="lives" class="lives" title="Lives left on this map"></div><div id="buffs"></div><div id="track"></div></div>
   <div id="boss" hidden><h3></h3><div><s></s><i></i></div></div>
@@ -6163,7 +6168,7 @@ function showItem(it,x,y,extra=''){const w=spotOf(it)?it:inv.equip[bestSpot(it)]
 // ============================================================ heads-up display
 const FEED=[];let feedDirty=false,bannerT=null,toastT=null,lastMana=0;
 const STREAKN=['Slaughter','Massacre','Rampage','Carnage','Cataclysm','Extinction'],STREAKC=['#f3dfb0','#ffd05a','#ffa63d','#ff7a3d','#ff4f6a','#ff7ae6'];
-function toast(html,ms=3200){const t=$('#toast');t.innerHTML=html;t.classList.toggle('tip',ms>=4000);t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms);}
+function toast(html,ms=3200){if(touchOn&&ms>=4000){if(!NEWS.test(html)){keepTip(html);return;}ms=2600;}const t=$('#toast');t.innerHTML=html;t.classList.toggle('tip',ms>=4000);t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms);}
 function pushFeed(html){FEED.unshift({html,t:4.5});if(FEED.length>7)FEED.pop();feedDirty=true;}
 UI={
   rift(){const I=G.info;$('#rName').textContent=I.name;$('#rInfo').textContent=`${I.side&&!I.apex?'Monster level '+mapNo(I.L):`${inAct(I)?'Level':'Map level'} ${mapNo(I.L)}, ${I.realm.name}`}${G.modIds.length?'. '+G.modIds.map(i=>SIGILS.find(s=>s.id===i).name).join(', '):''}${boonText()?'. '+boonText():''}`;
@@ -6266,7 +6271,7 @@ function overMobs(c){
   // arrows at the screen edge toward loot worth walking back for
   for(const l of loot){if(!l.landed||!(l.tier==='relic'||l.tier==='star'||l.tier==='prism'||l.tier==='shard'||l.gly))continue;const [x,y]=project(l.x,l.y,0);const m=46;if(x>m&&y>m&&x<innerWidth-m&&y<innerHeight-m)continue;const cx=innerWidth/2,cy=innerHeight/2,dx=x-cx,dy=y-cy,k=Math.min((cx-m)/Math.abs(dx||1),(cy-m)/Math.abs(dy||1)),a=Math.atan2(dy,dx);c.save();c.translate(cx+dx*k,cy+dy*k);c.rotate(a);{const K=lootK(l);c.fillStyle='#'+K.beam.toString(16).padStart(6,'0');c.strokeStyle='#fff';c.lineWidth=K.lvl>1?5:2;}c.beginPath();c.moveTo(14,0);c.lineTo(-9,-9);c.lineTo(-4,0);c.lineTo(-9,9);c.closePath();c.stroke();c.fill();c.restore();}
   drawGuide(c);
-  if(hoverL&&hoverL.l.item&&hoverL.tier===hoverL.l.tier)showItem(hoverL.l.item,mouse.x,mouse.y),tip._loot=1;else if(hoverL)showTip(`<div class="it r-${hoverL.tier}"><h3>${hoverL.name}</h3><div>${hoverL.l.shard?SHARDS[hoverL.l.shard].d:hoverL.tier==='glimmer'?'Orsa the Smith uses it to improve your gear. Also pays for skill ranks and Mastery':'Adds a stat to an item at Orsa. Also pays for sigils and Attunement'}</div></div>`,mouse.x,mouse.y,hoverL.tier),tip._loot=1;else if(tip._loot){tip._loot=0;hideTip();}
+  if(touchOn){if(tip._loot){tip._loot=0;hideTip();}}else if(hoverL&&hoverL.l.item&&hoverL.tier===hoverL.l.tier)showItem(hoverL.l.item,mouse.x,mouse.y),tip._loot=1;else if(hoverL)showTip(`<div class="it r-${hoverL.tier}"><h3>${hoverL.name}</h3><div>${hoverL.l.shard?SHARDS[hoverL.l.shard].d:hoverL.tier==='glimmer'?'Orsa the Smith uses it to improve your gear. Also pays for skill ranks and Mastery':'Adds a stat to an item at Orsa. Also pays for sigils and Attunement'}</div></div>`,mouse.x,mouse.y,hoverL.tier),tip._loot=1;else if(tip._loot){tip._loot=0;hideTip();}
 }
 // ---- when nothing is around, an arrow by your feet shows the way along the corridors
 const guide={t:0,a:null,txt:''};
@@ -6320,7 +6325,7 @@ addEventListener('mousedown',()=>{btnDown=true;},true);addEventListener('mouseup
 function stepBook(){
   if(!live())return;
   $('#book').classList.toggle('hurt',P.hurt>.1);if(hoverIt||btnDown||drag||bookSig===sigOf())return;const y=$('#page').scrollTop,q=$('.detail'),z=q?q.scrollTop:0;renderBook();$('#page').scrollTop=y;if(q)$('.detail').scrollTop=z;retip();}
-function renderBook(){const tm=touchOn&&page==='tree'&&$('.tmap'),tx=tm?[tm.scrollLeft,tm.scrollTop]:null;renderBook1();if(touchOn&&page==='tree'&&$('.tmap')){const m=$('.tmap');if(tx)[m.scrollLeft,m.scrollTop]=tx;else{m.scrollLeft=(m.scrollWidth-m.clientWidth)/2;m.scrollTop=(m.scrollHeight-m.clientHeight)/2;}markTal();}}
+function renderBook(){const tm=touchOn&&page==='tree'&&$('.tmap'),tx=tm?[tm.scrollLeft,tm.scrollTop]:null,bg=()=>touchOn&&page==='items'&&!atSmith?$('.items .grid'):null,bs=bg()?bg().parentNode.scrollTop:0;renderBook1();if(bs&&bg())bg().parentNode.scrollTop=bs;if(touchOn&&page==='tree'&&$('.tmap')){const m=$('.tmap');if(tx)[m.scrollLeft,m.scrollTop]=tx;else{m.scrollLeft=(m.scrollWidth-m.clientWidth)/2;m.scrollTop=(m.scrollHeight-m.clientHeight)/2;}markTal();}}
 function renderBook1(){$('#book').dataset.at=page;bookSig=sigOf();const fg=atSmith&&page==='items';$('#book').classList.toggle('forging',fg);
   if(fg){$('#tabs').innerHTML=`<span class="forgetitle">Orsa's forge</span><span class="rowx num"><span class="cost g">${inv.glimmer} Glimmer</span><span class="cost p">${inv.prism} Prisms</span></span>${XB}`;$('#page').innerHTML=forgePage();hideTip();return;}
   $('#tabs').innerHTML=Object.entries(PAGES).map(([k,v])=>`<button data-tab="${k}" class="${k===page?'on':''}">${v[0]}</button>`).join('')+XB;
@@ -7026,6 +7031,7 @@ const autoAim=()=>{let b=null,bd=1e9;for(const m of mobs){if(m.dead||m.born<.2)c
 // slide your thumb off a button while you hold it, and you aim that way yourself. Further is further away
 const thumbAim=()=>{let q=null;for(const a of aimT.values())if(a.on)q=a;return q;};
 function touchInput(){
+  if(!anyOpen()&&tip.style.display==='block'){tapOn='';hideTip();}
   const sx=stickT.dx,sy=stickT.dy;pend.mx=(sx+sy)*Math.SQRT1_2;pend.my=(sy-sx)*Math.SQRT1_2;
   const h=thumbAim(),m=!h&&G.mode==='level'&&['l','r','e','f'].some(s=>pend[s])?autoAim():null;
   if(h){const d=Math.hypot(h.dx,h.dy)||1,r=clamp((d-18)/75,.12,1)*460,ux=(h.dx+h.dy)/d*Math.SQRT1_2,uy=(h.dy-h.dx)/d*Math.SQRT1_2;pend.ax=P.x+ux*r;pend.ay=P.y+uy*r;}else if(m){pend.ax=m.x;pend.ay=m.y;}else if(sx||sy){pend.ax=P.x+pend.mx*260;pend.ay=P.y+pend.my*260;}else{pend.ax=P.x+Math.cos(P.face)*260;pend.ay=P.y+Math.sin(P.face)*260;}
@@ -7056,17 +7062,21 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const coarse=()=>{try{return matchMedia('(hover:none) and (pointer:coarse)').matches;}catch(e){return false;}};
 if(coarse())setTimeout(()=>setTouch(true),0);
 
+// on a phone nothing explains itself over the fight. What happened to you is one short line, and advice waits on the Controls page in the menu
+const NEWS=/switched off|Done!|chest also held|all five Seals|in your stash|lies beside you|refused to save|could not be fetched|^The altar|^Morvane|^You are a /,TIPS=[],keepTip=h=>{if(TIPS.includes(h))return;TIPS.unshift(h);TIPS.length=Math.min(TIPS.length,6);};
 // ---- windows by touch. There is no mouse to point with, so where a click would act at once the first tap explains and the second one does it
-let tapOn='';const tapTip=(k,show)=>{if(tapOn===k)return false;tapOn=k;SND.ui();tip.style.zoom='';show();const h=tip.querySelector('.taphint');if(h)tip.prepend(h);const k2=(innerHeight-16)/tip.offsetHeight;if(k2<1){tip.style.zoom=Math.max(.72,k2);tip.style.top='8px';}return true;};
+let tapOn='';const tapTip=(k,show,x=0)=>{if(tapOn===k){hideTip();return false;}tapOn=k;SND.ui();tip.style.zoom=tip.style.right='';show();const h=tip.querySelector('.taphint');if(h)tip.prepend(h);
+  // a line of text lies over the title of the window, an item card stands at the side you did not tap. Neither covers what you are looking at
+  if(document.body.classList.contains('land')){const card=tip.querySelector('.it');tip.classList.add(card?'side':'strip');if(card){tip.style.left=x<innerWidth/2?'auto':'8px';tip.style.right=x<innerWidth/2?'8px':'auto';const k=(innerHeight-60)/tip.offsetHeight;const z=k<1?Math.max(.74,k):1;tip.style.zoom=z;tip.style.top=54/z+'px';}}return true;};
 document.addEventListener('click',e=>{if(!touchOn||!e.target.closest)return;const stop=()=>{e.stopPropagation();e.preventDefault();},x=e.clientX,y=e.clientY;
   const map=e.target.closest('.tmap');
   if(map){stop();let b=null,bd=34;for(const g of map.querySelectorAll('.nd')){const r=g.getBoundingClientRect(),d=Math.hypot(r.x+r.width/2-x,r.y+r.height/2-y)-r.width*.25;if(d<bd){bd=d;b=g;}}if(b){talPick=b.dataset.tal;SND.ui();markTal();}return;}
   const t=e.target.closest('button');if(!t||t.disabled){tapOn='';hideTip();return;}const d=t.dataset,more=s=>`<p class="taphint">${s}</p>`;
   if(d.taltake){stop();takeTal(d.taltake);renderBook();return;}
-  if(d.shop!==undefined&&prog.shop[+d.shop]){if(tapTip('s'+d.shop+prog.shop[+d.shop].it.id,()=>showItem(prog.shop[+d.shop].it,x,y,more('Tap it again to buy'))))stop();return;}
+  if(d.shop!==undefined&&prog.shop[+d.shop]){if(tapTip('s'+d.shop+prog.shop[+d.shop].it.id,()=>showItem(prog.shop[+d.shop].it,x,y,more('Tap it again to buy')),x))stop();return;}
   if(d.buy!==undefined&&t.title){if(tapTip('b'+d.buy,()=>showTip(`<p>${esc(t.title)}</p>${more('Tap it again to buy')}`,x,y)))stop();return;}
   if(d.forge&&t.title){if(tapTip('f'+d.forge+(sel?sel.id:''),()=>showTip(`<p>${esc(t.title)}</p>${sel?more('Tap it again to use it'):''}`,x,y)))stop();else hideTip();return;}
-  if(d.item&&who&&who.id==='stash'&&$('#vNpc').classList.contains('on')){const it=findItem(d.item);if(it&&tapTip('i'+d.item,()=>showItem(it,x,y,more(inv.bag.includes(it)?'Tap it again to put it in your stash':'Tap it again to put it in your bag'))))stop();return;}
+  if(d.item&&who&&who.id==='stash'&&$('#vNpc').classList.contains('on')){const it=findItem(d.item);if(it&&tapTip('i'+d.item,()=>showItem(it,x,y,more(inv.bag.includes(it)?'Tap it again to put it in your stash':'Tap it again to put it in your bag')),x))stop();return;}
   tapOn='';hideTip();},true);
 // the talent you tapped, with a button to take it
 let talPick='';function markTal(){const b=$('#talinfo');if(!b||!touchOn)return;for(const g of document.querySelectorAll('.nd.pick'))g.classList.remove('pick');if(!NODES[talPick])return;const g=$(`.nd[data-tal="${talPick}"]`);if(g)g.classList.add('pick');
@@ -7083,7 +7093,7 @@ const tapWords=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);l
 const tapSee=new MutationObserver(l=>{if(touchOn)for(const m of l)for(const n of m.addedNodes)if(n.nodeType===1)tapWords(n);else if(n.nodeType===3&&/click/i.test(n.nodeValue))tapWords(n.parentNode);});
 for(const q of ['#page','#npc','#dev','#set','#toast','#tip'])tapSee.observe($(q),{childList:true,subtree:true});
 // what the controls page shows on a phone
-const touchHelp=()=>`<h2 style="font-size:28px">Controls</h2><div class="thelp">${[['Walk','Put your left thumb anywhere on the left half and slide'],['Attack','Hold a skill on the right. It aims at the closest enemy by itself'],['Aim yourself','Slide your thumb off the button while you hold it. Further away shoots further'],['Dash','The arrow button. You dash the way you walk'],['Pick up and talk','Tap a name on the ground, or a person in town'],['Items','Tap to look at an item, hold it to put it on']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div><button class="btn pri" data-keysdone>Done</button>`;
+const touchHelp=()=>`<h2 style="font-size:28px">Controls</h2><div class="thelp">${[['Walk','Put your left thumb anywhere on the left half and slide'],['Attack','Hold a skill on the right. It aims at the closest enemy by itself'],['Aim yourself','Slide your thumb off the button while you hold it. Further away shoots further'],['Dash','The arrow button. You dash the way you walk'],['Pick up and talk','Tap a name on the ground, or a person in town'],['Items','Tap to look at an item, hold it to put it on']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>${TIPS.length?`<h3 class="oldtips">Tips</h3>${TIPS.map(t=>`<p class="note">${t}</p>`).join('')}`:''}<button class="btn pri" data-keysdone>Done</button>`;
 
 // ============================================================ the mouse, drawn as part of the game. Pictures are made here once per hero and used as real cursors, so they never lag behind
 const CURS={
@@ -7148,8 +7158,9 @@ function sweep(){
 function eraseHero(i){const d=read(i);if(!d)return;d.gone=Date.now();const b=readBin().filter(x=>x.id!==d.id);b.unshift(d);if(!LS.set(BIN,JSON.stringify(b.slice(0,6))))return;try{localStorage.removeItem(KEYS[i]);localStorage.removeItem(bak(i));}catch(e){}Cloud.queue(d.id,true);}
 function bringBack(){const b=readBin(),f=freeSlot();if(!b.length||f<0)return;const d=b.shift();delete d.gone;d.at=Date.now();if(LS.set(KEYS[f],JSON.stringify(d))){LS.set(BIN,JSON.stringify(b));Cloud.queue(d.id,true);}}
 // ---- the copy in your account. The game never waits for it and works the same without it
-const Cloud={state:'wait',col:null,at:{},todo:new Set(),busy:false,last:0,
-  async start(){sweep();for(let i=0;i<20&&!window.claude;i++)await new Promise(r=>setTimeout(r,250));
+const WEB=true;// build.js turns this on in the website's page, where there is no Claude account
+const Cloud={state:WEB?'off':'wait',col:null,at:{},todo:new Set(),busy:false,last:0,
+  async start(){sweep();if(WEB){if(G.title)showTitle();return;}for(let i=0;i<20&&!window.claude;i++)await new Promise(r=>setTimeout(r,250));
     try{const db=await window.claude.use('db'),user=await window.claude.use('user'),id=db&&user&&await user.id();if(!id)throw 0;Cloud.col=db.collection('data/users/'+id);await Cloud.pull();Cloud.state='on';}catch(e){Cloud.state='off';}
     if(G.title)showTitle();if(Cloud.state==='on'){KEYS.forEach((_,i)=>{const d=read(i);if(d&&(d.at||0)>(Cloud.at[d.id]||0))Cloud.queue(d.id,true);});Cloud.run();}},
   async pull(){const snap=await Cloud.col.get();let found=0;for(const q of snap.docs){const c=q.data();if(!c)continue;Cloud.at[q.id]=c.at||0;const i=slotOf(q.id),L=i>=0?read(i):null,playing=!G.title&&hid===q.id;if(playing)continue;
@@ -7216,7 +7227,7 @@ function showTitle(){
   if(!G.title){save();Cloud.queue(hid,true);}G.title=true;away=null;enterTown();G.state='title';$('#hud').classList.add('off');$('#title').classList.add('on');octx.clearRect(0,0,innerWidth,innerHeight);
   const have=KEYS.map((_,i)=>read(i)),any=have.some(Boolean),bin=readBin(),free=freeSlot();if(pickNew<0&&!any&&!bin.length){pickNew=0;pickAuto=true;}
   let last=+LS.get('shardfall-slot')||0;if(!have[last])last=have.findIndex(Boolean);const old=pickNew>=0&&have[pickNew];$('#title').classList.toggle('pick',pickNew>=0);$('#title').classList.toggle('many',have.filter(Boolean).length>1);
-  const where=!storeOk?'This browser blocks saving for this page, so heroes only last until you close it.':Cloud.state==='on'?'Your heroes are saved in your Claude account, so they follow you to every device.':Cloud.state==='wait'?'Looking for heroes in your Claude account':'Heroes are saved in this browser only, because your Claude account could not be reached.';
+  const where=!storeOk?'This browser blocks saving for this page, so heroes only last until you close it.':WEB?'Your heroes are saved in this browser.':Cloud.state==='on'?'Your heroes are saved in your Claude account, so they follow you to every device.':Cloud.state==='wait'?'Looking for heroes in your Claude account':'Heroes are saved in this browser only, because your Claude account could not be reached.';
   if(pickNew>=0)$('#heroes').innerHTML=`<h2 style="font-size:24px">${old?'What is this hero?':'Choose your hero'}</h2>${old?`<p class="note" style="font-size:17px;margin:0">${heroLine(old)}. Heroes now have skills of their own, so pick one. Level, gear and Glimmer stay, and Glimmer spent on skills comes back.</p>`:''}<div class="looks">${HEROES.map(h=>`<button data-look="${h.id}" class="${h.id===newLook?'on':''}" style="--c:${h.c}">${h.n}</button>`).join('')}</div>${classSheet(newLook)}${old?'':nameField()}<div><button class="btn pri" data-hero="${pickNew}">Start as ${CLASSES[newLook].n}</button>${pickAuto?'':'<button class="btn del" data-newhero="-1">Back</button>'}</div>${pickAuto?`<p class="note">${where}</p>`:''}`;
   else $('#heroes').innerHTML=have.map((d,i)=>d?`<div class="hero" style="--c:${CLASSES[lookOf(d)].c}"><button class="btn ${i===last?'pri':''}" data-hero="${i}"><b>${d.v>=5?esc(cleanName(d.prog.name))||CLASSES[lookOf(d)].n:'Your hero'}</b><span>${d.v>=5&&cleanName(d.prog.name)?CLASSES[lookOf(d)].n+', '+heroLine(d).toLowerCase():heroLine(d)}</span></button><button class="btn del ${eraseArm===i?'bad':''}" data-erase="${i}">${eraseArm===i?'Really erase?':'Erase'}</button></div>`:'').join('')+(free>=0?`<div><button class="btn ${any?'':'pri'}" data-newhero="${free}">New hero</button></div>`:'')+(bin.length&&free>=0?`<div><button class="btn del" data-unerase>Bring back your erased ${bin[0].v>=5?CLASSES[lookOf(bin[0])].n:'hero'}, ${heroLine(bin[0]).toLowerCase()}</button></div>`:'')+`<p class="note">${where}</p>`;
   prog.look=pickNew>=0?newLook:lookOf(have[last]);prog.skin=pickNew>=0?newSkin:have[last]&&have[last].prog.skin;titleOf=pickNew>=0?-1:last;titleGear.k=null;setCursors();cursor('point');

@@ -10,6 +10,7 @@ const autoAim=()=>{let b=null,bd=1e9;for(const m of mobs){if(m.dead||m.born<.2)c
 // slide your thumb off a button while you hold it, and you aim that way yourself. Further is further away
 const thumbAim=()=>{let q=null;for(const a of aimT.values())if(a.on)q=a;return q;};
 function touchInput(){
+  if(!anyOpen()&&tip.style.display==='block'){tapOn='';hideTip();}
   const sx=stickT.dx,sy=stickT.dy;pend.mx=(sx+sy)*Math.SQRT1_2;pend.my=(sy-sx)*Math.SQRT1_2;
   const h=thumbAim(),m=!h&&G.mode==='level'&&['l','r','e','f'].some(s=>pend[s])?autoAim():null;
   if(h){const d=Math.hypot(h.dx,h.dy)||1,r=clamp((d-18)/75,.12,1)*460,ux=(h.dx+h.dy)/d*Math.SQRT1_2,uy=(h.dy-h.dx)/d*Math.SQRT1_2;pend.ax=P.x+ux*r;pend.ay=P.y+uy*r;}else if(m){pend.ax=m.x;pend.ay=m.y;}else if(sx||sy){pend.ax=P.x+pend.mx*260;pend.ay=P.y+pend.my*260;}else{pend.ax=P.x+Math.cos(P.face)*260;pend.ay=P.y+Math.sin(P.face)*260;}
@@ -40,17 +41,21 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const coarse=()=>{try{return matchMedia('(hover:none) and (pointer:coarse)').matches;}catch(e){return false;}};
 if(coarse())setTimeout(()=>setTouch(true),0);
 
+// on a phone nothing explains itself over the fight. What happened to you is one short line, and advice waits on the Controls page in the menu
+const NEWS=/switched off|Done!|chest also held|all five Seals|in your stash|lies beside you|refused to save|could not be fetched|^The altar|^Morvane|^You are a /,TIPS=[],keepTip=h=>{if(TIPS.includes(h))return;TIPS.unshift(h);TIPS.length=Math.min(TIPS.length,6);};
 // ---- windows by touch. There is no mouse to point with, so where a click would act at once the first tap explains and the second one does it
-let tapOn='';const tapTip=(k,show)=>{if(tapOn===k)return false;tapOn=k;SND.ui();tip.style.zoom='';show();const h=tip.querySelector('.taphint');if(h)tip.prepend(h);const k2=(innerHeight-16)/tip.offsetHeight;if(k2<1){tip.style.zoom=Math.max(.72,k2);tip.style.top='8px';}return true;};
+let tapOn='';const tapTip=(k,show,x=0)=>{if(tapOn===k){hideTip();return false;}tapOn=k;SND.ui();tip.style.zoom=tip.style.right='';show();const h=tip.querySelector('.taphint');if(h)tip.prepend(h);
+  // a line of text lies over the title of the window, an item card stands at the side you did not tap. Neither covers what you are looking at
+  if(document.body.classList.contains('land')){const card=tip.querySelector('.it');tip.classList.add(card?'side':'strip');if(card){tip.style.left=x<innerWidth/2?'auto':'8px';tip.style.right=x<innerWidth/2?'8px':'auto';const k=(innerHeight-60)/tip.offsetHeight;const z=k<1?Math.max(.74,k):1;tip.style.zoom=z;tip.style.top=54/z+'px';}}return true;};
 document.addEventListener('click',e=>{if(!touchOn||!e.target.closest)return;const stop=()=>{e.stopPropagation();e.preventDefault();},x=e.clientX,y=e.clientY;
   const map=e.target.closest('.tmap');
   if(map){stop();let b=null,bd=34;for(const g of map.querySelectorAll('.nd')){const r=g.getBoundingClientRect(),d=Math.hypot(r.x+r.width/2-x,r.y+r.height/2-y)-r.width*.25;if(d<bd){bd=d;b=g;}}if(b){talPick=b.dataset.tal;SND.ui();markTal();}return;}
   const t=e.target.closest('button');if(!t||t.disabled){tapOn='';hideTip();return;}const d=t.dataset,more=s=>`<p class="taphint">${s}</p>`;
   if(d.taltake){stop();takeTal(d.taltake);renderBook();return;}
-  if(d.shop!==undefined&&prog.shop[+d.shop]){if(tapTip('s'+d.shop+prog.shop[+d.shop].it.id,()=>showItem(prog.shop[+d.shop].it,x,y,more('Tap it again to buy'))))stop();return;}
+  if(d.shop!==undefined&&prog.shop[+d.shop]){if(tapTip('s'+d.shop+prog.shop[+d.shop].it.id,()=>showItem(prog.shop[+d.shop].it,x,y,more('Tap it again to buy')),x))stop();return;}
   if(d.buy!==undefined&&t.title){if(tapTip('b'+d.buy,()=>showTip(`<p>${esc(t.title)}</p>${more('Tap it again to buy')}`,x,y)))stop();return;}
   if(d.forge&&t.title){if(tapTip('f'+d.forge+(sel?sel.id:''),()=>showTip(`<p>${esc(t.title)}</p>${sel?more('Tap it again to use it'):''}`,x,y)))stop();else hideTip();return;}
-  if(d.item&&who&&who.id==='stash'&&$('#vNpc').classList.contains('on')){const it=findItem(d.item);if(it&&tapTip('i'+d.item,()=>showItem(it,x,y,more(inv.bag.includes(it)?'Tap it again to put it in your stash':'Tap it again to put it in your bag'))))stop();return;}
+  if(d.item&&who&&who.id==='stash'&&$('#vNpc').classList.contains('on')){const it=findItem(d.item);if(it&&tapTip('i'+d.item,()=>showItem(it,x,y,more(inv.bag.includes(it)?'Tap it again to put it in your stash':'Tap it again to put it in your bag')),x))stop();return;}
   tapOn='';hideTip();},true);
 // the talent you tapped, with a button to take it
 let talPick='';function markTal(){const b=$('#talinfo');if(!b||!touchOn)return;for(const g of document.querySelectorAll('.nd.pick'))g.classList.remove('pick');if(!NODES[talPick])return;const g=$(`.nd[data-tal="${talPick}"]`);if(g)g.classList.add('pick');
@@ -67,4 +72,4 @@ const tapWords=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);l
 const tapSee=new MutationObserver(l=>{if(touchOn)for(const m of l)for(const n of m.addedNodes)if(n.nodeType===1)tapWords(n);else if(n.nodeType===3&&/click/i.test(n.nodeValue))tapWords(n.parentNode);});
 for(const q of ['#page','#npc','#dev','#set','#toast','#tip'])tapSee.observe($(q),{childList:true,subtree:true});
 // what the controls page shows on a phone
-const touchHelp=()=>`<h2 style="font-size:28px">Controls</h2><div class="thelp">${[['Walk','Put your left thumb anywhere on the left half and slide'],['Attack','Hold a skill on the right. It aims at the closest enemy by itself'],['Aim yourself','Slide your thumb off the button while you hold it. Further away shoots further'],['Dash','The arrow button. You dash the way you walk'],['Pick up and talk','Tap a name on the ground, or a person in town'],['Items','Tap to look at an item, hold it to put it on']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div><button class="btn pri" data-keysdone>Done</button>`;
+const touchHelp=()=>`<h2 style="font-size:28px">Controls</h2><div class="thelp">${[['Walk','Put your left thumb anywhere on the left half and slide'],['Attack','Hold a skill on the right. It aims at the closest enemy by itself'],['Aim yourself','Slide your thumb off the button while you hold it. Further away shoots further'],['Dash','The arrow button. You dash the way you walk'],['Pick up and talk','Tap a name on the ground, or a person in town'],['Items','Tap to look at an item, hold it to put it on']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>${TIPS.length?`<h3 class="oldtips">Tips</h3>${TIPS.map(t=>`<p class="note">${t}</p>`).join('')}`:''}<button class="btn pri" data-keysdone>Done</button>`;

@@ -18,8 +18,9 @@ function sweep(){
 function eraseHero(i){const d=read(i);if(!d)return;d.gone=Date.now();const b=readBin().filter(x=>x.id!==d.id);b.unshift(d);if(!LS.set(BIN,JSON.stringify(b.slice(0,6))))return;try{localStorage.removeItem(KEYS[i]);localStorage.removeItem(bak(i));}catch(e){}Cloud.queue(d.id,true);}
 function bringBack(){const b=readBin(),f=freeSlot();if(!b.length||f<0)return;const d=b.shift();delete d.gone;d.at=Date.now();if(LS.set(KEYS[f],JSON.stringify(d))){LS.set(BIN,JSON.stringify(b));Cloud.queue(d.id,true);}}
 // ---- the copy in your account. The game never waits for it and works the same without it
-const Cloud={state:'wait',col:null,at:{},todo:new Set(),busy:false,last:0,
-  async start(){sweep();for(let i=0;i<20&&!window.claude;i++)await new Promise(r=>setTimeout(r,250));
+const WEB=false;// build.js turns this on in the website's page, where there is no Claude account
+const Cloud={state:WEB?'off':'wait',col:null,at:{},todo:new Set(),busy:false,last:0,
+  async start(){sweep();if(WEB){if(G.title)showTitle();return;}for(let i=0;i<20&&!window.claude;i++)await new Promise(r=>setTimeout(r,250));
     try{const db=await window.claude.use('db'),user=await window.claude.use('user'),id=db&&user&&await user.id();if(!id)throw 0;Cloud.col=db.collection('data/users/'+id);await Cloud.pull();Cloud.state='on';}catch(e){Cloud.state='off';}
     if(G.title)showTitle();if(Cloud.state==='on'){KEYS.forEach((_,i)=>{const d=read(i);if(d&&(d.at||0)>(Cloud.at[d.id]||0))Cloud.queue(d.id,true);});Cloud.run();}},
   async pull(){const snap=await Cloud.col.get();let found=0;for(const q of snap.docs){const c=q.data();if(!c)continue;Cloud.at[q.id]=c.at||0;const i=slotOf(q.id),L=i>=0?read(i):null,playing=!G.title&&hid===q.id;if(playing)continue;

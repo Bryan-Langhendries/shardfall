@@ -77,7 +77,7 @@ function showItem(it,x,y,extra=''){const w=spotOf(it)?it:inv.equip[bestSpot(it)]
 // ============================================================ heads-up display
 const FEED=[];let feedDirty=false,bannerT=null,toastT=null,lastMana=0;
 const STREAKN=['Slaughter','Massacre','Rampage','Carnage','Cataclysm','Extinction'],STREAKC=['#f3dfb0','#ffd05a','#ffa63d','#ff7a3d','#ff4f6a','#ff7ae6'];
-function toast(html,ms=3200){const t=$('#toast');t.innerHTML=html;t.classList.toggle('tip',ms>=4000);t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms);}
+function toast(html,ms=3200){if(touchOn&&ms>=4000){if(!NEWS.test(html)){keepTip(html);return;}ms=2600;}const t=$('#toast');t.innerHTML=html;t.classList.toggle('tip',ms>=4000);t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms);}
 function pushFeed(html){FEED.unshift({html,t:4.5});if(FEED.length>7)FEED.pop();feedDirty=true;}
 UI={
   rift(){const I=G.info;$('#rName').textContent=I.name;$('#rInfo').textContent=`${I.side&&!I.apex?'Monster level '+mapNo(I.L):`${inAct(I)?'Level':'Map level'} ${mapNo(I.L)}, ${I.realm.name}`}${G.modIds.length?'. '+G.modIds.map(i=>SIGILS.find(s=>s.id===i).name).join(', '):''}${boonText()?'. '+boonText():''}`;
@@ -180,7 +180,7 @@ function overMobs(c){
   // arrows at the screen edge toward loot worth walking back for
   for(const l of loot){if(!l.landed||!(l.tier==='relic'||l.tier==='star'||l.tier==='prism'||l.tier==='shard'||l.gly))continue;const [x,y]=project(l.x,l.y,0);const m=46;if(x>m&&y>m&&x<innerWidth-m&&y<innerHeight-m)continue;const cx=innerWidth/2,cy=innerHeight/2,dx=x-cx,dy=y-cy,k=Math.min((cx-m)/Math.abs(dx||1),(cy-m)/Math.abs(dy||1)),a=Math.atan2(dy,dx);c.save();c.translate(cx+dx*k,cy+dy*k);c.rotate(a);{const K=lootK(l);c.fillStyle='#'+K.beam.toString(16).padStart(6,'0');c.strokeStyle='#fff';c.lineWidth=K.lvl>1?5:2;}c.beginPath();c.moveTo(14,0);c.lineTo(-9,-9);c.lineTo(-4,0);c.lineTo(-9,9);c.closePath();c.stroke();c.fill();c.restore();}
   drawGuide(c);
-  if(hoverL&&hoverL.l.item&&hoverL.tier===hoverL.l.tier)showItem(hoverL.l.item,mouse.x,mouse.y),tip._loot=1;else if(hoverL)showTip(`<div class="it r-${hoverL.tier}"><h3>${hoverL.name}</h3><div>${hoverL.l.shard?SHARDS[hoverL.l.shard].d:hoverL.tier==='glimmer'?'Orsa the Smith uses it to improve your gear. Also pays for skill ranks and Mastery':'Adds a stat to an item at Orsa. Also pays for sigils and Attunement'}</div></div>`,mouse.x,mouse.y,hoverL.tier),tip._loot=1;else if(tip._loot){tip._loot=0;hideTip();}
+  if(touchOn){if(tip._loot){tip._loot=0;hideTip();}}else if(hoverL&&hoverL.l.item&&hoverL.tier===hoverL.l.tier)showItem(hoverL.l.item,mouse.x,mouse.y),tip._loot=1;else if(hoverL)showTip(`<div class="it r-${hoverL.tier}"><h3>${hoverL.name}</h3><div>${hoverL.l.shard?SHARDS[hoverL.l.shard].d:hoverL.tier==='glimmer'?'Orsa the Smith uses it to improve your gear. Also pays for skill ranks and Mastery':'Adds a stat to an item at Orsa. Also pays for sigils and Attunement'}</div></div>`,mouse.x,mouse.y,hoverL.tier),tip._loot=1;else if(tip._loot){tip._loot=0;hideTip();}
 }
 // ---- when nothing is around, an arrow by your feet shows the way along the corridors
 const guide={t:0,a:null,txt:''};
@@ -234,7 +234,7 @@ addEventListener('mousedown',()=>{btnDown=true;},true);addEventListener('mouseup
 function stepBook(){
   if(!live())return;
   $('#book').classList.toggle('hurt',P.hurt>.1);if(hoverIt||btnDown||drag||bookSig===sigOf())return;const y=$('#page').scrollTop,q=$('.detail'),z=q?q.scrollTop:0;renderBook();$('#page').scrollTop=y;if(q)$('.detail').scrollTop=z;retip();}
-function renderBook(){const tm=touchOn&&page==='tree'&&$('.tmap'),tx=tm?[tm.scrollLeft,tm.scrollTop]:null;renderBook1();if(touchOn&&page==='tree'&&$('.tmap')){const m=$('.tmap');if(tx)[m.scrollLeft,m.scrollTop]=tx;else{m.scrollLeft=(m.scrollWidth-m.clientWidth)/2;m.scrollTop=(m.scrollHeight-m.clientHeight)/2;}markTal();}}
+function renderBook(){const tm=touchOn&&page==='tree'&&$('.tmap'),tx=tm?[tm.scrollLeft,tm.scrollTop]:null,bg=()=>touchOn&&page==='items'&&!atSmith?$('.items .grid'):null,bs=bg()?bg().parentNode.scrollTop:0;renderBook1();if(bs&&bg())bg().parentNode.scrollTop=bs;if(touchOn&&page==='tree'&&$('.tmap')){const m=$('.tmap');if(tx)[m.scrollLeft,m.scrollTop]=tx;else{m.scrollLeft=(m.scrollWidth-m.clientWidth)/2;m.scrollTop=(m.scrollHeight-m.clientHeight)/2;}markTal();}}
 function renderBook1(){$('#book').dataset.at=page;bookSig=sigOf();const fg=atSmith&&page==='items';$('#book').classList.toggle('forging',fg);
   if(fg){$('#tabs').innerHTML=`<span class="forgetitle">Orsa's forge</span><span class="rowx num"><span class="cost g">${inv.glimmer} Glimmer</span><span class="cost p">${inv.prism} Prisms</span></span>${XB}`;$('#page').innerHTML=forgePage();hideTip();return;}
   $('#tabs').innerHTML=Object.entries(PAGES).map(([k,v])=>`<button data-tab="${k}" class="${k===page?'on':''}">${v[0]}</button>`).join('')+XB;
