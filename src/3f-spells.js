@@ -11,11 +11,11 @@ function jumpTo(max,land){let dx=pend.ax-P.x,dy=pend.ay-P.y,L=Math.hypot(dx,dy)|
   const t=.24+d/360*.14;P.leap={gc:GC,t:0,dur:t,x0:P.x,y0:P.y,x1:P.x+dx*d,y1:P.y+dy*d,land};P.goal=null;P.ifr=Math.max(P.ifr,t+.2);SND.leap();FX.dash();}
 const auraR=id=>({field:195,inferno:225})[id]*ST.areaX*(id==='field'&&up('field',0)===1?1.35:id==='inferno'&&up('inferno',0)===1?1.3:1);
 const inAura=id=>auras.some(a=>a.id===id);
-function strikeAt(x,y,dmg,r){FX.strike(x,y,r);explode(x,y,r,dmg,'bolt',170,{quiet:true});SND.strike();rumble(.12);}
+function boltDown(x,y,dmg,r){FX.strike(x,y,r);explode(x,y,r,dmg,'bolt',170,{quiet:true});SND.strike();rumble(.12);}
 Object.assign(DO,{
   strike(k){const [x,y]=aim(640),a0=up('strike',0),a1=up('strike',1),r=92*ST.areaX*(a0===2?1.18:1),D=k.dmg*(a1===2?1.5:1);
-    after(.09,()=>{strikeAt(x,y,D,r);if(a1===1||ST.sp.fork){const t=nearest(x,y,r+60);if(t)bolt(t,a1===1?4:1,D*.4,x,y,16);}});
-    if(a0===1)after(.3,()=>{const m=nearest(x,y,200);strikeAt(m?m.x:x+rnd(-40,40),m?m.y:y+rnd(-40,40),D,r);});},
+    after(.09,()=>{boltDown(x,y,D,r);if(a1===1||ST.sp.fork){const t=nearest(x,y,r+60);if(t)bolt(t,a1===1?4:1,D*.4,x,y,16);}});
+    if(a0===1)after(.3,()=>{const m=nearest(x,y,200);boltDown(m?m.x:x+rnd(-40,40),m?m.y:y+rnd(-40,40),D,r);});},
   fbolt(k){const a0=up('fbolt',0),n=1+(a0===1?2:0)+extra('fbolt'),cast={n:0,m:3},f=a0===1?.55:1,ice=up('fbolt',1);
     for(let i=0;i<n;i++)shoot(P.x,P.y,P.face+fan(i,n,Math.min(.7,.16*n)),760,{life:.75,pierce:a0===2?5:1,cast,dmg:k.dmg*f,el:'frost',ice:1,on:(m,p)=>{if(ice===2&&Math.random()<.3)stun(m,1.5);if(ice===1&&!p.kid){const a=Math.atan2(p.vy,p.vx);for(const o of [-.55,0,.55])shoot(p.x,p.y,a+o,640,{life:.32,dmg:p.dmg*.45,el:'frost',kid:1,hit:new Set([m])});}}});
     SND.fbolt();FX.muzzle(EL.frost.rgb);},
