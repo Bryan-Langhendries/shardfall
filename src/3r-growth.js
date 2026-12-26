@@ -18,12 +18,19 @@ const PERKS={
   giant:{n:'Giant Slayer',d:'10% more damage to leaders and Guardians',i:'spear',f:s=>s.sp.pkGiant=(s.sp.pkGiant||0)+1},
   end: {n:'Finisher',    d:'10% more damage to enemies below 30% Life',i:'cleave',f:s=>s.sp.pkEnd=(s.sp.pkEnd||0)+1},
   craft:{n:'Scavenger',  d:'Monsters drop 20% more crafting shards',i:'cinder',f:s=>s.sp.pkCraft=(s.sp.pkCraft||0)+1},
+  // these change how a build works, so each can be taken once
+  blade:{n:'Spellblade', d:'Your Melee or Projectile Damage also counts for skills that are neither',i:'sslash',one:1,f:s=>s.sp.pkBlade=true},
+  caster:{n:'Caster',    d:'Skills that cost mana hit 25% harder. Free attacks hit 20% weaker',i:'meteor',one:1,f:s=>s.sp.pkCaster=true},
+  fighter:{n:'Fighter',  d:'Free attacks hit 40% harder. Other skills hit 15% weaker',i:'cleave',one:1,f:s=>s.sp.pkFighter=true},
+  mind:{n:'Mind Shield', d:'A quarter of the damage you take comes off your mana instead',i:'barrier',one:1,f:s=>s.sp.pkMind=true},
+  well:{n:'Living Well', d:'1% more damage for every 5 mana you can use, up to 60%. Reserved mana does not count',i:'orb',one:1,f:s=>s.sp.pkMana=true},
+  light:{n:'Light Burden',d:'Your auras reserve 30% less mana',i:'halo',one:1,f:s=>s.sp.pkLight=true},
 };
-const PERKEV=3,PERKMAX=3;
+const PERKEV=3,PERKMAX=3,perkMax=k=>PERKS[k].one?1:PERKMAX;
 const perkUsed=()=>Object.values(prog.perks||{}).reduce((a,b)=>a+b,0),perkFree=()=>Math.max(0,Math.floor(prog.level/PERKEV)-perkUsed());
 const perkCost=()=>10+prog.level*5;
 // the three on offer stay the same until you pick, so closing the window rolls nothing
-function perkOffer(){let o=(prog.offer||[]).filter(k=>PERKS[k]&&(prog.perks[k]||0)<PERKMAX);if(o.length<3){const l=Object.keys(PERKS).filter(k=>(prog.perks[k]||0)<PERKMAX&&!o.includes(k)&&!(k==='crit'&&BU().fitS.low.includes('crit'))&&!(k==='cmul'&&BU().fitS.low.includes('cmul'))&&!(k==='area'&&BU().fitS.low.includes('area'))&&!(k==='cast'&&BU().fitS.low.includes('cast'))).sort(()=>Math.random()-.5);o=[...o,...l].slice(0,3);}return prog.offer=o;}
+function perkOffer(){let o=(prog.offer||[]).filter(k=>PERKS[k]&&(prog.perks[k]||0)<perkMax(k));if(o.length<3){const l=Object.keys(PERKS).filter(k=>(prog.perks[k]||0)<perkMax(k)&&!o.includes(k)&&!(k==='crit'&&BU().fitS.low.includes('crit'))&&!(k==='cmul'&&BU().fitS.low.includes('cmul'))&&!(k==='area'&&BU().fitS.low.includes('area'))&&!(k==='cast'&&BU().fitS.low.includes('cast'))).sort(()=>Math.random()-.5);o=[...o,...l].slice(0,3);}return prog.offer=o;}
 function takePerk(k){if(!perkFree()||!perkOffer().includes(k))return false;prog.perks[k]=(prog.perks[k]||0)+1;prog.offer=[];refresh();return true;}
 function perkStats(s){for(const k in prog.perks||{})for(let i=0;i<prog.perks[k];i++)PERKS[k].f(s);}
 

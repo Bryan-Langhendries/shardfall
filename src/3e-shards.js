@@ -1,5 +1,5 @@
 // ============================================================ prefixes and suffixes. An item holds up to three of each: prefixes make you stronger, suffixes keep you alive, fast and lucky
-const SUFFIX=new Set(['cast','move','crit','cmul','rar','quant','mreg','dr','lok','area','fres','nres','sres','xres','ares','heal']);
+const SUFFIX=new Set(['cast','move','crit','cmul','rar','quant','mreg','dr','lok','area','fres','nres','sres','xres','ares','heal','block']);
 const sideOf=id=>SUFFIX.has(id)?'S':'P',SIDEN={P:'Prefix',S:'Suffix'},SIDES=3;
 const real=a=>!a.imp&&!a.cor;
 const sideRoom=(it,s)=>{const m=it.rarity==='rare'?SIDES:it.rarity==='relic'||it.rarity==='star'?9:1;return m-it.affixes.filter(a=>real(a)&&sideOf(a.id)===s).length;};
@@ -42,10 +42,10 @@ const soulPicks=it=>!it||it.corrupted||it.rarity!=='rare'||it.special?[]:inv.bag
 function shardWhy(k,it){if(!it)return 'Pick an item first';if(it.corrupted)return 'Corrupted items cannot be changed';if(fixedIt(it))return FIXED;if(k==='soul')return it.rarity!=='rare'?'Only a rare item can take in the power of a legendary':it.special?'This item already carries a power':soulPicks(it).length?'':'Needs a legendary for the same slot in your bag';return SHARDS[k].no(it);}
 const shardN=k=>k==='prism'?inv.prism:inv.shards[k];
 // how good the item is in its slot, compared with what you wear there, or with itself before the shard when you wear it
-const worthOf=(it,base)=>{const w=inv.equip[it.slot];return base&&w&&w!==it?rate(ST).all:rate(calcStats({...inv.equip,[it.slot]:it})).all;};
+const worthOf=(it,base)=>{const s=spotOf(it)||bestSpot(it),w=s&&inv.equip[s];return !s||base&&w&&w!==it?rate(ST).all:rate(calcStats(tryOn(it,s))).all;};
 let rollGood=null; // the last roll was better than what you had: the next shard asks first
 const RISKY=['temper','chaos','prism','twist','sever'];
-function judge(it,was,k,say2){rollGood=null;const w=inv.equip[it.slot];if(!w&&k!=='x')return;const g=worthOf(it)/was-1;if(g>.015){say2(`. ${Math.round(g*100)}% better than ${w===it?'before':'what you wear'}`);if(RISKY.includes(k))rollGood={it,asked:false};}}
+function judge(it,was,k,say2){rollGood=null;const w=inv.equip[spotOf(it)||bestSpot(it)];if(!w&&k!=='x')return;const g=worthOf(it)/was-1;if(g>.015){say2(`. ${Math.round(g*100)}% better than ${w===it?'before':'what you wear'}`);if(RISKY.includes(k))rollGood={it,asked:false};}}
 function askFirst(k,it){if(!rollGood||rollGood.it!==it||rollGood.asked||!RISKY.includes(k))return false;rollGood.asked=true;return true;}
 function useShard(k,it,i=0){const S=SHARDS[k],no=S?shardN(k)<1?'You have none of these':shardWhy(k,it):'?';if(no){SND.deny();return{ok:false,msg:no};}if(askFirst(k,it)){SND.deny();return{ok:false,msg:'This one is better than yours. Press again to roll on'};}let q=null;if(k==='soul'&&!(q=soulPicks(it)[i]))return{ok:false,msg:''};if(k==='prism')inv.prism--;else inv.shards[k]--;let msg;const was=k==='soul'?0:worthOf(it,1);
   if(k==='soul'){inv.bag.splice(inv.bag.indexOf(q),1);it.special=q.special;it.desc=q.desc;it.soul=q.name;msg=`${it.name} now carries the power of ${q.name}`;}else{msg=S.run(it);if(it.rarity==='rare')judge(it,was,k,r=>msg+=r);}

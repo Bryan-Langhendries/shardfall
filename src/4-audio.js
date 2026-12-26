@@ -13,7 +13,7 @@ function initAudio(ctx){
   Au.rev=C.createConvolver();Au.rev.buffer=ir;Au.revG=C.createGain();Au.rev.connect(Au.revG);Au.revG.connect(glue);
   setVolumes();
   if(!ctx)fetch('audio/sfx.mp3').then(r=>r.arrayBuffer()).then(b=>C.decodeAudioData(b)).then(useClips).catch(()=>{});
-  if(!ctx)fetch('audio/loot2.mp3').then(r=>r.arrayBuffer()).then(b=>C.decodeAudioData(b)).then(b=>{Au.shift2=mark(b);Au.buf2=b;}).catch(()=>{});
+  if(!ctx)fetch('audio/loot9.mp3').then(r=>r.arrayBuffer()).then(b=>C.decodeAudioData(b)).then(b=>{Au.shift2=mark(b);Au.buf2=b;}).catch(()=>{});
 }
 // the file opens with a marker, so a decoder that adds a little silence at the front cannot shift the clips
 const mark=b=>{const d=b.getChannelData(0),n=b.sampleRate*.3|0;let i=0;while(i<n&&Math.abs(d[i])<.25)i++;return i<n?i/b.sampleRate-.1:0;};
@@ -28,7 +28,7 @@ function gate(k,s){const t=now();if(t-(Au.last[k]??-9)<s)return false;Au.last[k]
 function backward(k,c){const M=Au.backs||(Au.backs={});if(M[k])return M[k];const b=Au.buf,R=b.sampleRate,a=Math.max(0,(c[0]+Au.shift)*R|0),n=c[1]*R|0,o=Au.ctx.createBuffer(b.numberOfChannels,n,R);for(let h=0;h<b.numberOfChannels;h++){const x=b.getChannelData(h),y=o.getChannelData(h);for(let i=0;i<n;i++)y[i]=x[a+n-1-i]||0;}return M[k]=o;}
 // how full the fight sounds right now. Every fight sound adds to it and it drains in half a second. The fuller it is, the softer the next one, and small details drop out, so ten things at once are heard as one fight
 // CLEAR sounds are the ones you need to hear, and they are never softened
-const CLEAR=new Set(['heavy','windup','hurt','death','levelUp','warn','horn','bossDie','step','ui','open','talk','page','flask','shrine','portal','streak','node','keystone','rank','trophy']);
+const CLEAR=new Set(['frenzyEnd','heavy','windup','hurt','death','levelUp','warn','horn','bossDie','step','ui','open','talk','page','flask','shrine','portal','streak','node','keystone','rank','trophy']);
 function crowd(v){const t=now()+Au.off,h=(Au.heat||0)*Math.exp(-Math.max(0,t-(Au.heatT||0))/.42),k=1/(1+Math.max(0,h-.45)*1.5);if(v*k<.15&&h>.45)return 0;Au.heat=h+v*k;Au.heatT=Math.max(t,Au.heatT||0);return v*k;}
 // play a recording. Families such as metal0..3 never repeat the same take twice in a row
 function clip(name,v=1,o={}){
@@ -73,6 +73,7 @@ const Synth={
   bow(big){if(gate('bow',.05)){clip('shoot',big?.34:.2,{rate:big?rnd(.82,.92):rnd(1.15,1.35),len:.4});clip('swing',big?.16:.07,{rate:big?1.2:1.8,len:.2});}},
   arrowHit(){if(gate('arrh',.07))clip('chop',.12,{rate:rnd(1.5,1.9),pan:side(),len:.18});},
   shield(){if(gate('shield',.12))clip('glass',.3,{rate:1.25,len:.3,pan:side()});},
+  trapSet(){clip('latch',.4,{rate:.8});clip('chop',.22,{rate:.8,at:.05});clip('thump',.3,{at:.05});},
   deny(){clip('wood',.7,{rate:.8,len:.2});},
   shatter(){clip('glassH',.7,{rev:.3});clip('shard',.45,{at:.06});clip('shard',.35,{at:.13,rate:.85});clip('soft',.4);},
   levelUp(){duck(.35,1.6);clip('lvl',.75,{fix:1,rev:.3});clip('drum',.6,{rate:1.05});},
@@ -94,18 +95,31 @@ const Synth={
   ball(){if(gate('ball',.08)){clip('shock',.3,{rate:.8,len:.35,a:.03,pan:side()});clip('blink',.12,{rate:1.3,len:.3});}},
   flame(){if(gate('flame',.17))clip('fire',.24,{rate:rnd(1,1.2),len:.5,hold:.4,a:.04});},
   burn(){if(gate('burnA',.4))clip('burn',.28,{rate:rnd(.85,1),len:.8});},
-  slam(n){if(!gate('slam',.08))return;clip('slam',.34,{rate:rnd(1.1,1.25),len:.45,pan:side()});clip('rock',.28,{rate:rnd(.9,1.05),len:.5});if(n)clip('thump',.35,{at:.02});},
+  slam(n){if(!gate('slam',.08))return;if(Au.buf2){clip('slamB',n?.8:.6,{rate:rnd(1.02,1.12),len:.8,pan:side(),rev:.1});return;}clip('slam',.34,{len:.45});},
   grip(){clip('blink',.45,{rate:.55});clip('swing',.4,{rate:.5});clip('chop',.25,{at:.12,rate:.7});},
-  quake(){clip('quake',.55,{rate:rnd(.95,1.1),len:.9});clip('slam',.4,{rate:.85,len:.8});clip('rock',.35,{rate:.75});},
+  quake(){if(Au.buf2){clip('slamB',.95,{rate:.92,rev:.14});clip('quake',.45,{rate:rnd(.9,1.05),len:.9});return;}clip('quake',.55,{len:.9});},
   blades(){if(gate('blades',.06)){clip('swing',.32,{rate:rnd(1.2,1.4),pan:side()});clip('metal',.1,{rate:1.4,len:.25});}},
   zap(){if(gate('zap',.1))clip('shock',.17,{rate:rnd(1.5,1.9),len:.16,pan:side()});},
   cinder(){if(gate('cinder',.06)){clip('fire',.34,{rate:rnd(1.35,1.6),len:.35,pan:side()});clip('shoot',.16,{rate:1.2,len:.25});}},
   phoenix(){clip('wyvern',.4,{rate:1.15,rev:.35});clip('fire',.45,{rate:.75});clip('burn',.3);},
   tempest(){clip('thunder',.5,{rate:.8,rev:.4});clip('blink',.25,{rate:.7});},
   cleave(n){if(!gate('cleave',.06))return;clip('swing',.42,{rate:rnd(.8,.95),pan:side()});if(n)clip('chop',.2+.03*Math.min(6,n),{at:.03,rate:rnd(.85,1)});},
+  // the Warrior: weight first, then steel
+  steel(n){if(!gate('steelC',.05))return;clip('swing',.32,{rate:rnd(1.05,1.25),pan:side(),len:.3});if(n){clip('chop',.2+.02*Math.min(6,n),{at:.02,rate:rnd(.9,1.1),pan:side()});if(gate('steelT',.12))clip('thump',.24,{at:.01,rate:1.1});}},
+  greatSwing(n){if(!gate('grsw',.08))return;clip('swing',.6,{rate:rnd(.55,.65),len:.6});if(n){clip('chop',.4,{at:.05,rate:rnd(.62,.74)});clip('slamB',.62,{at:.04,rate:rnd(.98,1.1),len:.7});}},
+  whirl(n){if(!gate('whirl',.11))return;clip('swing',.4,{rate:rnd(.78,.9),pan:side(),len:.42});if(n)clip('chop',.16+.02*Math.min(6,n),{at:.03,rate:rnd(.85,1.05),pan:side()});},
+  axes(){if(!gate('axes',.1))return;clip('swing',.42,{rate:.85,len:.4});clip('swing',.26,{at:.05,rate:1.1,pan:side(),len:.35});},
+  bash(n){if(!gate('bash',.09))return;clip('swing',.3,{rate:.75,len:.3});if(n){clip('plateH',.4,{at:.03,rate:rnd(.66,.76),len:.4});clip('slamB',.6,{at:.02,rate:rnd(1.1,1.22),len:.55});}},
+  shieldThrow(){clip('swing',.5,{rate:.72,len:.5});clip('leather',.3,{rate:.9});},
+  shieldHit(){if(!gate('shHit',.05))return;clip('plateH',.24,{rate:rnd(.85,1),len:.3,pan:side()});clip('chop',.2,{at:.01,rate:.9});},
+  shieldBack(){clip('leather',.36,{rate:1.05});clip('thump',.22,{rate:1.2});},
+  block(){if(!gate('blk',.1))return;clip('plateH',.32,{rate:rnd(.9,1.05),len:.3});clip('thump',.26,{rate:1.15});},
+  wallUp(){clip('plateH',.4,{rate:.62,len:.6,rev:.2});clip('slam',.4,{rate:.85,len:.7});clip('thump',.5,{rate:.75});},
+  roar(){duck(.6,.7);clip('warcry',.5,{rate:.85,rev:.35});clip('drumX',.4,{rate:.9});},
+  quake2(v=1){if(!gate('quake2',.07))return;if(!Au.buf2){clip('quake',.42*v);return;}if(v>=.95&&gate('quakeH',.6)){clip('heavyB',.95,{rev:.15});}else clip('slamB',.35+.6*v,{rate:rnd(1.1,1.2)-.18*v,len:v<.5?.5:1.1,pan:side()*.6,rev:.1});},
   // a heavy skill: strength is gathered first, then one blow you feel
   windup(el,t){if(el==='void'||el==='shade'||el==='poison'){clip('draw',.42,{rate:.72});clip('leather',.35,{at:.05,rate:.8});}else clip(el==='fire'?'fire':el==='frost'?'ice':'shock',.34,{rate:.6,a:t*.6,len:t+.15});clip('swing',.5,{back:1,rate:.6,at:Math.max(0,t-.45),len:.45,rev:.2});},
-  heavy(v=1){clip('drumX',.75*v,{rate:.95});clip('slam',.55*v,{rate:.8,len:1});clip('thump',.7*v,{rate:.75});},
+  heavy(v=1){if(Au.buf2)clip('heavyB',1.15*v,{rev:.12});else clip('slam',.55*v);},
   // the Rogue: short, dry and close. Steel, cloth and breath, no magic hum
   stab(n){if(!gate('stab',.05))return;clip('swing',.26,{rate:rnd(1.45,1.7),pan:side(),len:.22});if(n)clip('slice',.24,{at:.02,rate:rnd(1.05,1.25),pan:side(),len:.3});},
   knives(){clip('draw',.34,{rate:1.35,len:.4});for(let i=0;i<3;i++)clip('swing',.2,{at:i*.035,rate:rnd(1.5,1.9),pan:side(),len:.2});},
@@ -118,11 +132,14 @@ const Synth={
   myriad(){duck(.5,1.2);clip('draw',.5,{rate:.9});clip('blink',.4,{rate:.5,rev:.35});clip('swing',.4,{at:.1,rate:.6});},
   shade(n){if(!gate('shade',.055))return;clip('swing',.2,{rate:rnd(1.15,1.45),pan:side(),len:.26});if(n)clip('slice',.2,{at:.02,rate:rnd(.95,1.2),pan:side(),len:.3});},
   // one flash: the air is sucked away, then the cut and the body behind it. n is how long the chain is, fast is Blade Frenzy
-  flash(n=0,fast){if(!gate('flash',.05))return;const k=Math.min(1,n/14),r=1+.16*k,p=side(),d=fast?.028:.05;clip('swing',1.25,{back:1,rate:2.1*r,len:fast?.06:.09,pan:-p,rev:.05});clip('cloth',.4,{rate:1.9*r,len:.1,pan:-p,hp:900,rev:.05});
-    clip('slice',1.15+.15*k,{at:d,rate:rnd(1.05,1.2)*r,len:fast?.17:.26,pan:p,rev:.14});clip('punch',.24+.1*k,{at:d+.012,rate:rnd(1,1.12),len:.2,pan:p,rev:.06,lp:3000});if(!fast||n%2)clip('thump',.17,{at:d+.012,rate:1.2,len:.2,rev:.06});if(n%4===3)clip('metalH',.24,{at:d+.01,rate:.95,pan:p,rev:.25});},
+  // the blast on top is made of whatever the skill deals: fire, ice, lightning, poison or shadow
+  flash(n=0,fast){if(!gate('flash',.05))return;if(!Au.buf2){clip('slice',.8);return;}const k=Math.min(1,n/14),p=side(),el={fire:'elF',frost:'elI',bolt:'elL',poison:'elP'}[pEl('shade')],w=n%4===3;clip('flashB',(fast?.62:.78)+.12*k+(w?.1:0),{rate:(fast?1.08:1)+.1*k-(w?.08:0),pan:p*.8,rev:.09});
+    if(el)clip(el,(fast?.24:.34)+.08*k,{rate:1.25,hp:220,pan:-p,rev:.1,len:.34,hold:.4});
+    // the blade itself, thin and quick on top of the blast
+    clip('slice',.13,{rate:rnd(1.15,1.35),pan:p,len:.2,rev:.05});},
   // Blade Frenzy starts with a drawn blade and ends in one heavy blow
   frenzy(){clip('draw',.5,{rate:1.15});clip('swing',.6,{back:1,rate:.8,rev:.3});clip('warcry',.1,{len:.5,rate:1.2,rev:.4});},
-  frenzyEnd(){clip('swing',.6,{rate:.7});clip('slice',.6,{at:.03,rate:.72,rev:.35});clip('slam',.5,{at:.05,rate:1.05,len:.9});clip('thump',.7,{at:.05,rate:.85});},
+  frenzyEnd(){duck(.5,.8);if(Au.buf2)clip('flashX',1.05,{top:1,rev:.15});else clip('slam',.6);},
   rush(){clip('swing',.45,{rate:.75});clip('slice',.4,{at:.05,rate:.85});clip('cloth',.4);},
   katana(){clip('draw',.5,{rate:1.1,len:.6});clip('slice',.5,{at:.05,rate:.75,rev:.2});},
   leap(){clip('swing',.45,{rate:.6});clip('cloth',.5);},
@@ -131,7 +148,8 @@ const Synth={
   harrow(){clip('stone',.55,{rate:1,len:1});clip('quake',.45,{rate:1.15,len:.8});clip('graA',.2,{rate:1.3,len:.5});},
   flask(){clip('drink',.6);clip('potionI',.4,{at:.02});},
   dash(){if(!gate('dash',.05))return;clip('swing',.4,{rate:1.15});clip('cloth',.45);},
-  coin(){if(gate('coin',.25))clip('purse',.4,{rate:rnd(1,1.15),len:.35});},
+  // currency drops into a purse, gear goes into the pack. Each kind of gear sounds like what it is made of
+  coin(big){if(!gate(big?'coinB':'coin',big?.3:.16))return;if(!Au.buf2)clip('purse',.4,{rate:rnd(1,1.15),len:.35});else clip(big?'pickS':'pickC',big?.55:.42,{top:1,rev:.04});},
   // salvage: break it, crush it, and the pieces fall into the pouch. Better gear is heavier, a big pile takes longer
   salvage(g=1,n=1,big=0){const k=Math.min(1,n/12);clip(big?'pot':'chop',.6);clip(big>1?'plateH':'metal',.42+.08*big,{at:.03,rate:.92-.06*big,len:.6});clip('wood',.4,{at:.05,rate:.85});
     const m=Math.round(4*k);for(let i=0;i<m;i++)clip(['metal','plank','tin','leather'][i%4],.4,{at:.09+i*.085,rate:rnd(.85,1.05)});if(big>1)clip('anvil',.4,{at:.05,rate:.85,rev:.35});
@@ -145,7 +163,7 @@ const Synth={
   altar(){duck(.15,2.4);clip('stone',.6,{rate:.6,rev:.4});clip('graA',.45,{at:.1,rate:.6,len:1.3,rev:.4});for(const [t,v] of [[.1,.5],[.5,.6],[.85,.7],[1.12,.8],[1.33,.85],[1.5,.9]])clip('thump',v,{at:t,rate:.7});clip('swing',.6,{back:1,rate:.5,at:1.1,len:.6,rev:.3});},
   verdict(k){clip('quake',.6,{rate:.8});clip('slam',.45,{rate:.75,len:.9,rev:.4});if(k==='top'){Synth.drop('relic');clip('fire',.4,{rate:.7,rev:.4});clip('drumX',.6);}else if(k==='gift'){Synth.drop('rare');clip('fire',.4,{rate:.8,rev:.3});}else if(k==='less'){clip('burn',.5,{rate:.6});clip('rock',.4,{at:.05,rate:.6});}else if(k==='gone')this.shatter();},
   lid(){clip('chest',.45,{rate:1.1});clip('purse',.3,{at:.08});clip('drum',.25,{at:.35,rate:1.2});},
-  equip(slot){if(slot==='weapon'){clip('draw',.5);clip('latch',.3,{at:.12});}else if(slot==='armor'||slot==='helm'){clip('armor',.5);clip('maille',.45,{at:.09});clip('belt',.35,{at:.2});}else if(slot==='gloves'||slot==='boots'){clip('leather',.36);clip('belt',.25,{at:.14});}else{clip('gem',.5);clip('cloth',.3,{at:.05});}},
+  equip(slot){if(slot==='weapon'){clip('draw',.5);clip('latch',.3,{at:.12});}else if(slot==='armor'||slot==='helm'||slot==='off'){clip('armor',.5);clip('maille',.45,{at:.09});clip('belt',.35,{at:.2});}else if(slot==='gloves'||slot==='boots'){clip('leather',.36);clip('belt',.25,{at:.14});}else{clip('gem',.5);clip('cloth',.3,{at:.05});}},
   buy(){clip('coins',.6);clip('cloth',.3,{at:.2});},
   // only Pell asks what you want to buy. Maerin has a line of her own, and the others are heard at their work
   talk(who){if(who==='trade')clip('vm',.6,{fix:1,rate:1.03,rev:.06});
@@ -158,7 +176,7 @@ const Synth={
   rank(){clip('book',.5);clip('heal',.42,{at:.1,rate:1.05,rev:.3});clip('drum',.3,{at:.08});},
   orb(){clip('ice',.4,{rate:.7});clip('blink',.2,{rate:1.2});},
   wave(){clip('fire',.42,{rate:.8});clip('burn',.32,{rate:.85});},
-  pickup(){if(gate('pick',.12))clip('leather',.4,{len:.35});},
+  pickup(slot){if(!gate('pick',.12))return;if(!Au.buf2)clip('leather',.4,{len:.35});else clip({weapon:'pickW',armor:'pickA',helm:'pickA',off:'pickA',ring:'pickJ',amulet:'pickJ'}[slot]||'pickL',.5,{top:1,rev:.04});},
   horn(){duck(.35,2);clip('minA',.6,{rate:.7,rev:.5});clip('drumX',.75,{rate:.95});clip('warcry',.3,{at:.2,rate:.75,rev:.5});},
   warn(){if(gate('warn',.3))clip('graA',.24,{rate:1.2,len:.6,hold:.2});},
   shot(v=1){if(gate('shot',.08))clip(v<.6?'arrow':'shoot',.26*v,{rate:1.1,len:.35,pan:side()});},

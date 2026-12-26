@@ -16,7 +16,7 @@ const GROUND=[["brick","dirt","brick",4.4,9,3.6,1.5],['tiles','cracked','cliff',
 const MATCLS=[[/\|Star$/,11],[/\|Eye$/,12],[/\|Trim$/,1],[/crystal|gem|ember|lilac|liquid/i,7],[/chain$/i,8],[/steel|metal|silver|iron|gold|brass|blade|gray|shiny|dull/i,1],[/fur|hair|hay|straw/i,5],[/bone|teeth|horn/i,3],[/stone|rock|marble|cave|plaster|testa/i,10],[/wood|bark|fence/i,6],[/chitin|scale/i,8],[/skin/i,4],[/bloody/i,9]];
 const clsOf=n=>{for(const [r,c] of MATCLS)if(r.test(n))return c;return 2;};
 // frames of each performance: [first, count]
-const HERO={idle:[0,8],run:[8,12],att:[20,8],cast:[28,6],shoot:[28,6],die:[34,6],walk:[40,8],guard:[48,8]},HUMAN={idle:[0,4],run:[4,8],att:[12,4],die:[18,6],cast:[24,4],shoot:[28,4]},SKELE={idle:[0,4],run:[4,8],att:[12,4],cast:[16,4],die:[22,6],shoot:[28,4]},
+const RAW_MOVES={idle:[0,8],run:[8,12],att:[20,8],cast:[28,6],die:[34,6],walk:[40,8]},HERO={idle:[0,8],run:[8,12],att:[20,8],cast:[28,6],shoot:[28,6],die:[34,6],walk:[40,8],guard:[48,8]},HUMAN={idle:[0,4],run:[4,8],att:[12,4],die:[18,6],cast:[24,4],shoot:[28,4]},SKELE={idle:[0,4],run:[4,8],att:[12,4],cast:[16,4],die:[22,6],shoot:[28,4]},
   GOBL={idle:[0,4],run:[4,8],att:[28,4],cast:[8,4],die:[42,6]},STAND={idle:[0,4]},BEAST={idle:[6,2],run:[8,8],walk:[0,8]};
 const MOVES={antlion:{idle:[0,4],run:[4,8],att:[12,4],cast:[12,4],die:[18,6]},zombie:{idle:[0,4],run:[4,8],att:[12,4],cast:[16,4],die:[22,6]},goblin:GOBL,hob:GOBL,archer:SKELE,smage:{...SKELE,shoot:[16,4]},skel:SKELE,sknight:SKELE,smhigh:SKELE,socc:SKELE,
   minotaur:{idle:[0,8],run:[8,8],att:[16,8],cast:[32,8],die:[40,8]},wyvern:{idle:[0,8],run:[8,8],att:[24,8],cast:[24,8],die:[48,8]},stealth:{idle:[0,4],run:[4,8],att:[44,4],cast:[24,4],die:[16,6]},golem:BEAST,wolf:BEAST,man:HERO,woman:HERO,rogue:{...HERO,throw:[56,6]}};
@@ -40,8 +40,8 @@ const LOOK={
   weaver:{m:'antlion',s:4.1,st:2.2,c:{Chitin:'#a9b494'}},
   colossus:{m:'golem',s:2.05,st:3.2,lean:1,tint:'#9fc6e4'},
   sovereign:{m:'socc',s:2.8,st:2.8,fly:.35,c:{Bone:'#8f86b4',Fur:'#1a0f30',Silver:'#6a5aa0','Steel.001':'#3c3560','Steel.002':'#c070ff'}},
-  h_storm:{m:'man',s:1.36,st:5.7,gear:1},h_ember:{m:'woman',s:1.38,st:5.6,gear:1},h_void:{m:'man',s:1.42,st:5.7,gear:1,melee:1},h_rogue:{m:'rogue',s:1.36,st:6.6,gear:1,melee:1,lean0:.12},h_sun:{m:'woman',s:1.36,st:5.6,gear:1}, // coloured by what they wear, see 5b-gear.js
-  ghost:{m:'rogue',s:1.36,st:6.6,fit:'f0 h1 d1 T0 L0 A0 c7 G0 g2 B0 w2',ghost:'#0a4438',cells:62,c:{cloth:'#0c1614',cloth2:'#080e0d',linen:'#101a18',leather:'#0a1210',steel:'#3f6a60',trim:'#1c332e',skin:'#0c1816',hair:'#080c0c',gem:'#40e0b8',eye:'#7affd8',dark:'#050808'}}, // a clone made of smoke
+  h_storm:{m:'man',s:1.36,st:5.7,gear:1},h_ember:{m:'woman',s:1.38,st:5.6,gear:1},h_void:{m:'man',s:1.42,st:5.7,gear:1,melee:1},h_rogue:{m:'rogue',s:1.36,st:6.6,gear:1,melee:1,lean0:.12},h_sun:{m:'woman',s:1.36,st:5.6,gear:1},h_war:{m:'war',s:1.5,st:5.7,gear:1,melee:1}, // coloured by what they wear, see 5b-gear.js
+  ghost:{m:'rogue',s:1.36,st:6.6,fit:'f0 h1 d1 T0 L0 A0 c7 G0 g2 B0 w2 Ow2',ghost:'#0a4438',cells:62,c:{cloth:'#0c1614',cloth2:'#080e0d',linen:'#101a18',leather:'#0a1210',steel:'#3f6a60',trim:'#1c332e',skin:'#0c1816',hair:'#080c0c',gem:'#40e0b8',eye:'#7affd8',dark:'#050808'}}, // a clone made of smoke
   // people who live in town: the same bodies in other clothes. fit names the parts, c their colours
   v_a:{m:'man',s:1.3,st:2.6,fit:'f0 r0 c6 P0 g0 b1',c:{cloth:'#5c4634',cloth2:'#4a3426',linen:'#b0a080',leather:'#5a3c26',skin:'#c08a68',hair:'#3a2616'}},
   v_b:{m:'woman',s:1.3,st:2.5,fit:'f0 r1 c6 P0 g0 b1',c:{cloth:'#35606a',cloth2:'#35505c',linen:'#c8bc9c',leather:'#6a4428',skin:'#d0a080',hair:'#6a3418'}},
@@ -111,12 +111,13 @@ const HEROGL='uniform sampler2D tHero;uniform sampler2D tHeroN;uniform float uT;
     if(cl==13){float nv=clamp(dot(normal,normalize(vViewPosition)),0.,1.);vec3 rv=reflect(-normalize(vViewPosition),normal);float e=pow(1.-nv,1.5),q=smoothstep(.2,.9,rv.y)*.55+.45*pow(max(0.,sin(rv.x*5.+rv.y*3.+vR.y*7.)),6.);totalEmissiveRadiance+=vC4.rgb*(.05+.75*e+.34*q)+vec3(.55,.75,.9)*(pow(max(0.,rv.y*.7+rv.x*.5+.2),12.)*1.1+e*e*.35);}`;
 // one outfit cut out of a wardrobe, for people who never change clothes
 const FITC={cloth:'#6a5a48',cloth2:'#40382e',linen:'#b0a488',leather:'#4a3424',steel:'#80848e',chain:'#70747e',scale:'#6a6e78',trim:'#a08a5c',star:'#c0bac8',dark:'#1c1a20',gem:'#80c0ff',glass:'#80c0ff',eye:'#6a8a9a',horn:'#5c5048',wood:'#6a4a30',skin:'#c08a68',hair:'#3a2616'};
-function fitted(L){const R=RAW[L.m],on=new Set(L.fit.split(' ')),I=new (R.big?Uint32Array:Uint16Array)(b64(R.i).buffer),mi=b64(R.m),keep=R.mats.map(m=>on.has(m[0].split('|')[0])),at=new Map(),ix=[];for(const i of I){if(!keep[mi[i]])continue;let k=at.get(i);if(k===undefined)at.set(i,k=at.size);ix.push(k);}
+const matsOf=R=>R.m instanceof Uint16Array?R.m:b64(R.m); // the Rogue carries more materials than one byte can count
+function fitted(L){const R=RAW[L.m],on=new Set(L.fit.split(' ')),I=new (R.big?Uint32Array:Uint16Array)(b64(R.i).buffer),mi=matsOf(R),keep=R.mats.map(m=>on.has(m[0].split('|')[0])),at=new Map(),ix=[];for(const i of I){if(!keep[mi[i]])continue;let k=at.get(i);if(k===undefined)at.set(i,k=at.size);ix.push(k);}
   const from=[...at.keys()],cut=(s,T,w)=>{const a=new T(b64(s).buffer),o=new T(from.length*w);from.forEach((f,i)=>{for(let k=0;k<w;k++)o[i*w+k]=a[f*w+k];});return o;};
-  return{...R,v:from.length,p:cut(R.p,Uint16Array,3),n:cut(R.n,Int8Array,3),m:cut(R.m,Uint8Array,1),ao:cut(R.ao,Uint8Array,1),j:cut(R.j,Uint8Array,4),w:cut(R.w,Uint8Array,4),uv:cut(R.uv,Uint16Array,2),i:new Uint16Array(ix)};}
+  return{...R,v:from.length,p:cut(R.p,Uint16Array,3),n:cut(R.n,Int8Array,3),m:Uint16Array.from(from,f=>mi[f]),ao:cut(R.ao,Uint8Array,1),j:cut(R.j,Uint8Array,4),w:cut(R.w,Uint8Array,4),uv:cut(R.uv,Uint16Array,2),i:new Uint16Array(ix)};}
 class Skin{
   constructor(key,max){const L=LOOK[key],R=L.fit?fitted(L):RAW[L.m],n=R.v,C=MOVES[L.m],still=!R.f;this.L=L;this.C=C;this.still=still;this.max=max;this.n=0;
-    const q=R.q,pu=new Uint16Array(b64(R.p).buffer),ni=new Int8Array(b64(R.n).buffer),mi=b64(R.m),ao=b64(R.ao),J=still?new Uint8Array(n*4):b64(R.j),W=still?new Uint8Array(n*4).map((_,i)=>i%4?0:255):b64(R.w),I0=new (R.big&&!L.fit?Uint32Array:Uint16Array)(b64(R.i).buffer),vc=R.c&&b64(R.c);
+    const q=R.q,pu=new Uint16Array(b64(R.p).buffer),ni=new Int8Array(b64(R.n).buffer),mi=matsOf(R),ao=b64(R.ao),J=still?new Uint8Array(n*4):b64(R.j),W=still?new Uint8Array(n*4).map((_,i)=>i%4?0:255):b64(R.w),I0=new (R.big&&!L.fit?Uint32Array:Uint16Array)(b64(R.i).buffer),vc=R.c&&b64(R.c);
     const P0=new Float32Array(n*3),col=new Float32Array(n*4),x=new Float32Array(n*2),co=new THREE.Color();
     const vcOff=L.flat;const pal=R.mats.map(m=>{if(L.fit){const k=MATS[m[0].split('|')[1]]||'cloth',q=m[0].slice(0,2)==='g3'&&k==='leather'?'cloth':(m[0].slice(0,2)==='A0'&&L.fit.includes('c3')&&k[0]==='c')?'chain':k;co.set(L.c[q]||FITC[q]);return[co.r,co.g,co.b,DCLS[q]];}const c=L.c&&L.c[m[0]];co.set(c||'#fff');if(!c)co.setRGB(...m.slice(1).map(v=>Math.pow(v,1.9)));return[co.r,co.g,co.b,clsOf(m[0])];}),tn=new THREE.Color(L.tint||'#fff'),gm=L.gl&&R.mats.findIndex(m=>m[0]===L.gl[0]);
     for(let i=0;i<n;i++){for(let k=0;k<3;k++)P0[i*3+k]=pu[i*3+k]/65535*q[3]+q[k];const p=pal[mi[i]];
@@ -176,7 +177,7 @@ const _m1=new THREE.Matrix4(),_m2=new THREE.Matrix4(),_m3=new THREE.Matrix4();
 function drawHero(T,o,x,h,z,A,rim,rdt,t){const L=T.L,C=T.C,s=L.s;
   o.ca=o.castT>0?Math.min(1,(o.ca||0)+rdt/.07):Math.max(0,(o.ca||0)-rdt/.16);o.mv=o.moving?Math.min(1,(o.mv||0)+rdt/.1):Math.max(0,(o.mv||0)-rdt/.12);
   const F=T.F,bw=T.bw*4,fr=(c,u,tri)=>{const n=c[1];if(tri){u=(1-Math.abs(1-((u%1)+1)%1*2))*(n-1);}else u=((u%1)+1)%1*n;const a=Math.floor(u)%n;return[c[0]+a,c[0]+(tri?Math.min(n-1,a+1):(a+1)%n),u-Math.floor(u)];};
-  const HR=RAW[L.m],i=fr(C.idle,t*.4,0),r=fr(C.run,o.walk*42*U/(L.st*s)),k=o.castT>0?clamp(1-o.castT/.22,0,1):1,K1=o.ck&&C[o.ck]||(L.melee?C.att:C.cast),cu=k*(L.melee?4.4:3.6),c=[K1[0]+Math.floor(cu),K1[0]+Math.floor(cu)+1,cu%1],row=T.fr*bw,mv=o.dashT>0?1:o.mv,ca=o.dashT>0?0:o.ca;
+  const HR=RAW[L.m],i=fr(C.idle,t*.4,0),r=fr(C.run,o.walk*42*U/(L.st*s)),k=o.castT>0?clamp(1-o.castT/(o.castD||.22),0,1):1,K1=o.ck&&C[o.ck]||(L.melee?C.att:C.cast),cu=Math.min(k*(L.melee?4.4:3.6),K1[1]-1.001),c=[K1[0]+Math.floor(cu),K1[0]+Math.floor(cu)+1,cu%1],row=T.fr*bw,mv=o.dashT>0?1:o.mv,ca=o.dashT>0?0:o.ca;
   // blend each bone, then hang the casting upper body on the running hips
   const mix=(f,o1)=>{for(let j=0;j<bw;j++)o1[j]=F[f[0]*bw+j]*(1-f[2])+F[f[1]*bw+j]*f[2];return o1;},B0=mix(i,T.t0||(T.t0=new Float32Array(bw))),B1=mix(r,T.t1||(T.t1=new Float32Array(bw)));for(let j=0;j<bw;j++)B0[j]=B0[j]*(1-mv)+B1[j]*mv;
   if(ca>0){const B2=mix(c,T.t2||(T.t2=new Float32Array(bw))),M=(B,k,m)=>m.set(B[k*12],B[k*12+1],B[k*12+2],B[k*12+3],B[k*12+4],B[k*12+5],B[k*12+6],B[k*12+7],B[k*12+8],B[k*12+9],B[k*12+10],B[k*12+11],0,0,0,1);

@@ -17,7 +17,7 @@ function offer(it,force){const no=altarWhy(it);if(no){SND.deny();return{ok:false
   if(o.k==='top'){scaleAll(it,1.25);const a=giftOf(it);txt=`${fmtAff(a.id,a.v)}, and everything else is stronger`;}
   else if(o.k==='gift'){const a=giftOf(it);txt=fmtAff(a.id,a.v);}
   else if(o.k==='less')scaleAll(it,.7);
-  else if(o.k==='gone'){inv.bag=inv.bag.filter(q=>q!==it);for(const s of SLOTS)if(inv.equip[s]===it)inv.equip[s]=null;}
+  else if(o.k==='gone'){inv.bag=inv.bag.filter(q=>q!==it);for(const s of WORN)if(inv.equip[s]===it)inv.equip[s]=null;}
   refresh();return{ok:true,o,txt};}
 
 // ---- mystery items: you pick the kind, luck picks the rest. Every miss makes the next one a little better

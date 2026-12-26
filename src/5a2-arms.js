@@ -1,0 +1,45 @@
+// ============================================================ hammers for the Void Knight and sabres for the Ember Witch, built here and added to the hero models before the first frame
+// where the hand holds a weapon in the model's resting pose: middle of the fist, along the weapon, across it, and through it
+const FIST={man:{o:[-.0654,1.4194,.8061],a:[.9928,0,-.1197],b:[-.1197,0,-.9928],c:[0,1,0],bone:34},woman:{o:[-.0497,1.3823,.7189],a:[.881,0,-.4731],b:[-.4731,0,-.881],c:[0,1,0],bone:34}};
+function armShop(){const T=[];// triangles as [material, three points] in the weapon's own space: along, across, through
+  const quad=(m,a,b,c,d)=>T.push([m,a,b,c],[m,a,c,d]);
+  // a body drawn through rings: [along, half across, half through, shift across]. axis 1 lays it across the weapon
+  const loft=(m,rings,n=8,at=[0,0,0],axis=0,tw=Math.PI/n)=>{const P=rings.map(([d,w,h,o=0])=>Array.from({length:n},(_,i)=>{const t=i/n*TAU+tw,x=Math.cos(t)*w+o,z=Math.sin(t)*h,p=axis===1?[x,d,z]:axis===2?[x,z,d]:[d,x,z];return p.map((v,k)=>v+at[k]);}));
+    for(let j=0;j+1<P.length;j++)for(let i=0;i<n;i++){const k=(i+1)%n;quad(typeof m==='function'?m(j,i):m,P[j][i],P[j][k],P[j+1][k],P[j+1][i]);}for(const e of [P[0],P[P.length-1]])for(let i=1;i+1<n;i++)T.push([typeof m==='function'?m(e===P[0]?0:P.length-2,i):m,e[0],e[i],e[i+1]]);};
+  const spike=(m,at,dir,L,r)=>{const s=[-r,r],q=[];for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]])q.push(dir===1||dir===-1?[at[0]+a*r,at[1],at[2]+b*r]:[at[0],at[1]+a*r,at[2]+b*r]);const tip=dir===1||dir===-1?[at[0],at[1]+dir*L,at[2]]:[at[0]+L,at[1],at[2]];for(let i=0;i<4;i++)T.push([m,q[i],q[(i+1)%4],tip]);};
+  return{T,quad,loft,spike};}
+const ARMSET={
+  man:{
+    w10(S){S.loft('Wood',[[-.34,.017,.017],[-.1,.021,.021],[.2,.018,.018],[.70,.022,.022]],7);S.loft('Leather',[[-.10,.025,.025],[.08,.025,.025]],7);const at=[.62,0,0];S.loft('Steel',[[-.17,.062,.062],[-.155,.078,.078],[-.05,.080,.080],[.05,.080,.080],[.155,.078,.078],[.17,.062,.062]],8,at,1);for(const s of [-1,1])S.loft('Dark',[[s*.10-.012,.084,.084],[s*.10+.012,.084,.084]],8,at,1);},
+    w11(S){S.loft('Wood',[[-.42,.018,.018],[.70,.020,.020]],7);S.loft('Trim',[[-.47,.012,.012],[-.45,.030,.030],[-.42,.024,.024]],8);S.loft('Leather',[[-.12,.026,.026],[.10,.026,.026]],7);const at=[.70,0,0];
+      S.loft('Steel',[[-.03,.062,.050],[.10,.066,.054],[.13,.094,.078],[.235,.098,.082],[.25,.082,.068]],4,at,1);S.loft('Steel',[[-.03,.060,.048],[-.11,.050,.036],[-.30,.003,.003]],4,at,1);S.loft('Trim',[[.112,.099,.083],[.132,.099,.083]],4,at,1);S.loft('Trim',[[-.09,.034,.034],[-.07,.046,.046],[.09,.046,.046],[.11,.030,.030]],8,at);S.spike('Steel',[.80,0,0],0,.17,.024);for(const z of [-1,1])S.loft('Gem',[[z*.044,.024,.024],[z*.066,.010,.010]],6,[.70,.02,0],2);},
+    w12(S){S.loft('Dark',[[-.50,.019,.019],[.74,.024,.024]],8);S.loft('Trim',[[-.60,.003,.003],[-.54,.036,.036],[-.50,.022,.022]],6);S.loft('Leather',[[-.14,.028,.028],[.12,.028,.028]],8);for(const d of [.2,.34,.48])S.loft('Trim',[[d,.027,.027],[d+.02,.027,.027]],8);
+      const at=[.80,0,0];S.loft((j,i)=>j===2?'Dark':'Steel',[[-.27,.095,.082],[-.245,.128,.108],[-.11,.116,.098],[.11,.116,.098],[.245,.128,.108],[.27,.095,.082]],4,at,1);for(const s of [-1,1]){S.loft('Trim',[[s*.115-.014,.124,.104],[s*.115+.014,.124,.104]],4,at,1);S.spike('Trim',[.80,s*.27,0],s,.09,.030);for(const e of [-1,1])S.spike('Horn',[.80+e*.095,s*.235,0],0,e*.12,.022);}
+      for(const z of [-1,1]){S.loft('Gem',[[z*.068,.050,.050],[z*.098,.034,.034],[z*.108,.004,.004]],6,at,2);S.loft('Trim',[[z*.066,.066,.066],[z*.080,.060,.060]],8,at,2);}S.spike('Trim',[.89,0,0],0,.15,.030);},
+  },
+  woman:(()=>{const sabre=(S,L,w,bend,o={})=>{const n=8,at=t=>[.06+L*t,bend*(t*t*1.15-.18*t)],wd=t=>w*(.72+.5*Math.sin(Math.PI*Math.min(1,t*1.05)))*(t<.8?1:Math.max(.02,1-((t-.8)/.2)**1.6)),th=.0085,R=[];
+      for(let i=0;i<=n;i++){const t=i/n,[d,x]=at(t),h=wd(t);R.push([[d,x-h,0],[d,x-h*.15,th],[d,x+h*.72,th*1.2],[d,x+h*.72,-th*1.2],[d,x-h*.15,-th]]);}
+      for(let i=0;i<n;i++)for(let k=0;k<5;k++){const q=(k+1)%5;S.quad(k===0||k===4?(o.glow?'Gem':'Steel'):k===2?'Trim':'Steel',R[i][k],R[i][q],R[i+1][q],R[i+1][k]);}
+      S.loft('Leather',[[-.11,.019,.022],[.045,.019,.022]],5);S.loft('Trim',[[-.145,.022,.022],[-.11,.022,.022]],4);S.loft('Trim',[[-.095,.017,.016],[.095,.017,.016]],4,[.055,0,0],1);
+      if(o.bow){const p=[[.055,-.09],[-.02,-.13],[-.13,-.02]];for(let i=0;i+1<p.length;i++){const [a,b]=[p[i],p[i+1]],k=.008;S.quad('Trim',[a[0],a[1],-k],[a[0],a[1],k],[b[0],b[1],k],[b[0],b[1],-k]);S.quad('Trim',[a[0]-k,a[1]-k,0],[a[0]+k,a[1]+k,0],[b[0]+k,b[1]+k,0],[b[0]-k,b[1]-k,0]);}}
+      if(o.barb)for(const t of [.28,.45,.62]){const [d,x]=at(t),h=wd(t)*.7;S.T.push(['Trim',[d-.03,x+h,th],[d+.035,x+h,th],[d+.055,x+h+.055,0]],['Trim',[d-.03,x+h,-th],[d+.055,x+h+.055,0],[d+.035,x+h,-th]]);}
+      if(o.gem)for(const z of [-1,1])S.loft('Gem',[[z*.016,.018,.018],[z*.032,.004,.004]],4,[.055,0,0],2);};
+    return{w10:S=>sabre(S,.60,.026,.15),w11:S=>sabre(S,.72,.031,.19,{bow:1,gem:1}),w12:S=>sabre(S,.84,.038,.24,{bow:1,gem:1,glow:1,barb:1})};})(),
+};
+function forgeArms(){for(const who in ARMSET){const R=RAW[who],F=FIST[who];if(!R||R.arms)continue;R.arms=1;R.mats=[...R.mats];const pos=[],nor=[],mat=[],idx=[],seen=new Map();let v=R.v;
+    for(const part in ARMSET[who]){const S=armShop();ARMSET[who][part](S);for(const [m,...t] of S.T){const key=part+'|'+m;let mi=R.mats.findIndex(q=>q[0]===key);if(mi<0)mi=R.mats.push([key,.5,.5,.5])-1;const W=t.map(p=>[0,1,2].map(k=>F.o[k]+F.a[k]*p[0]+F.b[k]*p[1]+F.c[k]*p[2])),[a,b,c]=W,u=b.map((x,k)=>x-a[k]),w=c.map((x,k)=>x-a[k]);let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const l=Math.hypot(...n);if(l<1e-10)continue;n=n.map(x=>x/l);
+        // corners that two triangles share are kept once, because the models are close to the 65535 corners they can hold
+        for(const q of W){const c=q.map((x,k)=>clamp(Math.round((x-R.q[k])/R.q[3]*65535),0,65535)),d=n.map(x=>Math.round(x*127)),id=[mi,c,d].join();let j=seen.get(id);if(j===undefined){seen.set(id,j=v++);pos.push(...c);nor.push(...d);mat.push(mi);}idx.push(j);}}}
+    const more=(s,T,add)=>{const o=new T(b64(s).buffer),r=new T(o.length+add.length);r.set(o);r.set(add,o.length);return r;},N=mat.length;if(v>65535)throw new Error('too many corners in '+who);
+    R.p=more(R.p,Uint16Array,pos);R.n=more(R.n,Int8Array,nor);R.m=more(R.m,Uint8Array,mat);R.ao=more(R.ao,Uint8Array,mat.map(()=>235));R.j=more(R.j,Uint8Array,mat.flatMap(()=>[F.bone,0,0,0]));R.w=more(R.w,Uint8Array,mat.flatMap(()=>[255,0,0,0]));R.uv=more(R.uv,Uint16Array,mat.flatMap(()=>[52429,6554]));R.i=more(R.i,Uint16Array,idx);R.v=v;}}
+// the left hand gets parts of its own, named O and then the part they mirror: the blades the Rogue and the Warrior already hold there, twins of the swords and sabres of the others, and three small shields
+const LEFTB=10,TWINS={man:/^w[4568]\|/,woman:/^w1[012]\|/};
+function leftHands(){for(const who of ['man','woman','rogue','war']){const R=RAW[who];if(!R||R.lefts)continue;R.lefts=1;R.mats=[...R.mats];
+    const get=(s,T)=>Array.from(new T(b64(s).buffer)),P=get(R.p,Uint16Array),N=get(R.n,Int8Array),M=Array.from(matsOf(R)),J=get(R.j,Uint8Array),W=get(R.w,Uint8Array),AO=get(R.ao,Uint8Array),UV=get(R.uv,Uint16Array),I=get(R.i,R.big?Uint32Array:Uint16Array),q=R.q;
+    const mat=n=>{let k=R.mats.findIndex(m=>m[0]===n);return k<0?R.mats.push([n,.5,.5,.5])-1:k;},n0=M.length,pos=(i,k)=>P[i*3+k]/65535*q[3]+q[k],put=(v,k)=>P.push(clamp(Math.round((v-q[k])/q[3]*65535),0,65535));
+    if(who==='rogue'||who==='war')for(let i=0;i<n0;i++){const s=R.mats[M[i]][0];if(J[i*4]===LEFTB&&(who==='rogue'?/^[wy]\d/:/^l\d/).test(s))M[i]=mat('O'+s);}
+    else{const at=new Map(),T=TWINS[who];for(let i=0,e=I.length;i<e;i+=3){const s=R.mats[M[I[i]]][0];if(!T.test(s))continue;const t=[I[i+2],I[i+1],I[i]].map(v=>{let j=at.get(v);if(j===undefined){at.set(v,j=M.length);for(let k=0;k<3;k++){put(k===2?-pos(v,2):pos(v,k),k);N.push(k===2?-N[v*3+2]:N[v*3+k]);}M.push(mat('O'+s));J.push(LEFTB,0,0,0);W.push(255,0,0,0);AO.push(AO[v]);UV.push(UV[v*2],UV[v*2+1]);}return j;});I.push(...t);}}
+    const F=FIST[who]||FIST.man; // the Rogue and the Warrior rest in the pose of the man
+    for(const [n,make] of [['Os1',WARSHIELDS.s1],['Os2',WARSHIELDS.s2],['Os3',WARSHIELDS.s3]]){const S=armShop();make(S);const g={Os1:.78,Os2:.62,Os3:.56}[n];for(const [m,...t] of S.T){const w=t.map(p=>[0,1,2].map(k=>(F.o[k]+(F.a[k]*p[0]+F.b[k]*p[1]+F.c[k]*p[2])*g)*(k===2?-1:1))).reverse(),u=w[1].map((x,k)=>x-w[0][k]),v=w[2].map((x,k)=>x-w[0][k]),c=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...c);if(l<1e-10)continue;
+      for(const a of w){I.push(M.length);a.forEach(put);N.push(...c.map(x=>Math.round(x/l*127)));M.push(mat(n+'|'+m));J.push(LEFTB,0,0,0);W.push(255,0,0,0);AO.push(235);UV.push(52429,6554);}}}
+    Object.assign(R,{v:M.length,big:1,p:new Uint16Array(P),n:new Int8Array(N),m:new Uint16Array(M),j:new Uint8Array(J),w:new Uint8Array(W),ao:new Uint8Array(AO),uv:new Uint16Array(UV),i:new Uint32Array(I)});}}

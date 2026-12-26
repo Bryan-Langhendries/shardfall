@@ -48,7 +48,7 @@ const BUILDS={
     t:[[['Wide Cuts','Flash Strike hits 30% further around you','widecut'],['Cold Steel','Much stronger critical hits',null,{cmul:40,crit:5}]],[LIVE.blood,LIVE.iron],LOOTING,[['First Strike','50% more damage to healthy enemies','opener'],['Afterimage','Flash Strike leaves a shadow that strikes too','afterimg']],[['Endless Frenzy','Every kill makes Blade Frenzy ready sooner','endfrenzy'],['Execution','Enemies below 15% Life die at once','cull']]]},
 };
 for(const id in BUILDS)BUILDS[id].id=id;
-const buildsOf=c=>Object.values(BUILDS).filter(b=>b.cls===c),BU=()=>{const b=BUILDS[prog.build];return b&&b.cls===prog.look?b:buildsOf(prog.look)[0];};
+const buildsOf=c=>Object.values(BUILDS).filter(b=>b.cls===c),BU=()=>{const b=BUILDS[prog.build];return varOf(b&&b.cls===prog.look?b:buildsOf(prog.look)[0]);};
 // your build's own skills come first, every other one from level 8
 const BORROW=8,KITLV=[1,1,7,3],lvOf=k=>{const i=BU().k.indexOf(k);return i>=0&&!(i===2&&prog.look==='rogue')?KITLV[i]:BORROW;},isFree=k=>!!k&&!SKILLS[k].mana,basic=()=>BU().k[0];
 const mySkills=()=>prog.borrow&&prog.level>=BORROW?[...CL().skills,prog.borrow]:CL().skills;
@@ -56,7 +56,9 @@ const mySkills=()=>prog.borrow&&prog.level>=BORROW?[...CL().skills,prog.borrow]:
 const GROW={dmg:2,area:.75,cast:.36,crit:.13,cmul:.85,life:3.6,dr:.16,lok:.04,mana:.5,mreg:.3};
 function growth(b,lv){const s={},n=lv-1;for(const k in GROW)s[k]=GROW[k]*n*(b.up.includes(k)?1.5:b.down.includes(k)?.5:1);s[EL[b.el].k]=(10+2.1*n)*(b.up.includes(EL[b.el].k)?1.2:1);for(const k in s)s[k]=Math.round(s[k]);return s;}
 const pickOf=(b,i)=>{const c=prog.picks[b.id],n=c&&c[i]||0;return b.t[i][n]?n:0;};
-function buildStats(s){const b=BU(),g=growth(b,prog.level),put=o=>{for(const k of [].concat(o[2]||[]))s.sp[k]=true;for(const k in o[3]||{})s[k]+=o[3][k];};for(const k in g)s[k]+=g[k];put(b.pow);TIERS.forEach((T,i)=>{if(prog.level>=T.lv)put(b.t[i][pickOf(b,i)]);});}
+// a variant gives one skill away. A power that only spoke about that skill works on the new one instead, so no choice is ever empty
+function adapt(o){const b=BU();if(!b.vk)return o;const old=SKILLS[b.base.k[VARS[b.id].at]].n;return o[1].includes(old)?[o[0],`${SKILLS[b.vk].n} hits 30% harder and is ready 25% sooner`,'vboost',o[3]]:o;}
+function buildStats(s){const b=BU(),g=growth(b,prog.level),put=o=>{for(const k of [].concat(o[2]||[]))s.sp[k]=true;for(const k in o[3]||{})s[k]+=o[3][k];};for(const k in g)s[k]+=g[k];put(adapt(b.pow));TIERS.forEach((T,i)=>{if(prog.level>=T.lv)put(adapt(b.t[i][pickOf(b,i)]));});}
 const suits=id=>BU().want.includes(id),fits=(k,t,i)=>{const f=BU().fit[k];return !!f&&f[t]===i;};
 // puts the build's skills on the buttons, as far as you have learned them. A borrowed skill keeps its button
 function buildBarFor(b){const old={...prog.skills},at=prog.borrow&&prog.level>=BORROW&&Object.keys(old).find(s=>old[s]===prog.borrow);['l','r','e','f'].forEach((s,i)=>prog.skills[s]=KITLV[i]<=prog.level&&!(i===2&&b.cls==='rogue')?b.k[i]:null);if(at)prog.skills[at]=prog.borrow;}

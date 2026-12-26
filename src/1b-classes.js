@@ -21,6 +21,11 @@ const CLASSES={
     pas:['Killer Instinct','After a kill your next hit is always critical'],dash:['Shadow Step','Leaves a shadow behind that strikes'],
     st:{crit:5,move:8,dr:10,life:30},stTxt:'Faster, and more critical hits',weapons:['Rusty Dagger','Curved Dagger','Serpent Blade'],
     kit:[['weapon','Rusty Dagger','Cutpurse\'s Dagger',[['dmg',12],['crit',2]]],['boots','Soft Wraps','Quiet Wraps',[['move',4],['life',10]]]]},
+  war:{n:'Warrior',c:'#e8604a',rgb:0xe8604a,el:'steel',els:['steel'],role:'Steel and nothing else: two weapons, a shield, or one huge axe',
+    skills:[],start:{l:'dstrike',r:'wwind',e:null},big:'cata', // the skills are in src/1j-warrior.js
+    pas:['Rage','Hitting and being hit fills your Rage. Full Rage gives 30% more damage'],dash:['Battle Charge','Throws aside and stuns what you run through'],
+    st:{life:60,dr:14,mel:10},stTxt:'More Life and armor',weapons:['Hatchet','Soldier Blade','Raider Axe'],
+    kit:[['weapon','Hatchet','Old Hatchets',[['dmg',10],['life',10]]],['armor','Scaled Vest','Patched Vest',[['dr',2],['life',12]]]]},
   sun:{n:'Dawn Priest',c:'#ffe08a',rgb:0xffd880,el:'holy',els:['holy'],role:'Heals, shields and burns with light',
     skills:[],start:{l:'smite',r:'hnova',e:null},big:'dawn', // the skills are in src/1h-priest.js
     pas:['Grace','Kills heal you. Healing you do not need bursts out of you as light'],dash:['Step of Light','Heals you and burns what stood near you'],

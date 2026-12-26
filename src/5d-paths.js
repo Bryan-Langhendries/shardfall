@@ -1,6 +1,6 @@
 // ============================================================ how a talent path looks: your own effects take its colour. RC is on only while something of yours is drawn, so enemies keep theirs
 let RC=false;
-EL.steel={n:'Physical',k:'dmg',c:'#dfe3e8',rgb:0xd4dae2};ELC.steel=0xd4dae2;TINT.steel=[1.25,1.22,1.18];
+ELC.steel=0xd4dae2;TINT.steel=[1.25,1.22,1.18];
 const HUES={storm:[170,242],ember:[8,56],void:[250,314],rogue:[60,194]};
 function rc(c){const e=ST&&ST.conv;if(!e||!P)return c;const [r,g,b]=c,m=Math.max(r,g,b),n=Math.min(r,g,b);if(m<=0||n/m>.72)return c;const d=m-n,h=(m===r?((g-b)/d+6)%6:m===g?(b-r)/d+2:(r-g)/d+4)*60,q=HUES[prog.look];if(q&&(h<q[0]||h>q[1]))return c;const t=TINT[e],k=m/Math.max(...t);return c.length>3?[t[0]*k,t[1]*k,t[2]*k,...c.slice(3)]:[t[0]*k,t[1]*k,t[2]*k];}
 Object.assign(RFX,{
@@ -14,7 +14,7 @@ function makeBow(){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({c
   for(const s of [-1,1]){const c=new THREE.CatmullRomCurve3([[.06,.1],[.13,.38],[.05,.72],[-.2,.98],[-.12,1.12]].map(([x,y])=>new THREE.Vector3(x,y*s,0)));g.add(new THREE.Mesh(new THREE.TubeGeometry(c,18,.038,6),m));const fin=new THREE.Mesh(new THREE.ConeGeometry(.07,.34,4),m);fin.position.set(.14,.5*s,0);fin.rotation.z=s>0?-1.1:-2.05;fin.scale.z=.35;g.add(fin);const e=new THREE.Mesh(new THREE.OctahedronGeometry(.055),gl);e.position.set(.12,.28*s,0);g.add(e);}
   const h=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.26,8),gr);h.position.x=.055;g.add(h);
   const st=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-.2,.98,0),new THREE.Vector3(-.2,0,0),new THREE.Vector3(-.2,-.98,0)]),new THREE.LineBasicMaterial({color:0xcfe6e0}));g.add(st);g.userData={st,gl,m};g.traverse(o=>{o.castShadow=true;o.frustumCulled=false;});scene.add(g);return g;}
-const bowOn=()=>prog.look==='rogue'&&BU().id==='archer';
+const bowOn=()=>prog.look==='rogue'&&heldKind()==='bow';
 function drawBow(){const on=bowOn()&&P&&G.state!=='dead'&&G.state!=='title';if(!on){if(R3.bow)R3.bow.visible=false;return;}const g=R3.bow||(R3.bow=makeBow()),f=P.face,c=Math.cos(f),s=Math.sin(f),use=P.fightT>0,u=g.userData;g.visible=true;
   const col=TINT[pEl('shade')],mx=Math.max(...col);u.gl.color.setRGB(col[0]/mx,col[1]/mx,col[2]/mx);const w=inv.equip.weapon,rr=w&&w.rarity==='relic'&&relicCol(w);u.m.color.set(rr||0x8f949c);if(rr)u.m.color.lerp(new THREE.Color('#c8ccd4'),.55);
   g.rotation.order='YXZ';if(use){g.position.set(P.x*U+c*.52+s*.16,1.44+(P.z||0),P.y*U+s*.52-c*.16);g.rotation.set(0,-f,-.12);g.scale.setScalar(1.05);}else{g.position.set(P.x*U-c*.3,1.55+(P.z||0),P.y*U-s*.3);g.rotation.set(0,-f+Math.PI/2,.75);g.scale.setScalar(.95);}
