@@ -2,7 +2,7 @@
 // nothing here ever throws a hero away: a slot that belongs to someone else is never written, and erasing only moves a hero to the bin
 const KEYS=['shardfall-save-v2',...[2,3,4,5,6,7,8].map(i=>'shardfall-hero-'+i)],BIN='shardfall-bin',bak=i=>'shardfall-copy-'+(i+1);let slot=0,hid='',lastBody='',storeOk=true;
 const LS={get(k){try{return localStorage.getItem(k);}catch(e){storeOk=false;return null;}},set(k,v){try{localStorage.setItem(k,v);return true;}catch(e){storeOk=false;return false;}}};
-const parse=s=>{try{const d=JSON.parse(s);return d&&d.inv?d:null;}catch(e){return null;}},newId=()=>'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const parse=s=>{try{const d=JSON.parse(s);if(!d||!d.inv)return null;oldHero(d.prog);return d;}catch(e){return null;}},newId=()=>'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const read=i=>{const s=LS.get(KEYS[i]);return s?parse(s)||parse(LS.get(bak(i))):null;},readBin=()=>{try{return JSON.parse(LS.get(BIN))||[];}catch(e){return [];}};
 const freeSlot=()=>KEYS.findIndex((_,i)=>!read(i)),slotOf=id=>KEYS.findIndex((_,i)=>{const d=read(i);return d&&d.id===id;});
 function save(){

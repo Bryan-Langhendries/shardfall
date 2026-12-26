@@ -29,7 +29,7 @@ const REALMS=[
 const TOWN={name:'Lanternrest',floor:0x676870,wall:0x4e4d54,acc:0xffc070,fire:0xffb878,fog:0x07080d,sky:0x8f9cc8,town:true};
 const LAST=60; // campaign length
 // everything about one campaign level. Every fifth level ends with a guardian, the others with a champion
-function levelInfo(L){if(L>LAST){const r=REALMS[(L-LAST)%6],n=Math.round((L-LAST)/2);return{L,rift:n,act:-1,realm:r,name:'Endless Rift '+n,boss:r.boss};}
+function levelInfo(L){if(L>LAST){const r=REALMS[(L-LAST)%6],n=Math.round((L-LAST)/2);return{L,rift:n,act:-1,realm:r,name:'Map level '+(LAST+n),boss:r.boss};}
   const act=Math.floor((L-1)/10),i=(L-1)%10,realm=REALMS[act];return{L,act,realm,name:realm.maps[i],boss:i===9?realm.boss:i===4?realm.mid:null};}
 const MT={
   dummy:  {hp:200,r:20,sp:0,dmg:0,xp:0,wind:1,reach:0,gib:0xb0904e}, // the straw men in the training yard
@@ -203,7 +203,7 @@ const SKILLS={
   frenzy: {n:'Blade Frenzy',    el:'shade', tags:['mel'],     mana:24,cd:9,  dmg:92, d:'14 flashes in one second. Nothing can touch you.'},
 };
 // two choices per skill, at rank 3 and rank 8. Each one changes what the skill does, and can be swapped for free
-const MODRANK=[3,8];
+const MODRANK=[3,8,5];
 const MODS={
   spark:[[['Full Circle','Sparks 5 → 9, all around you'],['Seeking','Sparks fly to enemies']],[['Bigger Blast','Blast size +95%, double blast damage'],['Pierce','Pierces 1 → 3 enemies']]],
   arc:[[['Long Chain','Jumps 6 → 10'],['Overcharge','Damage +70%, jumps 6 → 4']],[['Static Burst','Every jump explodes'],['Twin Bolt','Bolts 1 → 2']]],

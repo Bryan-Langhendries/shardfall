@@ -29,7 +29,7 @@ const fitOf=id=>{const f=BU().fitS;return f.best[id]?2:f.low.includes(id)?-1:sui
 function fitStats(s){const f=BU().fitS;for(const k in f.best)s[k]*=f.best[k];for(const k of f.low)s[k]*=LOW;for(const k of [...Object.keys(f.best),...f.low])s[k]=Math.round(s[k]);s.byP=f.by?Math.max(0,s[f.by[0]])/f.by[1]*f.by[2]:0;}
 const byTxt=f=>f.by?`Every ${f.by[1]}${f.by[0]==='move'||f.by[0]==='heal'?'%':''} ${STATN[f.by[0]]} on your gear gives ${f.by[2]}% more damage`:'';
 // extra damage of one kind counts together with the element, as the tags do
-const kindX=(k,el,s=ST)=>1+(s[k]||0)/(100+(s[s.conv===el?s.convK:EL[el].k]||0));
+const kindX=(k,el,s=ST)=>1+(s[k]||0)/(100+Math.max(s[EL[el].k]||0,GC&&GC.el===el&&SKILLS[GC.id]?s[EL[SKILLS[GC.id].el].k]||0:0));
 // what plain attack adds to a skill before anything multiplies it. Fast and small skills gain the most
 const FLAT=.4,flatOf=s=>(s.flat||0)*FLAT;
 // legendary items made for one build carry the stats of that build where they had plain damage

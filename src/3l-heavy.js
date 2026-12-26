@@ -1,5 +1,5 @@
 // ============================================================ heavy skills: one huge blow after a wind-up. While you wind up you crawl, you cannot cast anything else, and a dash throws the blow away
-let falls=[],marks=[];
+let falls=new Kept(),marks=new Kept();
 Object.assign(SKILLS,{
   spear:  {n:'Thunder Spear',  el:'bolt', tags:['pro'],      mana:0, cd:.3,dmg:215,x:.2, wind:.6, d:'One huge spear goes through everything in its way, then bursts.'},
   glacier:{n:'Glacier',        el:'frost',tags:['aoe'],      mana:28,cd:9, dmg:430,wind:1.1,d:'A mountain of ice falls on your cursor. What survives is frozen.'},

@@ -1,5 +1,5 @@
 // ============================================================ the Warrior in a fight: Rage, whirling, a shield that flies and blocks, and ground that breaks
-let shieldsF=[],cracks=[]; // shields in the air, and cracks that still hurt
+let shieldsF=new Kept(),cracks=new Kept(); // shields in the air, and cracks that still hurt
 const isWar=()=>prog.look==='war',wrg=()=>isWar()?(P.rage||0)/100:0,wElRgb=()=>EL[pEl('steel')].rgb;
 function rageUp(n){if(!isWar())return;P.rage=Math.min(100,(P.rage||0)+n*(ST.sp.wboar?2:1));P.rgT=4;}
 const warMore=m=>(isWar()?1+.3*wrg():1)*(P.ramp>0?up('rampage',1)===2?1.4:1.25:1)*(m.cryT>G.t?1.2:1)*(ST.sp.redmist&&P.rage>=99?1.3:1)*(ST.sp.fortr&&!P.moving?1.3:1)*(m.bldT>0&&auraOn('scent')?1+.14*AP('scent'):1);
@@ -32,7 +32,7 @@ Object.assign(DO,{
     const go=f=>{if(P.life<=0)return;const n=reach(R,1.15,(m,d)=>{hit(m,D*f,'steel',(m.x-P.x)/d*330,(m.y-P.y)/d*330);if(Math.random()<q)stun(m,1.1);});FX.bash(P.x,P.y,P.face,R);if(n){spend('',2.6*Math.min(4,n));rageUp(2*Math.min(6,n));healP(.006*Math.min(6,n));G.hitstop=Math.max(G.hitstop,.03);}rumble(n?.14:.05);SND.bash(n);};
     go(1);if(ST.sp.ipromise)after(.22,()=>go(.7));if(up('sbash',0)===2)shoot(P.x,P.y,P.face,720,{life:.55,pierce:99,wide:1,wave2:1,el:'steel',dmg:D*.5});const b=extra('sbash');for(let i=0;i<b;i++)shoot(P.x,P.y,P.face+fan(i+(b===1?.5:0),b+(b===1?1:0),.3*b),720,{life:.45,pierce:3,wide:1,wave2:1,el:'steel',dmg:D*.4});},
   sthrow(k){const two=up('sthrow',0)===2,n=(up('sthrow',0)===1?10:6)+4*SPN('rico'),D=k.dmg*brightX('sthrow')*(two?.65:1),all=new Set();for(let i=0;i<(two?2:1);i++){const [x,y]=aim(520);let m=nearest(x,y,170,all)||nearest(P.x,P.y,430,all);if(m)all.add(m);shieldsF.push({x:P.x,y:P.y,tx:x,ty:y,m,n,hit:all,dmg:D,t:0,a:0});}SND.shieldThrow();},
-  swall(k){const hp=ST.maxLife*.55*(up('swall',0)===1?1.6:1),t=up('swall',0)===2?8:5;P.wall={t,t0:t,hp,max:hp,dmg:k.dmg*(up('swall',1)===2?2:1),heal:up('swall',1)===1};query(P.x,P.y,360*Math.sqrt(ST.areaX),(m,d)=>{m.awake=true;if(m.pack)m.pack.awake=true;if(m.type==='boss')return;const v=Math.max(0,d-70)*5.6*(m.rar==='rare'?.6:1);m.vx=(P.x-m.x)/(d||1)*v;m.vy=(P.y-m.y)/(d||1)*v;m.chill=Math.max(m.chill,1);});rageUp(20);FX.warRoar(P.x,P.y,360*Math.sqrt(ST.areaX));SND.wallUp();rumble(.12);},
+  swall(k){const hp=ST.maxLife*.55*(up('swall',0)===1?1.6:1),t=up('swall',0)===2?8:5;P.wall={gc:GC,t,t0:t,hp,max:hp,dmg:k.dmg*(up('swall',1)===2?2:1),heal:up('swall',1)===1};query(P.x,P.y,360*Math.sqrt(ST.areaX),(m,d)=>{m.awake=true;if(m.pack)m.pack.awake=true;if(m.type==='boss')return;const v=Math.max(0,d-70)*5.6*(m.rar==='rare'?.6:1);m.vx=(P.x-m.x)/(d||1)*v;m.vy=(P.y-m.y)/(d||1)*v;m.chill=Math.max(m.chill,1);});rageUp(20);FX.warRoar(P.x,P.y,360*Math.sqrt(ST.areaX));SND.wallUp();rumble(.12);},
   fslam(k){const f=1+Math.min(1.6,ST.maxLife/1600),r=205*(up('fslam',0)===2?1.18:1),D=k.dmg*f*brightX('fslam'),x=P.x+Math.cos(P.face)*40,y=P.y+Math.sin(P.face)*40;slamAt(x,y,r,D,{big:1,stun:1.4,kb:360});if(up('fslam',0)===1)after(.35,()=>slamAt(x,y,r,D*.5,{big:1}));if(up('fslam',1)===1)healP(.15);G.hitstop=Math.max(G.hitstop,.045);},
   gcleave(k){const full=up('gcleave',0)===1,R=152*ST.areaX*(up('gcleave',0)===2?1.18:1)*(ST.sp.bigsw?1.3:1),D=k.dmg*brightX('gcleave');P.swing=(P.swing||0)+1;const n=warCut(R,full?9:1.5,P.swing%2?1:-1,D,{kb:240,big:1});spend('',1.6*Math.min(4,n));healP(.005*Math.min(8,n)*(up('gcleave',1)===1?2:1));if(n){rumble(.09);G.hitstop=Math.max(G.hitstop,.025);}
     if(P.swing%3===0)after(.09,()=>slamAt(P.x+Math.cos(P.face)*R*.6,P.y+Math.sin(P.face)*R*.6,95,D*.8));const b=extra('gcleave');for(let i=0;i<b;i++)shoot(P.x,P.y,P.face+fan(i,b,.3*b),720,{life:.45,pierce:3,wide:1,wave2:1,el:'steel',dmg:D*.4});SND.greatSwing(n);},
@@ -45,7 +45,7 @@ Object.assign(DO,{
     if(n){spend('',3*Math.min(4,n));rageUp(5*n);healP(.015*Math.min(5,n));G.hitstop=Math.max(G.hitstop,.05);}SND.greatSwing(n);SND.heavy(.7);rumble(.3);},
 });
 function warCast(id,k){const s=ST.sp,i=BU().k.indexOf(id);P.ck={wwind:'spin',faxes:'both',rampage:'both',sbash:'bash',sthrow:'bash',swall:'cast',warcry:'both'}[id]||(id==='dstrike'?P.crossed?'both':P.swing%2?'att':'att2':NEEDS[id]||SKILLS[id].tags.includes('mel')?'att':'cast');
-  P.castD={gcleave:.38,splitter:.3,sbash:.3,fslam:.36,wwind:.4,eleap:.4,fissure:.36,cata:.4}[id]||.24;if(!k.again&&(s.echo&&i===1||s.twin&&i===2))after(.3,()=>{if(P.life>0&&!P.leap)DO[id]({...k,again:true});});}
+  P.castD={gcleave:.38,splitter:.3,sbash:.3,fslam:.36,wwind:.4,eleap:.4,fissure:.36,cata:.4}[id]||.24;if(!k.again&&(s.echo&&i===1||s.twin&&i===2))after(.3,()=>{if(P.life>0&&!P.leap)redo(id,{...k,again:true});});}
 function warKill(m){rageUp(2);healP(.002);const s=ST.sp;if(P.ramp>0)P.ramp=Math.min(14,P.ramp+.3);if(s.norest)quicken('rampage',.5);
   if(s.equake&&(P.eqN=(P.eqN||0)+1)>=8){P.eqN=0;const x=P.x,y=P.y;after(.08,()=>slamAt(x,y,190,main()*1.5,{big:1,again:1}));}}
 const warOnHit=()=>{if(P.ramp>0&&up('rampage',1)===1)healP(.0012);};
@@ -58,9 +58,9 @@ function stepWar(dt){
       else if(q.go)q.go=0;else{q.done=1;if(q.t>.3)SND.shieldBack();}}else{q.x+=dx/d*v;q.y+=dy/d*v;}if(q.t>6)q.done=1;}
   shieldsF=shieldsF.filter(q=>!q.done);
   for(const c of cracks){c.t-=dt;c.tick-=dt;if(c.tick<=0){c.tick=.35;query(c.x,c.y,c.r,m=>hit(m,c.dmg,'steel',0,0,{noCrit:true,quietCrit:1}));}}cracks=cracks.filter(c=>c.t>0);
-  if(!isWar()&&(P.wall||P.rage||shieldsF.length)){P.wall=null;P.rage=0;shieldsF=[];}}
+  if(!isWar()&&(P.wall||P.rage||shieldsF.length)){P.wall=null;P.rage=0;shieldsF=new Kept();}}
 function next(q){if(q.n<=0){q.m=null;return;}q.m=nearest(q.x,q.y,280,q.hit);if(q.m)q.hit.add(q.m);}
-function endWall(){const w=P.wall;P.wall=null;if(!w)return;const r=190;FX.breakGround(P.x,P.y,r*ST.areaX,1);explode(P.x,P.y,r*ST.areaX,w.dmg,'steel',430,{quiet:true});SND.bash(5);SND.quake2(.8);rumble(.25);}
+function endWall(){const w=P.wall;P.wall=null;if(!w)return;const r=190;FX.breakGround(P.x,P.y,r*ST.areaX,1);withGC(w.gc,()=>explode(P.x,P.y,r*ST.areaX,w.dmg,'steel',430,{quiet:true}));SND.bash(5);SND.quake2(.8);rumble(.25);}
 function warSet(k){
   if(k==='twin'&&nearest(P.x,P.y,420)){P.s4C=1;const S=new Set();for(let i=0;i<2;i++){const m=nearest(P.x,P.y,420,S);if(!m)break;S.add(m);throwAxe(Math.atan2(m.y-P.y,m.x-P.x),820,{life:.6,pierce:3,dmg:main()*2});}SND.axes();}
   else if(k==='bulwark'&&nearest(P.x,P.y,230)){P.s4C=2;wave360(230,main()*1.9);SND.bash(3);}

@@ -86,6 +86,10 @@ function makeWar(){const R=RAW.man;if(!R||RAW.war)return;const X=THREE.Matrix4,V
     put(S,'bash',list(C.att,f=>f).map((f,i)=>{f=src(4);const k=[0,-.6,1.4,2.2,1.6,.8,.3,0][i],t=new X().makeRotationY(-.10-.28*k);for(let b=2;b<=54;b++)f[b]=mul(new X().makeTranslation(.05*k,0,0),t,f[b]);return hold(f,[.30+.05*k,1.20+.03*k,-.10],[-.05,1,.05],[-.3,0,-1],-1,[-.2,-1,-.5]);}));
     put(S,'both',list(C.att,sh));put(S,'spin',[shieldArm(src(23)),shieldArm(src(23))]);put(S,'cast',list(C.cast,f=>shieldArm(f,1)));put(S,'die',list(C.die,f=>fist(f,-1)));}
   {const S=WARSET.great={},two=f=>second(f),out=f=>second(hold(f,[.34,1.16,.10],[.96,.03,.30],[-.3,0,-1],1,[-.3,-1,.6]));put(S,'idle',list(C.idle,carry));put(S,'run',list(C.run,carry));put(S,'walk',list(C.walk,carry));put(S,'att',list(C.att,two));put(S,'both',list(C.att,two));put(S,'spin',[out(src(0)),out(src(2))]);put(S,'cast',list(C.cast,carry));put(S,'die',list(C.die,f=>fist(f,-1)));}
+  // on the hero page the weapons are held up so that you see them
+  {const up=(f,s)=>hold(f,[.30,1.10,.36*s],[.12,1,.22*s],[0,0,-s],s,[-.3,-1,.7*s]);put(WARSET.dual,'show',list(C.idle,f=>up(up(f,1),-1)));
+    put(WARSET.shield,'show',list(C.idle,f=>up(hold(f,[.24,1.0,-.46],[-.08,1,.05],[-.38,0,-1],-1,[-.2,-1,-.6]),1)));
+    put(WARSET.great,'show',list(C.idle,f=>second(hold(f,[.32,1.18,.16],[.10,.95,.16],[0,-.1,-1],1,[-.3,-1,.6]))));}
   for(const k in WARSET){const S=WARSET[k];S.shoot=S.cast;S.guard=S.idle;}if(rows.length>250)throw new Error('too many frames in war');
   const Fo=new Uint16Array(rows.length*nb*12),toHalf=THREE.DataUtils.toHalfFloat;rows.forEach((f,r)=>{for(let b=0;b<nb;b++){const e=f[b].elements;for(let y=0;y<3;y++)for(let x=0;x<4;x++)Fo[(r*nb+b)*12+y*4+x]=toHalf(e[x*4+y]);}});
   RAW.war={...R,arms:1,v:M.length,q:Q,mats,p:new Uint16Array(P.map((v,i)=>clamp(Math.round((v-Q[i%3])/Q[3]*65535),0,65535))),n:new Int8Array(N),m:new Uint8Array(M),j:new Uint8Array(J),w:new Uint8Array(W),ao:new Uint8Array(AO),uv:new Uint16Array(UV),i:new Uint16Array(ix),f:Fo,fr:rows.length};MOVES.war=WARSET.dual;}

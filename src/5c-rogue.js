@@ -1,10 +1,10 @@
 // ============================================================ how the Rogue looks in action: clones of smoke, after-images, cuts of light, clouds and flying knives
 const TINT={poison:[.75,1.7,.22],shade:[.18,1.45,1.15],fire:[2,.7,.1],void:[.8,.28,1.5],bolt:[.45,.85,1.7],frost:[.6,1.25,1.75]},tint=e=>TINT[pEl(e)]||TINT.shade;
-const cuts=[],ghosts=[]; // cuts: a line of light that snaps open and closes. ghosts: the shape you leave behind
+const cuts=new Kept(),ghosts=new Kept(); // cuts: a line of light that snaps open and closes. ghosts: the shape you leave behind
 function cut(x,y,a,len,c,o={}){if(cuts.length>160)cuts.shift();cuts.push({x,y,a,len,c,h:o.h??1.05,w:o.w||.5,t:-(o.wait||0),dur:o.dur||.17,tilt:o.tilt||0,bend:o.bend||0});}
-const crescents=[];let slSeed=1; // o: r reach, half how far it swings, dir, tilt, dur, wait, h height
+const crescents=new Kept();let slSeed=1; // o: r reach, half how far it swings, dir, tilt, dur, wait, h height
 function crescent(x,y,a,o){if(crescents.length>110)crescents.shift();crescents.push({x,y,a,r:o.r,half:Math.min(3.08,o.half||1.25),dir:o.dir||1,tilt:o.tilt||0,dur:o.dur||.2,t:-(o.wait||0),h:o.h||1.05,c:rc(o.c||TINT.shade),seed:1+(slSeed=(slSeed*7.31)%9)});}
-let spits=[]; // drops of venom that arc from a dying enemy to the next one
+let spits=new Kept(); // drops of venom that arc from a dying enemy to the next one
 function ghost(x,y,face,clip,p,o={}){if(ghosts.length>34)ghosts.shift();ghosts.push({x,y,face,clip,p,t:0,dur:o.dur||.32,s:o.s||1,vx:o.vx||0,vy:o.vy||0,c:rc(o.c||TINT.shade)});}
 const smoke=(x,y,n,r,o={})=>{for(let i=0;i<n;i++){const a=rnd(0,TAU),d=Math.sqrt(Math.random())*r;spark((x+Math.cos(a)*d)*U,rnd(.2,o.h||1.5),(y+Math.sin(a)*d)*U,Math.cos(a)*(o.v||.4),rnd(.1,.7),Math.sin(a)*(o.v||.4),rnd(.6,1.2)*(o.life||.8),rnd(.8,1.4)*(o.size||1.7),o.c||[.045,.075,.078],.15,1.4,1);}};
 Object.assign(RFX,{
@@ -33,7 +33,7 @@ Object.assign(RFX,{
   rush(x0,y0,x1,y1,w,again){const a=Math.atan2(y1-y0,x1-x0),n=again?4:5;for(let i=0;i<n;i++){const k=(i+.3)/n;ghost(lerp(x0,x1,k),lerp(y0,y1,k),a,'run',.2+i*.17,{dur:.22+.3*k});}for(const o of [-.6,-.15,.25,.6]){const px=-Math.sin(a)*w*o,py=Math.cos(a)*w*o;bolts.push({pts:[[(x0+px)*U,1,(y0+py)*U],[(x1+px*.4)*U,1,(y1+py*.4)*U]],t:.2,m:.2,w:.07,c:[.25,.8,.7]});}smoke((x0+x1)/2,(y0+y1)/2,14,Math.hypot(x1-x0,y1-y0)*.35,{size:1.6});light(x1,y1,1.6,EL.shade.rgb,1.6,10,.22);},
   draw(x,y,a,L){const c=H3(CL().rgb);crescent(x,y,a,{r:L*.42,half:1.25,dir:P.swing%2?1:-1,tilt:.12,dur:.26,c:[.7,1.5,1.7]});bolts.push({pts:[[x*U,1.05,y*U],[(x+Math.cos(a)*L*.5)*U,1.1,(y+Math.sin(a)*L*.5)*U],[(x+Math.cos(a)*L)*U,1.05,(y+Math.sin(a)*L)*U]],t:.3,m:.3,w:.24,c:[1.3,1.8,2]});for(const o of [-.05,.05])bolts.push({pts:[[x*U,1,y*U],[(x+Math.cos(a+o)*L*.96)*U,1,(y+Math.sin(a+o)*L*.96)*U]],t:.2,m:.2,w:.12,c:c.map(v=>v*.8)});light(x+Math.cos(a)*L*.5,y+Math.sin(a)*L*.5,1.6,CL().rgb,2,18,.25);burst(x+Math.cos(a)*L*.7,y+Math.sin(a)*L*.7,1,16,c,8,{life:.4,size:.32});},
 });
-function stepRogueFx(dt){RC=!!(ST&&ST.conv);stepRogueFx1(dt);stepWarFx(dt);RC=false;}
+function stepRogueFx(dt){RC=!!P;stepRogueFx1(dt);stepWarFx(dt);RC=false;}
 function stepRogueFx1(dt){for(const s of swings)if((s.el==='shade'||s.el==='poison')&&!s.up){s.up=1;crescent(s.x,s.y,s.a,{r:s.r,half:s.half,dir:s.dir,tilt:s.half>2.5?0:.2*s.dir,dur:.24,c:tint(s.el),h:.95});}for(const q of spits)q.t+=dt;spits=spits.filter(q=>q.t<q.dur*1.45);for(const l of [cuts,ghosts,crescents]){for(const q of l)q.t+=dt;for(let i=l.length-1;i>=0;i--)if(l[i].t>=l[i].dur)l.splice(i,1);}
   for(const g of gases){if(!visible(g.x,g.y))continue;const k=Math.min(1,g.t);if(g.smoke){if(Math.random()<dt*62*k)smoke(g.x,g.y,1,g.r*.92,{size:4.2,life:1.7,h:2.2,c:[.06,.10,.105]});if(Math.random()<dt*8)spark(g.x*U+rnd(-1,1)*g.r*U*.7,rnd(.2,1.6),g.y*U+rnd(-1,1)*g.r*U*.7,0,rnd(.2,.8),0,.8,.3,TINT.shade,0,1);}
     else{if(Math.random()<dt*(g.fen?9:g.pet?20:50)*k)smoke(g.x,g.y,1,g.r*.9,{size:3.6,life:1.6,h:1.6,c:[.10,.19,.03]});if(Math.random()<dt*(g.fen?5:22)*k){const a=rnd(0,TAU),d=Math.sqrt(Math.random())*g.r;spark((g.x+Math.cos(a)*d)*U,.1,(g.y+Math.sin(a)*d)*U,0,rnd(.6,1.8),0,rnd(.5,1.1),rnd(.2,.42),[.65,1.6,.2],0,1);}}}

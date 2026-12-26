@@ -19,7 +19,7 @@ const lostWith=w=>[...new Set(Object.values(prog.skills).filter(k=>k&&!canUse(k,
 const heldKind=()=>{const k=kindOf(inv.equip.weapon);return !k||k==='any'?typeOfB(BU()):k;};
 
 // ---- the skills of the variants. They take the element of the build they are used in
-const VLV=10,VEL=()=>BU().el,VNAME=()=>EL[pEl(VEL())].n;
+const VEL=()=>BU().el,VNAME=()=>EL[pEl(VEL())].n;
 Object.assign(SKILLS,{
   hex:   {get n(){return VNAME()+' Curse';},get el(){return VEL();},tags:['aoe'],mana:15,cd:4,dmg:30,d:'Curses everything around your cursor for 8 seconds. Cursed enemies take 25% more damage and hit 25% weaker.'},
   trap:  {get n(){return VNAME()+' Trap';},get el(){return VEL();},tags:['aoe'],mana:9,cd:.9,dmg:118,get d(){return 'Throws a trap that goes off when an enemy comes close. '+({poison:'Leaves a poison cloud.',fire:'Leaves the ground burning.',frost:'Freezes what it catches.',bolt:'Lightning jumps to 4 enemies.'}[skEl('trap')]||'Throws out 6 blades.')+' Up to 6 at once.';}},
@@ -64,10 +64,6 @@ const VARS={
   aegis:  {p:'Nothing but the shield',           at:1,v:[['trap','Light Trapper','Traps guard the ground around your shield'],['bburst','Martyr','Your Life for theirs, your shield for you']]},
   spirit: {p:'Nothing but spirits',              at:2,v:[['hex','Exorcist','Cursed enemies are easy work for spirits'],['prey','Spirit Hunter','Mark one, and all your spirits crit']]},
 };
-const varNo=(id,lv=prog.level)=>lv>=VLV&&VARS[id]?clamp((prog.vars||{})[id]|0,0,2):0,varKind=()=>{const b=BU();return prog.level<VLV||!VARS[b.id]?null:b.vk||'pure';};
-const VB={};
-function varOf(b){const n=varNo(b.id);if(!n)return b;const key=b.id+n;if(VB[key])return VB[key];const V=VARS[b.id],[kind,name]=V.v[n-1],k=[...b.k];k[V.at]=kind;return VB[key]=Object.assign(Object.create(b),{id:b.id,cls:b.cls,k,n:name,vk:kind,base:b});}
-function varStats(s){const v=varKind();s.vk=v;if(v==='pure')s.dmgP+=12;}
 // two new legendary weapons for the new kinds
 const VREL=[
   {name:'Gatebreaker',slot:'weapon',base:'Gravestone Maul',cls:'void',b:'warden',late:1,aff:[['vdmg',45],['life',60]],special:'gbreak',desc:'Every 3rd Dark Smash sends spikes out in 6 directions'},

@@ -1,5 +1,5 @@
 // ============================================================ how light looks: soft gold with a white heart, thin rings and tall beams. Nothing here stays on screen for long
-TINT.holy=[1.15,.72,.2];HUES.sun=[30,60];
+TINT.holy=[1.15,.72,.2];
 Object.assign(RFX,{
   hnova(x,y,r){const c=tint('holy');ringFx(x,y,r*1.06,EL[pEl('holy')].rgb,.36,.75);if(transient.length<4)light(x,y,1.6,EL[pEl('holy')].rgb,.7,r*U*1.5,.18);for(let i=0;i<30;i++){const a=i/30*TAU+rnd(-.05,.05),s=r*U*rnd(3,4);spark(x*U,rnd(.2,.8),y*U,Math.cos(a)*s,rnd(.3,2.4),Math.sin(a)*s,rnd(.28,.5),rnd(.2,.4),c,-3,3.2);}},
   // a beam that comes down once: wide and faint around a thin white line

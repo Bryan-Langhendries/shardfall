@@ -1,14 +1,14 @@
 // ============================================================ the spells that came with the spellbook, so that every build plays with its own four
-let balls=[],auras=[];
+let balls=new Kept(),auras=new Kept();
 const extra=k=>ST.xproj+(ST.sp.sparks?(k==='spark'?4:SKILLS[k].tags.includes('mel')?3:2):0); // extra projectiles of a free spell
 const stun=(m,s)=>{if(m.type!=='boss'&&m.rar!=='rare'&&!m.dead)m.frz=Math.max(m.frz,s);};
 const rumble=k=>{G.trauma=Math.min(1,G.trauma+k);};
 const fan=(i,n,w)=>n<2?0:(i/(n-1)-.5)*w;
-function shoot(x,y,a,v,o){const p={x:x+Math.cos(a)*18,y:y+Math.sin(a)*18,vx:Math.cos(a)*v,vy:Math.sin(a)*v,pierce:0,hit:new Set(),...o};if(ST.conv){p.sp=!p.el;p.el=ST.conv;}projs.push(p);return p;}
+function shoot(x,y,a,v,o){const p={x:x+Math.cos(a)*18,y:y+Math.sin(a)*18,vx:Math.cos(a)*v,vy:Math.sin(a)*v,pierce:0,hit:new Set(),...o};projs.push(p);return p;}
 // everything in reach of a swing
 function reach(R,half,cb){let n=0;query(P.x,P.y,R,(m,d)=>{const a=Math.atan2(m.y-P.y,m.x-P.x)-P.face;if(half<3&&d>26+m.r&&Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))>half)return;n++;cb(m,d||1);});return n;}
 function jumpTo(max,land){let dx=pend.ax-P.x,dy=pend.ay-P.y,L=Math.hypot(dx,dy)||1,d=Math.min(max,L);dx/=L;dy/=L;while(d>10&&!(isOpen(P.x+dx*d,P.y+dy*d)&&los(P.x,P.y,P.x+dx*d,P.y+dy*d)))d-=14;d=Math.max(0,d);
-  const t=.24+d/360*.14;P.leap={t:0,dur:t,x0:P.x,y0:P.y,x1:P.x+dx*d,y1:P.y+dy*d,land};P.goal=null;P.ifr=Math.max(P.ifr,t+.2);SND.leap();FX.dash();}
+  const t=.24+d/360*.14;P.leap={gc:GC,t:0,dur:t,x0:P.x,y0:P.y,x1:P.x+dx*d,y1:P.y+dy*d,land};P.goal=null;P.ifr=Math.max(P.ifr,t+.2);SND.leap();FX.dash();}
 const auraR=id=>({field:195,inferno:225})[id]*ST.areaX*(id==='field'&&up('field',0)===1?1.35:id==='inferno'&&up('inferno',0)===1?1.3:1);
 const inAura=id=>auras.some(a=>a.id===id);
 function strikeAt(x,y,dmg,r){FX.strike(x,y,r);explode(x,y,r,dmg,'bolt',170,{quiet:true});SND.strike();rumble(.12);}

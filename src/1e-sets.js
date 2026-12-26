@@ -36,5 +36,5 @@ const SETBY={};for(const k in SETS){SETS[k].id=k;for(const p of SETS[k].p)SETBY[
 const setPiece=p=>RELICS.find(r=>r.special===p),setCount=(S,eq=inv.equip)=>S.p.filter(p=>WORN.some(s=>eq[s]&&eq[s].special===p)).length;
 const setsOn=(eq=inv.equip)=>Object.values(SETS).map(S=>[S,setCount(S,eq)]).filter(e=>e[1]>=2);
 // the bonuses go into the stats like anything else you wear. A four piece power only works for the build it belongs to
-function setStats(s,eq){s.dmgP=s.lifeP=0;s.set4=null;for(const [S,n] of setsOn(eq)){for(const o of [S.s2,n>=3&&S.s3])for(const k in o||{})s[k]=(s[k]||0)+o[k];if(n>=4&&S.id===BU().id)s.set4=S.id;}}
+function setStats(s,eq){s.dmgP=s.lifeP=0;s.set4=null;for(const [S,n] of setsOn(eq)){for(const o of [S.s2,n>=3&&S.s3])for(const k in o||{})s[k]=(s[k]||0)+o[k];if(n>=4)s.set4=S.id;}}
 const SETP={dmgP:v=>`${v}% more damage`,lifeP:v=>`${v}% more Life`},setTxt=o=>Object.entries(o).map(([k,v])=>SETP[k]?SETP[k](v):fmtAff(k,v)).join(', ');

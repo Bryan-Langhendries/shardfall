@@ -2,7 +2,7 @@
 // what the city looks like is in 3o-city.js. Places are given the way you see them: across the screen, then down, in cells from the middle
 const seen2=(u,v)=>[(u+v)*Math.SQRT1_2,(v-u)*Math.SQRT1_2],DOWN=Math.PI/4,look=(u,v)=>{const [x,y]=seen2(u,v);return Math.atan2(y,x);},toMid=(u,v)=>look(-u,-v);
 const NPCS=[
-  {id:'way',  at:[0,-14.8],   name:'The Waygate', role:'Choose a level',  prop:'waygate'},
+  {id:'way',  at:[0,-14.8],   name:'The Waygate', role:'Choose where to go',  prop:'waygate'},
   {id:'smith',at:[-12.1,-4.5],name:'Orsa',        role:'Smith',           model:'n_smith',turn:-.3},
   {id:'trade',at:[13.0,-4.9], name:'Pell',        role:'Trader',          model:'n_trader',turn:.2},
   {id:'sage', at:[-12.9,6.6], name:'Maerin',      role:'Teacher',         model:'n_sage',turn:-.7},

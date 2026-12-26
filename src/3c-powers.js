@@ -7,10 +7,10 @@ const smallWell=(x,y,dmg=40)=>{if(wells.length<5)wells.push({x,y,t:0,dur:.8,r:15
 function spikeLine(a,n,dmg){const c=Math.cos(a),s=Math.sin(a),set=new Set(),x0=P.x,y0=P.y;for(let i=1;i<=n;i++){const x=x0+c*i*52,y=y0+s*i*52;if(!isOpen(x,y))break;after(i*.03,()=>{FX.spikes(x,y,50*ST.areaX);query(x,y,54*ST.areaX,m=>{if(set.has(m))return;set.add(m);hit(m,dmg,'void',c*110,s*110);});});}}
 // more damage against this enemy, before the critical roll
 function moreDmg(m){const s=ST.sp;let k=1;if(s.fuel&&m.ign>0)k*=1.25;if(s.abs&&m.frz>0)k*=1.4;if(s.opener&&m.hp>m.maxhp*.8)k*=1.5;if(s.grudge&&P.grT>0)k*=1+.07*P.gr;if(s.coldl&&m.chill>0)k*=1.2;if(s.count)k*=1+Math.min(.6,Math.floor(G.combo/25)*.05);return k;}
-function onHit(m,d,el,crit,o){const s=ST.sp;setHit(m,crit,o);if(prog.look==='rogue')rogueHit(m,d,el,crit,o);else if(prog.look==='war')warOnHit();
+function onHit(m,d,el,crit,o){const s=ST.sp;setHit(m,crit,o);if(isRogue()||isHunt())rogueHit(m,d,el,crit,o);else if(prog.look==='war')warOnHit();
   if(crit&&s.skyfall)quicken('meteor',.25);
   if(crit&&s.rezap&&el==='bolt'&&!o.again){const q=d*.4;after(.08,()=>{if(m.dead)return;FX.bolt(m.x+18,m.y-18,220,m.x,m.y,16*m.scale);rawDmg(m,q,'bolt');});}}
-function onKill(m,el){const s=ST.sp,near=Math.hypot(m.x-P.x,m.y-P.y);setKill(m);if(prog.look==='rogue')rogueKill(m,el);else if(prog.look==='sun')sunKill(m);else if(prog.look==='war')warKill(m);
+function onKill(m,el){const s=ST.sp,near=Math.hypot(m.x-P.x,m.y-P.y);setKill(m);if(isRogue()||isHunt())rogueKill(m,el);else if(prog.look==='sun')sunKill(m);else if(prog.look==='war')warKill(m);
   if(s.bloodfire&&near<230)healP(.015);if(s.leech)spend('',2);
   if(s.aval&&novas.length<4&&Math.random()<.08)doNova(m.x,m.y,.8);
   if(s.sun&&Math.random()<.06)smallMeteor(m.x,m.y,PD('meteor')*.5,105);

@@ -1,8 +1,8 @@
 // ============================================================ what you wear is what you see: every slot swaps a piece of the hero's model, and rarity and Relics colour it
 const PIECE={'Threadbare Hood':1,'Iron Visage':2,'Seer Circlet':3,'Wayfarer Robe':1,'Scaled Vest':2,'Warden Plate':3,'Starforged Plate':5,'Linen Wraps':1,'Studded Grips':2,'Channeler Gloves':3,'Soft Wraps':1,'Iron Greaves':2,'Strider Boots':3,'Starforged Rod':7};
-for(const c in CLASSES)CLASSES[c].weapons.forEach((w,i)=>{PIECE[w]=i+(c==='void'?4:1);});
+for(const c in CLASSES)if(c!=='hunt')CLASSES[c].weapons.forEach((w,i)=>{PIECE[w]=i+(c==='void'?4:1);});WEAP.storm.staff.forEach((w,i)=>PIECE[w]=i+1);
 for(const [t,l] of [['dual',[21,5,22]],['shield',[41,42,43]],['great',[31,32,33]]])WEAP.war[t].forEach((w,i)=>PIECE[w]=l[i]);
-WEAP.void.hammer.forEach((w,i)=>PIECE[w]=i+10);for(const [w] of BLADES2)PIECE[w]=1;WEAP.ember.sabre.forEach((w,i)=>PIECE[w]=i+10);
+WEAP.void.hammer.forEach((w,i)=>PIECE[w]=i+10);for(const [w] of BLADES2)PIECE[w]=1;WEAP.storm.sabre.forEach((w,i)=>PIECE[w]=i+10);
 // the Rogue's Relic weapons are models of their own
 const RBLADE={'Coldlight':1,'The Broken Mirror':3,'Moonrakes':7,'Silent Tide':5,'The Last Thunder':6,'Shardfang':2,'Needle of the Deep':4};
 // what each hero has on where a slot is empty, and the colours that are theirs
@@ -14,7 +14,7 @@ const DYE={storm:{cloth:'#2f5a9c',cloth2:'#1c2c4c',trim:'#d6b25c',steel:'#8e9db4
   war:{cloth:'#8a2c20',cloth2:'#3a3028',trim:'#b8894a',steel:'#8e9298',chain:'#7c7e82',leather:'#5a3a24',skin:'#c08a66',hair:'#6a2c14',gem:'#ff6a3a',eye:'#7a9ab0',horn:'#a89878'},
   sun:{cloth:'#d9d2c0',cloth2:'#6a5238',trim:'#e6b84e',steel:'#c4b690',chain:'#b8aa88',leather:'#7a5634',skin:'#d8a482',hair:'#d2b272',gem:'#ffd870',eye:'#c89a40',horn:'#8a744c'}};
 // pieces shared by several outfits, see art/heroes.py
-const ARMS={1:['c1','P0'],2:['T0','L0','A0'],3:['c3','L0','A0'],4:['T0','L0','A0'],5:['c5','L0','A0'],6:['c6','P0']},GLOVE={0:['g0'],1:['g1'],2:['G0','g2'],3:['G0','g3'],4:['G0','g4']},BOOT={1:['b1'],2:['B0','b2'],3:['B0','b3']};
+const ARMS={1:['c1','P0'],2:['T0','L0','A0'],3:['c3','L0','A0'],4:['T0','L0','A0'],5:['c5','L0','A0'],6:['c6','P0'],7:['c7','T0','P0'],8:['c8']},GLOVE={0:['g0'],1:['g1'],2:['G0','g2'],3:['G0','g3'],4:['G0','g4']},BOOT={1:['b1'],2:['B0','b2'],3:['B0','b3']};
 // what a Relic adds to its piece. Helms: 1 tall crown, 2 halo of light, 3 horns, 4 antlers. Shoulders: 1 crystals, 2 spikes, 3 wings, 4 round shields. Gloves: 1 claws, 2 crystals. Boots: 1 wings, 2 crystals
 const ORN={'Halo of the Sunwheel':2,'The Glass Halo':2,'Crown of the Long Count':1,'Eye of the Tempest':4,'The Crater Crown':3,"Gravemother's Embrace":2,'Briar of the Regent':2,'Heart of the Glacier':1,'Ashen Veil':3,'Sash of Thirteen Blades':3,'Shell of the Abyss':4,'Hands of the Hollow Star':2,'Kingbreaker Gauntlets':1,'The Borrowed Hand':1,'Cinderwake Treads':1,'Stormstep Sandals':1,'Comet Striders':1,'Boots of the Long Night':2,'Dervish Slippers':2};
 // every Relic has a colour of its own, the same as the glow around its picture
@@ -26,7 +26,7 @@ const RCOL=['#ff6e1e','#aa5aff','#5adc5a','#50aaff','#ffc846','#ff5028','#5abeff
 const relicCol=it=>{const i=RELICS.findIndex(r=>r.name===it.name);return it.marks&&it.marks.length?APEX[it.marks[it.marks.length-1]].c:i<0?(it.rarity==='star'?'#ffffff':null):RELICS[i].apex?APEX[RELICS[i].apex].c:RCOL[i]||'#a0e040';};
 const MATS={Skin:'skin',Hair:'hair',Eye:'eye',Gem:'gem',Cloth:'cloth',Cloth2:'cloth2',Linen:'linen',Leather:'leather',Steel:'steel',Chain:'chain',Scale:'scale',Trim:'trim',Star:'star',Dark:'dark',Horn:'horn',Wood:'wood',Glass:'glass'};
 const SLOTP={h:'helm',r:'helm',d:'helm',x:'helm',c:'armor',T:'armor',L:'armor',A:'armor',P:'armor',S:'armor',p:'armor',k:'armor',g:'gloves',G:'gloves',j:'gloves',b:'boots',B:'boots',n:'boots',w:'weapon',y:'weapon',v:'weapon',u:'weapon',l:'weapon',s:'weapon',f:'helm',q:'armor',O:'off'};
-function outfit(eq,look){const O={};for(const s in PLAIN.storm){const it=eq[s];let p=(it?PIECE[it.base]??PLAIN[look][s]:PLAIN[look][s])||0;if(it&&s==='gloves'&&p===2&&RK[it.rarity]>=2)p=4;if(it&&p===7&&look==='void')p=8;O[s]={p,it,r:it?RK[it.rarity]:0};}return O;}
+function outfit(eq,look){const O={};for(const s in PLAIN.storm){const it=eq[s];let p=(it?PIECE[it.base]??PLAIN[look][s]:PLAIN[look][s])||0;if(it&&s==='gloves'&&p===2&&RK[it.rarity]>=2)p=4;if(it&&p===7&&look==='void')p=8;if(look==='storm'&&p>9&&s!=='armor')p-=6;O[s]={p,it,r:it?RK[it.rarity]:0};}return O;}
 // the parts of the model that make up an outfit
 // what is in the Warrior's hands: [right, left] for every shape
 const WARH={21:['w21','l21'],5:['w5','l5'],22:['w22','l22'],41:['w4','s1'],42:['w5','s2'],43:['w24','s3'],31:['w31'],32:['w32'],33:['w33']},WARL={dual:['w23','l23'],shield:['w5','s4'],great:['w34']};
@@ -38,8 +38,8 @@ function leftParts(on,O,look){const o=O.off,it=o&&o.it;if(!it||O.weapon.it&&twoH
   if(o.p&&look!=='none')on.add('Ow'+o.p);return on;}
 function partsOf(O,look,away){return leftParts(look==='rogue'?rogueParts(O,away):bodyParts(O,look,away),O,away&&look==='rogue'&&O.off.it&&O.off.it.slot!=='off'?'none':look);}
 function bodyParts(O,look,away){const on=new Set(['f0']),add=l=>l.forEach(p=>on.add(p)),orn=(o,n)=>{if(!o.it||o.r!==3)return 0;let h=0;for(const ch of o.it.name)h=(h*31+ch.charCodeAt(0))%997;return ORN[o.it.name]||1+h%n;},H=O.helm,A=O.armor,x=orn(H,4);
-  add(ARMS[A.p]||ARMS[1]);add(GLOVE[O.gloves.p]||GLOVE[0]);add(BOOT[O.boots.p]||BOOT[1]);
-  if(H.p&&!(H.p===2&&x===1)&&x!==4)on.add('h'+H.p);if(H.r===4||A.r===4&&!H.p)on.add('x2');if(x)on.add('x'+x);if(look==='sun'&&(!x||x===2))on.add('x2');if(!on.has('h2'))on.add(look==='void'||look==='war'?'r1':'r0');if((look==='storm'||look==='war')&&!on.has('h2'))on.add('d0');
+  const own=look==='ember'?7:look==='sun'?8:0;add(ARMS[own&&(A.p<2||A.p===6)?own:A.p]||ARMS[1]);add(GLOVE[O.gloves.p]||GLOVE[0]);add(BOOT[O.boots.p]||BOOT[1]);
+  if(H.p&&!(H.p===2&&x===1)&&x!==4)on.add('h'+H.p);if(H.r===4||A.r===4&&!H.p)on.add('x2');if(x)on.add('x'+x);if(look==='sun'&&(!x||x===2))on.add('x2');if(own&&!on.has('h2')){on.delete('h1');on.add('r0');on.add('r2');if(!x||x===2){on.delete('h3');on.add('h'+own);}}else if(!on.has('h2'))on.add(look==='void'||look==='war'?'r1':'r0');if((look==='storm'||look==='war')&&!on.has('h2'))on.add('d0');
   const p=orn(A,4)||(A.r===4?{storm:1,ember:3,void:2,sun:3,war:2}[look]:0);if(p)on.add('p'+p);else if(A.p===2)on.add('S0');if(A.r>=2)on.add('k'+((A.r===3?2:1)+(A.p===1?2:0)));
   const g=orn(O.gloves,2),b=orn(O.boots,2);if(g)on.add('j'+g);if(b)on.add('n'+b);if(look==='war'){const w=O.weapon,k=kindOf(w.it)==='any'?heldKind():kindOf(w.it);if(w.it){const l=w.r>=3?WARL[k in WARL?k:'dual']:WARH[w.p]||WARH[22];add(k==='dual'?[l[0]]:l);}return on;}if(O.weapon.p){on.add('w'+O.weapon.p);if(O.weapon.r===3&&O.weapon.p<10)on.add(look==='void'?'y2':'y1');}return on;}
 // the Rogue is always hooded. away: the blades hang crossed on the back
@@ -78,8 +78,8 @@ Skin.prototype.wear=function(eq,look,away){if(look==='war'&&this.L.m==='war')thi
 // the brightest thing you wear lights you from behind
 const auraOf=eq=>{let b=null;for(const s of WORN){const it=eq[s];if(it&&RK[it.rarity]>2&&(!b||RK[it.rarity]>RK[b.rarity]))b=it;}return b&&relicCol(b);};
 // ---- a small picture of the hero for the bag, drawn once per change of clothes
-function portrait(cv,eq=inv.equip,V={}){if(!cv||!R3.ok||!R3.heroes)return;const W=cv.width,H=cv.height,T=R3.heroes[prog.look],rt=R3.prt||(R3.prt=new THREE.WebGLRenderTarget(W,H,{encoding:THREE.LinearEncoding,samples:4})),c2=R3.pcam||(R3.pcam=new THREE.PerspectiveCamera(25.5,W/H,.5,60)),sc=R3.psc||(R3.psc=new THREE.Scene());
+function portrait(cv,eq=inv.equip,V={}){if(!cv||!R3.ok||!R3.heroes)return;const W=cv.width,H=cv.height,T=R3.heroes[bodyOf()],rt=R3.prt||(R3.prt=new THREE.WebGLRenderTarget(W,H,{encoding:THREE.LinearEncoding,samples:4})),c2=R3.pcam||(R3.pcam=new THREE.PerspectiveCamera(25.5,W/H,.5,60)),sc=R3.psc||(R3.psc=new THREE.Scene());
   if(!R3.plit){R3.plit=true;const k=new THREE.DirectionalLight(0xfff0dc,1.75),f=new THREE.DirectionalLight(0x8090ff,1.3),b=new THREE.HemisphereLight(0xb8b0d8,0x3a2a2a,.75);k.position.set(3,4,4);f.position.set(-4,2,-3);sc.add(k,f,b);}
-  T.wear(eq,prog.look);const home=T.m.parent,o={face:V.yaw||0,castT:0,walk:0,moving:false,dashT:0};T.begin();drawHero(T,o,0,0,0,[0,0,0,0],[...H3(CL().rgb),.25],1,1.2);T.end();T.m.visible=true;sc.add(T.m);
+  T.wear(eq,bodyOf(),bowOn()?'bow':undefined);const home=T.m.parent,o={face:V.yaw||0,castT:0,walk:0,moving:false,dashT:0};T.begin();drawHero(T,o,0,0,0,[0,0,0,0],[...H3(CL().rgb),.25],1,1.2);T.end();T.m.visible=true;sc.add(T.m);
   if(V.head){c2.position.set(2.6,2.5,-.7);c2.lookAt(0,2.3,0);}else{c2.position.set(7,1.85,-2.2);c2.lookAt(0,1.36,0);}const dc=ren.getClearColor(new THREE.Color()),da=ren.getClearAlpha();ren.setRenderTarget(rt);ren.setClearColor(0x000000,0);ren.clear();ren.render(sc,c2);const px=new Uint8Array(W*H*4);ren.readRenderTargetPixels(rt,0,0,W,H,px);ren.setRenderTarget(null);ren.setClearColor(dc,da);home.add(T.m);
   const g=cv.getContext('2d'),im=g.createImageData(W,H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const a=((H-1-y)*W+x)*4,b=(y*W+x)*4;for(let k=0;k<3;k++)im.data[b+k]=255*Math.pow(px[a+k]/255,1/2.2);im.data[b+3]=px[a+3];}g.putImageData(im,0,0);}

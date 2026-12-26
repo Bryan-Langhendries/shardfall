@@ -49,6 +49,6 @@ const ELK={sdmg:'bolt',ndmg:'frost',mdmg:'fire',vdmg:'void',tdmg:'poison',hdmg:'
 // extra ranks and tag damage: gear that speaks the words you see under a spell
 const RKS={bolt:'srk',frost:'nrk',fire:'mrk',void:'vrk',poison:'trk',shade:'hrk'},TAGS=['pro','aoe','mel','tot'];for(const e in RKS)ELK[RKS[e]]=e;
 AFFBY.dmg.f=v=>`+${v}% Damage`;
-const useless=k=>foreign(k)||FITBY[k]&&!FITBY[k].includes(prog.look)&&!(k==='dot'&&['poison','fire'].some(e=>hasTal(e+'.k')))&&!(k==='cold'&&hasTal('frost.k'))||TAGS.includes(k)&&!CL().skills.some(s=>SKILLS[s].tags.includes(k)); // never rolls on gear this hero finds
+const useless=k=>foreign(k)||FITBY[k]&&!FITBY[k].includes(prog.look)&&!(k==='dot'&&(elOn('poison')||elOn('fire')))&&!(k==='cold'&&elOn('frost'))||TAGS.includes(k)&&!CL().skills.some(s=>SKILLS[s].tags.includes(k)); // never rolls on gear this hero finds
 // which spells a modifier makes stronger
 const boosts=(a,k)=>{const s=SKILLS[k];return a===EL[s.el].k||a===RKS[s.el]||s.tags.includes(a)||a==='xproj'&&(!s.mana||s.px||k==='multi');};

@@ -52,8 +52,8 @@ function newBounty(t){
       {k:'alive',n:2,txt:'Clear 2 maps in a row without dying',d:'One death and you start again'},
       {k:'streak',arg:clamp(Math.round((G.comboBest||60)*.7/25)*25,50,400),n:1,d:'Keep killing. A pause of 3 seconds ends the streak'},
       {k:'most',n:1,txt:'Slay 95% of a map',d:'Look in every corner'},
-      ...L>=8?[{k:'sigil',n:1,txt:'Clear a map with 2 Sigils',d:'You add them at the Waygate'}]:[],
-      ...sd.length?[(([k,q])=>({k:'side',arg:k,n:1,txt:'Clear '+q.n,d:'One of the side maps at the Waygate'}))(pick(sd))]:[]].filter(b=>!have.includes(b.k+(b.arg||'')));
+      ...L>=8?[{k:'sigil',n:1,txt:'Clear a map on Hard or more',d:'You choose how hard a map is at the Waygate'}]:[],
+      ...sd.length?[(([k,q])=>({k:'side',arg:k,n:1,txt:'Clear '+q.n,d:'One of the special maps at the Waygate'}))(pick(sd))]:[]].filter(b=>!have.includes(b.k+(b.arg||'')));
     o=pick(l);if(o.k==='streak')o.txt=`Slay ${o.arg} in one streak`;}
   else{const mix=Object.entries(realmNow().mix),m=wpick(mix),w=mix.find(e=>e[0]===m)[1];
     o=pick([{k:'kill',arg:m,n:Math.max(15,Math.round(w*ri(5,8)/5)*5),txt:'Slay '+PLUR[m]},{k:'elite',n:ri(8,14),txt:'Slay rare monsters'},...L>=5?[{k:'boss',n:1,txt:'Defeat a Guardian'}]:[],{k:'clear',n:3,txt:'Clear maps'},...L>=4?[{k:'cache',n:2,txt:'Open Cursed Reliquaries'},{k:'fissure',n:2,txt:'Close Fissures'}]:[]].filter(b=>!have.includes(b.k+(b.arg||''))));o.d='Counts on every map';}
@@ -63,7 +63,7 @@ function bounty(k,arg,n=1){for(const b of prog.bounties)if(b.k===k&&(!b.arg||b.a
 // what the captain watches while you play
 function jobSlain(m){bounty('kill',m.type);if(m.rar==='rare')bounty('elite');if(m.type==='boss')bounty('boss');if(m.wanted)wantedDown(m);
   for(const b of prog.bounties)if(b.have<b.n&&b.k==='streak'&&G.combo+1>=b.arg)bounty('streak',b.arg);else if(b.have<b.n&&b.k==='most'&&G.kills>=G.mapTotal*.95)bounty('most');}
-function jobCleared(){fillBounties();bounty('clear');if(G.runTime<=210)bounty('swift',210);if(!G.drank)bounty('dry');if(!G.died)bounty('alive');if(G.modIds.length>1)bounty('sigil');if(G.info.side)bounty('side',G.info.side);}
+function jobCleared(){fillBounties();bounty('clear');if(G.runTime<=210)bounty('swift',210);if(!G.drank)bounty('dry');if(!G.died)bounty('alive');if(G.modIds.some(i=>sigBy(i).df))bounty('sigil');if(G.info.side)bounty('side',G.info.side);}
 function jobDied(){G.died=1;for(const b of prog.bounties)if(b.k==='alive'&&b.have<b.n)b.have=0;}
 // the wanted monster waits far from the entrance, with guards of its own
 function placeWanted(spots){G.died=G.drank=G.pho=0;G.wanted=null;const b=prog.bounties.find(b=>b.k==='wanted'&&b.have<b.n);if(!b||!spots.length||G.level<2)return;

@@ -12,7 +12,7 @@ const PW=L=>1+(L-1)*PK;const PK=.3;
 const opt={filter:1,autoScrap:1,shake:1,numbers:true,music:.5,sfx:.8,loot:.85,quality:'auto',mute:false,zoom:1,keys:{}};
 const BAG=60;
 let P=null,ST={},uid=1;
-let mobs=[],projs=[],shots=[],novas=[],meteors=[],blades=[],wells=[],totems=[],stars=[],fires=[],booms=[],orbs=[],waves=[],npcs=[],teles=[],loot=[],events=[],timers=[];
+let mobs=[],projs=new Kept(),shots=[],novas=new Kept(),meteors=new Kept(),blades=new Kept(),wells=new Kept(),totems=new Kept(),stars=[],fires=new Kept(),booms=new Kept(),orbs=new Kept(),waves=new Kept(),npcs=[],teles=[],loot=[],events=[],timers=[];
 let frameKills=0;
 const pend={l:false,r:false,e:false,f:false,dash:false,flask:false,mx:0,my:0,ax:0,ay:0}; // player intent, filled by input or by the test bot
 const after=(s,fn)=>{const c=GC;timers.push({t:s,fn:c?()=>withGC(c,fn):fn});}; // sim-time timers die with the rift, so nothing leaks into the next one
@@ -23,19 +23,23 @@ computeMod();
 const ramp=(t,k,a=1,b=2.5)=>1+k*clamp((t-a)/(b-a),0,1), hpScale=t=>1.6*(1+.018*Math.min(t-1,59))*ramp(t,.9)*ramp(t,.9,2,12)*ramp(t,.65,3,7)*ramp(t,.15,4,10)*Math.pow(1.45,Math.min(t,12)-1)*Math.pow(1.37,Math.max(0,t-12)), dmgScale=t=>2.7*(1+.007*Math.min(t-1,59))*ramp(t,.7)*ramp(t,.18,3,8)*Math.pow(1.187,Math.min(t,12)-1)*Math.pow(1.05,Math.max(0,t-12)); 
 const learn=()=>G.mode==='level'&&G.level<7?[.34,.42,.53,.67,.8,.9][G.level-1]:1; // the first six levels teach the game, so monsters hit softer there
 // armour tiers run out around level 40, so monster damage rises slower from there
-const xpX=L=>Math.pow(1.09,L-1), xpNeed=l=>Math.round((l<12?170+48*l:750)*xpX(l));
+const xpX=L=>Math.pow(1.09,L-1);
+// what a level costs, in whole maps of your own level: one map at first, two by level 15, six at 60, and about forty for the last one
+const MAPSLV=[[1,1],[6,1.4],[15,2],[30,3.2],[45,4.6],[60,6.4],[75,12],[90,24],[100,40]];
+const mapsFor=l=>{const i=Math.max(1,MAPSLV.findIndex(a=>a[0]>=l)),[a,x]=MAPSLV[i-1],[b,y]=MAPSLV[i];return x+(y-x)*(l-a)/(b-a);};
+const xpNeed=l=>Math.round((l<6?420+216*l:1700)*mapsFor(l)*xpX(l<=60?l:60+(l-60)*.4)); // past 60 the maps you run rise slower than you do
 // ranks you bought plus ranks from gear, and damage from the tags of the spell. The second counts together with element damage
-const skX=(id,s=ST)=>(1+.08*((prog.ranks[id]||0)+(s.sp.axseal?4:0)+(s[RKS[SKILLS[id].el]]||0)))*(1+(SKILLS[id].tags.reduce((n,t)=>n+(s[t]||0),0)+(s.sp.pkBlade&&!SKILLS[id].tags.some(t=>t==='mel'||t==='pro')?Math.max(s.mel||0,s.pro||0):0))/(100+(s[EL[SKILLS[id].el].k]||0)))*(s.sp.vboost&&VSK.includes(id)?1.3:1)*(s.sp.pkCaster?SKILLS[id].mana?1.25:.8:1)*(s.sp.pkFighter?SKILLS[id].mana?.85:1.4:1);
+const skX=(id,s=ST)=>elX(id)*rawPow(id)*(1+.08*((prog.ranks[id]||0)+(s.sp.axseal?4:0)+(s[RKS[SKILLS[id].el]]||0)))*(1+(SKILLS[id].tags.reduce((n,t)=>n+(s[t]||0),0)+(s.sp.pkBlade&&!SKILLS[id].tags.some(t=>t==='mel'||t==='pro')?Math.max(s.mel||0,s.pro||0):0))/(100+(s[EL[SKILLS[id].el].k]||0)))*(s.sp.vboost&&VSK.includes(id)?1.3:1)*(s.sp.pkCaster?SKILLS[id].mana?1.25:.8:1)*(s.sp.pkFighter?SKILLS[id].mana?.85:1.4:1);
 const rankX=id=>skX(id), SD=id=>(SKILLS[id].dmg&&SKILLS[id].dmg+flatOf(ST))*skX(id), PD=id=>(SKILLS[id].dmg+flatOf(ST))*Math.max(skX(id),...BU().k.map(k=>1+.08*(prog.ranks[k]||0))); // PD: free extras hit as hard as your best rank
-const MAXLV=60;
+const MAXLV=100;
 const up=(id,t)=>(prog.ranks[id]||0)>=MODRANK[t]&&prog.mods[id]?prog.mods[id][t]||0:0; // 0 none, 1 or 2 for the chosen upgrade
-const upOpen=()=>mySkills().filter(id=>MODS[id]&&[0,1].some(t=>(prog.ranks[id]||0)>=MODRANK[t]&&!up(id,t)));
-const ownKit=()=>prog.look==='rogue'||prog.look==='sun'||prog.look==='war'; // heroes whose powers follow the buttons and not one skill
+const upOpen=()=>mySkills().filter(id=>MODS[id]&&MODS[id].some((_,t)=>(prog.ranks[id]||0)>=MODRANK[t]&&!up(id,t)));
+const ownKit=()=>prog.look==='hunt'||prog.look==='rogue'||prog.look==='sun'||prog.look==='war'; // heroes whose powers follow the buttons and not one skill
 const heat=()=>P&&P.heat>0?1+P.heat*.01:1;
 // a skill you have raised asks for a little more
 const manaOf=id=>Math.round(SKILLS[id].mana*1.4*(1+.02*(prog.ranks[id]||0)));
 const skCost=id=>(ST.sp.axname||ST.sp.hand&&id===prog.borrow||P&&P.charged||id==='flash'&&(ST.sp.stepless||P&&P.fstep)?0:manaOf(id)*(id==='meteor'&&up(id,1)===2?1.4:1))*glMana(id)*(ST.sp.ru_thrift?.75:1);
-const skCd=id=>SKILLS[id].cd*glCd(id)*(ST.sp.vboost&&VSK.includes(id)?.75:1)/ST.castX/heat()/(P&&P.bers>0?1+P.bers*.01:1)*(ST.vk==='pure'&&id===BU().k[3]?.75:1)*(ST.sp.star&&(ownKit()?BU().k[3]:CL().big)===id?.4:1)*warCd(id)*(id==='barrier'&&up(id,1)===1||id==='bless'&&up(id,0)===2?.65:1)*(id==='halo'&&up(id,1)===1?.6:1)/(P&&P.bless>0?1.25:1)*(id==='srush'&&up(id,0)===2?.6:1)*(id==='meteor'&&up(id,0)===2?.65:1)*(id==='leap'&&up(id,0)===1?.75:1)*(id==='fjump'&&up(id,0)===1||id==='grip'&&up(id,0)===2?.65:1)*(id==='strike'&&up(id,1)===2?1.2:1)*(id==='nova'&&ST.sp.snap||id==='guard'&&ST.sp.longguard?.6:1)*(id==='well'&&ST.sp.loop?.5:1)/(P&&P.rv>0?1+P.rv*.02:1)/(P&&P.mom>0?1+P.mom*.02:1)/(P&&ST.sp.gfeath&&P.gfT>G.t?1+P.gf*.01:1);
+const skCd=id=>SKILLS[id].cd*glCd(id)/ST.castX/heat()/(P&&P.bers>0?1+P.bers*.01:1)*(ST.sp.star&&(ownKit()?BU().k[3]:CL().big)===id?.4:1)*warCd(id)*(id==='barrier'&&up(id,1)===1||id==='bless'&&up(id,0)===2?.65:1)*(id==='halo'&&up(id,1)===1?.6:1)/(P&&P.bless>0?1.25:1)*(id==='srush'&&up(id,0)===2?.6:1)*(id==='meteor'&&up(id,0)===2?.65:1)*(id==='leap'&&up(id,0)===1?.75:1)*(id==='fjump'&&up(id,0)===1||id==='grip'&&up(id,0)===2?.65:1)*(id==='strike'&&up(id,1)===2?1.2:1)*(id==='nova'&&ST.sp.snap||id==='guard'&&ST.sp.longguard?.6:1)*(id==='well'&&ST.sp.loop?.5:1)/(P&&P.rv>0?1+P.rv*.02:1)/(P&&P.mom>0?1+P.mom*.02:1)/(P&&ST.sp.gfeath&&P.gfT>G.t?1+P.gf*.01:1);
 
 // ============================================================ stats
 function calcStats(eq=inv.equip){
@@ -70,7 +74,7 @@ const isUpgrade=it=>!spotOf(it)&&canWear(it)&&compare(it).all>.015;
 // ============================================================ items
 const ILVL=()=>G.level+G.mod.ilvl;
 // how deep an item was found decides the best tier it can ever hold. Orsa can raise its numbers, but never this
-const TIERLV=[0,46,32,18,7,1],bestT=il=>{for(let t=1;t<5;t++)if(il>=TIERLV[t])return t;return 5;},foundLv=it=>it.fl||it.ilvl||1,topTier=it=>bestT(foundLv(it));
+const TIERLV=[0,78,60,42,20,1],bestT=il=>{for(let t=1;t<5;t++)if(il>=TIERLV[t])return t;return 5;},foundLv=it=>it.fl||it.ilvl||1,topTier=it=>bestT(foundLv(it));
 function tierRange(a,t,mult=1,il=1){il=PW(il);if(a.id==='xproj')return t<=2?[2,2]:[1,1];if(a.id.endsWith('rk')&&a.id.length===3){const f=1+(il-1)/9;return[Math.max(1,Math.round((5.6-t)*f*.8)),Math.max(1,Math.round((6-t)*f))];}
   const sc=(a.cap?1+.03*Math.min(il-1,15):1+.13*(il-1))*mult,top=a.max*1.6,span=top-a.min;return[Math.max(1,Math.round((a.min+span*(5-t)/5)*sc)),Math.max(1,Math.round((a.min+span*(6-t)/5)*sc))];}
 let luckyRoll=false; // a Void Prism lets every stat roll three times and keeps the better tier
@@ -135,9 +139,9 @@ function spawnPack(x,y,awake,sizeX=1){
     const m=spawnMob(type,mx,my,rar,pack);if(awake)m.awake=true;collide(m,m.r);c++;}
   return c;
 }
-function clearLists(){if(!G.leaving)gather(loot);hgrid.clear();boxes=[];lights=[];guards=[];traps=[];servs=[];storms=[];birds=[];falls=[];marks=[];mobs=[];projs=[];shots=[];novas=[];meteors=[];blades=[];wells=[];totems=[];stars=[];balls=[];auras=[];shades=[];gases=[];fires=[];booms=[];orbs=[];waves=[];npcs=[];teles=[];loot=[];events=[];timers=[];}
-function genRift(L=G.level,side=null){G.flash=0;
-  const I=levelInfo(L),AX=APEX[side],S=AX?null:SIDE[side];if(AX)Object.assign(I,{side,apex:side,rift:0,name:AX.at,shape:'arena',boss:side,realm:REALMS[AX.r]});if(S){Object.assign(I,{side,name:S.n,shape:S.shape,boss:null});for(const k in S.m)G.mod[k]=k==='quant'||k==='rar'||k==='fiss'?G.mod[k]+S.m[k]:G.mod[k]*S.m[k];}Object.assign(G,{level:L,pw:PW(L),info:I,realm:I.realm,mode:'level',roam:16,roamN:0,quiet:0,lives:LIVES});G.run++;boonStart();clearLists();genMap(L<=2?4:Math.min(8,5+Math.floor(L/9)),shapeOf(I));refresh();
+function clearLists(){if(!G.leaving)gather(loot);hgrid.clear();boxes=[];lights=new Kept();guards=new Kept();traps=new Kept();servs=new Kept();storms=new Kept();birds=new Kept();falls=new Kept();marks=new Kept();mobs=[];projs=new Kept();shots=[];novas=new Kept();meteors=new Kept();blades=new Kept();wells=new Kept();totems=new Kept();stars=[];balls=new Kept();auras=new Kept();shades=new Kept();gases=new Kept();fires=new Kept();booms=new Kept();orbs=new Kept();waves=new Kept();npcs=[];teles=[];loot=[];events=[];timers=[];}
+function genRift(L=G.level,side=null,card=null){G.flash=0;
+  const I=side?levelInfo(L):cardInfo(card,L),AX=APEX[side],S=AX?null:SIDE[side];if(AX)Object.assign(I,{side,apex:side,rift:0,name:AX.at,shape:'arena',boss:side,realm:REALMS[AX.r]});if(S){Object.assign(I,{side,name:S.n,shape:S.shape,boss:null});for(const k in S.m)G.mod[k]=k==='quant'||k==='rar'||k==='fiss'?G.mod[k]+S.m[k]:G.mod[k]*S.m[k];}Object.assign(G,{level:L,pw:PW(L),info:I,realm:I.realm,mode:'level',roam:16,roamN:0,quiet:0,lives:LIVES});G.run++;boonStart();clearLists();genMap(L<=2?4:Math.min(8,5+Math.floor(L/9)),shapeOf(I));refresh();
   P=newPlayer();P.flask=ST.flaskMax;P.x=World.start.x;P.y=World.start.y;P.ifr=2;buildFlow(P.x,P.y);reveal(P.x,P.y);
   // packs, never close to the entrance and never in the guardian's chamber
   const spots=[];for(let i=0;i<GN*GN;i++)if(World.cells[i]===1&&World.flow[i]>17&&World.flow[i]<65535){const x=(i%GN+.5)*CELL,y=(Math.floor(i/GN)+.5)*CELL;if(Math.hypot(x-World.boss.x,y-World.boss.y)>World.boss.r+120)spots.push([x,y]);}
@@ -149,7 +153,7 @@ function genRift(L=G.level,side=null){G.flash=0;
   const add=(type,n)=>{for(let i=0;i<n;i++){const s=evSpot();events.push({type,x:s[0],y:s[1],state:'idle',t:0,kind:type==='shrine'?pick(Object.keys(SHRINES)):null,r:0,kills:0,wave:0,mobs:[]});}};
   if(!AX)add('shrine',L<3?1:2);if(!AX)add('fissure',(L>=4&&Math.random()<.6?1:0)+(G.mod.fiss||0)+(L>=15?1:0));if(!AX)add('cache',(L>=3?1:0)+(ST.sp.trove?1:0)+(Math.random()<.35?1:0)+(S&&S.cache||0));
   let B=null;
-  if(I.boss){const b=BOSSES[I.boss];B=spawnMob('boss',World.boss.x,World.boss.y,'boss');B.hp=B.maxhp=1.3*MT.boss.hp*(b.hp||1)*Math.pow(1.47,Math.min(G.pw,12)-1)*Math.pow(1.38,Math.max(0,G.pw-12))*G.mod.hp*Math.min(1,.35+L*.065)*ramp(G.pw,.9,2,12);B.def=b;B.name=b.name;bossReady(B);B.r=42;B.scale=1;B.atkT=2.2;}
+  if(I.boss){const b=BOSSES[I.boss];B=spawnMob('boss',World.boss.x,World.boss.y,'boss');B.hp=B.maxhp=1.6*MT.boss.hp*(b.hp||1)*Math.pow(1.47,Math.min(G.pw,12)-1)*Math.pow(1.38,Math.max(0,G.pw-12))*G.mod.hp*Math.min(1,.35+L*.065)*ramp(G.pw,.9,2,12);B.def=b;B.name=b.name;bossReady(B);B.r=42;B.scale=1;B.atkT=2.2;}
   else{const pack={awake:false},t=wpick(Object.entries(I.realm.mix).filter(e=>!['gnasher','wisp','bloater'].includes(e[0])));const c=spawnMob(t,World.boss.x,World.boss.y,'rare',pack);c.champ=true;c.scale*=1.35;c.r*=1.3;c.hp=c.maxhp*=2.2;G.champ=c;
     for(let i=0;i<10+Math.min(8,L/4);i++){const a=i*2.4,d=50+i*7,x=World.boss.x+Math.cos(a)*d,y=World.boss.y+Math.sin(a)*d;if(isOpen(x,y))collide(spawnMob(wpick(Object.entries(I.realm.mix)),x,y,i<2?'magic':'normal',pack),14);}}
   Object.assign(G,{boss:B,bossAwake:false,cleared:false,portal:null,kills:0,mapTotal:mobs.length-1,combo:0,comboT:0,runTime:0,runDrops:{},slowT:0,timeScale:1,dim:0,hitstop:0,state:'play',skyN:0});
@@ -165,14 +169,14 @@ function nearest(x,y,r,skip){let b=null,bd=r;query(x,y,r,(m,d)=>{if(d<bd&&!(skip
 
 // ============================================================ damage
 function hit(m,base,el,kx=0,ky=0,o={}){
-  if(m.dead)return;el=pEl(el);let d=base*ST.mult[el]*rnd(.88,1.12)*heat();
+  if(m.dead)return;const el0=el;el=pEl(el);let d=base*mX(el0,el)*rnd(.88,1.12)*heat();
   if(P.buffs.wrath>0)d*=1.6;if(ST.sp.devour&&P.devT>0)d*=1+Math.min(.4,P.dev*.01);if(ST.sp.laststand&&P.life<ST.maxLife*.35)d*=1.5;if(m.shk>0)d*=ST.sp.overcharge?1.35:1.2;if(m.weak>G.t)d*=1.3;if(m.fogT>G.t)d*=1.3;if(m.psnT>0&&ST.sp.weakp)d*=1.25;d*=moreDmg(m)*setMore(m)*pathMore(m)*bowMore(m)*growMore(m)*varMore(m)*auraMore(m)*apexMore(m);if(m.ward>0)d*=.6;
   const crit=!o.noCrit&&(o.sure||m.preyT>G.t||P.sure&&!o.quietCrit&&prog.look==='rogue'?(P.sure=false,true):Math.random()*100<ST.crit);if(crit){d*=ST.critX;if(ST.sp.brittle&&(m.chill>0||m.frz>0))d*=1.4;}
   if(m.type==='boss'&&!(d=bossTake(m,d*bossEl(m,el))))return;m.hp-=d;onHit(m,d,el,crit,o);m.flash=1;m.awake=true;if(m.pack)m.pack.awake=true;
   if(m.type!=='boss'){const w=MT[m.type].hp>150?.35:1/(m.scale*m.scale);m.vx+=kx*w;m.vy+=ky*w;}
   const big=m.type==='boss';
-  ail(m,d,el,crit,o);if(ST.els)for(const e of ST.els)if(e!==el)ail(m,d*.5,e,crit,o);
-  rageHit();apexHit(m,d,crit);if(GC)glyphHit(m);if(crit)gTrig('crit',m);if(crit&&ST.coc)chainCast(m);
+  ail(m,d,el,crit,o);
+  rageHit();apexHit(m,d,crit,el);if(GC)glyphHit(m);if(crit)gTrig('crit',m);if(crit&&ST.coc)chainCast(m);
   FX.hit(m,d,crit,el);SND.hit();
   if(ST.sp.cull&&!big&&m.hp>0&&m.hp<m.maxhp*.15)m.hp=0;
   if(ST.sp.detonate&&crit&&m.ign>0&&!o.noCrit&&booms.length<90)booms.push({x:m.x,y:m.y,d:d*.4,r:70*ST.areaX,t:.05});
@@ -205,7 +209,7 @@ function kill(m,el,kx=0,ky=0,over=0){
   gTrig('kill',m);rollLoot(m);if(m.type==='boss')bossDeath(m);else if(m.champ)champDeath(m);
 }
 function rawDmg(m,d,el){if(m.dead||m.type==='boss'&&!(d=bossTake(m,d)))return;m.hp-=d;m.flash=1;m.awake=true;if(m.hp<=0)kill(m,el);} // already-scaled damage: burns, corpse blasts
-function gainXp(x){if(prog.level>=MAXLV)return;x*=Math.pow(.8,Math.max(0,prog.level-G.level-3));prog.xp+=x;while(prog.xp>=xpNeed(prog.level)&&prog.level<MAXLV){prog.xp-=xpNeed(prog.level);prog.level++;refresh();P.life=ST.maxLife;P.mana=ST.manaCap;FX.levelUp();SND.levelUp();UI.levelUp();}}
+function gainXp(x){if(prog.level>=MAXLV)return;{const over=Math.max(0,prog.level-G.level-3);x*=G.level>=60?Math.pow(.97,over):Math.pow(.8,over);}prog.xp+=x;while(prog.xp>=xpNeed(prog.level)&&prog.level<MAXLV){prog.xp-=xpNeed(prog.level);prog.level++;refresh();P.life=ST.maxLife;P.mana=ST.manaCap;FX.levelUp();SND.levelUp();UI.levelUp();}}
 function hurt(d,el){
   if(P.ifr>0||G.state!=='play')return;{const g=(auraOn('slip')?Math.min(.4,.12*AP('slip')):0)+.1*T1('guard.m');if(g&&Math.random()<g){P.ifr=.2;FX.ring(P.x,P.y,40,0x7ff0d0);SND.step();return;}}if(P.shield){P.shield=false;P.ifr=.35;FX.ring(P.x,P.y,70,0x9aecff);SND.shatter();P.shieldT=8;return;}if(warBlock()||handBlock())return;if(ST.sp.axmail&&!(P.axM>G.t)){P.axM=G.t+5;P.ifr=.35;FX.ring(P.x,P.y,70,0x9aecff);SND.shatter();return;}d*=(1-ST.dr/100)*ST.less;if(P.bers>0)d*=1+P.bers*.006;if(P.tough>0)d*=.7;if(ST.sp.laststand&&P.life<ST.maxLife*.35)d*=.8;if(ST.sp.stone&&P.life<ST.maxLife*.5)d*=.75;d*=takeLess()*setLess();if(ST.sp.ru_bul&&P.life<ST.maxLife*.5)d*=.75;if(el)d*=resTake(el);if(up('field',1)===1&&inAura('field'))d*=.75;
   onHurt();
@@ -215,7 +219,7 @@ function hurt(d,el){
   if(P.bar){const b=P.bar,k=Math.min(b.hp,d);b.hp-=k;d-=k;if(b.hp<=0)endBar();if(d<=0){P.ifr=.06;FX.ring(P.x,P.y,60,0xffd880);SND.shield();return;}}
   P.esT=(ST.sp.cglass?.8:2.5)*(T1('mind.u')?.5:1);if(ST.mom&&P.mana>0){const k=Math.min(P.mana,d*.4);P.mana-=k;d-=k;}if(ST.ci)d=Math.min(d,ST.maxEs*.5);if(P.es>0&&d>0){const k=Math.min(P.es,d);P.es-=k;d-=k;FX.ring(P.x,P.y,44,0x8fd8ff);if(P.es<=0){SND.shatter();shieldBroke();}if(d<=0){P.hurt=Math.max(P.hurt,.25);SND.shield();return;}}
   if(ST.sp.pkMind&&P.mana>0){const k=Math.min(P.mana,d*.25);P.mana-=k;d-=k;}
-  d=Math.min(d,ST.maxLife*(G.boss&&G.bossAwake?.62:.55)); // nothing takes a full life in one blow
+  d=Math.min(d,ST.maxLife*(G.boss&&G.bossAwake?G.boss.def.apex?.85:.72:.55)); // nothing takes a full life in one blow
   P.life-=d;P.hurt=1;P.hitBy=el||null;resHint(el,d);G.trauma=Math.min(1,G.trauma+clamp(d/ST.maxLife*2,.08,.5));SND.hurt(d/ST.maxLife);FX.playerHit(d);
   if(ST.sp.thorn&&P.thornT<=0){P.thornT=1.5;classBurst();}
   if(P.life<=0){
@@ -231,10 +235,10 @@ function trySkill(slot,ready){
   const free=P.buffs.flow>0;let cost=free?0:skCost(id);
   if(ST.sp.blood){if(P.life<=cost*.8+1)return;}else if(P.mana<cost){if(slot!=='l')UI.noMana();return;}
   if(!ready&&windOf(id)>0){startWind(slot,id);return;}
-  if(ST.sp.hollow&&ownKit()&&id===BU().k[3])k.dmg*=2;if(gCast(id,k)===false)return;onCast(id,k);apexCast(id,k);if(prog.look==='rogue')rogueCast(id,k);else if(prog.look==='sun')sunCast(id,k);else if(prog.look==='war')warCast(id,k);castAt();if(P.charged&&paid)P.charged=false;
+  if(ST.sp.hollow&&ownKit()&&id===BU().k[3])k.dmg*=2;if(gCast(id,k)===false)return;onCast(id,k);apexCast(id,k);if(isRogue()||isHunt())rogueCast(id,k);else if(prog.look==='sun')sunCast(id,k);else if(prog.look==='war')warCast(id,k);castAt();if(P.charged&&paid)P.charged=false;
   if(ST.sp.blood)P.life-=cost*.8;else P.mana-=cost;
   const cd=skCd(id)/(P.buffs.haste>0?1.4:1);P.cd[slot]=cd;P.cdMax=P.cdMax||{};P.cdMax[slot]=cd;P.castT=P.castD||.22;
-  if(prog.look==='storm'&&(P.echo=(P.echo||0)+1)>=6){P.echo=0;after(.17,()=>{DO[id](k);onCast(id,k);FX.ring(P.x,P.y,46,0x69d2ff);});}
+  if(prog.look==='storm'&&(P.echo=(P.echo||0)+1)>=6){P.echo=0;after(.17,()=>{redo(id,k);onCast(id,k);FX.ring(P.x,P.y,46,0x69d2ff);});}
 }
 const aim=(max)=>{let dx=pend.ax-P.x,dy=pend.ay-P.y;const d=Math.hypot(dx,dy);if(d>max){dx*=max/d;dy*=max/d;}return openNear(P.x+dx,P.y+dy,P.x,P.y);};
 function doNova(x,y,mult=1,kb=330){novas.push({kb,x,y,r:0,max:200*ST.areaX,t:0,dur:.26,hit:new Set(),dmg:SD('nova')*mult,ice:up('nova',0)===2,fz:up('nova',1)===2});if(ST.sp.glacier&&fires.length<40)fires.push({x,y,r:165*ST.areaX,t:4,tick:.2,dmg:11,el:'frost'});FX.nova(x,y,200*ST.areaX);SND.nova();}
@@ -333,12 +337,13 @@ function guardLuck(b){const id=G.info.boss,L=relicPool().filter(r=>HOME[r.name]=
 const dropOf=(b,t)=>{relicHint=G.info.boss||null;drop(b.x,b.y,t);relicHint=null;};
 function hoard(b,n,w){for(let i=0;i<n;i++)after(.35+i*.09,()=>dropOf(b,wpick(w)));}
 function areaDone(b,t){ // the way onward opens
-  G.cleared=true;const L=G.level,first=!G.info.side&&L>=G.maxLevel&&L<=LAST;
-  if(G.info.side);else if(L<LAST)G.maxLevel=Math.max(G.maxLevel,L+1);else if(L===LAST){G.maxLevel=LAST;if(!G.riftMax)G.riftMax=1;}else G.riftMax=Math.max(G.riftMax,G.info.rift+1);
+  if(!G.info.side&&prog.maps)prog.maps.l=null;
+  G.cleared=true;const L=G.level,top0=topL();
+  if(G.info.side);else if(L<LAST)G.maxLevel=Math.max(G.maxLevel,L+1);else if(L===LAST){G.maxLevel=LAST;if(!G.riftMax&&(!G.info.card||G.info.boss===REALMS[5].boss))G.riftMax=1;}else G.riftMax=Math.max(G.riftMax,G.info.rift+1);
   const done=Math.min(1,(G.kills-1)/Math.max(1,G.mapTotal));
   after(t,()=>{G.portal={x:World.boss.x,y:World.boss.y,t:0};G.portalLatch=false; // beside the spoils, never on top of them, so picking up loot does not open it
     for(let i=0,ok=false;i<24&&!ok;i++){const a=-Math.PI/2+(i%2?1:-1)*Math.ceil(i/2)*.26,d=i<12?230:170,x=b.x+Math.cos(a)*d,y=b.y+Math.sin(a)*d;if([[0,0],[40,0],[-40,0],[0,40],[0,-40]].every(([p,q])=>isOpen(x+p,y+q))&&los(b.x,b.y,x,y)){G.portal.x=x;G.portal.y=y;ok=true;}}
-    if(!isOpen(G.portal.x,G.portal.y)){G.portal.x=b.x;G.portal.y=b.y;}UI.cleared(first,done);SND.portal();});
+    if(!isOpen(G.portal.x,G.portal.y)){G.portal.x=b.x;G.portal.y=b.y;}UI.cleared(topL()>top0,done);SND.portal();});
 }
 function bossDeath(b){
   if(b.def.apex){apexDeath(b);return;}keyDrop(b);

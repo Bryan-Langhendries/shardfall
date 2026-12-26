@@ -1,5 +1,5 @@
 // ============================================================ curses, traps, servants, blood and marks, and what happens when a weapon does not fit
-let traps=[],servs=[];
+let traps=new Kept(),servs=new Kept();
 const vMod=(id,t,i)=>up(id,t)===i,vStrong=id=>vMod(id,1,2)?1.35:1,hexed=m=>m.hexT>G.t,hexCol=()=>EL.void.rgb;
 function curse(m,t){if(m.dead||m.dummy)return;if(!m.hexed){m.hexed=1;m.dmg*=.75;}m.hexT=G.t+t;if(vMod('hex',1,2))m.chill=Math.max(m.chill,t);}
 const hexLen=()=>vMod('hex',0,2)?14:8;
@@ -35,7 +35,7 @@ function stepVar(dt){
   servs=servs.filter(g=>g.t>0);}
 
 // ---- weapons and skills
-function noWeapon(id){if(gate2('weapon',1800)){toast(`${SKILLS[id].n} needs ${WANT1[NEEDS[id]]}`,2600);SND.deny();}}
+function noWeapon(id){if(gate2('weapon',1800)){toast(`${skName(id)} needs ${WANT1[NEEDS[id]]}`,2600);SND.deny();}}
 // what drops: nearly always the kind your build uses, sometimes the other one, so that you can change your mind
 function weaponDrop(il){const W=WEAP[prog.look],own=typeOfB(BU()),o=Object.keys(W).filter(t=>t!==own),t=o.length&&Math.random()<.14?pick(o):own;return poolOf(t,il);}
 const poolOf=(t,il)=>t==='dagger'?[...CLASSES.rogue.weapons.slice(0,il<14?3:2),...BLADES2.filter(b=>il>=b[2]).map(b=>b[0])].slice(-4):t==='bow'?BOWS.filter((_,i)=>il>=BOWLV[i]).slice(-2):WEAP[prog.look][t];

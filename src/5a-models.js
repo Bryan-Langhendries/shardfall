@@ -177,7 +177,7 @@ const _m1=new THREE.Matrix4(),_m2=new THREE.Matrix4(),_m3=new THREE.Matrix4();
 function drawHero(T,o,x,h,z,A,rim,rdt,t){const L=T.L,C=T.C,s=L.s;
   o.ca=o.castT>0?Math.min(1,(o.ca||0)+rdt/.07):Math.max(0,(o.ca||0)-rdt/.16);o.mv=o.moving?Math.min(1,(o.mv||0)+rdt/.1):Math.max(0,(o.mv||0)-rdt/.12);
   const F=T.F,bw=T.bw*4,fr=(c,u,tri)=>{const n=c[1];if(tri){u=(1-Math.abs(1-((u%1)+1)%1*2))*(n-1);}else u=((u%1)+1)%1*n;const a=Math.floor(u)%n;return[c[0]+a,c[0]+(tri?Math.min(n-1,a+1):(a+1)%n),u-Math.floor(u)];};
-  const HR=RAW[L.m],i=fr(C.idle,t*.4,0),r=fr(C.run,o.walk*42*U/(L.st*s)),k=o.castT>0?clamp(1-o.castT/(o.castD||.22),0,1):1,K1=o.ck&&C[o.ck]||(L.melee?C.att:C.cast),cu=Math.min(k*(L.melee?4.4:3.6),K1[1]-1.001),c=[K1[0]+Math.floor(cu),K1[0]+Math.floor(cu)+1,cu%1],row=T.fr*bw,mv=o.dashT>0?1:o.mv,ca=o.dashT>0?0:o.ca;
+  const HR=RAW[L.m],i=fr(G.state==='title'&&C.show||C.idle,t*.4,0),r=fr(C.run,o.walk*42*U/(L.st*s)),k=o.castT>0?clamp(1-o.castT/(o.castD||.22),0,1):1,K1=o.ck&&C[o.ck]||(L.melee?C.att:C.cast),cu=Math.min(k*(L.melee?4.4:3.6),K1[1]-1.001),c=[K1[0]+Math.floor(cu),K1[0]+Math.floor(cu)+1,cu%1],row=T.fr*bw,mv=o.dashT>0?1:o.mv,ca=o.dashT>0?0:o.ca;
   // blend each bone, then hang the casting upper body on the running hips
   const mix=(f,o1)=>{for(let j=0;j<bw;j++)o1[j]=F[f[0]*bw+j]*(1-f[2])+F[f[1]*bw+j]*f[2];return o1;},B0=mix(i,T.t0||(T.t0=new Float32Array(bw))),B1=mix(r,T.t1||(T.t1=new Float32Array(bw)));for(let j=0;j<bw;j++)B0[j]=B0[j]*(1-mv)+B1[j]*mv;
   if(ca>0){const B2=mix(c,T.t2||(T.t2=new Float32Array(bw))),M=(B,k,m)=>m.set(B[k*12],B[k*12+1],B[k*12+2],B[k*12+3],B[k*12+4],B[k*12+5],B[k*12+6],B[k*12+7],B[k*12+8],B[k*12+9],B[k*12+10],B[k*12+11],0,0,0,1);

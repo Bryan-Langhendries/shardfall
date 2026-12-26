@@ -1,5 +1,5 @@
 // ============================================================ the Rogue: poison that keeps ticking, shadow clones that fight for you, and flashing from enemy to enemy
-let shades=[],gases=[];
+let shades=new Kept(),gases=new Kept();
 const isRogue=()=>prog.look==='rogue',kitAt=i=>BU().k[i],drain=(n,k=1)=>healP(.005*Math.min(6,n)*k);
 const inSmoke=()=>gases.some(g=>g.smoke&&Math.hypot(g.x-P.x,g.y-P.y)<g.r);
 // ---- poison: every hit adds to it, up to seven hits deep, and starts the clock again
@@ -38,18 +38,18 @@ Object.assign(DO,{
     for(let i=0;i<n;i++)after(.12+i*1.5/n,()=>{const [cx,cy]=go?aim(520):[x,y],l=[];query(cx,cy,R,m=>l.push(m));const m=l.length?pick(l):null,a=rnd(0,TAU),d=rnd(130,230),mx=m?m.x:cx+rnd(-.6,.6)*R,my=m?m.y:cy+rnd(-.6,.6)*R;sendShade(mx+Math.cos(a)*d,my+Math.sin(a)*d,m,{a:a+Math.PI,d:d+60,n:1,dmg:D*(ST.sp.sharpsh?1.35:1),r:92,boom:ST.sp.shboom});});},
   tknife(k){const n=3+(up('tknife',0)===1?2:0)+extra('tknife'),back=up('tknife',0)===2,p=up('tknife',1),cast={n:0,m:2};for(let i=0;i<n;i++)knife(P.x,P.y,P.face+fan(i,n,Math.min(1,.13*n)),1080,{life:back?.85:.5,ret:back?.45:0,pierce:p===2?5:1,cast,dmg:k.dmg,el:'shade',on:p===1?(m,q)=>{if((q.jump||0)<2){const t=nearest(m.x,m.y,240,q.hit);if(t){q.jump=(q.jump||0)+1;const a=Math.atan2(t.y-q.y,t.x-q.x);q.vx=Math.cos(a)*1080;q.vy=Math.sin(a)*1080;q.life=.35;q.pierce=Math.max(q.pierce,1);}}}:null});SND.throwK();},
   flash(k){const m=flashAim();if(!m)return false;const x0=P.x,y0=P.y,a0=up('flash',0),r=72*ST.areaX*(a0===1?1.2:1)*(ST.sp.widecut?1.3:1),two=a0===2;P.flSeen.push(m);if(P.flSeen.length>6)P.flSeen.shift();P.fstep=false;
-    const dead0=G.totalKills,n=flashTo(m,k.dmg*(two?.65:1),r),drink=up('flash',1)===1?2:1;spend('',(Math.min(4,n)*.5+2*Math.min(3,G.totalKills-dead0))*drink);if(two)after(.08,()=>{if(m.dead){const q=nearest(P.x,P.y,120);if(!q)return;}query(P.x,P.y,r*1.25,q=>hit(q,k.dmg*.65,'shade',0,0));FX.cutX(P.x,P.y,r,1);});
+    const dead0=G.totalKills,n=flashTo(m,k.dmg*(two?.65:1),r),drink=up('flash',1)===1?2:1;spend('',(Math.min(4,n)*.5+2*Math.min(3,G.totalKills-dead0))*drink);if(two){const cx=P.x,cy=P.y;after(.08,()=>{if(m.dead&&!nearest(cx,cy,120))return;query(cx,cy,r*1.25,q=>hit(q,k.dmg*.65,'shade',0,0));FX.cutX(cx,cy,r,1);});}
     drain(n,drink);if(ST.sp.momentum)P.mom=Math.min(20,(P.mom||0)+1),P.momT=2.5;if(ST.sp.crest&&(P.crestN=(P.crestN||0)+1)%4===3)P.sure=true;if(ST.sp.quickh)for(let i=0;i<3;i++)knife(P.x,P.y,P.face+fan(i,3,.5),1000,{life:.42,dmg:k.dmg*.6,el:'shade'});if(ST.sp.afterimg)sendShade(x0,y0,m,{n:1,dmg:k.dmg*.5,wait:.1});SND.flash(P.flN);rumble(.04+.02*Math.min(1,P.flN/12));},
   srush(k){const max=360*(up('srush',0)===1?1.5:1);let dx=pend.ax-P.x,dy=pend.ay-P.y,L=Math.hypot(dx,dy)||1,d=0;dx/=L;dy/=L;while(d<max&&isOpen(P.x+dx*(d+18),P.y+dy*(d+18)))d+=12;if(d<30)return false;const x0=P.x,y0=P.y,x1=x0+dx*d,y1=y0+dy*d,w=60*ST.areaX,bleed=up('srush',1)===2;
     const line=f=>{for(const m of mobs){if(m.dead)continue;const al=(m.x-x0)*dx+(m.y-y0)*dy;if(al<-20||al>d+30||Math.abs((m.x-x0)*dy-(m.y-y0)*dx)>w+m.r)continue;after(Math.max(0,al/d)*.13,()=>{if(m.dead)return;if(bleed)m.weak=G.t+4;hit(m,k.dmg*f,'shade',dx*140,dy*140);FX.cutX(m.x,m.y,46,0);});}};
     line(1);P.rush={x0,y0,x1,y1,t:0,dur:.14};P.goal=null;P.ifr=Math.max(P.ifr,.4);FX.rush(x0,y0,x1,y1,w);SND.rush();rumble(.1);if(up('srush',1)===1)after(.34,()=>{line(.6);FX.rush(x1,y1,x0,y0,w,1);SND.rush();});},
-  frenzy(k){if(!nearest(P.x,P.y,460))return false;P.fz={n:(up('frenzy',0)===1?22:14)+10*SPN('hbreath'),tick:0,dmg:k.dmg,r:84*ST.areaX*(up('frenzy',0)===2?1.2:1),hit:new Set()};P.ifr=Math.max(P.ifr,.5);SND.frenzy();},
+  frenzy(k){if(!nearest(P.x,P.y,460))return false;P.fz={gc:GC,n:(up('frenzy',0)===1?22:14)+10*SPN('hbreath'),tick:0,dmg:k.dmg,r:84*ST.areaX*(up('frenzy',0)===2?1.2:1),hit:new Set()};P.ifr=Math.max(P.ifr,.5);SND.frenzy();},
 });
 function stepRogue(dt){
   if((P.momT=(P.momT||0)-dt)<=0)P.mom=0;
   if(P.rush){const r=P.rush;r.t+=dt;const k=Math.min(1,r.t/r.dur);P.x=lerp(r.x0,r.x1,k);P.y=lerp(r.y0,r.y1,k);if(k>=1)P.rush=null;}
-  const f=P.fz;if(f){P.ifr=Math.max(P.ifr,.35);f.tick-=dt;if(f.tick<=0){f.tick=.072;const see=q=>q&&los(P.x,P.y,q.x,q.y)?q:null;let m=see(nearest(P.x,P.y,460,f.hit));if(!m){f.hit.clear();m=see(nearest(P.x,P.y,460));}
-      if(!m||f.n--<=0){P.fz=null;SND.frenzyEnd();FX.lastCut(P.x,P.y,f.r*1.5);rumble(.22);G.hitstop=Math.max(G.hitstop,.05);if(up('frenzy',1)===1){explode(P.x,P.y,190*ST.areaX,f.dmg*1.6,'shade',300,{big:true});SND.boom(.6);rumble(.3);}}else{f.hit.add(m);flashTo(m,f.dmg,f.r,true);P.castT=.16;if(up('frenzy',1)===2){healP(.02);spend('',3);}SND.flash(P.flN,1);rumble(.06);}}}
+  const f=P.fz;if(f)withGC(f.gc,()=>{P.ifr=Math.max(P.ifr,.35);f.tick-=dt;if(f.tick<=0){f.tick=.072;const see=q=>q&&los(P.x,P.y,q.x,q.y)?q:null;let m=see(nearest(P.x,P.y,460,f.hit));if(!m){f.hit.clear();m=see(nearest(P.x,P.y,460));}
+      if(!m||f.n--<=0){P.fz=null;SND.frenzyEnd();FX.lastCut(P.x,P.y,f.r*1.5);rumble(.22);G.hitstop=Math.max(G.hitstop,.05);if(up('frenzy',1)===1){explode(P.x,P.y,190*ST.areaX,f.dmg*1.6,'shade',300,{big:true});SND.boom(.6);rumble(.3);}}else{f.hit.add(m);flashTo(m,f.dmg,f.r,true);P.castT=.16;if(up('frenzy',1)===2){healP(.02);spend('',3);}SND.flash(P.flN,1);rumble(.06);}}});
   if(isRogue()&&!calmTown()){
     if(ST.sp.alone&&(P.palT=(P.palT||0)-dt)<=0){const m=nearest(P.x,P.y,280);if(m){P.palT=.6/ST.castX;const q=P.pal||P;sendShade(q.x,q.y,m,{n:2,dmg:PD('clones')*.75});}}
     if(ST.sp.alone){const q=P.pal||(P.pal={x:P.x,y:P.y}),a=P.face+2.4,x=P.x+Math.cos(a)*48,y=P.y+Math.sin(a)*48,v=Math.min(1,dt*6);q.go=Math.hypot(x-q.x,y-q.y)>6;q.walk=(q.walk||0)+Math.hypot(x-q.x,y-q.y)*v/42;q.x=lerp(q.x,x,v);q.y=lerp(q.y,y,v);q.face=P.face;}
@@ -70,7 +70,7 @@ function stepRogue(dt){
 }
 // ---- what the Rogue's Relics and passive do
 function rogueCast(id,k){const s=ST.sp,i=BU().k.indexOf(id);P.ck=['arrow','sarrow','earrow','multi','arain'].includes(id)?'cast':['knives','tknife','gas','smoke'].includes(id)?'throw':(P.swing||0)%2?'att':'cast';
-  if(!k.again&&(s.echo&&i===1||s.twin&&i===2))after(.28,()=>{if(P.life>0&&!P.fz&&!P.rush)DO[id]({...k,again:true});});
+  if(!k.again&&(s.echo&&i===1||s.twin&&i===2))after(.28,()=>{if(P.life>0&&!P.fz&&!P.rush)redo(id,{...k,again:true});});
   if(!SKILLS[id].tags.includes('mel')&&i!==0)return;P.atkN=(P.atkN||0)+1;const a=id==='flash'&&P.flA!==undefined?P.flA:P.face;
   if(s.rakes&&P.atkN%3===0){shoot(P.x,P.y,a,640,{life:1.1,ret:.55,pierce:99,dmg:PD(kitAt(0))*1.6,el:CL().el,glaive:1});SND.throwK();}
   if(s.katana&&P.atkN%5===0){const D=PD(kitAt(0))*3.2,c=Math.cos(a),q=Math.sin(a),x=P.x,y=P.y;for(const m of mobs){if(m.dead)continue;const al=(m.x-x)*c+(m.y-y)*q;if(al<-10||al>470||Math.abs((m.x-x)*q-(m.y-y)*c)>54*ST.areaX+m.r)continue;hit(m,D,CL().el,c*180,q*180,{quietCrit:1});}FX.draw(x,y,a,470);SND.katana();}}
@@ -81,3 +81,5 @@ function rogueKill(m,el){const s=ST.sp;P.sure=true;
   if(m.psnT>0&&s.plague){const S=new Set([m]);for(let i=0;i<3;i++){const t=nearest(m.x,m.y,190,S);if(!t)break;S.add(t);t.psnD=Math.max(t.psnT>0?t.psnD:0,m.psnD*.85);t.psnT=3.5;t.psnN=Math.max(t.psnN||0,1);FX.spread(m.x,m.y,t.x,t.y);}}
   if(s.army&&Math.random()<.09&&shades.length<30)callClones(m.x,m.y,1,PD('clones')*.9,{n:2,salt:G.kills});
   if(s.hawk)quicken('arain',.25);if(s.endfrenzy)quicken('frenzy',.22);if(up('flash',1)===2)P.fstep=true;}
+
+{const d=SKILLS.flash.d;Object.defineProperty(SKILLS.flash,'d',{get:()=>farFlash('flash')?'Your shadows flash to 3 enemies at once, and you stay where you are. Cuts and kills give Life and mana.':d});}

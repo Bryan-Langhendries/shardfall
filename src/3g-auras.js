@@ -33,7 +33,7 @@ const AURAS={
 };
 const more1=p=>p>1?`, ${Math.round((p-1)*100)}% stronger`:'',shellOf=p=>Math.round((30+3*prog.level)*p);
 // ---- an aura can also stand on a button, like any other skill. There it holds back no mana, can be raised, and a press makes it stronger for a moment
-const SURGE=5,AID=k=>'a_'+k,auraOk=k=>!!AURAS[k]&&(!AURAS[k].cls||AURAS[k].cls===prog.look),auraOf1=id=>id&&SKILLS[id]?SKILLS[id].aura:undefined;
+const SURGE=5,AID=k=>'a_'+k,auraOk=k=>!!AURAS[k]&&(!AURAS[k].cls||AURAS[k].cls===prog.look||prog.look==='hunt'&&HUNTAURA.includes(k)),auraOf1=id=>id&&SKILLS[id]?SKILLS[id].aura:undefined;
 const barAuras=()=>prog.level>=AURALV?Object.values(prog.skills).map(auraOf1).filter(k=>k&&auraOk(k)):[];
 const auraUp=(k,n=prog.ranks[AID(k)]||0)=>1+.05*n,surging=k=>!!(P&&P.srg&&P.srg[k]>G.t);
 const AP=k=>(barAuras().includes(k)?auraUp(k)*(surging(k)?1.6:1):1)*(hasTal('aura.n')?1.25:1);
@@ -45,7 +45,7 @@ const hasPair=()=>prog.look==='rogue',heldAuras=()=>hasPair()?prog.level>=PAIRLV
 function swapPair(i=1-prog.pair){if(!hasPair()||prog.level<PAIRLV||i===prog.pair||P&&P.cd.e>0)return false;prog.pair=i;refresh();if(P){P.cd.e=.8;(P.cdMax=P.cdMax||{}).e=.8;}
   if(P&&G.mode==='level'){FX.ring(P.x,P.y,95,parseInt(PAIRS[i].c.slice(1),16));if(ST.sp.vanish&&!(P.vanT>G.t)){P.vanT=G.t+8;P.ifr=Math.max(P.ifr,1.5);FX.smokeBomb(P.x,P.y,120);SND.smoke();}}SND.swap(i);return true;}
 const auraOn=k=>liveAuras().includes(k);
-const heldPct=()=>hasPair()||prog.level<AURALV?0:prog.auras.reduce((n,k)=>n+holdOf(k),0),holdOf=k=>Math.round(AURAS[k].use*(prog.perks&&prog.perks.light?.7:1)*(hasTal('aura.s')?.85:1)*(hasTal('aura.m')?.75:1)*(hasTal('aura.K')?.5:1));
+const heldPct=()=>hasPair()||prog.level<AURALV?0:prog.auras.reduce((n,k)=>n+holdOf(k),0),holdOf=k=>Math.round(AURAS[k].use*(prog.perks&&prog.perks.light?.7:1)*(hasTal('aura.s')?.85:1)*(hasTal('aura.m')?.75:1)*(halfAuras()?.5:1));
 function auraStats(s){const on=k=>auraOn(k)?AP(k):0,w=on('ward'),h=on('haste'),f=on('fortune');s.ares+=20*w;s.cast+=12*h;s.move+=8*h;s.rar+=25*f;s.quant+=12*f;
   s.mreg+=60*on('clear');s.area+=22*on('heat');s.lifeP=(s.lifeP||0)+18*on('iron');for(const k of ['iceskin','shelter'])if(on(k))s.es+=shellOf(on(k));}
 // the mana that is held back. With a Relic that pays with Life, the auras hold back Life instead

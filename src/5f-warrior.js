@@ -1,5 +1,5 @@
 // ============================================================ how the Warrior looks in a fight: dust, broken ground that glows from below, and steel that flies
-TINT.steel=TINT.steel||[1.3,1.25,1.2];HUES.war=[8,26];
+TINT.steel=TINT.steel||[1.3,1.25,1.2];
 const heatC=()=>pEl('steel')==='steel'?[1.7,.62,.18]:tint('steel'); // what glows in the cracks
 let rifts=[];
 // something flat that spins through the air, built from the same shapes the hero holds: long side along x, face up

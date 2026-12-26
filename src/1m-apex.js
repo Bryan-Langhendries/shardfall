@@ -13,7 +13,7 @@ const APEX={
     kit:[['spiral',4],['lines',3],['quake',3],['volley',2],['slam',2]],marks:[.8,.6,.4,.2],turn:['court','guards','pull','tide'],sig:'pull',core:['Core of the King','25% more damage to leaders and Guardians','crit',6]},
 };
 const APODDS=[34,17,2.5],COREODDS=14,KEYNEED=3,APEXLV=20;
-for(const k in APEX){const A=APEX[k];BOSSES[k]={model:A.model,name:A.name,glow:A.glow,scale:1.5,hp:1.9,kit:A.kit,res:{[A.el]:.55,[A.weak]:1.35},apex:k};}
+for(const k in APEX){const A=APEX[k];BOSSES[k]={model:A.model,name:A.name,glow:A.glow,scale:1.5,hp:2.9,kit:A.kit,res:{[A.el]:.55,[A.weak]:1.35},apex:k};}
 const APREL=[
   {apex:'cinder',name:'Ashen Diadem',slot:'helm',base:'Seer Circlet',aff:[['area',14],['life',45]],special:'axboom',desc:'Enemies you kill explode for 15% of their Life'},
   {apex:'cinder',name:'Hands of the Pyre',slot:'gloves',base:'Channeler Gloves',aff:[['cast',16],['crit',5]],special:'axfist',desc:'Every 8th hit explodes for 3 times the damage'},
