@@ -13,7 +13,7 @@ Object.assign(RFX,{
   stab(x,y,a,R,el){const c=tint(el);cut(x+Math.cos(a)*R*.55,y+Math.sin(a)*R*.55,a,R*1.05,c,{w:.42,dur:.15});burst(x+Math.cos(a)*R*.9,y+Math.sin(a)*R*.9,1,4,c,6,{life:.22,size:.26});},
   knifeRing(x,y){ringFx(x,y,150,EL.poison.rgb,.3,.45);light(x,y,1.5,EL.poison.rgb,1.4,10,.15);},
   flask2(x,y){burst(x,y,.4,26,[.7,1.7,.25],7,{life:.5,size:.4});ringFx(x,y,170,EL.poison.rgb,.45,1);smoke(x,y,16,110,{c:[.07,.13,.02],size:2.4,life:1.1});},
-  venomBurst(x,y,r,i){ringFx(x,y,r*1.15,EL.poison.rgb,.34,.75);burst(x,y,.9,i<16?16:6,[.75,1.9,.25],r*U*3.6,{life:.5,size:.42,up:1.1});smoke(x,y,i<16?4:1,r*.5,{c:[.08,.15,.02],size:2.1,life:.7,v:1.5});if(i<3)light(x,y,1.6,EL.poison.rgb,1.6,9,.2);splat(x,y,r*.55,[.05,.10,.012],.55);},
+  venomBurst(x,y,r,i,few){ringFx(x,y,r*(few?.8:1.15),EL.poison.rgb,few?.24:.34,few?.22:.75);burst(x,y,.9,few?11:i<16?16:6,[.75,1.9,.25],r*U*3.6,{life:.5,size:.42,up:1.1});smoke(x,y,i<16?4:1,r*.5,{c:[.08,.15,.02],size:2.1,life:.7,v:1.5});if(i<3)light(x,y,1.6,EL.poison.rgb,1.6,9,.2);splat(x,y,r*.55,[.05,.10,.012],.55);},
   puff(x,y,k){smoke(x,y,10*k,26,{v:2.2,size:1.8});ringFx(x,y,70,EL.shade.rgb,.3,.9);},
   smokeBomb(x,y,r){smoke(x,y,64,r*.9,{v:1.2,size:4,life:1.6,h:2.4,c:[.07,.115,.12]});ringFx(x,y,r*1.05,EL.shade.rgb,.5,1.2);light(x,y,1.5,EL.shade.rgb,1.4,14,.25);},
   night(x,y,R){ringFx(x,y,R*1.1,EL.shade.rgb,.6,1.7);ringFx(x,y,R*.6,EL.shade.rgb,.4,1);smoke(x,y,34,R*.95,{size:3,life:1.5});light(x,y,3,EL.shade.rgb,2,R*U*1.8,.5);},
@@ -52,7 +52,7 @@ function drawRogueFx(Rb,Gd,t){
   // a cursed enemy has a cross over its head, a marked one a spike of red light
   let hx=0;for(const m of mobs){if(m.dead||!visible(m.x,m.y))continue;const X=m.x*U,Z=m.y*U,s0=m.type==='boss'?2.2:m.scale||1;if(m.hexT>G.t&&hx<60){hx++;const r=(m.r||16)*1.7,Y=2.35*s0+.1*Math.sin(t*3+m.id);Gd(m.x,m.y,r,r,7,0,[.9,.18,1.1],.62,0,.06);for(const s of [-1,1])Rb.put({bA:[X-.2*s,Y+.2,Z],bB:[X+.2*s,Y-.2,Z],bC:[1.1,.3,1.4,1],bW:[.09,0]});}
     if(m.preyT>G.t){const r=(m.r||16)*2+6*Math.sin(t*6),Y=2.9*s0+.4;Gd(m.x,m.y,r,r,7,0,[1.8,.22,.1],1);Gd(m.x,m.y,r*.7,r*.7,7,0,[1.8,.5,.1],.7);Rb.put({bA:[X,Y+.7,Z],bB:[X,Y,Z],bC:[2,.35,.15,1.4],bW:[.3,0]});}}
-  for(const g of gases){const k=Math.min(1,g.t*1.5,g.age*4+.1),c=g.smoke?[.08,.6,.48]:[.42,1,.12];Gd(g.x,g.y,g.r,g.r,5,0,c,(g.smoke?.2:.34)*k*(g.pet?.7:1),0,.07);Gd(g.x,g.y,g.r*1.04,g.r*1.04,7,0,g.smoke?[.1,.9,.7]:[.7,1.5,.2],.14*k*(g.pet?.6:1));}
+  for(const g of gases){const k=Math.min(1,g.t*1.5,g.age*4+.1),c=g.smoke?[.08,.6,.48]:[.42,1,.12];Gd(g.x,g.y,g.r,g.r,5,0,c,(g.smoke?.2:.34)*k*(g.fen?.3:g.pet?.7:1),0,.07);Gd(g.x,g.y,g.r*1.04,g.r*1.04,7,0,g.smoke?[.1,.9,.7]:[.7,1.5,.2],.14*k*(g.fen?.2:g.pet?.6:1));}
   for(const s of shades)if(s.t>0&&!s.fade&&s.t<s.run){const c=tint(s.el),d=Math.min(70,Math.hypot(s.x-s.x0,s.y-s.y0));Rb.put({bA:[(s.x-Math.cos(s.face)*d)*U,.95,(s.y-Math.sin(s.face)*d)*U],bB:[s.x*U,1,s.y*U],bC:[...c,.3],bW:[.8,2]});}
   for(const q of spits){const at=k=>[lerp(q.x0,q.x1,k)*U,1+Math.sin(k*Math.PI)*q.h,lerp(q.y0,q.y1,k)*U],e=q.t/q.dur;for(let i=0;i<5;i++){const a=clamp(e-i*.09-.09,0,1),b=clamp(e-i*.09,0,1);if(b>a)Rb.put({bA:at(a),bB:at(b),bC:[.7,1.7,.22,1.2-.22*i],bW:[.3-.05*i,0]});}}
   for(const p of projs){const l=Math.hypot(p.vx,p.vy)||1,c=p.vx/l,s=p.vy/l,x=p.x*U,z=p.y*U;

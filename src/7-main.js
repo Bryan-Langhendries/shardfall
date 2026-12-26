@@ -1,5 +1,5 @@
 // ============================================================ loading a hero
-function blank0(){for(const s of WORN)inv.equip[s]=null;Object.assign(inv,{bag:[],stash:[],glimmer:0,prism:0,mastery:0,attune:0,shards:noShards()});armS=null;Object.assign(prog,{level:1,xp:0,build:'thunder',picks:{},borrow:null,pair:0,skills:{...CLASSES.storm.start,f:null},auras:[],ranks:{},mods:{},path:null,tal:{},codex:{},best:{},seen:{},bounties:[],shop:[],boon:null,hunt:null,stamps:0,dry:0,perks:{},offer:[],vars:{},luck:{},look:'storm'});Object.assign(G,{maxLevel:1,riftMax:0,totalKills:0,relicsFound:0,starsFound:0,comboBest:0,migrated:false,newBag:0});uid=1;}
+function blank0(){for(const s of WORN)inv.equip[s]=null;Object.assign(inv,{bag:[],stash:[],glimmer:0,prism:0,mastery:0,attune:0,shards:noShards()});armS=null;Object.assign(prog,{level:1,xp:0,build:'thunder',picks:{},borrow:null,pair:0,skills:{...CLASSES.storm.start,f:null},auras:[],ranks:{},mods:{},path:null,tree:[],gly:{},gl:{},apex:{},keys:{},codex:{},best:{},seen:{},bounties:[],shop:[],boon:null,hunt:null,stamps:0,dry:0,perks:{},offer:[],vars:{},luck:{},look:'storm'});Object.assign(G,{maxLevel:1,riftMax:0,totalKills:0,relicsFound:0,starsFound:0,comboBest:0,migrated:false,newBag:0});uid=1;}
 blank0();
 const oldLevel=t=>1+Math.round((t-1)/PK); // tiers from before the campaign, placed on the same power curve
 function load(i){
@@ -13,13 +13,14 @@ function load(i){
   if(d.opt)for(const k in opt)if(typeof d.opt[k]===typeof opt[k])opt[k]=d.opt[k];
   prog.level=clamp(p.level|0,1,MAXLV);if(old){prog.level=clamp(Math.max(prog.level,Math.round(G.maxLevel*.9)),1,MAXLV);G.migrated=G.maxLevel>1||prog.level>1;}else prog.xp=+p.xp||0;
   loadTals(p);if(CLASSES[p.look])prog.look=p.look;prog.build=buildsOf(prog.look)[0].id;Object.assign(prog.skills,CL().start);
+  loadGlyphs(p);
   if(d.v>=6){if(BUILDS[p.build]&&BUILDS[p.build].cls===prog.look)prog.build=p.build;for(const b in p.picks||{})if(BUILDS[b]&&Array.isArray(p.picks[b]))prog.picks[b]=TIERS.map((_,i)=>p.picks[b][i]|0);for(const b in p.vars||{})if(VARS[b])prog.vars[b]=clamp(p.vars[b]|0,0,2);if(SKILLS[p.borrow]&&SKILLS[p.borrow].cls!==prog.look)prog.borrow=p.borrow;}
   if(d.v>=5&&p.skills)for(const s of SKILL_SLOTS){const k=p.skills[s.id];prog.skills[s.id]=SKILLS[k]&&(SKILLS[k].cls===prog.look&&lvOf(k)<=prog.level||k===prog.borrow)?k:null;}
   for(const k in p.ranks||{})if(SKILLS[k])prog.ranks[k]=clamp(p.ranks[k]|0,0,RANKMAX);for(const k in p.mods||{})if(MODS[k]&&Array.isArray(p.mods[k]))prog.mods[k]=[0,1].map(t=>[1,2].includes(p.mods[k][t])?p.mods[k][t]:0);if(!p.mods&&opt.filter<1){opt.filter=1;G.hidNote=true;}{const b=trimRanks();if(b)G.capNote=b;}prog.auras=Array.isArray(p.auras)?[...new Set(p.auras)].filter(k=>auraOk(k)&&!barAuras().includes(k)):[];prog.pair=p.pair===1?1:0;while(heldPct()>90)prog.auras.pop();prog.codex=p.codex||{};prog.seen=p.seen||{};if(!old)prog.best=p.best||{};
   if(hasPair()&&prog.skills.e){ // the Rogue's third button swaps auras now: what stood there leaves, and what its ranks cost comes back
     const k=prog.skills.e;prog.skills.e=null;if(k===prog.borrow)prog.borrow=null;let c=0;for(let n=0;n<(prog.ranks[k]||0);n++)c+=rankCost(n);if(SKILLS[k].cls==='rogue'){prog.ranks[k]=0;inv.glimmer+=c;}G.pairNote=true;for(const [s,i] of [['r',1],['f',3]])if(!prog.skills[s]&&KITLV[i]<=prog.level&&!Object.values(prog.skills).includes(BU().k[i]))prog.skills[s]=BU().k[i];}
   if(!prog.skills.l)prog.skills.l=basic();if(!LS.get('shardfall-keys'))setBinds(opt.keys);
-  prog.bounties=(p.bounties||[]).filter(b=>b&&b.n>0&&b.rw&&b.t);prog.stamps=Math.max(0,p.stamps|0);prog.dry=Math.max(0,p.dry|0);prog.luck={};for(const k in p.luck||{})if(HOMEB.includes(k))prog.luck[k]=clamp(p.luck[k]|0,0,20);prog.lastW=p.lastW;prog.perks={};for(const k in p.perks||{})if(PERKS[k])prog.perks[k]=clamp(p.perks[k]|0,0,PERKMAX);prog.offer=(p.offer||[]).filter(k=>PERKS[k]);prog.shop=(p.shop||[]).filter(o=>o&&o.g&&(o.it?ok(o.it):SHARDS[o.id]&&o.n>0));
+  prog.bounties=(p.bounties||[]).filter(b=>b&&b.n>0&&b.rw&&b.t);prog.stamps=Math.max(0,p.stamps|0);prog.dry=Math.max(0,p.dry|0);prog.luck={};for(const k in p.luck||{})if(HOMEB.includes(k))prog.luck[k]=clamp(p.luck[k]|0,0,20);prog.lastW=p.lastW;prog.keys={};for(const k in p.keys||{})if(APEX[k])prog.keys[k]=clamp(p.keys[k]|0,0,99);prog.perks={};for(const k in p.perks||{})if(PERKS[k])prog.perks[k]=clamp(p.perks[k]|0,0,PERKMAX);prog.offer=(p.offer||[]).filter(k=>PERKS[k]);prog.shop=(p.shop||[]).filter(o=>o&&o.g&&(o.it?ok(o.it):SHARDS[o.id]&&o.n>0));
   for(const it of all)renewRelic(it);
   for(const it of all)if(RK[it.rarity]>2&&!prog.codex[it.name])prog.codex[it.name]=1;
   return true;
@@ -50,8 +51,9 @@ function playHero(i){
   if(back>=0)toast(`You are a ${CL().n} now.${back?` ${back} Glimmer came back from skills you no longer have`:''}`,10000);
   else if(moved){openBook('skills');toast(`Every build has four spells of its own now. You are a ${BU().n}. All your spell ranks moved along, and your old spells are further down`,14000);}
   else if(G.hidNote){G.hidNote=false;toast(`Common items are now hidden and turn into Glimmer when you walk over them. Press ${kb('filter')} to change that`,9000);}
+  else if(G.glNote){G.glNote=false;G.newGl=true;toast(`Glyphs are new. You have three: put them in your skills under ${kb('skills')}, Combos`,14000);}
   else if(G.pairNote){G.pairNote=false;toast(`Rogues have two main skills now, and two pairs of auras. ${kb('e')} swaps between attack and defence. Ranks in your old third skill came back as Glimmer`,14000);}
-  else if(G.talNote){G.talNote=false;G.newPow=true;toast(`The talent tree is bigger, with fewer but stronger points. You have ${talFree()} to place again. Press ${kb('build')}${wmsg?`. ${wmsg}`:''}`,14000);}
+  else if(G.talNote){G.talNote=false;G.newPow=true;toast(`The talent tree is new. You have ${talFree()} points to place, and the plans on the right show you how. Press ${kb('build')}${wmsg?`. ${wmsg}`:''}`,14000);}
   else if(G.capNote){toast(`A skill can now go as high as your hero level allows, ${rankCap()} for you. ${G.capNote} Glimmer came back for the levels above it. More auras too: press ${kb('skills')}, then Swap skill${wmsg?`. ${wmsg}`:''}`,14000);G.capNote=0;}
   else if(had&&prog.level>=VLV&&!prog.seen.vars){prog.seen.vars=1;G.newPow=true;toast(`New: variants. Bend your build with curses, traps, servants or blood. Press ${kb('build')}${wmsg?`. ${wmsg}`:''}`,13000);}
   else if(wmsg)toast(wmsg,9000);

@@ -1,6 +1,6 @@
 // ============================================================ what only the Ember Witch and the Void Knight do, and the Stormcaller's Thunderstorm
 let storms=[],birds=[],guardN=0;
-const spend=(id,n)=>{P.mana=Math.min(ST.manaCap,P.mana+n);},healP=k=>{k*=(1+(ST.heal||0)/100)*(ST.sp.ohand?1.4:1);const o=P.life/ST.maxLife+k-1;P.life=Math.min(ST.maxLife,P.life+ST.maxLife*k);if(o>0)grace(Math.min(o,k));};
+const spend=(id,n)=>{P.mana=Math.min(ST.manaCap,P.mana+n);},healP=k=>{k*=(1+(ST.heal||0)/100)*(ST.sp.ohand?1.4:1);if(ST.ci){P.es=Math.min(ST.maxEs,P.es+ST.maxEs*k*.5);return;}const o=P.life/ST.maxLife+k-1;P.life=Math.min(ST.maxLife,P.life+ST.maxLife*k);if(o>0)grace(Math.min(o,k));};
 // the ring that some Relics release: frost, fire or void
 function classBurst(){if(prog.look==='storm'){doNova(P.x,P.y,1);return;}const el=CL().el;explode(P.x,P.y,190*ST.areaX,40,el,330,{big:true});SND.boom(.4);}
 function shadowBlade(a,dmg){projs.push({x:P.x+Math.cos(a)*24,y:P.y+Math.sin(a)*24,vx:Math.cos(a)*720,vy:Math.sin(a)*720,life:.5,pierce:4,hit:new Set(),dmg,el:'void',wide:1});}

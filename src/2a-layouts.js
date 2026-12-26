@@ -1,6 +1,8 @@
 // ============================================================ the shape of a level. Each one plays differently: long roads, open fields, rings, islands
 // a shape paints open cells and names its rooms. The first room is where you arrive, the last is where the Guardian waits
 const SHAPES={
+  // one round room for a great boss, with a short way in
+  arena(d,s){const a=rnd(0,TAU),S={x:42+Math.cos(a)*21,y:42+Math.sin(a)*21,r:4.4};d.disc(42,42,12.5);d.disc(S.x,S.y,4.4);d.road([[S.x,S.y],[42,42]],2);return[S,{x:42,y:42,r:11}];},
   // straight halls and square rooms
   halls(d,s){const n=4,g=16.5,rooms=[],id=(x,y)=>y*n+x,C=[];for(let y=0;y<n;y++)for(let x=0;x<n;x++)C.push({x:17+x*g+rnd(-1.5,1.5),y:17+y*g+rnd(-1.5,1.5),w:ri(4,6),h:ri(4,6)});
     const seen=new Set([0]),st=[0],way=[];while(seen.size<n*n&&st.length){const c=st[st.length-1],x=c%n,y=c/n|0,o=[[x+1,y],[x-1,y],[x,y+1],[x,y-1]].filter(([a,b])=>a>=0&&b>=0&&a<n&&b<n&&!seen.has(id(a,b)));if(!o.length){st.pop();continue;}const q=pick(o),k=id(...q);seen.add(k);way.push([c,k]);st.push(k);}
@@ -41,7 +43,7 @@ const ACTSHAPE=[
   ['halls','road','cave','nave','field','road','isles','field','spiral','ring'],
   ['cave','road','ring','field','nave','isles','field','road','halls','spiral'],
 ];
-const SHAPEN={cave:'Winding caves',halls:'Halls and chambers',field:'Open field',ring:'Ring road',road:'Long road',isles:'Islands and bridges',nave:'Great cathedral',spiral:'Spiral'};
+const SHAPEN={cave:'Winding caves',halls:'Halls and chambers',field:'Open field',ring:'Ring road',road:'Long road',isles:'Islands and bridges',nave:'Great cathedral',spiral:'Spiral',arena:'One great arena'};
 const shapeOf=I=>I.shape||(I.rift?Object.keys(SHAPEN)[(I.rift*5+3)%8]:ACTSHAPE[I.act][(I.L-1)%10]);
 // paints a shape into the grid. Returns false when the Guardian cannot be reached, so that another try follows
 function carve(kind,s){
@@ -52,11 +54,11 @@ function carve(kind,s){
     box:(x0,y0,x1,y1)=>{for(let y=Math.round(y0);y<=y1;y++)for(let x=Math.round(x0);x<=x1;x++)set(x,y,1);},pillar:(x,y)=>col.push([Math.round(x),Math.round(y)]),
     road:(p,w,wob=0)=>{const o=rnd(0,9);for(let i=1;i<p.length;i++){const [a,b]=p[i-1],[c,e]=p[i],l=Math.hypot(c-a,e-b),n=Math.ceil(l*2);for(let k=0;k<=n;k++)d.disc(lerp(a,c,k/n),lerp(b,e,k/n),w+wob*Math.sin(o+i*3+k*.16));}},
     arc:(x,y,r,a,b,w)=>{for(let t=a;t<=b;t+=.4/r)d.disc(x+Math.cos(t)*r,y+Math.sin(t)*r,w);}};
-  const rooms=SHAPES[kind](d,s),B=rooms[rooms.length-1];for(let i=0;i<6;i++)if(kind!=='spiral')col.push([Math.round(B.x+Math.cos(i*TAU/6)*6),Math.round(B.y+Math.sin(i*TAU/6)*6)]);
+  const rooms=SHAPES[kind](d,s),B=rooms[rooms.length-1];for(let i=0;i<6;i++)if(kind!=='spiral'&&kind!=='arena')col.push([Math.round(B.x+Math.cos(i*TAU/6)*6),Math.round(B.y+Math.sin(i*TAU/6)*6)]);
   for(const [x,y] of col){let ok=true;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(C[(y+b)*GN+x+a]!==1)ok=false;if(ok){C[y*GN+x]=2;World.pillars.push({x:(x+.5)*CELL,y:(y+.5)*CELL,h:rnd(.5,1),s:Math.random()});}}
   const P2=r=>({x:(Math.round(r.x)+.5)*CELL,y:(Math.round(r.y)+.5)*CELL,r:r.r*CELL});World.rooms=rooms.map(P2);World.start=World.rooms[0];World.boss=World.rooms[World.rooms.length-1];
   if(!isOpen(World.start.x,World.start.y)||!isOpen(World.boss.x,World.boss.y))return false;const F=new Uint16Array(GN*GN);buildFlow(World.start.x,World.start.y,F);
-  for(let i=0;i<C.length;i++)if(C[i]===1&&F[i]===65535)C[i]=0;return F[ci(World.boss.x,World.boss.y)]>24&&F[ci(World.boss.x,World.boss.y)]<65535;
+  for(let i=0;i<C.length;i++)if(C[i]===1&&F[i]===65535)C[i]=0;return F[ci(World.boss.x,World.boss.y)]>(kind==='arena'?6:24)&&F[ci(World.boss.x,World.boss.y)]<65535;
 }
 // ---- side maps: special places at the Waygate, always as hard as the furthest level you reached
 const SIDE={

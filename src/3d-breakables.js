@@ -3,7 +3,7 @@ const BREAK={crate:{r:17,s:1,c:0x8a5c34,odds:.13},barrel:{r:15,s:1,c:0x7a5030,od
 let boxes=[];
 function placeBoxes(){boxes=[];const F=World.flow,C=World.cells,at=[];
   for(let i=GN+1;i<GN*GN-GN-1;i++)if(C[i]===1&&F[i]>5&&F[i]<65535){const wall=[1,-1,GN,-GN].find(d=>C[i+d]!==1),free=[1,-1,GN,-GN].filter(d=>C[i+d]===1).length;if(wall&&free===3)at.push([(i%GN+.5)*CELL+(Math.abs(wall)===1?wall*8:0),(Math.floor(i/GN)+.5)*CELL+(Math.abs(wall)===GN?Math.sign(wall)*8:0)]);}
-  at.sort(()=>Math.random()-.5);const spots=[],want=Math.round((World.floorCount/70+4)*(G.info.side&&SIDE[G.info.side].boxes||1)),near=G.info.side==='vault'?150:300,far=(s,d)=>spots.every(q=>Math.hypot(q[0]-s[0],q[1]-s[1])>d)&&events.every(e=>Math.hypot(e.x-s[0],e.y-s[1])>110);
+  at.sort(()=>Math.random()-.5);const spots=[],want=Math.round((World.floorCount/70+4)*(G.info.apex?.25:G.info.side&&SIDE[G.info.side].boxes||1)),near=G.info.side==='vault'?150:300,far=(s,d)=>spots.every(q=>Math.hypot(q[0]-s[0],q[1]-s[1])>d)&&events.every(e=>Math.hypot(e.x-s[0],e.y-s[1])>110);
   for(const s of at){if(spots.length>=want)break;if(far(s,near))spots.push(s);}
   const put=(k,x,y)=>boxes.push({k,x,y,r:BREAK[k].r,rot:rnd(0,TAU),s:BREAK[k].s*rnd(.92,1.12)}),chests=(G.info.side==='vault'?4:0)+(Math.random()<.7?1:0)+(Math.random()<.25?1:0)+(ST.sp.trove?1:0);
   spots.forEach((s,i)=>{if(i<chests){put('chest',s[0],s[1]);boxes[boxes.length-1].rot=rnd(-.3,.3);return;}

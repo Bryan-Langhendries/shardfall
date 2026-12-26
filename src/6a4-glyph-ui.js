@@ -1,0 +1,16 @@
+// ============================================================ the Combos page: your skills with their glyphs on top, all glyphs below
+let glSkill=null;
+const glPic=(g,s='')=>`<svg class="gly ${s}" viewBox="0 0 64 64" style="--c:${GLK[GLYPHS[g].k].c}" aria-hidden="true"><path d="${GLYPHS[g].p}"/></svg>`;
+const glBar=()=>SLOTORD.map(s=>prog.skills[s]).filter(id=>id&&glFits(id));
+// the ground label is drawn on a canvas
+const glPaths={};function glDraw(c,g,x,y,s){const p=glPaths[g]=glPaths[g]||new Path2D(GLYPHS[g].p);c.save();c.translate(x,y);c.scale(s/64,s/64);c.lineWidth=7;c.lineCap=c.lineJoin='round';c.strokeStyle='#17130f';c.stroke(p);c.restore();}
+function glyphPage(){const L=glBar(),n=glSlots();if(!L.includes(glSkill))glSkill=L[0]||null;const own=Object.keys(GLYPHS).filter(g=>glLv(g)),where=g=>Object.keys(prog.gl).find(id=>prog.gl[id].includes(g)),nx=GLSLOT.find(l=>l>prog.level);
+  return `<div class="combo"><p class="chow">${own.length?`Pick a skill, then click the glyphs you want in it. One of each kind${nx?`, ${n} at most for now and ${n+1} from level ${nx}`:''}.`:'Glyphs change how a skill works. Guardians and strong monsters drop them, and the first Guardian you beat always has one.'}</p>
+  <div class="cskills" style="grid-template-columns:repeat(${Math.max(1,L.length)},minmax(0,1fr))">${L.map(id=>{const say=glSay(id);return `<button data-glskill="${id}" class="${id===glSkill?'on':''}" style="--c:${colOf(id)}">${photo(id)}<span class="csk"><b>${SKILLS[id].n}</b><span class="csock">${Object.keys(GLK).map(k=>{const g=glKind(id,k);return `<i class="${g?'':'no'}" style="--c:${GLK[k].c}">${g?glPic(g):''}</i>`;}).join('')}</span></span><span class="csay">${say?`It ${say}. ${Math.round((glMana(id)-1)*100)}% more mana`:'No glyphs yet'}</span></button>`;}).join('')}</div>
+  <div class="ccols">${Object.entries(GLK).map(([k,K])=>`<section style="--c:${K.c}"><h3>${K.n} <small>${K.d}</small></h3>${Object.entries(GLYPHS).filter(([,g])=>g.k===k).map(([id,g])=>{const l=glLv(id),w=l&&where(id),here=w&&w===glSkill;if(!l)return `<div class="cg none">${glPic(id)}<span><b>${g.n}</b><em>Not found yet</em></span></div>`;const c=prog.gly[id];
+    return `<button class="cg ${here?'on':''} ${id===G.glSel?'new':''}" data-gl="${id}">${glPic(id)}<span><b>${g.n} <small>level ${l}${l<GLMAX?`, ${c-GLNEED[l]}/${GLNEED[l+1]-GLNEED[l]}`:', the most'}</small></b><em>${g.d(l)}</em>${w&&!here?`<u>In ${SKILLS[w].n}</u>`:''}</span></button>`;}).join('')}</section>`).join('')}</div>
+  <p class="lab">Finding a glyph again makes it stronger, up to level ${GLMAX}. Skills that move you or stay around you cannot be copied, so their glyphs send out a blow of the same strength.</p></div>`;}
+function glyphClick(d){const again=()=>{const y=$('#page').scrollTop;renderBook();$('#page').scrollTop=y;};
+  if(d.glskill){glSkill=d.glskill;SND.ui();again();}
+  else if(d.gl){if(!glSkill)return true;const r=putGlyph(glSkill,d.gl);if(r==='full'){SND.deny();toast(`${SKILLS[glSkill].n} holds ${glSlots()} for now. Take one out first, or wait for level ${GLSLOT[glSlots()]}`,3200);return true;}if(r==='in')SND.rank();else SND.ui();if(G.glSel===d.gl)G.glSel=null;refresh();save();again();}
+  else return false;return true;}

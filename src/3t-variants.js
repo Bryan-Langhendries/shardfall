@@ -17,12 +17,12 @@ Object.assign(DO,{
   hex(k){const [x,y]=aim(600),r=215*ST.areaX*(vMod('hex',0,1)?1.18:1),t=hexLen();query(x,y,r,m=>{curse(m,t);m.awake=true;hit(m,k.dmg,k.el,0,0,{quietCrit:1});});FX.ring(x,y,r,hexCol());FX.ring(x,y,r*.6,EL[pEl(k.el)].rgb);SND.grip();rumble(.08);},
   trap(k){const three=vMod('trap',0,1),n=three?3:1,D=k.dmg*vStrong('trap')*(three?.5:1),[x,y]=aim(520);for(let i=0;i<n;i++){const a=i/n*TAU+rnd(0,.6),[tx,ty]=three?openNear(x+Math.cos(a)*78,y+Math.sin(a)*78,x,y):[x,y];while(traps.length>=(three?12:6))traps.shift();traps.push({x:tx,y:ty,fx:P.x,fy:P.y,t:20,arm:.32,dmg:D,el:k.el,a:rnd(0,TAU),n:vMod('trap',1,1)?2:1});}SND.trapSet();},
   serve(k){const n=vMod('serve',0,1)?5:3,t=vMod('serve',0,2)?20:12;servs=servs.filter(s=>s.pet);for(let i=0;i<n;i++)addServ(t);SND.spirits();SND.grip();},
-  bburst(k){const pay=ST.maxLife*.10;if(P.life<=pay+1)return false;P.life-=pay;const r=205*ST.areaX*(vMod('bburst',0,1)?1.18:1),go=f=>{let n=0;query(P.x,P.y,r,()=>n++);explode(P.x,P.y,r,k.dmg*f*vStrong('bburst'),k.el,300,{big:true});FX.ring(P.x,P.y,r,0xc01818);healP(.013*Math.min(10,n)*(vMod('bburst',1,1)?2:1)*f);SND.heavy(.7);SND.slam(n);rumble(.2*f);};go(1);if(vMod('bburst',0,2))after(.28,()=>{if(P.life>0)go(.5);});},
+  bburst(k){if(ST.ci){if(P.es<=ST.maxEs*.1)return false;P.es-=ST.maxEs*.1;}else{const pay=ST.maxLife*.10;if(P.life<=pay+1)return false;P.life-=pay;}const r=205*ST.areaX*(vMod('bburst',0,1)?1.18:1),go=f=>{let n=0;query(P.x,P.y,r,()=>n++);explode(P.x,P.y,r,k.dmg*f*vStrong('bburst'),k.el,300,{big:true});FX.ring(P.x,P.y,r,0xc01818);healP(.013*Math.min(10,n)*(vMod('bburst',1,1)?2:1)*f);SND.heavy(.7);SND.slam(n);rumble(.2*f);};go(1);if(vMod('bburst',0,2))after(.28,()=>{if(P.life>0)go(.5);});},
   prey(k){const [x,y]=aim(620),l=pickMarks(x,y,vMod('prey',0,1)?2:1);if(!l.length)return false;const t=vMod('prey',0,2)?20:10;for(const m of l){markPrey(m,t);m.awake=true;if(m.pack)m.pack.awake=true;hit(m,k.dmg,k.el);}SND.shade(1);},
 });
 // everything that is more damage because of a variant
 function varMore(m){let k=1;if(m.hexT>G.t)k*=vMod('hex',1,1)?1.4:1.25;if(m.trT>G.t)k*=1.25;if(m.preyT>G.t&&vMod('prey',1,1))k*=1.2;
-  if(ST.vk==='prey'&&(m.rar==='rare'||m.type==='boss'))k*=1.2;if(ST.vk==='bburst')k*=1+.4*Math.min(1,(1-Math.min(1,P.life/ST.maxLife))/.7);return k;}
+  if(ST.vk==='prey'&&(m.rar==='rare'||m.type==='boss'))k*=1.2;if(ST.vk==='bburst')k*=1+.4*Math.min(1,(1-Math.min(1,ST.ci?P.es/ST.maxEs:P.life/ST.maxLife))/.7);return k;}
 function varKill(m){auraKill(m);if(m.hexT>G.t&&ST.vk==='hex'){const S=new Set([m]);let n=0;for(let i=0;i<8&&n<2;i++){const t=nearest(m.x,m.y,230,S);if(!t)break;S.add(t);if(hexed(t))continue;n++;curse(t,hexLen());FX.spread(m.x,m.y,t.x,t.y);}}
   if(m.preyT>G.t&&vMod('prey',1,2))P.buffs.haste=Math.max(P.buffs.haste||0,5);}
 function stepVar(dt){

@@ -23,7 +23,7 @@ const RCOL=['#ff6e1e','#aa5aff','#5adc5a','#50aaff','#ffc846','#ff5028','#5abeff
   '#5aaaff','#aae1ff','#78c86e','#6ed26e','#ff7828','#ff8232','#ff643c','#f03250','#f03250','#9650ff','#9650ff','#aa5aff',
   '#b8e0ff','#9fc8c0','#b0b8a0','#a8c0d0',
   '#ffd25a','#ffe08a','#ffc850','#ffdc96','#ffbe3c','#bee6ff','#ffb43c','#ffd282','#c8f0ff','#d2dcff','#aac8f0','#dcf0ff','#ffcd5a','#a060ff','#ff8a30','#ff5a30','#ff8a4a','#e84a3a','#ff6a5a','#ffb45a','#c8d4e4','#e0b070','#d8c090','#ff7a28','#d8a060','#b89878','#e09a58'];
-const relicCol=it=>{const i=RELICS.findIndex(r=>r.name===it.name);return i<0?(it.rarity==='star'?'#ffffff':null):RCOL[i];};
+const relicCol=it=>{const i=RELICS.findIndex(r=>r.name===it.name);return it.marks&&it.marks.length?APEX[it.marks[it.marks.length-1]].c:i<0?(it.rarity==='star'?'#ffffff':null):RELICS[i].apex?APEX[RELICS[i].apex].c:RCOL[i]||'#a0e040';};
 const MATS={Skin:'skin',Hair:'hair',Eye:'eye',Gem:'gem',Cloth:'cloth',Cloth2:'cloth2',Linen:'linen',Leather:'leather',Steel:'steel',Chain:'chain',Scale:'scale',Trim:'trim',Star:'star',Dark:'dark',Horn:'horn',Wood:'wood',Glass:'glass'};
 const SLOTP={h:'helm',r:'helm',d:'helm',x:'helm',c:'armor',T:'armor',L:'armor',A:'armor',P:'armor',S:'armor',p:'armor',k:'armor',g:'gloves',G:'gloves',j:'gloves',b:'boots',B:'boots',n:'boots',w:'weapon',y:'weapon',v:'weapon',u:'weapon',l:'weapon',s:'weapon',f:'helm',q:'armor',O:'off'};
 function outfit(eq,look){const O={};for(const s in PLAIN.storm){const it=eq[s];let p=(it?PIECE[it.base]??PLAIN[look][s]:PLAIN[look][s])||0;if(it&&s==='gloves'&&p===2&&RK[it.rarity]>=2)p=4;if(it&&p===7&&look==='void')p=8;O[s]={p,it,r:it?RK[it.rarity]:0};}return O;}

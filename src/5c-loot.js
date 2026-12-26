@@ -5,7 +5,7 @@ const LOOTK={
   magic:{bg:'#0b1024c8',fg:'#86aeff',lvl:0},
   glimmer:{bg:'#0d0c0bc8',fg:'#ecd2a0',lvl:0},
   rare:{bg:'#1a1503e0',fg:'#ffe066',edge:'#ffe066',beam:0xffd840,h:3.8,w:.3,lvl:0},
-  rareUp:{bg:'#ffd93b',fg:'#1a1200',edge:'#fff6c8',beam:0xffd840,h:7,w:.42,lvl:1},
+  fine:{bg:'#0b6b5c',fg:'#eafff8',edge:'#8affdc',beam:0x3cf0c0,h:12,w:.5,lvl:1}, // a flawless base
   prism:{bg:'#c9169a',fg:'#ffffff',edge:'#ffffff',beam:0xff4fd8,h:9,w:.45,lvl:1},
   shard:{fg:'#0c0b0a',edge:'#ffffff',h:10,w:.5,lvl:1},
   shardTop:{bg:'#ffffff',h:17,w:.75,lvl:2},
@@ -14,8 +14,9 @@ const LOOTK={
   star:{bg:'#ffffff',fg:'#e00016',edge:'#ff1024',beam:0xff1830,h:34,w:1.15,lvl:3},
 };
 const dark=(c,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.substr(i,2),16)*k).toString(16).padStart(2,'0')).join('');
-{for(const k in SHARDS){const c=SHARDS[k].c,top=SHARDS[k].w<8;LOOTK['shard-'+k]=top?{...LOOTK.shardTop,fg:dark(c,.55),edge:c,beam:parseInt(c.slice(1),16)}:{...LOOTK.shard,bg:c,beam:parseInt(c.slice(1),16)};}}
-function lootK(l){if(l.lkG===G.gear&&l.lk)return l.lk;l.lkG=G.gear;return l.lk=l.tier==='shard'&&LOOTK['shard-'+l.shard]||(l.mine?LOOTK[l.tier]:LOOTK[dropKind(l)])||LOOTK.common;}
+{for(const k in SHARDS){const c=SHARDS[k].c,top=SHARDS[k].w<8;if(k==='twin'){LOOTK['shard-twin']=LOOTK.star;continue;}LOOTK['shard-'+k]=top?{...LOOTK.shardTop,fg:dark(c,.55),edge:c,beam:parseInt(c.slice(1),16)}:{...LOOTK.shard,bg:c,beam:parseInt(c.slice(1),16)};}}
+for(const k in GLK){const c=GLK[k].c;LOOTK['glyph-'+k]={bg:c,fg:'#17130f',edge:'#ffffff',beam:parseInt(c.slice(1),16),h:14,w:.6,lvl:2};}LOOTK.glyph=LOOTK['glyph-shape'];
+function lootK(l){if(l.lkG===G.gear&&l.lk)return l.lk;l.lkG=G.gear;return l.lk=l.gly?LOOTK['glyph-'+GLYPHS[l.gly].k]:l.tier==='shard'&&LOOTK['shard-'+l.shard]||(l.mine?LOOTK[l.tier]:LOOTK[dropKind(l)])||LOOTK.common;}
 // the name plate. It jumps up as the item lands, and a gleam runs over the great ones
 function plate(c,a,hv,fight){const K=a.tier===a.l.tier?lootK(a.l):LOOTK[a.tier],T=a.l.t,pop=K.lvl?1+(K.lvl>1?.55:.3)*Math.max(0,1-T*4)**2:1,big=K.lvl>1;
   c.save();c.globalAlpha=fight&&!hv&&!K.edge?.72:1;const X=a.x+a.w/2,Y=a.y+a.h/2;c.translate(X,Y);if(pop!==1)c.scale(pop,pop);const w=a.w,h=a.h,x=-w/2,y=-h/2;
@@ -24,6 +25,7 @@ function plate(c,a,hv,fight){const K=a.tier===a.l.tier?lootK(a.l):LOOTK[a.tier],
   if(big){const s=(G.t*.55+a.l.id*.37)%1.6;if(s<1){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();const q=x-h+(w+h*2)*s;c.fillStyle=K.edge;c.globalAlpha=.32;c.beginPath();c.moveTo(q,y);c.lineTo(q+h*.7,y);c.lineTo(q-h*.1,y+h);c.lineTo(q-h*.8,y+h);c.fill();c.restore();}}
   if(K.edge||hv){const e=K.edge||K.fg;c.strokeStyle=e;c.lineWidth=big?3:hv?2:1.5;c.strokeRect(x+.5,y+.5,w-1,h-1);if(big){c.lineWidth=1;c.strokeRect(x-4.5,y-4.5,w+9,h+9);c.fillStyle=e;for(const [u,v] of [[x-4,0],[x+w+4,0]]){c.beginPath();c.moveTo(u,v-6);c.lineTo(u+6,v);c.lineTo(u,v+6);c.lineTo(u-6,v);c.fill();}}}
   if(PICS.width&&a.pi!==undefined){if(K.lvl){c.fillStyle='#120f0dee';c.fillRect(x+3,y+3,h-6,h-6);}c.drawImage(PICS,a.pi%8*96,Math.floor(a.pi/8)*96,96,96,x+3,y-1,h+2,h+2);}
+  if(a.l.gly)glDraw(c,a.l.gly,x+5,y+3,h-6);
   c.font=a.f;c.fillStyle=K.fg;c.fillText(a.name,h/2-2,1);c.restore();}
 // the light over a drop: a wide soft column, a white core and rings that climb it
 function lootLight(L,t,put,ground){const K=lootK(L);if(!K.beam)return;const c=H3(K.beam),on=Math.min(1,L.t*4),kick=1+1.6*Math.max(0,1-L.t*1.6)**2,x=L.x*U,z=L.y*U,h=K.h*on*(1+.25*(kick-1)),pul=1+.12*Math.sin(t*4+L.id);

@@ -18,9 +18,9 @@ function onKill(m,el){const s=ST.sp,near=Math.hypot(m.x-P.x,m.y-P.y);setKill(m);
   if(s.coil&&P.arcN>0&&el==='bolt'&&G.t<P.arcT){P.arcN--;const x=m.x,y=m.y;after(.05,()=>{const t=nearest(x,y,240);if(t)bolt(t,3,SD('arc')*.8,x,y,16);});}
   if(s.breaker&&m.rar==='rare'){P.buffs.haste=Math.max(P.buffs.haste||0,8);P.buffs.wrath=Math.max(P.buffs.wrath||0,8);SND.shrine();}
   if(s.tally&&G.combo>0&&G.combo%75===0)drop(m.x,m.y,'rare');}
-function onHurt(){const s=ST.sp;setHurt();sunHurt();warHurt();P.lastHurt=G.t;if(s.grudge){P.gr=P.grT>0?Math.min(5,P.gr+1):1;P.grT=6;}
+function onHurt(){const s=ST.sp;gTrig('hurt');setHurt();sunHurt();warHurt();P.lastHurt=G.t;if(s.grudge){P.gr=P.grT>0?Math.min(5,P.gr+1):1;P.grT=6;}
   if(s.warden&&!(P.wdT>0)){P.wdT=1;explode(P.x,P.y,180*ST.areaX,PD('cleave')*1.6,'void',300,{big:true});SND.thud();}}
-const takeLess=()=>{const s=ST.sp;let k=1;if(ST.conv==='frost'&&tl('g')){let c=0;query(P.x,P.y,300,m=>{if(m.chill>0||m.frz>0)c=1;});if(c)k*=.8;}if(s.haze)k*=1-.3*Math.min(1,(P.heat||0)/25);if(s.glass)k*=1.4;if(inSmoke())k*=.6;if(s.ravens)k*=1-Math.min(.3,.03*shades.filter(q=>!q.fade).length);if(s.veil){let n=0;query(P.x,P.y,300,m=>{if(m.ign>0)n++;});k*=1-Math.min(.45,n*.03);}return k;};
+const takeLess=()=>{const s=ST.sp;let k=1;if(T1('frost.g')){let c=0;query(P.x,P.y,300,m=>{if(m.chill>0||m.frz>0)c=1;});if(c)k*=.8;}if(s.haze)k*=1-.3*Math.min(1,(P.heat||0)/25);if(s.glass)k*=1.4;if(inSmoke())k*=.6;if(s.ravens)k*=1-Math.min(.3,.03*shades.filter(q=>!q.fade).length);if(s.veil){let n=0;query(P.x,P.y,300,m=>{if(m.ign>0)n++;});k*=1-Math.min(.45,n*.03);}return k;};
 function onCast(id,k){const s=ST.sp;setCast(id,k);
   if(id==='arc'){P.arcN=5;P.arcT=G.t+.6;if(s.gather&&(P.gaN=(P.gaN||0)+1)>=5){P.gaN=0;const [x,y]=aim(560);addStorm(x,y,PD('tempest')*.8,3);}}
   if(id==='combust'){if(s.match&&!k.again)after(.45,()=>DO.combust({...k,again:true,dmg:k.dmg*.7}));if(s.backdraft){const n=G.totalKills;after(.42,()=>{if(G.totalKills-n>=4){quicken('combust',99);FX.ring(P.x,P.y,60,0xff8a30);}});}}

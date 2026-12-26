@@ -48,9 +48,9 @@ const DIES={gnasher:['goblin',.8,.2,1.6],husk:['zombie',.82,.2,1.6],spitter:['an
 // what each kind of monster is made of: F flesh, B bone, S stone and armour, G slime, W light
 const MADE={gnasher:'F',husk:'F',shaman:'F',leaper:'G',spitter:'G',bloater:'G',archer:'B',hexer:'B',brute:'S',wisp:'W',boss:'S'};
 // drop sounds: clip, loudness, seconds until its blow falls, shortest time between two, how far the music steps back
-const FALLS={magic:['dropM',.24,0,.4],glimmer:['dropG',.28,0,.35],rare:['dropR',.4,0,.25],rareUp:['dropU',.74,.16,.3,.5],prism:['dropP',.7,.3,.4,.5],shard:['dropS',.6,0,.35,.6],shardTop:['dropT',.95,.5,0,.12],relic:['dropX',1,.62,0,.08],relicSet:['dropY',1.05,.62,0,.05]};
+const FALLS={magic:['dropM',.24,0,.4],glimmer:['dropG',.28,0,.35],rare:['dropR',.4,0,.25],fine:['dropU',.74,.16,.3,.5],glyph:['dropU',.74,.16,.3,.5],prism:['dropP',.7,.3,.4,.5],shard:['dropS',.6,0,.35,.6],shardTop:['dropT',.95,.5,0,.12],relic:['dropX',1,.62,0,.08],relicSet:['dropY',1.05,.62,0,.05]};
 
-const DRANK={magic:1,glimmer:1,rare:2,rareUp:4,prism:4,shard:3,shardTop:5,relic:6,relicSet:6};
+const DRANK={magic:1,glimmer:1,rare:2,fine:4,glyph:5,prism:4,shard:3,shardTop:5,relic:6,relicSet:6};
 const Synth={
   hit(){if(gate('hit',.16))clip('slap',.2,{pan:side(),rev:.05,lp:2600,rate:.92});},
   // a body going down: what it is made of decides how it breaks. A pack that falls as one gets one deep blow instead of ten small ones

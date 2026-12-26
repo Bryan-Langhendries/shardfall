@@ -39,17 +39,17 @@ inv.shards=noShards();
 // the legendaries a Soul Shard can take from
 const soulPicks=it=>!it||it.corrupted||it.rarity!=='rare'||it.special?[]:inv.bag.filter(r=>r!==it&&r.rarity==='relic'&&r.slot===it.slot&&r.special);
 // why a shard cannot be used on an item, or nothing when it can
-function shardWhy(k,it){if(!it)return 'Pick an item first';if(it.corrupted)return 'Corrupted items cannot be changed';if(fixedIt(it))return FIXED;if(k==='soul')return it.rarity!=='rare'?'Only a rare item can take in the power of a legendary':it.special?'This item already carries a power':soulPicks(it).length?'':'Needs a legendary for the same slot in your bag';return SHARDS[k].no(it);}
+function shardWhy(k,it){if(!it)return 'Pick an item first';if(it.corrupted&&k!=='twin')return it.copy?'A copy cannot be changed':'Corrupted items cannot be changed';if(fixedIt(it)&&!SHARDS[k].any&&!SHARDS[k].core)return FIXED;if(k==='soul')return it.rarity!=='rare'?'Only a rare item can take in the power of a legendary':it.special?'This item already carries a power':soulPicks(it).length?'':'Needs a legendary for the same slot in your bag';return SHARDS[k].no(it);}
 const shardN=k=>k==='prism'?inv.prism:inv.shards[k];
 // how good the item is in its slot, compared with what you wear there, or with itself before the shard when you wear it
 const worthOf=(it,base)=>{const s=spotOf(it)||bestSpot(it),w=s&&inv.equip[s];return !s||base&&w&&w!==it?rate(ST).all:rate(calcStats(tryOn(it,s))).all;};
 let rollGood=null; // the last roll was better than what you had: the next shard asks first
-const RISKY=['temper','chaos','prism','twist','sever'];
+const RISKY=['temper','chaos','prism','twist','sever','ruin'];
 function judge(it,was,k,say2){rollGood=null;const w=inv.equip[spotOf(it)||bestSpot(it)];if(!w&&k!=='x')return;const g=worthOf(it)/was-1;if(g>.015){say2(`. ${Math.round(g*100)}% better than ${w===it?'before':'what you wear'}`);if(RISKY.includes(k))rollGood={it,asked:false};}}
 function askFirst(k,it){if(!rollGood||rollGood.it!==it||rollGood.asked||!RISKY.includes(k))return false;rollGood.asked=true;return true;}
 function useShard(k,it,i=0){const S=SHARDS[k],no=S?shardN(k)<1?'You have none of these':shardWhy(k,it):'?';if(no){SND.deny();return{ok:false,msg:no};}if(askFirst(k,it)){SND.deny();return{ok:false,msg:'This one is better than yours. Press again to roll on'};}let q=null;if(k==='soul'&&!(q=soulPicks(it)[i]))return{ok:false,msg:''};if(k==='prism')inv.prism--;else inv.shards[k]--;let msg;const was=k==='soul'?0:worthOf(it,1);
   if(k==='soul'){inv.bag.splice(inv.bag.indexOf(q),1);it.special=q.special;it.desc=q.desc;it.soul=q.name;msg=`${it.name} now carries the power of ${q.name}`;}else{msg=S.run(it);if(it.rarity==='rare')judge(it,was,k,r=>msg+=r);}
-  refresh();SND.craft({temper:'temper',chaos:'reforge',sever:'reforge',twist:'reforge',anchor:'temper'}[k]||'exalt');if(k==='zenith'||k==='soul')SND.later(.55,'drop','relic');return{ok:true,msg};}
+  refresh();SND.craft({temper:'temper',chaos:'reforge',sever:'reforge',twist:'reforge',anchor:'temper'}[k]||'exalt');if(k==='zenith'||k==='soul'||S.core||k==='twin'||k==='ruin')SND.later(.55,'drop','relic');return{ok:true,msg};}
 const SHARD_MIN=2;
 function dropShard(x,y){if(G.level>=SHARD_MIN)drop(x,y,'shard');}
 // a good handful in every level, so that you can keep rolling. Leaders and guardians are the best place to look

@@ -143,6 +143,7 @@ const RARITY={
   rare:{n:'Rare',c:'#ffe066',rgb:0xffd840,snd:'rare',beam:3.6},
   glimmer:{n:'Currency',c:'#ecd2a0',rgb:0xe8c888,snd:'glimmer'},
   prism:{n:'Currency',c:'#ff7ae6',rgb:0xff4fd8,snd:'prism',beam:7},
+  glyph:{n:'Glyph',c:'#ffcf6e',rgb:0xffcf6e,snd:'glyph',beam:9},
   shard:{n:'Rare shard',c:'#7dffd8',rgb:0x40ffc0,snd:'shard',beam:8},
   relic:{n:'Legendary',c:'#ff9440',rgb:0xff7a1f,snd:'relic',beam:11},
   star:{n:'Starforged',c:'#ffffff',rgb:0xffffff,beam:30},

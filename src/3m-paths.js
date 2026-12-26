@@ -1,48 +1,125 @@
-// ============================================================ talent paths: walk one of five. The first talent turns everything you do into the element of the path
-// a path has ten places, and the two at the bottom are a choice: you get one of them. There, and what you spend stays in the same places when you change to another path. [icon, name, what one point does, points it takes]
-const TALS=[['k',1,0],['a',2,1],['b',2,1],['c',1,3],['d',1,3],['g',1,3],['e',2,5],['f',2,5],['z',1,7],['y',1,7]],TALMAX=Object.fromEntries(TALS.map(t=>[t[0],t[1]])),TALREQ=Object.fromEntries(TALS.map(t=>[t[0],t[2]]));
-const PATHS={
-  poison:{n:'Venom',d:'Poison everything',t:{k:['vburst','Venom','All your skills deal Poison Damage. Every hit poisons'],a:['fangs','Strong Venom','Poison hurts 25% more'],b:['guard','Thick Blood','9% more Life'],c:['knives','Contagion','When a poisoned enemy dies, poison jumps to 3 others'],d:['gas','Toxic Cloud','Kills sometimes leave a cloud of poison'],e:['mark','Weak Point','Poisoned enemies take 12% more damage'],f:['grip','Leech','Every poisoned enemy that dies heals 2% of your Life'],g:['trap','Septic','Poison hurts 30% more, and Contagion reaches 5 enemies'],y:['fangs','Kingslayer','Leaders and Guardians take 30% more damage while poisoned'],z:['swarm','Plague Lord','Poisoned enemies burst when they die']}},
-  fire:{n:'Flame',d:'Burn everything',t:{k:['flame','Flame','All your skills deal Fire Damage. Every hit burns'],a:['inferno','Hot Fire','Fire burns 35% harder'],b:['fjump','Quick Flame','+8% Cast Speed'],c:['wave','Wildfire','Fire jumps on when a burning enemy dies'],d:['combust','Flash Point','Critical hits make burning enemies explode'],e:['cinder','Fuel','Burning enemies take 12% more damage'],f:['phoenix','Ember Feast','Every kill gives 4 mana'],g:['magma','Heat','+15% Area of Effect'],y:['sunfall','Inferno','You deal 25% more damage while 5 or more enemies burn'],z:['meteor','Falling Fire','Every 10th kill drops a Meteor']}},
-  frost:{n:'Ice',d:'Freeze everything',t:{k:['fbolt','Ice','All your skills deal Frost Damage. Every hit slows and can freeze'],a:['nova','Deep Cold','You freeze 10% more often'],b:['field','Ice Armor','+50 Energy Shield'],c:['orb','Shatter','Frozen enemies explode when they die'],d:['blizzard','Cold Air','Enemies close to you are always cold'],e:['spear','Brittle','Cold enemies take 12% more damage'],f:['well','Clear Mind','+22% Mana Regeneration'],g:['guard','Frozen Heart','You take 20% less damage while a cold enemy is near'],y:['blizzard','Winter','Every 8th kill sets off a Frost Nova around you'],z:['glacier','Absolute Zero','Enemies stay frozen 2× as long and take 40% more']}},
-  bolt:{n:'Storm',d:'Shock everything',t:{k:['strike','Storm','All your skills deal Lightning Damage. Hits shock'],a:['spark','Static','You shock 17% more often'],b:['srush','Charged','+6% Cast Speed and Movement Speed'],c:['arc','Jumping Spark','Hits sometimes send lightning to 2 more enemies'],d:['ball','Overcharge','Shocked enemies take 35% more damage, not 20%'],e:['tempest','High Voltage','Shocked enemies take 12% more damage'],f:['mark','Lightning Eye','+4% Critical Chance'],g:['orb','Live Wire','+30% Critical Damage'],y:['tempest','Eye of the Storm','Lightning strikes 2 enemies near you every second'],z:['tempest','Storm Herald','Every 10th kill strikes 5 enemies']}},
-  steel:{n:'Steel',d:'Cut everything',t:{k:['cleave','Steel','All your skills deal Physical Damage, 8% more. Every hit makes enemies bleed'],a:['harrow','Deep Cuts','Bleeding hurts 35% more'],b:['guard','Thick Hide','+5% Damage Reduction'],c:['slam','Stagger','Hits sometimes stun'],d:['dcut','Open Wounds','Bleeding enemies below half Life take 25% more damage'],e:['execute','Sharp Edge','+22% Critical Damage'],f:['leap','Blood Trail','Every kill heals 2% of your Life'],g:['cyclone','Momentum','+10% Cast Speed'],y:['quake','Juggernaut','You take 20% less damage and deal 15% more'],z:['doom','Executioner','Enemies below 15% Life die at once']}},
+// ============================================================ the talent tree: five areas of an element, and between every two of them a corner that changes how you live, cast or fight
+// a point goes to anything next to what you have. The first element you take turns everything you do into that element, a second one is added to every hit
+const AREAS={ // [icon, name, what it does]
+  steel:{n:'Steel',a:-90,t:{k:['cleave','Steel','All your skills deal Physical Damage, 8% more. Every hit makes enemies bleed'],a:['harrow','Deep Cuts','Bleeding hurts 70% more'],b:['guard','Thick Hide','You take 8% less damage'],c:['slam','Stagger','Hits sometimes stun'],g:['cyclone','Momentum','+10% Cast Speed'],d:['dcut','Open Wounds','Bleeding enemies below half Life take 25% more damage'],e:['execute','Sharp Edge','+40% Critical Damage'],f:['leap','Blood Trail','Every kill heals 3% of your Life'],z:['doom','Executioner','Enemies below 15% Life die at once'],y:['quake','Juggernaut','You take 15% less damage and deal 15% more']}},
+  fire:{n:'Flame',a:-18,t:{k:['flame','Flame','All your skills deal Fire Damage. Every hit burns'],a:['inferno','Hot Fire','Fire burns 70% harder'],b:['fjump','Quick Flame','+14% Cast Speed'],c:['wave','Wildfire','Fire jumps on when a burning enemy dies'],g:['magma','Heat','+15% Area of Effect'],d:['combust','Flash Point','Critical hits make burning enemies explode'],e:['cinder','Fuel','Burning enemies take 22% more damage'],f:['phoenix','Ember Feast','Every kill gives 7 mana'],z:['meteor','Falling Fire','Every 10th kill drops a Meteor'],y:['sunfall','Inferno','You deal 25% more damage while 5 or more enemies burn']}},
+  bolt:{n:'Storm',a:54,t:{k:['strike','Storm','All your skills deal Lightning Damage. Hits shock'],a:['spark','Static','You shock 34% more often'],b:['srush','Charged','+10% Cast Speed and Movement Speed'],c:['arc','Jumping Spark','Hits sometimes send lightning to 2 more enemies'],g:['orb','Live Wire','+30% Critical Damage'],d:['ball','Overcharge','Shocked enemies take 35% more damage, not 20%'],e:['colossus','High Voltage','Shocked enemies take 22% more damage'],f:['mark','Lightning Eye','+7% Critical Chance'],z:['tempest','Storm Herald','Every 10th kill strikes 5 enemies'],y:['tempest','Eye of the Storm','Lightning strikes 2 enemies near you every second']}},
+  frost:{n:'Ice',a:126,t:{k:['fbolt','Ice','All your skills deal Frost Damage. Every hit slows and can freeze'],a:['nova','Deep Cold','You freeze 20% more often'],b:['field','Ice Armor','+20% Energy Shield, and 60 more'],c:['orb','Shatter','Frozen enemies explode when they die'],g:['guard','Frozen Heart','You take 20% less damage while a cold enemy is near'],d:['blizzard','Cold Air','Enemies close to you are always cold'],e:['icicle','Brittle','Cold enemies take 22% more damage'],f:['well','Clear Mind','+40% Mana Regeneration'],z:['glacier','Absolute Zero','Enemies stay frozen 2× as long and take 40% more'],y:['blizzard','Winter','Every 8th kill sets off a Frost Nova around you']}},
+  poison:{n:'Venom',a:198,t:{k:['vburst','Venom','All your skills deal Poison Damage. Every hit poisons'],a:['fangs','Strong Venom','Poison hurts 50% more'],b:['guard','Thick Blood','+14% Life'],c:['knives','Contagion','When a poisoned enemy dies, poison jumps to 3 others'],g:['trap','Septic','Poison hurts 30% more, and Contagion reaches 5 enemies'],d:['gas','Toxic Cloud','Kills sometimes leave a cloud of poison'],e:['mark','Weak Point','Poisoned enemies take 22% more damage'],f:['grip','Leech','Every poisoned enemy that dies heals 3% of your Life'],z:['swarm','Plague Lord','Poisoned enemies burst when they die'],y:['fangs','Kingslayer','Leaders and Guardians take 30% more damage while poisoned']}},
 };
-PATHS.frost.t.e[0]='icicle';PATHS.bolt.t.e[0]='colossus';
-const TALEV=6,talPts=(lv=prog.level)=>Math.floor(lv/TALEV),talUsed=()=>Object.values(prog.tal||{}).reduce((a,b)=>a+b,0),talFree=()=>Math.max(0,talPts()-talUsed());
+// [icon, name, text, stats]. K and L change the rules of your build, and each has its price
+const CORNERS={
+  blood:{n:'Life',a:-54,c:'#ff6a6a',t:{s:['guard','Tough','+8% Life',{lifeP:8}],u:['fangs','Big Heart','+10% Life',{lifeP:10}],v:['halo','Mending','+20% Healing, +5% Life',{heal:20,lifeP:5}],n:['grip','Regrowth','Heals 1.2% of your Life every second'],m:['colossus','Giant','+18% Life, +10% Area of Effect',{lifeP:18,area:10}],K:['bburst','Blood Price','Your skills cost Life instead of mana. You deal 40% more damage'],L:['inferno','Burning Heart','You burn everything around you. The more Life you have, the hotter. It costs you 2% of your Life every second']}},
+  crit:{n:'Precision',a:18,c:'#ffd860',t:{s:['mark','Sharp Eye','+4% Critical Chance',{crit:4}],u:['fangs','Cruel','+25% Critical Damage',{cmul:25}],v:['knives','Quick Hands','+8% Cast Speed',{cast:8}],n:['assn','Weak Spot','+6% Critical Chance, +30% Critical Damage',{crit:6,cmul:30}],m:['sslash','Frenzy','+14% Cast Speed',{cast:14}],K:['arc','Chain Reaction','Critical hits cast your right click skill at the enemy, free, up to twice a second'],L:['slam','One Big Hit','Skills hit 60% harder, and are 35% slower']}},
+  mind:{n:'Energy Shield',a:90,c:'#8fd8ff',t:{s:['barrier','Shimmer','+15% Energy Shield, and 40 more',{es:40,esP:15}],u:['bless','Quick Shield','Your Energy Shield comes back twice as soon after a hit'],v:['well','Deep Well','+25% Mana Regeneration, +30 mana',{mreg:25,mana:30}],n:['barrier','Thick Shield','+40% Energy Shield',{esP:40}],m:['orb','Overflow','+12% damage while your mana is above half'],K:['halo','Pure Light','You have 1 Life. All the rest becomes Energy Shield, and what heals you fills it at half strength'],L:['field','Mind over Body','40% of the damage you take comes off your mana first']}},
+  aura:{n:'Auras',a:162,c:'#c8a8ff',t:{s:['bless','Aura Bearer','Your auras hold back 15% less mana'],u:['barrier','Weathered','+8% to all Resistances',{ares:8}],v:['nova','Wide Reach','+14% Area of Effect',{area:14}],n:['halo','Strong Auras','Your auras are 25% stronger'],m:['swarm','Light Auras','Your auras hold back 25% less mana'],K:['totem','Autopilot','Your skills cast themselves at the nearest enemies, and you cannot cast. Auras hold back half as much mana, so you can run about four'],L:['halo','War Banner','8% more damage for every aura that is on']}},
+  guard:{n:'Defence',a:234,c:'#c0b8a8',t:{s:['guard','Plates','You take 4% less damage',{dr:4}],u:['swall','Shield Arm','+8% Chance to Block',{block:8}],v:['srush','Light Feet','+8% Movement Speed',{move:8}],n:['swall','Bulwark','+7% Chance to Block, you take 4% less damage',{block:7,dr:4}],m:['smoke','Slippery','10% chance to dodge a hit completely'],K:['colossus','Iron Body','You take 30% less damage. You never land a critical hit'],L:['warcry','Berserk','Every enemy you hit makes you 1% stronger and faster, up to 35%. You take up to 20% more damage']}},
+};
+const NODES={},SPOTS_E={k:[150,0],a:[222,-10],b:[222,10],c:[296,-13],g:[296,0],d:[296,13],e:[368,-9],f:[368,9],z:[442,-7.5],y:[442,7.5]},SPOTS_C={s:[138,0],u:[206,-10],v:[206,10],n:[286,-9],m:[286,9],K:[378,-9.5],L:[378,9.5]};
+const LINKS_E=['ka','kb','ac','ag','bg','bd','ce','ge','gf','df','ez','fy'],LINKS_C=['su','sv','un','vm','nm','nK','mL'];
+const addNode=(area,k,o,spots)=>{const [r,d]=spots[k],a=(o.a+d)*Math.PI/180,id=area+'.'+k;NODES[id]={id,area,k,x:Math.cos(a)*r,y:Math.sin(a)*r,i:o.t[k][0],n:o.t[k][1],d:o.t[k][2],st:o.t[k][3],to:[],big:'zyKL'.includes(k)?2:'kcgdnm'.includes(k)?1:0};};
+for(const e in AREAS)for(const k in SPOTS_E)addNode(e,k,AREAS[e],SPOTS_E);
+for(const e in CORNERS)for(const k in SPOTS_C)addNode(e,k,CORNERS[e],SPOTS_C);
+const TLINKS=[],tie=(a,b)=>{NODES[a].to.push(b);NODES[b].to.push(a);TLINKS.push([a,b]);};
+for(const e in AREAS)for(const l of LINKS_E)tie(e+'.'+l[0],e+'.'+l[1]);
+for(const e in CORNERS)for(const l of LINKS_C)tie(e+'.'+l[0],e+'.'+l[1]);
+{const E=Object.keys(AREAS),C=['blood','crit','mind','aura','guard'];C.forEach((c,i)=>{tie(E[i]+'.d',c+'.n');tie(c+'.m',E[(i+1)%5]+'.c');});}
+const FIRST=id=>/\.(k|s)$/.test(id),areaC=a=>CORNERS[a]?CORNERS[a].c:EL[a].c,areaN=a=>(AREAS[a]||CORNERS[a]).n;
+const TALEV=3,talPts=(lv=prog.level)=>Math.floor(lv/TALEV)+Object.keys(prog.apex||{}).length,talUsed=()=>(prog.tree||[]).length,talFree=()=>Math.max(0,talPts()-talUsed()),hasTal=id=>(prog.tree||[]).includes(id);
 const pEl=el=>ST&&ST.conv&&EL[el]?ST.conv:el,skEl=id=>pEl(SKILLS[id].el);
-function talWhy(p,id){const T=prog.tal||{},on=prog.path===p;if(on&&(T[id]||0)>=TALMAX[id])return 'Full';if(!on&&id!=='k')return 'Another path';if(!on&&prog.path)return '';if(on&&(id==='z'&&T.y||id==='y'&&T.z))return 'You chose the other one';if(!talFree())return talPts()?'No points left':`From level ${TALEV}`;return talUsed()<TALREQ[id]?`Needs ${TALREQ[id]} points in this path`:'';}
-// a click on the top of another path takes all your points along
-function takeTal(p,id){if(!PATHS[p]||talWhy(p,id)){SND.deny();return false;}if(prog.path!==p&&id==='k'){prog.path=p;prog.tal=prog.tal&&prog.tal.k?prog.tal:{k:1};SND.keystone();}else{prog.tal[id]=(prog.tal[id]||0)+1;SND.node();}G.newPow=false;refresh();if(P)buildBar();save();return true;}
-function clearTals(){prog.path=null;prog.tal={};refresh();buildBar();SND.node();save();}
-function loadTals(p){prog.path=null;prog.tal={};if(!PATHS[p.path]||!p.tal)return;const old=!p.seen||!p.seen.tal2;let n=0;for(const [k,m,r] of TALS){if(k==='y'&&prog.tal.z)continue;const v=clamp(p.tal[k]|0,0,m);if(v&&n>=r&&n+v<=talPts()){prog.tal[k]=v;n+=v;}}if(prog.tal.k)prog.path=p.path;else prog.tal={};if(old&&prog.path){prog.tal={k:1};G.talNote=true;}}
-// ---- what the talents give. tl holds the points while the path is walked
-function pathStats(s){const p=prog.path,t=s.tl=p&&prog.tal&&prog.tal.k?prog.tal:{};s.conv=t.k?p:s.vk==='trap'&&BU().id==='archer'?'poison':null;if(!s.conv)return;const n=k=>t[k]||0;
-  if(p==='poison')s.lifeP=(s.lifeP||0)+9*n('b');
-  if(p==='fire'){s.cast+=8*n('b');s.area+=15*n('g');if(t.c)s.sp.pyre=true;if(t.d)s.sp.detonate=true;}
-  if(p==='frost'){s.es+=50*n('b');s.mreg+=22*n('f');if(t.c)s.sp.zero=true;if(t.z)s.sp.abs=true;}
-  if(p==='bolt'){s.cast+=6*n('b');s.move+=6*n('b');s.crit+=4*n('f');s.cmul+=30*n('g');if(t.d)s.sp.overcharge=true;if(t.z)s.sp.herald=true;}
-  if(p==='steel'){s.dr+=5*n('b');s.cmul+=22*n('e');s.cast+=10*n('g');if(t.y){s.dr+=8;s.dmgP=(s.dmgP||0)+15;}if(t.z)s.sp.cull=true;}}
+const talOpen=(id,T=prog.tree)=>FIRST(id)||NODES[id].to.some(n=>T.includes(n));
+const talWhy=id=>hasTal(id)?'':!talOpen(id)?'Take one next to it first':talFree()?'':talPts()?'No points left':`Your first point comes at level ${TALEV}`;
+const heads=()=>(prog.tree||[]).filter(id=>id.endsWith('.k')).map(id=>id.slice(0,-2));
+function fixPath(){const h=heads();if(!h.includes(prog.path))prog.path=h[0]||null;}
+// can this point be taken back without leaving others hanging in the air?
+function talLoose(id){const T=prog.tree.filter(n=>n!==id),seen=new Set(T.filter(FIRST)),q=[...seen];while(q.length)for(const n of NODES[q.pop()].to)if(T.includes(n)&&!seen.has(n)){seen.add(n);q.push(n);}return seen.size===T.length;}
+// the shortest way from what you have to a talent further out
+function talWay(id){if(hasTal(id))return[];const from={},q=[id];from[id]='';while(q.length){const c=q.shift();if(talOpen(c)){const l=[];for(let n=c;n;n=from[n])l.push(n);return l;}for(const n of NODES[c].to)if(!(n in from)){from[n]=c;q.push(n);}}return[];}
+function talDone(){fixPath();G.newPow=false;refresh();if(P)buildBar();save();}
+function takeTal(id){if(!NODES[id])return false;
+  if(hasTal(id)){if(id.endsWith('.k')&&heads().length>1&&prog.path!==NODES[id].area){prog.path=NODES[id].area;SND.keystone();talDone();return true;}if(!talLoose(id)){SND.deny();return false;}prog.tree=prog.tree.filter(n=>n!==id);SND.node();talDone();return true;}
+  const l=talWay(id);if(!l.length||l.length>talFree()){SND.deny();return false;}prog.tree.push(...l);NODES[id].big?SND.keystone():SND.node();talDone();return true;}
+function clearTals(){prog.path=null;prog.tree=[];refresh();buildBar();SND.node();save();}
+function loadTals(p){prog.path=null;prog.tree=[];prog.apex=p.apex&&typeof p.apex==='object'?Object.fromEntries(Object.entries(p.apex).filter(([k])=>APEX[k])):{};if(Array.isArray(p.tree)){const w=new Set(p.tree.filter(id=>NODES[id]));for(let go=true;go&&prog.tree.length<talPts();){go=false;for(const id of w)if(!hasTal(id)&&talOpen(id)&&prog.tree.length<talPts()){prog.tree.push(id);go=true;}}prog.path=p.path;fixPath();}else if(prog.level>=TALEV)G.talNote=true;}
+// ---- ready made plans, so that nobody has to study the whole tree. A click shows the way, a second click spends your free points along it
+const PLANS=[
+  {n:'Living shield',d:'No Life at all, only a huge Energy Shield',l:'mind.s mind.u mind.n mind.K mind.v mind.m frost.c frost.a frost.k frost.b frost.g frost.e frost.z frost.f frost.d aura.n aura.u mind.L aura.K aura.s'},
+  {n:'Autopilot',d:'Four auras, and your skills cast themselves',l:'aura.s aura.u aura.n aura.K aura.v aura.m aura.L poison.c poison.a poison.k poison.g poison.e poison.z poison.b poison.d guard.n guard.u guard.s poison.f poison.y'},
+  {n:'Chain caster',d:'Critical hits cast your second skill for free',l:'crit.s crit.u crit.n crit.K crit.v crit.m bolt.c bolt.a bolt.k bolt.g bolt.f bolt.b bolt.d bolt.e bolt.y mind.n mind.u mind.s bolt.z mind.v'},
+  {n:'Burning heart',d:'A mountain of Life that burns all it walks past',l:'blood.s blood.v blood.m blood.L blood.u blood.n fire.c fire.a fire.k fire.g fire.b fire.e fire.z fire.f fire.y steel.d steel.b steel.k steel.g steel.f'},
+  {n:'Blood price',d:'Pay with Life, hit like a truck',l:'blood.s blood.u blood.n blood.K blood.v blood.m steel.d steel.b steel.k steel.a steel.g steel.f steel.y steel.e steel.z steel.c guard.m guard.n guard.s guard.u'},
+  {n:'Poison hunter',d:'Poison that jumps, and kills leaders fast',l:'poison.k poison.a poison.g poison.e poison.c poison.f poison.y poison.b poison.d poison.z guard.n guard.u guard.s guard.m aura.m aura.n aura.v aura.s aura.u guard.v'},
+  {n:'Berserker',d:'Faster and stronger with every hit',l:'guard.s guard.v guard.m guard.L steel.c steel.a steel.k steel.g steel.e steel.f steel.y steel.z steel.b steel.d blood.n blood.u blood.s guard.u guard.n blood.v'},
+  {n:'Three elements',d:'Burn, shock and freeze with one skill',l:'fire.k bolt.k frost.k fire.a bolt.a frost.a fire.c bolt.c frost.c fire.e bolt.e frost.e bolt.g bolt.b fire.g frost.g frost.z bolt.d bolt.f fire.b'},
+];
+for(const p of PLANS){p.l=p.l.split(' ');}
+function followPlan(i){const p=PLANS[i];let n=0;for(const id of p.l){if(!talFree())break;if(hasTal(id)||!talOpen(id))continue;prog.tree.push(id);n++;}if(!n){SND.deny();return 0;}SND.keystone();talDone();return n;}
+// ---- what the talents give
+const T1=id=>ST.tree&&ST.tree.has(id)?1:0;
+function pathStats(s){const T=s.tree=new Set(prog.tree||[]),h=k=>T.has(k);s.esP=s.esP||0;for(const id of T){const st=NODES[id]&&NODES[id].st;if(st)for(const k in st)s[k]=(s[k]||0)+st[k];}
+  s.conv=prog.path&&h(prog.path+'.k')?prog.path:s.vk==='trap'&&BU().id==='archer'?'poison':null;s.els=heads().filter(e=>e!==s.conv);
+  if(h('poison.b'))s.lifeP=(s.lifeP||0)+14;
+  if(h('fire.b'))s.cast+=14;if(h('fire.g'))s.area+=15;if(h('fire.c'))s.sp.pyre=true;if(h('fire.d'))s.sp.detonate=true;
+  if(h('frost.b')){s.es+=60;s.esP+=20;}if(h('frost.f'))s.mreg+=40;if(h('frost.c'))s.sp.zero=true;if(h('frost.z'))s.sp.abs=true;
+  if(h('bolt.b')){s.cast+=10;s.move+=10;}if(h('bolt.f'))s.crit+=7;if(h('bolt.g'))s.cmul+=30;if(h('bolt.d'))s.sp.overcharge=true;if(h('bolt.z'))s.sp.herald=true;
+  if(h('steel.b'))s.dr+=8;if(h('steel.e'))s.cmul+=40;if(h('steel.g'))s.cast+=10;if(h('steel.y')){s.dr+=8;s.dmgP=(s.dmgP||0)+15;}if(h('steel.z'))s.sp.cull=true;
+  s.ci=h('mind.K');s.auto=h('aura.K');s.coc=h('crit.K');s.big1=h('crit.L');s.rf=h('blood.L');s.bers=h('guard.L');s.iron=h('guard.K');s.mom=h('mind.L');if(h('blood.K')&&!s.ci)s.sp.blood=true;
+}
+// the part of the talents that needs everything else to be counted first
+function talentEnd(s){s.maxEs*=1+(s.esP||0)/100;if(s.iron){s.crit=0;s.dr=Math.min(70,s.dr+(100-s.dr)*.3);}if(s.ci){s.sp.blood=false;s.maxEs+=(s.maxLife-1)*.85;s.maxLife=1;}}
+const talMore=s=>(s.tree.has('aura.L')?1+.08*liveAuras().length:1)*(s.big1?1.6:1)*(s.sp.axname?1.45:1);
 // every skill now counts the best element you have, so no gear is lost when you change your path
 function pathMult(s){if(!s.conv)return;const own=CL().els.reduce((a,b)=>s.mult[b]>s.mult[a]?b:a);s.convK=EL[own].k;const top=s.mult[own]*(s.conv==='steel'?1.08:1);for(const e in s.mult)s.mult[e]=top;}
-const tl=k=>ST.tl&&ST.tl[k]||0,onPath=p=>ST.conv===p;
-const dotX=el=>el==='poison'?onPath('poison')?(1+.25*tl('a'))*(tl('g')?1.3:1):1:onPath('fire')?1+.35*tl('a'):1;
-function pathMore(m){if(!ST.conv)return 1;const c=ST.conv,e=tl('e'),hurt=c==='poison'?m.psnT>0:c==='fire'?m.ign>0:c==='frost'?m.chill>0||m.frz>0:c==='bolt'?m.shk>0:false;let k=hurt?1+.12*e:1;if(c==='poison'&&tl('y')&&hurt&&(m.rar==='rare'||m.type==='boss'))k*=1.3;if(c==='fire'&&tl('y')&&P.burnN>4)k*=1.25;if(c==='steel'&&tl('d')&&m.bldT>0&&m.hp<m.maxhp*.5)k*=1.25;return k;}
-function bleed(m,d){m.bldD=Math.min(((m.bldT>0?m.bldD:0)||0)+d*.38*(1+.35*tl('a'))*(ST.sp.openv?1.6:1)/3,d*1.1);m.bldT=3;}
+const onPath=p=>ST.conv===p||!!(ST.els&&ST.els.includes(p));
+const dotX=el=>el==='poison'?(1+.5*T1('poison.a'))*(T1('poison.g')?1.3:1):1+.7*T1('fire.a');
+function pathMore(m){let k=ST.tree&&P?1+.01*(P.bers||0):1;if(!ST.tree||!ST.tree.size)return k;const boss=m.rar==='rare'||m.type==='boss';
+  if(m.psnT>0)k*=(1+.22*T1('poison.e'))*(boss&&T1('poison.y')?1.3:1);if(m.ign>0)k*=1+.22*T1('fire.e');if(m.chill>0||m.frz>0)k*=1+.22*T1('frost.e');if(m.shk>0)k*=1+.22*T1('bolt.e');
+  if(P.burnN>4&&T1('fire.y'))k*=1.25;if(m.bldT>0&&m.hp<m.maxhp*.5&&T1('steel.d'))k*=1.25;if(T1('mind.m')&&P.mana>ST.manaCap*.5)k*=1.12;return k;}
+// what an element does to whoever it hits. A second and third element from the tree come along at half strength
+function ail(m,d,el,crit,o){const big=m.type==='boss';
+  if(el==='fire'){m.ign=2.2;m.ignD=Math.max(m.ignD*(m.ign>0?1:0),d*.28*dotX('fire')*kindX('dot','fire')*(ST.sp.kindle?2:1)*(ST.sp.mitts?2:1));}
+  else if(el==='frost'){m.chill=2;if(!big&&(crit||Math.random()<(ST.sp.winter?.24:.12))&&m.rar!=='rare')m.frz=1.3;}
+  else if(el==='bolt'&&(crit||Math.random()<.25))m.shk=2.5;
+  else if(el==='steel')bleed(m,d);
+  else if(el==='poison')envenom(m,d*(o.psn||1)*(crit&&ST.sp.needle?2:1));}
+// the great bosses shrug off one element and fear another. Several elements share a hit, so what one loses another may win
+function bossEl(m,el){const R=m.def&&m.def.res;if(!R)return 1;const f=e=>R[e]===undefined?1:R[e],l=ST.els||[];if(!l.length)return f(el);const own=1/(1+.5*l.length);return own*f(el)+l.reduce((n,e)=>n+f(e),0)*(1-own)/l.length;}
+function bleed(m,d){m.bldD=Math.min(((m.bldT>0?m.bldD:0)||0)+d*.38*(1+.7*T1('steel.a'))*(ST.sp.openv?1.6:1)/3,d*1.1);m.bldT=3;}
 function stepBleed(m,dt){m.bldT-=dt;const d=m.bldD*dt;m.hp-=m.type==='boss'?bossTake(m,d):d;if(Math.random()<dt*6)FX.bleed(m);if(m.hp<=0){kill(m,'steel');return true;}return false;}
-function pathHit(m,d,el){if(!ST.conv||m.dead)return;const c=ST.conv,big=m.type==='boss';
-  if(c==='frost'&&!big&&m.rar!=='rare'&&Math.random()<.1*tl('a'))m.frz=Math.max(m.frz,1.3);
-  if(c==='bolt'){if(Math.random()<.17*tl('a'))m.shk=2.5;if(tl('c')&&!pathHit.on&&Math.random()<.14&&!(P.jsT>G.t)){P.jsT=G.t+.1;const S=new Set([m]);let x=m.x,y=m.y;pathHit.on=true;for(let i=0;i<2;i++){const q=nearest(x,y,200,S);if(!q)break;S.add(q);FX.bolt(x,y,16,q.x,q.y,16);rawDmg(q,d*.55,'bolt');x=q.x;y=q.y;}pathHit.on=false;}}
-  if(c==='steel'&&tl('c')&&Math.random()<.1)stun(m,1);}
-function pathKill(m){if(!ST.conv)return;const c=ST.conv,x=m.x,y=m.y;
-  if(c==='poison'&&m.psnT>0){if(tl('f'))healP(.02*tl('f'));
-    if(tl('c')){const S=new Set([m]);for(let i=0;i<(tl('g')?5:3);i++){const t=nearest(x,y,tl('g')?260:190,S);if(!t)break;S.add(t);t.psnD=Math.max(t.psnT>0?t.psnD:0,m.psnD*.8);t.psnT=tl('g')?5:3.5;t.psnN=Math.max(t.psnN||0,1);FX.spread(x,y,t.x,t.y);}}
-    if(tl('d')&&Math.random()<.12&&gases.length<8)gases.push({x,y,r:95*ST.areaX,t:3,age:0,tick:.1,dmg:main()*.3,fen:1});
-    if(tl('z')&&(P.pvN=(P.pvN||0)+1)<=5)after(.07,()=>{FX.venomBurst(x,y,100*ST.areaX,1);explode(x,y,100*ST.areaX,main()*.9,'poison',90,{quiet:true,noCrit:true});});}
-  if(c==='fire'){if(tl('f'))spend('',4*tl('f'));if(tl('z')&&(P.ffN=(P.ffN||0)+1)>=10){P.ffN=0;const t=nearest(x,y,420)||m;smallMeteor(t.x,t.y,main()*3.2,120);}}
-  if(c==='steel'&&tl('f'))healP(.02*tl('f'));if(c==='frost'&&tl('y')&&(P.wnN=(P.wnN||0)+1)>=8){P.wnN=0;after(.05,()=>{novas.push({kb:260,x:P.x,y:P.y,r:0,max:230*ST.areaX,t:0,dur:.26,hit:new Set(),dmg:main()*1.4});FX.nova(P.x,P.y,230*ST.areaX);SND.nova();});}}
-function pathStep(dt){P.pvN=0;if(ST.conv&&tl('y')&&(P.pyT=(P.pyT||0)-dt)<=0&&G.mode==='level'){P.pyT=onPath('fire')?.3:1;if(onPath('fire')){P.burnN=0;for(const m of mobs)if(!m.dead&&m.ign>0)P.burnN++;}
-    if(onPath('bolt')){const S=new Set();for(let i=0;i<2;i++){const m=nearest(P.x,P.y,340,S);if(!m)break;S.add(m);FX.bolt(m.x+20,m.y-20,260,m.x,m.y,16);rawDmg(m,main()*1.5*ST.mult.bolt,'bolt');}if(S.size)SND.zap();}}if(onPath('frost')&&tl('d')&&(P.caT=(P.caT||0)-dt)<=0){P.caT=.4;query(P.x,P.y,230,m=>{m.chill=Math.max(m.chill,.7);});}}
+function pathHit(m,d,el){if(m.dead||!ST.tree||!ST.tree.size)return;const big=m.type==='boss';
+  if(onPath('frost')&&T1('frost.a')&&!big&&m.rar!=='rare'&&Math.random()<.2)m.frz=Math.max(m.frz,1.3);
+  if(onPath('bolt')){if(T1('bolt.a')&&Math.random()<.34)m.shk=2.5;if(T1('bolt.c')&&!pathHit.on&&Math.random()<.14&&!(P.jsT>G.t)){P.jsT=G.t+.1;const S=new Set([m]);let x=m.x,y=m.y;pathHit.on=true;for(let i=0;i<2;i++){const q=nearest(x,y,200,S);if(!q)break;S.add(q);FX.bolt(x,y,16,q.x,q.y,16);rawDmg(q,d*.55,'bolt');x=q.x;y=q.y;}pathHit.on=false;}}
+  if(onPath('steel')&&T1('steel.c')&&Math.random()<.1)stun(m,1);}
+function pathKill(m){if(!ST.tree||!ST.tree.size)return;const x=m.x,y=m.y;
+  if(m.psnT>0){if(T1('poison.f'))healP(.03);const wide=T1('poison.g');
+    if(T1('poison.c')){const S=new Set([m]);for(let i=0;i<(wide?5:3);i++){const t=nearest(x,y,wide?260:190,S);if(!t)break;S.add(t);t.psnD=Math.max(t.psnT>0?t.psnD:0,m.psnD*.8);t.psnT=wide?5:3.5;t.psnN=Math.max(t.psnN||0,1);FX.spread(x,y,t.x,t.y);}}
+    if(T1('poison.d')&&Math.random()<.12&&gases.length<8)gases.push({x,y,r:95*ST.areaX,t:3,age:0,tick:.1,dmg:main()*.3,fen:1});
+    if(T1('poison.z')&&(P.pvN=(P.pvN||0)+1)<=5)after(.07,()=>{FX.venomBurst(x,y,100*ST.areaX,1);explode(x,y,100*ST.areaX,main()*.9,'poison',90,{quiet:true,noCrit:true});});}
+  if(T1('fire.f'))spend('',7);if(T1('fire.z')&&(P.ffN=(P.ffN||0)+1)>=10){P.ffN=0;const t=nearest(x,y,420)||m;smallMeteor(t.x,t.y,main()*3.2,120);}
+  if(T1('steel.f'))healP(.03);if(T1('frost.y')&&(P.wnN=(P.wnN||0)+1)>=8){P.wnN=0;after(.05,()=>{novas.push({kb:260,x:P.x,y:P.y,r:0,max:230*ST.areaX,t:0,dur:.26,hit:new Set(),dmg:main()*1.4});FX.nova(P.x,P.y,230*ST.areaX);SND.nova();});}}
+function pathStep(dt){P.pvN=0;apexStep(dt);if(!ST.tree)return;
+  if(ST.ci)P.life=1;if(P.bers>0&&(P.berT-=dt)<=0)P.bers=Math.max(0,P.bers-dt*20);
+  if(!ST.tree.size||G.mode!=='level')return;
+  if(T1('blood.n')&&!ST.ci)healP(.012*dt);
+  if((P.pyT=(P.pyT||0)-dt)<=0){P.pyT=.3;P.burnN=0;if(T1('fire.y'))for(const m of mobs)if(!m.dead&&m.ign>0)P.burnN++;}
+  if(T1('bolt.y')&&(P.eyT=(P.eyT||0)-dt)<=0){P.eyT=1;const S=new Set();for(let i=0;i<2;i++){const m=nearest(P.x,P.y,340,S);if(!m)break;S.add(m);FX.bolt(m.x+20,m.y-20,260,m.x,m.y,16);rawDmg(m,main()*1.5*ST.mult.bolt,'bolt');}if(S.size)SND.zap();}
+  if(T1('frost.d')&&(P.caT=(P.caT||0)-dt)<=0){P.caT=.4;query(P.x,P.y,230,m=>{m.chill=Math.max(m.chill,.7);});}
+  if(ST.rf)burningHeart(dt);}
+// ---- the talents that change the rules
+const RFR=()=>200*ST.areaX;
+function burningHeart(dt){const pool=ST.ci?ST.maxEs:ST.maxLife;if(ST.ci)P.es=Math.max(0,P.es-pool*.02*dt);else if(P.life>ST.maxLife*.12)P.life-=ST.maxLife*.02*dt;
+  if((P.rfT=(P.rfT||0)-dt)>0)return;P.rfT=.25;const l=[],D=(26+pool*.05)*ST.mult[pEl('fire')]*.5;query(P.x,P.y,RFR(),m=>{if(m.type!=='boss'||G.bossAwake)l.push(m);});for(const m of l){m.ign=Math.max(m.ign,.6);rawDmg(m,D*pathMore(m)*bossEl(m,'fire'),'fire');}
+  for(let i=0;i<5;i++){const a=rnd(0,TAU),r=rnd(.35,1)*RFR();spark((P.x+Math.cos(a)*r)*U,.15,(P.y+Math.sin(a)*r)*U,0,rnd(1.6,3.4),0,rnd(.4,.8),rnd(.3,.55),[2,.75,.16],0,.8);}}
+// a critical hit throws your right click skill at whoever it hit
+function chainCast(m){const id=prog.skills.r,k=id&&SKILLS[id];if(!k||P.cocT>G.t||chainCast.on||k.aura||k.wind||!DO[id]||!canUse(id)||['leap','rush','flash','srush','fjump','bash','eleap','grip'].includes(id))return;P.cocT=G.t+.5;const x=m.x,y=m.y;
+  after(.03,()=>{if(G.state!=='play')return;const o=[pend.ax,pend.ay,P.face];pend.ax=x;pend.ay=y;P.face=Math.atan2(y-P.y,x-P.x);chainCast.on=true;try{DO[id]({...k,dmg:SD(id)*.8});}finally{chainCast.on=false;[pend.ax,pend.ay,P.face]=o;}FX.ring(x,y,40,0xffd860);});}
+function rageHit(){if(!ST.bers||P.berH>G.t)return;P.berH=G.t+.05;P.bers=Math.min(35,(P.bers||0)+1);P.berT=2.5;}
+// Autopilot: every skill goes off by itself as soon as something is close enough for it
+const nearSkill=id=>SKILLS[id].tags.includes('mel')||['nova','cyclone','knives','smoke','bburst','fslam','halo','vburst','warcry','catch'].includes(id);
+function autoCast(){const t=P.autoM&&!P.autoM.dead&&Math.hypot(P.autoM.x-P.x,P.autoM.y-P.y)<470&&G.t<P.autoU?P.autoM:nearest(P.x,P.y,470);if(!t)return;if(t!==P.autoM){if(!los(P.x,P.y,t.x,t.y)&&Math.hypot(t.x-P.x,t.y-P.y)>120)return;P.autoM=t;P.autoU=G.t+.5;}
+  if(t.type==='boss'&&!G.bossAwake)return;const d=Math.hypot(t.x-P.x,t.y-P.y)-t.r,o=[pend.ax,pend.ay];pend.ax=t.x;pend.ay=t.y;P.face=Math.atan2(t.y-P.y,t.x-P.x);
+  for(const s of ['f','e','r','l']){const id=prog.skills[s];if(!id||SKILLS[id].aura&&P.cd[s]>0||d>(nearSkill(id)?130:450))continue;if(SKILLS[id].mana&&s!=='l'&&P.mana<skCost(id))continue;trySkill(s);}
+  [pend.ax,pend.ay]=o;}
 // ---- arrows
 const bowX=(id,t=1)=>up(id,t)===2?({arrow:1.3}[id]||1.35):1,shot=(a,v,o)=>shoot(P.x,P.y,a,v,{arrow:1,el:'shade',...o});
 function arrowEnd(x,y,D,r){const c=arrowEl();

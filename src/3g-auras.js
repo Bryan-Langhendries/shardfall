@@ -36,26 +36,26 @@ const more1=p=>p>1?`, ${Math.round((p-1)*100)}% stronger`:'',shellOf=p=>Math.rou
 const SURGE=5,AID=k=>'a_'+k,auraOk=k=>!!AURAS[k]&&(!AURAS[k].cls||AURAS[k].cls===prog.look),auraOf1=id=>id&&SKILLS[id]?SKILLS[id].aura:undefined;
 const barAuras=()=>prog.level>=AURALV?Object.values(prog.skills).map(auraOf1).filter(k=>k&&auraOk(k)):[];
 const auraUp=(k,n=prog.ranks[AID(k)]||0)=>1+.05*n,surging=k=>!!(P&&P.srg&&P.srg[k]>G.t);
-const AP=k=>barAuras().includes(k)?auraUp(k)*(surging(k)?1.6:1):1;
+const AP=k=>(barAuras().includes(k)?auraUp(k)*(surging(k)?1.6:1):1)*(hasTal('aura.n')?1.25:1);
 for(const k in AURAS){const A=AURAS[k];SKILLS[AID(k)]={n:A.n,aura:k,get cls(){return A.cls||prog.look;},get el(){return BU().el;},get d(){return A.d(auraUp(k))+'.';},tags:[],mana:0,cd:15,dmg:0};
   DO[AID(k)]=()=>{(P.srg=P.srg||{})[k]=G.t+SURGE;refresh();after(SURGE+.02,()=>refresh());FX.ring(P.x,P.y,120,parseInt(A.c.slice(1),16));FX.ring(P.x,P.y,70,parseInt(A.c.slice(1),16));SND.swap(1);};}
 // the Rogue has no auras that hold back mana, but two pairs, one of them always on. The third button swaps them
 const PAIRLV=7,PAIRS=[{n:'Attack',c:'#ff7a5a',k:['fury','haste']},{n:'Defend',c:'#8fd8ff',k:['stone','renew'],t:['You take 22% less damage','Heals 2.5% of your Life every second']}];
-const hasPair=()=>prog.look==='rogue',heldAuras=()=>hasPair()?prog.level>=PAIRLV?PAIRS[prog.pair].k:[]:prog.level>=AURALV?prog.auras:[],liveAuras=()=>[...new Set([...heldAuras(),...barAuras()])],inPair=k=>hasPair()&&heldAuras().includes(k);
+const hasPair=()=>prog.look==='rogue',heldAuras=()=>hasPair()?prog.level>=PAIRLV?hasTal('aura.K')?PAIRS.flatMap(p=>p.k):PAIRS[prog.pair].k:[]:prog.level>=AURALV?prog.auras:[],liveAuras=()=>[...new Set([...heldAuras(),...barAuras()])],inPair=k=>hasPair()&&heldAuras().includes(k);
 function swapPair(i=1-prog.pair){if(!hasPair()||prog.level<PAIRLV||i===prog.pair||P&&P.cd.e>0)return false;prog.pair=i;refresh();if(P){P.cd.e=.8;(P.cdMax=P.cdMax||{}).e=.8;}
   if(P&&G.mode==='level'){FX.ring(P.x,P.y,95,parseInt(PAIRS[i].c.slice(1),16));if(ST.sp.vanish&&!(P.vanT>G.t)){P.vanT=G.t+8;P.ifr=Math.max(P.ifr,1.5);FX.smokeBomb(P.x,P.y,120);SND.smoke();}}SND.swap(i);return true;}
 const auraOn=k=>liveAuras().includes(k);
-const heldPct=()=>hasPair()||prog.level<AURALV?0:prog.auras.reduce((n,k)=>n+holdOf(k),0),holdOf=k=>Math.round(AURAS[k].use*(prog.perks&&prog.perks.light?.7:1));
+const heldPct=()=>hasPair()||prog.level<AURALV?0:prog.auras.reduce((n,k)=>n+holdOf(k),0),holdOf=k=>Math.round(AURAS[k].use*(prog.perks&&prog.perks.light?.7:1)*(hasTal('aura.s')?.85:1)*(hasTal('aura.m')?.75:1)*(hasTal('aura.K')?.5:1));
 function auraStats(s){const on=k=>auraOn(k)?AP(k):0,w=on('ward'),h=on('haste'),f=on('fortune');s.ares+=20*w;s.cast+=12*h;s.move+=8*h;s.rar+=25*f;s.quant+=12*f;
   s.mreg+=60*on('clear');s.area+=22*on('heat');s.lifeP=(s.lifeP||0)+18*on('iron');for(const k of ['iceskin','shelter'])if(on(k))s.es+=shellOf(on(k));}
 // the mana that is held back. With a Relic that pays with Life, the auras hold back Life instead
 function auraHold(s){s.held=heldPct()/100;if(s.sp.blood){s.maxLife*=1-s.held;s.manaCap=s.maxMana;}else{s.manaCap=s.maxMana*(1-s.held);s.manaReg*=1-s.held*.4;}s.less=auraOn('stone')?1-Math.min(.45,(inPair('stone')?.22:.12)*AP('stone')):1;}
 const dearest=()=>Object.values(prog.skills).filter(Boolean).sort((a,b)=>manaOf(b)-manaOf(a))[0];
 // why an aura cannot be switched on right now, in one line. Empty when it can
-function auraWhy(k){if(hasPair())return 'Not for a Rogue';if(prog.level<AURALV)return `From level ${AURALV}`;if(barAuras().includes(k))return `Already on ${keyOf(Object.keys(prog.skills).find(s=>prog.skills[s]===AID(k)))}`;if(auraOn(k))return '';const h=heldPct()+holdOf(k);if(h>90)return 'Not enough left';const big=dearest();return !ST.sp.blood&&big&&ST.maxMana*(1-h/100)<manaOf(big)+1?`Too little mana left for ${SKILLS[big].n}`:'';}
+function auraWhy(k){if(hasPair())return 'Not for a Rogue';if(prog.level<AURALV)return `From level ${AURALV}`;if(barAuras().includes(k))return `Already on ${keyOf(Object.keys(prog.skills).find(s=>prog.skills[s]===AID(k)))}`;if(auraOn(k))return '';if(prog.auras.length>=4)return 'Four at once is the most';const h=heldPct()+holdOf(k);if(h>90)return 'Not enough left';const big=dearest();return !ST.sp.blood&&big&&ST.maxMana*(1-h/100)<manaOf(big)+1?`Too little mana left for ${SKILLS[big].n}`:'';}
 function flipAura(k){if(!auraOk(k)||barAuras().includes(k))return false;if(auraOn(k))prog.auras=prog.auras.filter(x=>x!==k);else{if(auraWhy(k)){SND.deny();return false;}prog.auras.push(k);}refresh();SND.keystone();return true;}
 // other gear can leave too little mana for your biggest spell: the aura switched on last goes off, and the game says so
-function trimAuras(){if(hasPair())return;while(prog.auras.length&&prog.level>=AURALV&&!ST.sp.blood){const big=dearest();if(!big||ST.manaCap>=manaOf(big))return;const k=prog.auras.pop();ST=calcStats();UI.auraOff(AURAS[k].n,SKILLS[big].n);}}
+function trimAuras(){if(hasPair())return;while(prog.auras.length>4||prog.auras.length&&heldPct()>90){prog.auras.pop();ST=calcStats();}while(prog.auras.length&&prog.level>=AURALV&&!ST.sp.blood){const big=dearest();if(!big||ST.manaCap>=manaOf(big))return;const k=prog.auras.pop();ST=calcStats();UI.auraOff(AURAS[k].n,SKILLS[big].n);}}
 let auraT=0,boltT=0;const SCORCH=65; // one tick, 5 every 2 seconds. The same for every build, so it never hangs on how fast your left click is
 function stepAuras(dt){if(!liveAuras().length||G.mode!=='level')return;if(auraOn('renew'))healP((inPair('renew')?.025:.015)*AP('renew')*dt);if(auraOn('pull')){const f=300*(1+(AP('pull')-1)*.5);query(P.x,P.y,f,(m,d)=>{if(m.type==='boss'||m.dummy||d<70)return;const v=70*AP('pull')*dt/d;moveBy(m,(P.x-m.x)*v,(P.y-m.y)*v,m.r);});}
   if((boltT-=dt)<=0){boltT=.8;for(const k of ['static','radiant'])if(auraOn(k)){const S=new Set(),D=SCORCH*3*AP(k)*main1();for(let i=0;i<2;i++){const m=nearest(P.x,P.y,360,S);if(!m)break;S.add(m);if(k==='static'){FX.bolt(P.x,P.y,46,m.x,m.y,16*m.scale);rawDmg(m,D,pEl('bolt'));}else{FX.ring(m.x,m.y,80,0xffe08a);const l=[];query(m.x,m.y,80,q=>l.push(q));for(const q of l)rawDmg(q,D*.75,pEl('light'));}}if(S.size&&k==='static')SND.zap();}}

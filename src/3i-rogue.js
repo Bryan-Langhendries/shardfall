@@ -3,7 +3,7 @@ let shades=[],gases=[];
 const isRogue=()=>prog.look==='rogue',kitAt=i=>BU().k[i],drain=(n,k=1)=>healP(.005*Math.min(6,n)*k);
 const inSmoke=()=>gases.some(g=>g.smoke&&Math.hypot(g.x-P.x,g.y-P.y)<g.r);
 // ---- poison: every hit adds to it, up to seven hits deep, and starts the clock again
-function envenom(m,d){if(m.dead)return;const T=3.5/(ST.sp.quickp?2:1),dps=d*.55*dotX('poison')*kindX('dot','poison')*(ST.sp.strongv?1.5:1)/T;m.psnD=Math.max(m.psnT>0?m.psnD:0,Math.min((m.psnT>0?m.psnD:0)+dps,dps*7));m.psnT=T;m.psnN=Math.min(7,(m.psnN||0)+1);}
+function envenom(m,d){if(m.dead)return;const T=3.5/(ST.sp.quickp?2:1),dps=d*.55*dotX('poison')*kindX('dot','poison')*(ST.sp.strongv?1.5:1)/T;m.psnD=Math.max(m.psnT>0?m.psnD:0,Math.min((m.psnT>0?m.psnD:0)+dps,dps*(ST.sp.axven?14:7)));m.psnT=T;m.psnN=Math.min(ST.sp.axven?14:7,(m.psnN||0)+1);}
 function stepPoison(m,dt){m.psnT-=dt;m.hp-=m.type==='boss'?bossTake(m,m.psnD*dt):m.psnD*dt;if(m.psnT<=0){m.psnN=0;m.psnD=0;}if(Math.random()<dt*5)FX.venom(m);if(m.hp<=0){kill(m,'poison');return true;}return false;}
 // ---- a shadow: it runs from one place to an enemy, slashes n times and is gone
 function sendShade(x,y,m,o){if(shades.length>=70)return;const a=m?Math.atan2(m.y-y,m.x-x):o.a??P.face,d=m?Math.hypot(m.x-x,m.y-y):o.d??70,k=m?Math.max(0,d-m.r-16):d;

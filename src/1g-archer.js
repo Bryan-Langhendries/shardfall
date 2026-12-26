@@ -1,5 +1,5 @@
 // ============================================================ the Archer: a fourth way to play the Rogue. The big arrow takes on the element of the talent path you walk
-const ARROWN={none:['Shadow Arrow','Bursts where it lands.'],bolt:['Lightning Arrow','Lightning jumps from it to 5 enemies.'],poison:['Toxic Arrow','Bursts into a cloud of poison.'],fire:['Fire Arrow','Explodes and leaves the ground burning.'],frost:['Ice Arrow','Breaks into 8 shards of ice and freezes.'],steel:['Steel Arrow','3 heavy arrows that go through everything.']},arrowEl=()=>ST&&ST.conv||'none';
+const ARROWN={none:['Shadow Arrow','Bursts where it lands.'],bolt:['Lightning Arrow','Lightning jumps from it to 5 enemies.'],poison:['Toxic Arrow','Bursts into a cloud of poison.'],fire:['Fire Arrow','Explodes and leaves the ground burning.'],frost:['Ice Arrow','Breaks into 8 shards of ice and freezes.'],steel:['Steel Arrow','3 heavy arrows that go through everything.']},arrowEl=()=>ST&&ST.conv||(BU().id==='toxic'?'poison':'none');
 Object.assign(SKILLS,{
   arrow:  {n:'Quick Shot',   el:'shade',tags:['pro'],      mana:0, cd:.32,dmg:33, x:.3, d:'Shoots 2 fast arrows.'},
   earrow: {get n(){return ARROWN[arrowEl()][0];},get d(){return ARROWN[arrowEl()][1]+(ST&&ST.conv?'':' Your talent path changes it.');},el:'shade',tags:['pro','aoe'],mana:9,cd:.6,dmg:82},
@@ -34,6 +34,6 @@ const splitN=()=>Math.min(20,4+Math.floor((prog.ranks.sarrow||0)/4)+(up('sarrow'
 // bows: only an Archer finds them. The better the bow, the more arrows
 const BOWS=['Hunting Bow','Horn Bow','Star Bow'],BOWLV=[1,12,28];
 Object.assign(IMPL,{'Hunting Bow':['xproj',1,1],'Horn Bow':['xproj',1,2],'Star Bow':['xproj',2,3]});AFFBY.xproj.cap=1;
-const weaponPool=il=>prog.look==='rogue'&&BU().id==='archer'?BOWS.filter((_,i)=>il>=BOWLV[i]).slice(-2):CL().weapons;
+const weaponPool=il=>prog.look==='rogue'&&['archer','toxic'].includes(BU().id)?BOWS.filter((_,i)=>il>=BOWLV[i]).slice(-2):CL().weapons;
 const BOWREL=[{name:'Thousand Feathers',slot:'weapon',base:'Star Bow',cls:'rogue',b:'archer',late:1,aff:[['pro',45],['xproj',2],['crit',7]],special:'scatter',desc:'Splitting Arrow splits into 4 more arrows'}];
 RELICS.push(...BOWREL);HOME['Thousand Feathers']='sovereign';

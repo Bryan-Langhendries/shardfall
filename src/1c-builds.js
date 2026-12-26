@@ -127,4 +127,4 @@ for(const r of RELICS){r.aff=r.aff.map(([id,v])=>[id,AFFBY[id].cap?v:Math.round(
 const HOME={};(function(){const b=['gorehide','regent','matriarch','choir','firebelly','maw','packmother','weaver','warlord','colossus','archon','sovereign'],n={};RELICS.forEach((r,i)=>{const j=r.cls?(n[r.cls]=(n[r.cls]||0)+1)*2-1:i<12?i%6*2:[1,3,5,7,9,11,0,4][i-12];HOME[r.name]=r.at||b[j%12];});})();
 const HOMEB=['gorehide','regent','matriarch','choir','firebelly','maw','packmother','weaver','warlord','colossus','archon','sovereign'],hereToo=r=>!r.only||G.mode!=='town'&&REALMS[HOMEB.indexOf(HOME[r.name])>>1]===G.realm;
 const homeLv=r=>{for(let L=5;L<=60;L+=5)if(levelInfo(L).boss===HOME[r.name])return L;return 60;};
-const relicPool=()=>RELICS.filter(r=>!r.cls||r.cls===prog.look);
+const relicPool=()=>RELICS.filter(r=>!r.apex&&(!r.cls||r.cls===prog.look));
