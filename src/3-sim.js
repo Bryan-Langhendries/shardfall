@@ -180,7 +180,7 @@ function nearest(x,y,r,skip){let b=null,bd=r;query(x,y,r,(m,d)=>{if(d<bd&&!(skip
 // ============================================================ damage
 function hit(m,base,el,kx=0,ky=0,o={}){
   if(m.dead)return;const el0=el;el=pEl(el);let d=base*mX(el0,el)*rnd(.88,1.12)*heat();
-  if(P.buffs.wrath>0)d*=1.6;if(ST.sp.devour&&P.devT>0)d*=1+Math.min(.4,P.dev*.01);if(ST.sp.laststand&&P.life<ST.maxLife*.35)d*=1.5;if(m.shk>0)d*=ST.sp.overcharge?1.35:1.2;if(m.weak>G.t)d*=1.3;if(m.fogT>G.t)d*=1.3;if(m.psnT>0&&ST.sp.weakp)d*=1.25;d*=moreDmg(m)*setMore(m)*pathMore(m)*bowMore(m)*growMore(m)*varMore(m)*auraMore(m)*apexMore(m);if(m.ward>0)d*=.6;
+  if(P.buffs.wrath>0)d*=1.6;if(ST.sp.devour&&P.devT>0)d*=1+Math.min(.4,P.dev*.01);if(ST.sp.laststand&&P.life<ST.maxLife*.35)d*=1.5;if(m.shk>0)d*=ST.sp.overcharge?1.35:1.2;if(m.weak>G.t)d*=1.3;if(m.fogT>G.t)d*=1.3;if(m.psnT>0&&ST.sp.weakp)d*=1.25;d*=moreDmg(m)*setMore(m)*pathMore(m)*bowMore(m)*growMore(m)*varMore(m)*boardMore(m)*auraMore(m)*apexMore(m);if(m.ward>0)d*=.6;
   const crit=!o.noCrit&&(o.sure||m.preyT>G.t||P.sure&&!o.quietCrit&&prog.look==='rogue'?(P.sure=false,true):Math.random()*100<ST.crit);if(crit){d*=ST.critX;if(ST.sp.brittle&&(m.chill>0||m.frz>0))d*=1.4;}
   if(m.type==='boss'&&!(d=bossTake(m,d*bossEl(m,el))))return;m.hp-=d;onHit(m,d,el,crit,o);m.flash=1;m.awake=true;if(m.pack)m.pack.awake=true;
   if(m.type!=='boss'){const w=MT[m.type].hp>150?.35:1/(m.scale*m.scale);m.vx+=kx*w;m.vy+=ky*w;}
@@ -374,16 +374,16 @@ function champDeath(b){G.champ=null;huntPay(b);G.slowT=.5;G.slowTo=.35;SND.chest
   hoard(b,Math.round((2+4*done)*Math.sqrt(q)),[['magic',44],['rare',15*r],['glimmer',34],['prism',4*r],['relic',.2*r*G.mod.relic]]);areaDone(b,.9);}
 
 // ============================================================ rift events
-function updateEvents(dt){
+function updateEvents(dt){stepBoard();
   for(const e of [...events]){if(e.type==='hoard'||e.type==='seal'||e.type==='brazier')continue;const d=Math.hypot(P.x-e.x,P.y-e.y);e.t+=dt;if(XEV[e.type]){XEV[e.type](e,dt,d);continue;}
     if(e.state==='idle'){if(d>46)continue;e.t=0;
-      if(e.type==='shrine'){e.state='done';P.buffs[e.kind]=25;SND.shrine();UI.banner(SHRINES[e.kind].n,SHRINES[e.kind].d+' for 25 seconds','#'+SHRINES[e.kind].c.toString(16).padStart(6,'0'),2.2);FX.ring(e.x,e.y,260,SHRINES[e.kind].c);}
+      if(e.type==='shrine'){e.state='done';const sec=Math.round(25*bdPay('shrine')*(bdRule('shrine')===1?2:1));P.buffs[e.kind]=sec;SND.shrine();UI.banner(SHRINES[e.kind].n,SHRINES[e.kind].d+` for ${sec} seconds`,'#'+SHRINES[e.kind].c.toString(16).padStart(6,'0'),2.2);FX.ring(e.x,e.y,260,SHRINES[e.kind].c);}
       else if(e.type==='fissure')fisOpen(e);
-      else{e.state='open';e.wave=0;e.next=.5;SND.horn();UI.banner('Cursed Reliquary','Survive 3 waves to break the seal','#ff8f6a',2.2);}
+      else{e.state='open';e.wave=0;e.next=.5;SND.horn();UI.banner('Cursed Reliquary',`Survive ${wavesN()} waves to break the seal`,'#ff8f6a',2.2);}
     }else if(e.state==='open'){
       if(e.type==='fissure')stepFissure(e,dt,d);
-      else{e.mobs=e.mobs.filter(m=>!m.dead);e.next-=dt;if(e.next<=0&&e.mobs.length<4){if(e.wave<3){e.wave++;e.next=1.4;SND.summon();const n0=mobs.length;for(let i=0;i<9+e.wave*3;i++){const a=rnd(0,TAU),r=rnd(110,190),p=openNear(e.x+Math.cos(a)*r,e.y+Math.sin(a)*r,e.x,e.y+20);const m=spawnMob(wpick(Object.entries(G.realm.mix)),p[0],p[1],e.wave===3&&i===0?'rare':Math.random()<.16?'magic':'normal');m.awake=true;m.extra=true;collide(m,m.r);FX.ring(m.x,m.y,26,0xff7a50);}e.mobs=mobs.slice(n0);}
-          else if(!e.mobs.length){e.state='done';UI.eventDone('cache');SND.chest();FX.blast(e.x,e.y,140,'fire',true);const {q,r}=lootMult(),n=Math.max(2,few(ri(5,7)*Math.sqrt(q)));for(let i=0;i<n;i++)after(i*.09,()=>drop(e.x,e.y,wpick([['magic',36],['rare',24*r],['glimmer',24],['prism',3.2*r],['relic',.6*r*G.mod.relic]])));}}}
+      else{e.mobs=e.mobs.filter(m=>!m.dead);e.next-=dt;if(e.next<=0&&e.mobs.length<4){if(e.wave<wavesN()){e.wave++;e.next=1.4;SND.summon();const n0=mobs.length;for(let i=0;i<9+e.wave*3;i++){const a=rnd(0,TAU),r=rnd(110,190),p=openNear(e.x+Math.cos(a)*r,e.y+Math.sin(a)*r,e.x,e.y+20);const m=spawnMob(wpick(Object.entries(G.realm.mix)),p[0],p[1],e.wave===3&&i===0?'rare':Math.random()<.16?'magic':'normal');m.awake=true;m.extra=true;collide(m,m.r);FX.ring(m.x,m.y,26,0xff7a50);}e.mobs=mobs.slice(n0);}
+          else if(!e.mobs.length){e.state='done';UI.eventDone('cache');SND.chest();FX.blast(e.x,e.y,140,'fire',true);const {q,r}=lootMult(),n=Math.max(2,few(ri(5,7)*Math.sqrt(q)*bdPay('cache')));for(let i=0;i<n;i++)after(i*.09,()=>drop(e.x,e.y,wpick([['magic',36],['rare',24*r],['glimmer',24],['prism',3.2*r],['relic',.6*r*G.mod.relic]])));}}}
     }}
 }
 

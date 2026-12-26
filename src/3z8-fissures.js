@@ -13,7 +13,7 @@ const FISEV={
   rush:{n:'A swarm, weak but many',c:'#c8ff6a',go(e){e.rush=true;}}};
 function fisMob(e,type,rar){for(let k=0;k<14;k++){const a=rnd(0,TAU),r=Math.min(e.r,FISR)*rnd(.45,.95),x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r;if(!isOpen(x,y)||!los(e.x,e.y,x,y))continue;
   const m=spawnMob(type,x,y,rar),h=fisHard(e.deep)*(e.rush&&rar==='normal'?.45:1);m.hp*=h;m.maxhp=m.hp;m.dmg*=1+.06*e.deep;m.awake=true;m.extra=true;m.void=true;m.ev=e;if(rar==='normal')e.hit=m.dmg;collide(m,m.r);FX.ring(x,y,22,0xb85cff);return m;}return null;}
-function fisOpen(e){Object.assign(e,{state:'open',t:0,deep:0,got:0,left:8,next:0,ev:null,evs:[]});SND.fissure();G.trauma=.4;UI.banner('Fissure','Stay in the ring and kill. Every full bar takes it deeper','#d890ff',2.4);}
+function fisOpen(e){Object.assign(e,{state:'open',t:0,deep:0,got:0,left:8,next:0,ev:null,evs:[]});SND.fissure();if(bdRule('fissure')===1){e.deep=2;fisDeeper(e);e.left=11;}G.trauma=.4;UI.banner('Fissure','Stay in the ring and kill. Every full bar takes it deeper','#d890ff',2.4);}
 function fisDeeper(e){e.deep++;e.got=0;e.left=Math.min(11,e.left+7);e.vein=e.rush=false;e.ev=null;FX.ring(e.x,e.y,FISR,0xd070ff);SND.boom(.45);G.trauma=Math.max(G.trauma||0,.2);
   if(e.deep%3===0){const p=fisPay(e.deep);p[1](e);FX.blast(e.x,e.y,120,'void',true);UI.banner('Depth '+e.deep,p[0],'#ffd98a',1.8);}
   if(e.deep>=2&&Math.random()<.65)for(const k of Object.keys(FISEV).filter(k=>!e.evs.slice(-2).includes(k)).sort(()=>Math.random()-.5)){const F=FISEV[k];if(F.go&&F.go(e)===false)continue;e.ev=k;e.evs.push(k);break;}}
@@ -21,7 +21,7 @@ function fisKill(m){const e=m.ev;if(e.state!=='open')return;e.got+=m.rar==='norm
 const evKill=m=>{m.ev.kills++;if(m.ev.type==='fissure')fisKill(m);};
 function stepFissure(e,dt,d){
   if(e.to){const l=Math.hypot(e.to[0]-e.x,e.to[1]-e.y),s=260*dt;if(l<=s){[e.x,e.y]=e.to;e.to=null;}else{e.x+=(e.to[0]-e.x)/l*s;e.y+=(e.to[1]-e.y)/l*s;}}
-  e.r=Math.min(FISR,60+e.t*300);e.out=d>e.r+20&&e.t>1.2&&!e.to;e.left-=dt*(1+.04*e.deep)*(e.out?2.5:1);
+  e.r=Math.min(FISR,60+e.t*300);e.out=d>e.r+20&&e.t>1.2&&!e.to;e.left-=dt*(bdRule('fissure')===2?.75:1)*(1+.04*e.deep)*(e.out?2.5:1);
   if(e.ev&&FISEV[e.ev].step)FISEV[e.ev].step(e,dt);
   if(e.got>=fisNeed(e.deep)&&e.deep<FISMAX)fisDeeper(e);
   e.next-=dt;if(e.next<=0){e.next=.42;let live=0;for(const m of mobs)if(!m.dead&&m.ev===e)live++;for(let n=0,N=e.rush?6:4;n<N&&live<34;n++,live++)fisMob(e,e.rush?'gnasher':wpick([['gnasher',50],['husk',28],['spitter',10],['bloater',7],['brute',5]]),!e.rush&&Math.random()<.1?'magic':Math.random()<.015?'rare':'normal');}
