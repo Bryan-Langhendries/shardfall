@@ -62,7 +62,7 @@ function genTown(){
   prop('study',-14.2,6.7,look(1,.45),1);for(const [u,v] of [[-15.25,5.8],[-15.45,6.75],[-15.25,7.7]])prop('shelf',u,v,look(1,(6.7-v)*.5)+.1+Math.PI,.95,.35);prop('desk',-14.1,7.7,DOWN+.9,1,.4,.3);prop('candles',-14.4,5.5,0,1);prop('lectern',-12.2,4.4,DOWN+Math.PI/2,1,.3);prop('shelf',-13.6,4.1,DOWN+Math.PI/2,.95,.5,.3);prop('candles',-10.4,9.4,0,1,.2);
   fire(-14.1,6.6,3,{calm:true});pool(-14,6.7,140,.45);post(-10,4.6);pool(-10.4,9.4,70,.4);
   // ---- the Barracks, with a yard where your skills work
-  prop('board',12.9,4.5,look(-.2,1),1,.6,.4);prop('arms',14.6,4.4,DOWN,1,.3);prop('guard',16.2,4.7,look(-1,.6),1,.35);prop('barrel',9.9,9.8,1,1,.3);prop('flag',9.9,4.3,DOWN,1,.25);fire(12.6,5.1,3.6,{calm:true,i:.9});pool(12.4,5.3,120,.42);post(16.5,6.2);
+  prop('board',12.9,4.5,look(-.2,1),1,.6,.4);prop('arms',14.6,4.4,DOWN,1,.3);prop('guard',16.2,4.7,look(-1,.6),1,.35);prop('barrel',11.4,11,1,1);prop('flag',9.9,4.3,DOWN,1,.25);fire(12.6,5.1,3.6,{calm:true,i:.9});pool(12.4,5.3,120,.42);post(16.5,6.2);
   World.dummies=[];for(const [u,v] of [[13.9,8.1],[12.7,9.2],[14.9,9.3],[15.9,7.7],[13.8,9.9]]){const p=at(u,v);World.dummies.push(p);pool(u,v+.1,62,.3,[1,.4,.2]);}fire(14.2,8.4,4,{calm:true,i:.9});
   prop('fence',11.6,5.55,DOWN,1,0);
 
@@ -70,7 +70,7 @@ function genTown(){
   prop('chapel',-5.2,8.5,DOWN,1);prop('statue',-7.7,11.2,look(.4,1),1,.4);prop('bed',-3,11,DOWN+Math.PI/2,1,.3,.5);prop('bed',-3,13.6,DOWN+Math.PI/2,1,.3,.5);prop('bed',-7.6,13.6,DOWN+Math.PI/2,1,.3,.5);prop('candles',-6.7,10.5,0,1,.2);prop('candles',-3.9,10.5,0,1,.2);prop('bench',-5.2,14.6,DOWN+Math.PI,1,.5,.3);
   fire(-5.2,10.8,2.8,{calm:true,i:1.1});pool(-5.2,11,150,.5,[1.1,.75,.35]);
   // ---- the Tavern
-  prop('inn',5.4,8.2,DOWN,.86);prop('sign',2.4,10.5,DOWN,1,.2);prop('feast',4.1,13.2,DOWN+.12,1,.8,.4);prop('feast',7,12.7,DOWN-.3,1,.8,.4);prop('barrel',7.9,10.6,1,1,.3);prop('barrel',8.3,11.2,2,1,.3);prop('campfire',5.4,14.7,0,1,.4);fire(5.4,14.6,1.4,{i:1.1});pool(5.4,14.6,130,.5,[1.2,.5,.15]);pool(4.1,13.1,90,.3);pool(5.4,11,110,.4);
+  prop('inn',5.4,8.2,DOWN,.86);prop('sign',2.4,10.5,DOWN,1,.2);prop('feast',4.1,13.2,DOWN+.12,1,.8,.4);prop('feast',7,12.7,DOWN-.3,1,.8,.4);prop('barrel',9.2,12.6,1,1);prop('barrel',9.3,13.5,2,1);prop('campfire',5.4,14.7,0,1,.4);fire(5.4,14.6,1.4,{i:1.1});pool(5.4,14.6,130,.5,[1.2,.5,.15]);pool(4.1,13.1,90,.3);pool(5.4,11,110,.4);
   // ---- the south street, the altar in the middle of its square, and the closed gate
   prop('valtar',0,11.9,DOWN,.82,1.25,1.05);pool(0,12.1,130,.3,[.9,.12,.08]);fire(0,11.9,2.6,{calm:true,i:.35,c:0xff5a40,d:15});World.altar=at(0,11.9);
   prop('cgate',0,17.5,DOWN,1);for(const v of [7.6,12.4])for(const q of [-1,1])if(v<10||q>0)post(q*2.0,v,q<0?look(1,0):look(-1,0));fire(0,8.4,4,{calm:true,i:.6});fire(0,15.6,3,{calm:true,i:.8});pool(0,15.8,120,.35);

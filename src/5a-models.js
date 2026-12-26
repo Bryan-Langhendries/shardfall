@@ -39,8 +39,10 @@ const LOOK={
   maw:{m:'wyvern',s:2.6,st:3.4,map:'fire',fly:-1.2},
   weaver:{m:'antlion',s:4.1,st:2.2,c:{Chitin:'#a9b494'}},
   colossus:{m:'golem',s:2.05,st:3.2,lean:1,tint:'#9fc6e4'},
+  breaker:{m:'sknight',s:3.5,st:2.8,c:{Bone:'#1d1a1c',ChitinArmor:'#d8cdb8',Fur:'#5c0a14',Feather:'#ff2438',Steel:'#3a3436','Steel.001':'#ff5a50'}},
   sovereign:{m:'socc',s:2.8,st:2.8,fly:.35,c:{Bone:'#8f86b4',Fur:'#1a0f30',Silver:'#6a5aa0','Steel.001':'#3c3560','Steel.002':'#c070ff'}},
-  h_storm:{m:'man',s:1.36,st:5.7,gear:1},h_ember:{m:'woman',s:1.38,st:5.6,gear:1},h_void:{m:'man',s:1.42,st:5.7,gear:1,melee:1},h_rogue:{m:'rogue',s:1.36,st:6.6,gear:1,melee:1,lean0:.12},h_sun:{m:'woman',s:1.36,st:5.6,gear:1},h_war:{m:'war',s:1.5,st:5.7,gear:1,melee:1}, // coloured by what they wear, see 5b-gear.js
+  king:{m:'man',s:3.05,st:5.7,fit:'T0 L0 A0 c5 G0 g4 B0 b3 h2 x1 k4 p2 w8',c:{cloth:'#2a2038',cloth2:'#17111f',trim:'#d8b868',star:'#b9b2c6',steel:'#a29bb0',chain:'#6c6878',leather:'#221a2a',linen:'#3a3046',gem:'#d49bff',eye:'#e0b8ff',dark:'#050308',horn:'#d8d0c0',skin:'#0a080e',hair:'#0a080e'}}, // a suit of royal plate with nobody inside
+  h_storm:{m:'man',s:1.36,st:5.7,gear:1},h_ember:{m:'woman',s:1.38,st:5.6,gear:1},h_void:{m:'man',s:1.42,st:5.7,gear:1,melee:1,fist:[50,48,46,56]},h_hunt:{m:'woman',s:1.36,st:5.8,gear:1},h_rogue:{m:'rogue',s:1.36,st:6.6,gear:1,melee:1,lean0:.12},h_sun:{m:'woman',s:1.36,st:5.6,gear:1},h_war:{m:'war',s:1.5,st:5.7,gear:1,melee:1,fist:[48,46,44,56]}, // coloured by what they wear, see 5b-gear.js
   ghost:{m:'rogue',s:1.36,st:6.6,fit:'f0 h1 d1 T0 L0 A0 c7 G0 g2 B0 w2 Ow2',ghost:'#0a4438',cells:62,c:{cloth:'#0c1614',cloth2:'#080e0d',linen:'#101a18',leather:'#0a1210',steel:'#3f6a60',trim:'#1c332e',skin:'#0c1816',hair:'#080c0c',gem:'#40e0b8',eye:'#7affd8',dark:'#050808'}}, // a clone made of smoke
   // people who live in town: the same bodies in other clothes. fit names the parts, c their colours
   v_a:{m:'man',s:1.3,st:2.6,fit:'f0 r0 c6 P0 g0 b1',c:{cloth:'#5c4634',cloth2:'#4a3426',linen:'#b0a080',leather:'#5a3c26',skin:'#c08a68',hair:'#3a2616'}},
@@ -115,8 +117,15 @@ const matsOf=R=>R.m instanceof Uint16Array?R.m:b64(R.m); // the Rogue carries mo
 function fitted(L){const R=RAW[L.m],on=new Set(L.fit.split(' ')),I=new (R.big?Uint32Array:Uint16Array)(b64(R.i).buffer),mi=matsOf(R),keep=R.mats.map(m=>on.has(m[0].split('|')[0])),at=new Map(),ix=[];for(const i of I){if(!keep[mi[i]])continue;let k=at.get(i);if(k===undefined)at.set(i,k=at.size);ix.push(k);}
   const from=[...at.keys()],cut=(s,T,w)=>{const a=new T(b64(s).buffer),o=new T(from.length*w);from.forEach((f,i)=>{for(let k=0;k<w;k++)o[i*w+k]=a[f*w+k];});return o;};
   return{...R,v:from.length,p:cut(R.p,Uint16Array,3),n:cut(R.n,Int8Array,3),m:Uint16Array.from(from,f=>mi[f]),ao:cut(R.ao,Uint8Array,1),j:cut(R.j,Uint8Array,4),w:cut(R.w,Uint8Array,4),uv:cut(R.uv,Uint16Array,2),i:new Uint16Array(ix)};}
+// the recorded fists are clenched so tight that every handle runs through the fingers. Here the fingers are opened until they lie around it. L.fist: the angles of the three joints, and of the thumb
+const FINGERS=n=>n===18?[[1,2,3,4],[5,6,7,8],[9,10,11],[12,13,14,15],[16,17,18]]:[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]];
+function handsRound(F,R,L){const rog=L.m==='rogue',n=rog?18:20,w=R.b*12,M=(f,b)=>{const k=f*w+b*12;return new THREE.Matrix4().set(...F.subarray(k,k+12),0,0,0,1);},ang=L.fist||[60,54,50,64],R0=f=>f;
+  for(const hb of [10,rog?32:34]){const rel={};for(const c of FINGERS(n)){let par=hb;c.forEach((q,i)=>{const j=hb+q,r=M(0,par).invert().multiply(M(0,j)),rq=new THREE.Quaternion().setFromRotationMatrix(r);if(rq.w<0)rq.set(-rq.x,-rq.y,-rq.z,-rq.w);const a=2*Math.acos(Math.min(1,rq.w)),thumb=c[0]===n-(rog?2:3),want=thumb?(i===2?ang[3]/57.3:a):i<3?ang[i]/57.3:a;
+        if(a>.05&&Math.abs(want-a)>.01){const v=new THREE.Vector3(rq.x,rq.y,rq.z).normalize(),t=new THREE.Vector3().setFromMatrixPosition(r),sl=t.dot(v);t.addScaledVector(v,-sl);const p=t.clone().multiplyScalar(.5).add(v.clone().cross(t).multiplyScalar(.5/Math.tan(a/2))),Q=new THREE.Matrix4().makeRotationAxis(v,want);r.copy(new THREE.Matrix4().makeTranslation(p.x,p.y,p.z).multiply(Q).multiply(new THREE.Matrix4().makeTranslation(-p.x,-p.y,-p.z)));}
+        rel[j]=[par,r];par=j;});}
+    for(let f=0;f<R.fr;f++)for(let j=hb+1;j<=hb+n;j++){if(!rel[j])continue;const e=M(f,rel[j][0]).multiply(rel[j][1]).elements,k=f*w+j*12;for(let y=0;y<3;y++)for(let x=0;x<4;x++)F[k+y*4+x]=e[x*4+y];}}}
 class Skin{
-  constructor(key,max){const L=LOOK[key],R=L.fit?fitted(L):RAW[L.m],n=R.v,C=MOVES[L.m],still=!R.f;this.L=L;this.C=C;this.still=still;this.max=max;this.n=0;
+  constructor(key,max){const L=LOOK[key],R=L.fit?fitted(L):RAW[L.m],n=R.v,C=key==='h_void'&&VOIDMOVES||MOVES[L.m],still=!R.f;this.L=L;this.C=C;this.still=still;this.max=max;this.n=0;
     const q=R.q,pu=new Uint16Array(b64(R.p).buffer),ni=new Int8Array(b64(R.n).buffer),mi=matsOf(R),ao=b64(R.ao),J=still?new Uint8Array(n*4):b64(R.j),W=still?new Uint8Array(n*4).map((_,i)=>i%4?0:255):b64(R.w),I0=new (R.big&&!L.fit?Uint32Array:Uint16Array)(b64(R.i).buffer),vc=R.c&&b64(R.c);
     const P0=new Float32Array(n*3),col=new Float32Array(n*4),x=new Float32Array(n*2),co=new THREE.Color();
     const vcOff=L.flat;const pal=R.mats.map(m=>{if(L.fit){const k=MATS[m[0].split('|')[1]]||'cloth',q=m[0].slice(0,2)==='g3'&&k==='leather'?'cloth':(m[0].slice(0,2)==='A0'&&L.fit.includes('c3')&&k[0]==='c')?'chain':k;co.set(L.c[q]||FITC[q]);return[co.r,co.g,co.b,DCLS[q]];}const c=L.c&&L.c[m[0]];co.set(c||'#fff');if(!c)co.setRGB(...m.slice(1).map(v=>Math.pow(v,1.9)));return[co.r,co.g,co.b,clsOf(m[0])];}),tn=new THREE.Color(L.tint||'#fff'),gm=L.gl&&R.mats.findIndex(m=>m[0]===L.gl[0]);
@@ -124,12 +133,14 @@ class Skin{
       if(vcOff){co.set(vcOff);co.toArray(col,i*4);col[i*4+3]=2;}else if(vc){for(let k=0;k<3;k++)col[i*4+k]=Math.pow(vc[i*3+k]/255,2.2)*tn.toArray()[k];col[i*4+3]=L.m==='golem'?10:L.m==='wolf'?5:2;}else for(let k=0;k<4;k++)col[i*4+k]=p[k];if(R.uv&&!R.hero){col[i*4]=col[i*4+1]=col[i*4+2]=1;col[i*4+3]=8;}
       x[i*2]=ao[i]/255;x[i*2+1]=col[i*4+3]===7?(L.fit?.7:2.6):mi[i]===gm?L.gl[1]:0;if(mi[i]===gm){co.set(L.gl[2]);co.toArray(col,i*4);}
       if(L.fat){const y=P0[i*3+1],b=Math.exp(-Math.pow((y-1.02)/.3,2)),r=Math.hypot(P0[i*3]-.0,P0[i*3+2]);if(r<.42){P0[i*3]*=1+b*2.1;P0[i*3+2]*=1+b*1.3;P0[i*3]+=b*L.fat;}}}
+    // the Rogue's nose stuck out of the mask: the cloth is a little wider there, and the nose a little shorter
+    if(L.m==='rogue'){const kind=R.mats.map(m=>m[0].startsWith('d1|')?1:m[0]==='f0|Skin'?2:0);for(let i=0;i<n;i++){const k=kind[mi[i]];if(!k)continue;const X=P0[i*3],y=P0[i*3+1],z=Math.abs(P0[i*3+2]);if(X<.05||y<1.6||z>.075)continue;if(k===1)P0[i*3]=X+.013*(1-z/.075)*Math.min(1,(y-1.6)/.03);else if(y<1.685&&X>.098)P0[i*3]=.098+(X-.098)*.45;}}
     const idx=L.hide?Array.from(I0).filter((_,i)=>!L.hide.test(R.mats[mi[I0[i-i%3]]][0])):I0;
     const g=new THREE.BufferGeometry(),IX=L.cells?thin(P0,J,idx,L.cells):null;g.setAttribute('position',new THREE.BufferAttribute(P0,3));g.setAttribute('normal',new THREE.BufferAttribute(ni,3,true));g.setAttribute('aC',new THREE.BufferAttribute(col,4));g.setAttribute('aO',new THREE.BufferAttribute(x,2));g.setAttribute('aJ',new THREE.BufferAttribute(J,4));g.setAttribute('aW',new THREE.BufferAttribute(W,4,true));if(R.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Uint16Array(b64(R.uv).buffer),2,true));g.setIndex(new THREE.BufferAttribute(IX||(L.gear?idx.slice():idx instanceof Uint16Array?idx:new Uint16Array(idx)),1));if(L.gear){this.mi=mi;this.I0=I0;}
     if(!L.gear&&!still&&!IX&&idx.length>4500){this.full=g.index;this.thin=()=>this.lo||(this.lo=new THREE.BufferAttribute(thin(P0,J,idx,30),1));}
     this.a=new THREE.InstancedBufferAttribute(new Float32Array(max*4),4);this.b=new THREE.InstancedBufferAttribute(new Float32Array(max*4),4);this.a.setUsage(THREE.DynamicDrawUsage);this.b.setUsage(THREE.DynamicDrawUsage);g.setAttribute('iA',this.a);g.setAttribute('iB',this.b);
     // bone matrices, one row per frame, plus one free row for a pose mixed by hand
-    const hf=still?[]:new Uint16Array(b64(R.f).buffer),bw=still?3:R.b*3,rows=still?1:R.fr+1;this.F=new Float32Array(bw*rows*4);for(let i=0;i<hf.length;i++)this.F[i]=half(hf[i]);if(still)this.F.set([1,0,0,0,0,1,0,0,0,0,1,0]);this.bw=bw;this.fr=R.fr;
+    const hf=still?[]:new Uint16Array(b64(R.f).buffer),bw=still?3:R.b*3,rows=still?1:R.fr+1;this.F=new Float32Array(bw*rows*4);for(let i=0;i<hf.length;i++)this.F[i]=half(hf[i]);if(still)this.F.set([1,0,0,0,0,1,0,0,0,0,1,0]);this.bw=bw;if(L.gear)handsRound(this.F,R,L);this.fr=R.fr;
     this.tex=new THREE.DataTexture(this.F,bw,rows,THREE.RGBAFormat,THREE.FloatType);this.tex.needsUpdate=true;
     const VH='attribute vec4 aJ;attribute vec4 aW;attribute vec4 iA;uniform highp sampler2D uBones;\nmat4 rowM(int r,int j){vec4 a=texelFetch(uBones,ivec2(j*3,r),0),b=texelFetch(uBones,ivec2(j*3+1,r),0),c=texelFetch(uBones,ivec2(j*3+2,r),0);return mat4(a.x,b.x,c.x,0.,a.y,b.y,c.y,0.,a.z,b.z,c.z,0.,a.w,b.w,c.w,1.);}\nmat4 poseM(int r){return rowM(r,int(aJ.x))*aW.x+rowM(r,int(aJ.y))*aW.y+rowM(r,int(aJ.z))*aW.z+rowM(r,int(aJ.w))*aW.w;}\nmat4 skinM(){int k=int(iA.x+.5);return poseM(k/256)*(1.-iA.y)+poseM(k-(k/256)*256)*iA.y;}\n';
     const ghost=L.ghost?new THREE.Color(L.ghost).toArray().map(v=>v.toFixed(3)).join():null,u={uBones:{value:this.tex}};
@@ -182,5 +193,5 @@ function drawHero(T,o,x,h,z,A,rim,rdt,t){const L=T.L,C=T.C,s=L.s;
   const mix=(f,o1)=>{for(let j=0;j<bw;j++)o1[j]=F[f[0]*bw+j]*(1-f[2])+F[f[1]*bw+j]*f[2];return o1;},B0=mix(i,T.t0||(T.t0=new Float32Array(bw))),B1=mix(r,T.t1||(T.t1=new Float32Array(bw)));for(let j=0;j<bw;j++)B0[j]=B0[j]*(1-mv)+B1[j]*mv;
   if(ca>0){const B2=mix(c,T.t2||(T.t2=new Float32Array(bw))),M=(B,k,m)=>m.set(B[k*12],B[k*12+1],B[k*12+2],B[k*12+3],B[k*12+4],B[k*12+5],B[k*12+6],B[k*12+7],B[k*12+8],B[k*12+9],B[k*12+10],B[k*12+11],0,0,0,1);
     M(B0,HR.hip,_m1).multiply(M(B2,HR.hip,_m2).invert());for(let b=0;b<bw/12;b++){if(HR.low.includes(b))continue;_m3.copy(_m1).multiply(M(B2,b,_m2));const e=_m3.elements;for(let y=0;y<3;y++)for(let x2=0;x2<4;x2++){const j=b*12+y*4+x2;B0[j]=B0[j]*(1-ca)+e[x2*4+y]*ca;}}}
-  F.set(B0,row);
-  T.tex.needsUpdate=true;A[0]=T.fr*257;A[1]=0;T.put(x,h,z,o.face,s,A,rim,o.dashT>0?turned(o.face,.35):null);}
+  if(o.bow)bowPose(T,B0,o,rdt);F.set(B0,row);
+  T.tex.needsUpdate=true;A[0]=T.fr*257;A[1]=0;const ln=o.dashT>0?turned(o.face,.35):null;T.put(x,h,z,o.face,s,A,rim,ln);if(o.bow)placeBow(o,x,h,z,s,!!ln,T.home);}

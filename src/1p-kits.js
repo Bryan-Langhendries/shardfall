@@ -1,10 +1,10 @@
 // ============================================================ your build is whatever stands on your four buttons. The ready ways to play are only a start: the one that looks most like your four skills decides what your levels give and which gear is worth more
 const STY=()=>{const b=BUILDS[prog.build];return b&&b.cls===prog.look?b:buildsOf(prog.look)[0];};
-function styleOf(sk){let best=null,v=-1;for(const b of buildsOf(prog.look)){let n=b.id===prog.build?.5:0;for(let i=0;i<4;i++)if(sk[i]&&b.k.includes(sk[i]))n+=[2.2,2,1,1.5][i];if(n>v){v=n;best=b;}}return best||buildsOf(prog.look)[0];}
+function styleOf(sk){if(prog.look==='storm'&&totOn())return BUILDS.totem;let best=null,v=-1;for(const b of buildsOf(prog.look)){let n=b.id===prog.build?.5:0;for(let i=0;i<4;i++)if(sk[i]&&b.k.includes(sk[i]))n+=[2.2,2,1,1.5][i];if(n>v){v=n;best=b;}}return best||buildsOf(prog.look)[0];}
 let buNow=null,buKey=[];
 // the hero as it plays now: k holds the skills on the buttons. A button that is still locked, or that holds an aura, counts as the skill the style would have there
-const BU=()=>{const s=prog.skills||{},a=buKey;if(buNow&&a[0]===s.l&&a[1]===s.r&&a[2]===s.e&&a[3]===s.f&&a[4]===prog.look&&a[5]===prog.build)return buNow;
-  buKey=[s.l,s.r,s.e,s.f,prog.look,prog.build];const sk=['l','r','e','f'].map(q=>SKILLS[s[q]]&&!SKILLS[s[q]].aura?s[q]:null),b=styleOf(sk),k=[...sk],left=b.k.filter(x=>!sk.includes(x));
+const BU=()=>{const s=prog.skills||{},a=buKey;if(buNow&&a[0]===s.l&&a[1]===s.r&&a[2]===s.e&&a[3]===s.f&&a[4]===prog.look&&a[5]===prog.build&&a[6]===totOn())return buNow;
+  buKey=[s.l,s.r,s.e,s.f,prog.look,prog.build,totOn()];const sk=['l','r','e','f'].map(q=>SKILLS[s[q]]&&!SKILLS[s[q]].aura?s[q]:null),b=styleOf(sk),k=[...sk],left=b.k.filter(x=>!sk.includes(x));
   for(let i=0;i<4;i++)if(!k[i]){const w=left.includes(b.k[i])?b.k[i]:left[0]||b.k[i];k[i]=w;const j=left.indexOf(w);if(j>=0)left.splice(j,1);}
   return buNow=Object.assign(Object.create(b),{id:b.id,cls:b.cls,k,style:b});};
 const varKind=()=>['l','r','e','f'].map(q=>prog.skills[q]).find(k=>VSK.includes(k))||null;

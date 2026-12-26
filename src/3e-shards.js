@@ -1,5 +1,5 @@
 // ============================================================ prefixes and suffixes. An item holds up to three of each: prefixes make you stronger, suffixes keep you alive, fast and lucky
-const SUFFIX=new Set(['cast','move','crit','cmul','rar','quant','mreg','dr','lok','area','fres','nres','sres','xres','ares','heal','block']);
+const SUFFIX=new Set(['cast','move','crit','cmul','rar','quant','mreg','dr','lok','area','fres','nres','sres','xres','ares','heal','block','bxburn','bxdash','bxskin','bxheal','bxcost','bxall']);
 const sideOf=id=>SUFFIX.has(id)?'S':'P',SIDEN={P:'Prefix',S:'Suffix'},SIDES=3;
 const real=a=>!a.imp&&!a.cor;
 const sideRoom=(it,s)=>{const m=it.rarity==='rare'?SIDES:it.rarity==='relic'||it.rarity==='star'?9:1;return m-it.affixes.filter(a=>real(a)&&sideOf(a.id)===s).length;};
@@ -49,8 +49,8 @@ function judge(it,was,k,say2){rollGood=null;const w=inv.equip[spotOf(it)||bestSp
 function askFirst(k,it){if(!rollGood||rollGood.it!==it||rollGood.asked||!RISKY.includes(k))return false;rollGood.asked=true;return true;}
 function useShard(k,it,i=0){const S=SHARDS[k],no=S?shardN(k)<1?'You have none of these':shardWhy(k,it):'?';if(no){SND.deny();return{ok:false,msg:no};}if(askFirst(k,it)){SND.deny();return{ok:false,msg:'This one is better than yours. Press again to roll on'};}let q=null;if(k==='soul'&&!(q=soulPicks(it)[i]))return{ok:false,msg:''};if(k==='prism')inv.prism--;else inv.shards[k]--;let msg;const was=k==='soul'?0:worthOf(it,1);
   if(k==='soul'){inv.bag.splice(inv.bag.indexOf(q),1);it.special=q.special;it.desc=q.desc;it.soul=q.name;msg=`${it.name} now carries the power of ${q.name}`;}else{msg=S.run(it);if(it.rarity==='rare')judge(it,was,k,r=>msg+=r);}
-  refresh();SND.craft({temper:'temper',chaos:'reforge',sever:'reforge',twist:'reforge',anchor:'temper'}[k]||'exalt');if(k==='zenith'||k==='soul'||S.core||k==='twin'||k==='ruin')SND.later(.55,'drop','relic');return{ok:true,msg};}
+  refresh();SND.craft({temper:'temper',chaos:'reforge',sever:'reforge',twist:'reforge',anchor:'temper'}[k]||'exalt');if(k==='zenith'||k==='soul'||S.core&&coreId.top||k==='twin'||k==='ruin')SND.later(.55,'drop','relic');return{ok:true,msg};}
 const SHARD_MIN=2;
 function dropShard(x,y){if(G.level>=SHARD_MIN)drop(x,y,'shard');}
 // a good handful in every level, so that you can keep rolling. Leaders and guardians are the best place to look
-function rollShard(m){const r=Math.sqrt(1+(ST.rar+G.mod.rar)/300);if(Math.random()<(m.rar==='normal'?.0055:m.rar==='magic'?.028:.24)*r*shardLuck()*(m.extra?.5:1))dropShard(m.x,m.y);}
+function rollShard(m){const r=Math.sqrt(1+(ST.rar+G.mod.rar)/300);if(Math.random()<(m.rar==='normal'?.0055:m.rar==='magic'?.028:.24)*r*shardLuck()*(m.extra?.5:1)*LESS())dropShard(m.x,m.y);}

@@ -32,8 +32,8 @@ SETS.archer={id:'archer',n:'The Grey Hunt',p:['longq','fwatch','fletch','gfeath'
 // how many arrows one Splitting Arrow becomes: one more for every 4 skill levels, and one for every + Projectile you wear
 const splitN=()=>Math.min(20,4+Math.floor((prog.ranks.sarrow||0)/4)+(up('sarrow',0)===1?3:0)+(ST&&ST.xproj||0)+(ST&&ST.sp.scatter?4:0));
 // bows: only an Archer finds them. The better the bow, the more arrows
-const BOWS=['Hunting Bow','Horn Bow','Star Bow'],BOWLV=[1,12,28];
-Object.assign(IMPL,{'Hunting Bow':['xproj',1,1],'Horn Bow':['xproj',1,2],'Star Bow':['xproj',2,3]});AFFBY.xproj.cap=1;
-const weaponPool=il=>prog.look==='hunt'?BOWS.filter((_,i)=>il>=BOWLV[i]).slice(-2):CL().weapons;
+const BOWS=['Hunting Bow','Recurve Bow','Longbow','Horn Bow','Thorn Bow','War Bow','Star Bow'],BOWLV=[1,4,8,12,16,22,28],bowPool=il=>BOWS.filter((_,i)=>il>=BOWLV[i]&&!(i<2&&il>=28));
+Object.assign(IMPL,{'Hunting Bow':['xproj',1,1],'Horn Bow':['xproj',1,2],'Star Bow':['xproj',2,3],'Recurve Bow':['cast',5,9],'Longbow':['pro',10,20],'Thorn Bow':['dot',10,18],'War Bow':['cmul',14,26]});AFFBY.xproj.cap=1;
+const weaponPool=il=>prog.look==='hunt'?bowPool(il):CL().weapons;
 const BOWREL=[{name:'Thousand Feathers',slot:'weapon',base:'Star Bow',cls:'rogue',b:'archer',late:1,aff:[['pro',45],['xproj',2],['crit',7]],special:'scatter',desc:'Splitting Arrow splits into 4 more arrows'}];
 RELICS.push(...BOWREL);HOME['Thousand Feathers']='sovereign';

@@ -9,8 +9,8 @@ const BENCH={
   strip:{n:'Cut a stat you pick',d:'Removes exactly the stat you choose',g:15,p:2,pick:1,no:it=>it.affixes.some(real)?'':'There is nothing to cut',run(it,i){const a=it.affixes[i];if(!a||!real(a))return null;it.affixes.splice(i,1);return `${say(a)} is gone`;}},
 };
 // small: one stat you pick yourself, of a middling tier. An item carries one of these at a time
-const ADDS=[['fres',12],['nres',12],['sres',12],['xres',12],['life',14],['es',14],['dmg',18],['flat',18],['mana',10],['cast',20],['crit',20],['area',16],['move',20]];
-function benchAdds(it){const b=Object.keys(BU().fitS.best).filter(k=>!ADDS.some(a=>a[0]===k)).map(k=>[k,26,1]);return[...b,...ADDS].filter(([k])=>!useless(k)&&(k!=='move'||it&&it.slot==='boots')).sort((x,y)=>fitOf(y[0])-fitOf(x[0]));}
+const ADDS=[['fres',12],['nres',12],['sres',12],['xres',12],['life',14],['es',14],['arm',14],['eva',14],['dmg',18],['flat',18],['mana',10],['cast',20],['crit',20],['area',16],['move',20]];
+function benchAdds(it){const b=Object.keys(BU().fitS.best).filter(k=>!ADDS.some(a=>a[0]===k)).map(k=>[k,26,1]);return[...b,...ADDS].filter(([k])=>!useless(k)&&(!it||rollsOn(k,it))).sort((x,y)=>fitOf(y[0])-fitOf(x[0]));}
 const benchT=it=>Math.max(3,topTier(it));
 function addWhy(it,k){const n=noWork(it);if(n)return n;const o=it.affixes.find(a=>a.ben);if(it.affixes.some(a=>real(a)&&a.id===k&&a!==o))return 'Already on this item';return sideRoom(it,sideOf(k))+(o&&sideOf(o.id)===sideOf(k)?1:0)>0?'':`No free ${SIDEN[sideOf(k)].toLowerCase()}`;}
 const short=(g,p)=>inv.glimmer<g?`Needs ${g} Glimmer`:inv.prism<p?`Needs ${p} Prism${p>1?'s':''}`:'';

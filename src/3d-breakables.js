@@ -11,8 +11,8 @@ function placeBoxes(){boxes=[];const F=World.flow,C=World.cells,at=[];
 // everything breakable in this circle breaks
 function smash(x,y,r){if(!boxes.length)return;for(const b of boxes)if(!b.done&&Math.abs(b.x-x)<r+b.r&&Math.abs(b.y-y)<r+b.r&&Math.hypot(b.x-x,b.y-y)<r+b.r)breakBox(b);}
 function breakBox(b){b.done=true;const {q,r}=lootMult();FX.smash(b.x,b.y,BREAK[b.k].c,b.k==='chest');
-  if(b.k==='chest'){SND.chest();if(Math.random()<.35)dropShard(b.x,b.y);G.trauma=Math.min(1,G.trauma+.15);const n=Math.round(rnd(2.2,4.2)*Math.sqrt(q));for(let i=0;i<n;i++)after(.1+i*.09,()=>drop(b.x,b.y,wpick([['magic',42],['rare',11*r],['glimmer',34],['prism',1.5*r],['relic',.22*r*G.mod.relic]])));return;}
-  SND.smash(b.k);if(Math.random()<BREAK[b.k].odds*Math.sqrt(q))drop(b.x,b.y,rollRarity(r));
+  if(b.k==='chest'){SND.chest();if(Math.random()<.35*LESS())dropShard(b.x,b.y);const n=Math.max(1,few(rnd(2.2,4.2)*Math.sqrt(q)));for(let i=0;i<n;i++)after(.1+i*.09,()=>drop(b.x,b.y,wpick([['magic',42],['rare',11*r],['glimmer',34],['prism',1.5*r],['relic',.22*r*G.mod.relic]])));return;}
+  SND.smash(b.k);if(Math.random()<BREAK[b.k].odds*Math.sqrt(q)*LESS())drop(b.x,b.y,rollRarity(r));
   else if(Math.random()<.05&&P.flask<ST.flaskMax){P.flask++;SND.flask();UI.got('A flask charge was inside','glimmer');}
   else if(Math.random()<.025&&mobs.length<300){for(let i=0;i<3;i++){const p=openNear(b.x+rnd(-40,40),b.y+rnd(-40,40),b.x,b.y),m=spawnMob('gnasher',p[0],p[1],'normal');m.awake=true;m.extra=true;collide(m,m.r);}}}
 // attacks, dashes and the hero's own weight. Solid at first, but leaning on one breaks it, so nothing ever blocks the way

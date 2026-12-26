@@ -36,12 +36,8 @@ const PERKS={
   light:{n:'Light Burden',d:'Your auras reserve 30% less mana',i:'halo',one:1,f:s=>s.sp.pkLight=true},
 };
 const PERKEV=3,PERKMAX=3,perkMax=k=>PERKS[k].one?1:PERKMAX;
-const perkUsed=()=>Object.values(prog.perks||{}).reduce((a,b)=>a+b,0),perkFree=()=>Math.max(0,Math.floor(prog.level/PERKEV)+(prog.pkx||0)-perkUsed());
-const perkCost=()=>10+prog.level*5;
-// the three on offer stay the same until you pick, so closing the window rolls nothing
-function perkOffer(){let o=(prog.offer||[]).filter(k=>PERKS[k]&&(prog.perks[k]||0)<perkMax(k));if(o.length<3){const l=Object.keys(PERKS).filter(k=>(prog.perks[k]||0)<perkMax(k)&&!o.includes(k)&&!(k==='crit'&&BU().fitS.low.includes('crit'))&&!(k==='cmul'&&BU().fitS.low.includes('cmul'))&&!(k==='area'&&BU().fitS.low.includes('area'))&&!(k==='cast'&&BU().fitS.low.includes('cast'))).sort(()=>Math.random()-.5);o=[...o,...l].slice(0,3);}return prog.offer=o;}
-function takePerk(k){if(!perkFree()||!perkOffer().includes(k))return false;prog.perks[k]=(prog.perks[k]||0)+1;prog.offer=[];refresh();return true;}
-function perkStats(s){for(const k in prog.perks||{})for(let i=0;i<prog.perks[k];i++)PERKS[k].f(s);}
+const perkUsed=()=>Object.values(prog.perks||{}).reduce((a,b)=>a+b,0),perkFree=()=>0; // perks left the game: a level gives talent points, skill levels and better gear
+function perkStats(){}
 
 // ---- runes: a rare can carry one power that works for every hero. It stays on the item whatever you craft
 const RUNES={

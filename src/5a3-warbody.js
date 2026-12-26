@@ -1,7 +1,7 @@
 // ============================================================ the Warrior's body: the man's model with weapons for both hands, a shield, and movements worked out here from the ones he already has
 // joints of the arm in the resting pose. The left side is the right side in a mirror
 const ARMJ={a:[-.0654,1.4555,.212],e:[-.073,1.4555,.463],w:[-.0654,1.4555,.7065]};
-const WARSET={}; // dual, shield, great: which frames belong to which movement
+let VOIDMOVES=null;const WARSET={}; // dual, shield, great: which frames belong to which movement
 // the weapons, in the space of the hand: along the weapon, across it (the edge is on the minus side), through it
 const WARM={
   // a bent plate drawn as [along, across] points around a middle, d away from the hand
@@ -74,8 +74,8 @@ function makeWar(){const R=RAW.man;if(!R||RAW.war)return;const X=THREE.Matrix4,V
   const hold=(f,p,a,b,s,hint)=>{const t=f[4],rot=new X().extractRotation(t);return reachFor(f,mul(t,grip(new V(...p),new V(...a),new V(...b),s)),s,new V(...hint).applyMatrix4(rot));};
   const shieldArm=(f,up=0)=>hold(f,[.33+up*.06,1.16+up*.12,-.10],[-.10,1,.05],[-.38,0,-1],-1,[-.2,-1,-.5]);
   // the second hand on a long haft: it slides to where the arm can reach
-  const second=f=>{const H=f[34],o=pt(H,vec(F.o)),R0=new X().extractRotation(H),a=vec(F.a).applyMatrix4(R0),b=vec(F.b).applyMatrix4(R0),A=pt(f[7],vec(ARMJ.a,-1));let best=.42,bd=1e9;for(let s=.16;s<=.52;s+=.04){const w=o.clone().addScaledVector(a,-s).addScaledVector(b,.1),d=Math.max(0,w.distanceTo(A)-.47)+Math.abs(s-.42)*.15;if(d<bd){bd=d;best=s;}}return reachFor(f,grip(o.clone().addScaledVector(a,-best),a,b,-1),-1,new V(-.2,-1,-.6));};
-  const carry=f=>second(hold(f,[.30,1.10,.17],[.22,.78,.52],[-1,0,.35],1,[-.3,-1,.6]));
+  const second=(f,bl)=>{const H=f[34],o=pt(H,vec(F.o)),R0=new X().extractRotation(H),a=vec(F.a).applyMatrix4(R0),b=bl?new V(...bl).applyMatrix4(new X().extractRotation(f[4])):vec(F.b).applyMatrix4(R0),A=pt(f[7],vec(ARMJ.a,-1));let best=.42,bd=1e9;for(let s=.30;s<=.52;s+=.04){const w=o.clone().addScaledVector(a,-s).addScaledVector(b,.1),d=Math.max(0,w.distanceTo(A)-.47)+Math.abs(s-.42)*.15;if(d<bd){bd=d;best=s;}}return reachFor(f,grip(o.clone().addScaledVector(a,-best),a,b,-1),-1,new V(-.2,-1,-.6));};
+  const carry=f=>second(hold(f,[.29,1.19,.22],[.08,.66,.75],[-.8,-.25,.35],1,[-.3,-1,.7]),[-.75,.25,-.55]);
   const armTo=(f,g,s)=>{const b0=s>0?31:7,m=mul(f[4],inv(g[4]));for(let b=b0;b<b0+24;b++)f[b]=mul(m,g[b]);return f;};
   const C=RAW_MOVES,rows=[],put=(S,name,fs)=>{S[name]=[rows.length,fs.length];rows.push(...fs);},list=([a,n],fn)=>Array.from({length:n},(_,i)=>fn(src(a+i)));
   const spread=f=>{hold(f,[.10,1.24,.66],[.62,.10,.75],[-.55,0,-.8],1,[-.3,-1,.2]);return hold(f,[.10,1.24,-.66],[.62,.10,-.75],[-.55,0,.8],-1,[-.3,-1,-.2]);};
@@ -89,7 +89,10 @@ function makeWar(){const R=RAW.man;if(!R||RAW.war)return;const X=THREE.Matrix4,V
   // on the hero page the weapons are held up so that you see them
   {const up=(f,s)=>hold(f,[.30,1.10,.36*s],[.12,1,.22*s],[0,0,-s],s,[-.3,-1,.7*s]);put(WARSET.dual,'show',list(C.idle,f=>up(up(f,1),-1)));
     put(WARSET.shield,'show',list(C.idle,f=>up(hold(f,[.24,1.0,-.46],[-.08,1,.05],[-.38,0,-1],-1,[-.2,-1,-.6]),1)));
-    put(WARSET.great,'show',list(C.idle,f=>second(hold(f,[.32,1.18,.16],[.10,.95,.16],[0,-.1,-1],1,[-.3,-1,.6]))));}
+    put(WARSET.great,'show',list(C.idle,f=>second(hold(f,[.31,1.24,.22],[.06,.80,.60],[-.8,-.25,.35],1,[-.3,-1,.7]),[-.75,.25,-.55])));}
+  // the Void Knight has the same bones: on the hero page the sword is held up beside them, where you see the hand around it
+  const vk=list(C.idle,f=>hold(f,[.30,1.12,.40],[.10,1,.20],[-.55,-.25,-.8],1,[-.4,-1,.7]));
   for(const k in WARSET){const S=WARSET[k];S.shoot=S.cast;S.guard=S.idle;}if(rows.length>250)throw new Error('too many frames in war');
   const Fo=new Uint16Array(rows.length*nb*12),toHalf=THREE.DataUtils.toHalfFloat;rows.forEach((f,r)=>{for(let b=0;b<nb;b++){const e=f[b].elements;for(let y=0;y<3;y++)for(let x=0;x<4;x++)Fo[(r*nb+b)*12+y*4+x]=toHalf(e[x*4+y]);}});
+  {const n=hf.length,F2=new Uint16Array(n+vk.length*nb*12);F2.set(hf);vk.forEach((f,r)=>{for(let b=0;b<nb;b++){const e=f[b].elements;for(let y=0;y<3;y++)for(let x=0;x<4;x++)F2[n+(r*nb+b)*12+y*4+x]=toHalf(e[x*4+y]);}});VOIDMOVES={...C,show:[R.fr,vk.length]};R.f=F2;R.fr+=vk.length;}
   RAW.war={...R,arms:1,v:M.length,q:Q,mats,p:new Uint16Array(P.map((v,i)=>clamp(Math.round((v-Q[i%3])/Q[3]*65535),0,65535))),n:new Int8Array(N),m:new Uint8Array(M),j:new Uint8Array(J),w:new Uint8Array(W),ao:new Uint8Array(AO),uv:new Uint16Array(UV),i:new Uint16Array(ix),f:Fo,fr:rows.length};MOVES.war=WARSET.dual;}

@@ -15,7 +15,7 @@ Object.assign(DO,{
   phoenix(k){birds.push({x:P.x,y:P.y,a:P.face,d:0,back:false,hit:new Set(),dmg:k.dmg,w:62*ST.areaX*(up('phoenix',0)===2?1.5:1),n:up('phoenix',0)===1?2:1,tick:0,t:0});SND.phoenix();},
   cleave(k){const full=up('cleave',0)===1,R=112*ST.areaX*(up('cleave',0)===2?1.4:1)*(ST.sp.longblade?1.3:1),half=full?Math.PI:1.15;P.swing=(P.swing||0)+1;const third=up('cleave',1)===1&&P.swing%3===0;let n=0;
     query(P.x,P.y,R,(m,d)=>{const a=Math.atan2(m.y-P.y,m.x-P.x)-P.face;if(!full&&d>26+m.r&&Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))>half)return;n++;if(ST.sp.sunder)m.weak=G.t+4;hit(m,k.dmg*(third?2:1)*(ST.sp.moon&&P.life>ST.maxLife*.8?1.5:1),'void',(m.x-P.x)/(d||1)*150,(m.y-P.y)/(d||1)*150);});
-    if(ST.sp.reaver&&n){P.rv=Math.min(20,(P.rv||0)+n);P.rvT=3;}spend('',2*Math.min(4,n));healP(.006*Math.min(8,n)*(up('cleave',1)===2?2:1));if(n)G.trauma=Math.min(1,G.trauma+.05);
+    if(ST.sp.reaver&&n){P.rv=Math.min(20,(P.rv||0)+n);P.rvT=3;}spend('',2*Math.min(4,n));healP(.006*Math.min(8,n)*(up('cleave',1)===2?2:1));
     const b=extra('cleave')+(third?1:0)+SPN('shadow');for(let i=0;i<b;i++)shadowBlade(P.face+(i-(b-1)/2)*.2,k.dmg*.5);FX.swing(P.x,P.y,P.face,R,half,P.swing%2?1:-1,third);SND.cleave(n);},
   leap(k){const far=up('leap',0)===1,max=far?540:360;let dx=pend.ax-P.x,dy=pend.ay-P.y,L=Math.hypot(dx,dy)||1,d=Math.min(max,L);dx/=L;dy/=L;while(d>10&&!(isOpen(P.x+dx*d,P.y+dy*d)&&los(P.x,P.y,P.x+dx*d,P.y+dy*d)))d-=14;d=Math.max(0,d);
     const t=.24+d/360*.14;P.leap={gc:GC,t:0,dur:t,x0:P.x,y0:P.y,x1:P.x+dx*d,y1:P.y+dy*d,m:k.dmg/SD('leap')};P.goal=null;P.ifr=Math.max(P.ifr,t+.2);SND.leap();FX.dash();},

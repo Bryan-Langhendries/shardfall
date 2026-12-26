@@ -11,7 +11,7 @@ function touchInput(){
   const m=G.mode==='level'&&['l','r','e','f'].some(s=>pend[s])?autoAim():null;
   if(m){pend.ax=m.x;pend.ay=m.y;}else if(sx||sy){pend.ax=P.x+pend.mx*260;pend.ay=P.y+pend.my*260;}else{pend.ax=P.x+Math.cos(P.face)*260;pend.ay=P.y+Math.sin(P.face)*260;}
   // one button for everything you can walk up to
-  const b=$('#useb'),t=anyOpen()||G.state!=='play'?'':G.nearPortal?'Enter':G.mode==='town'?G.nearNpc?G.nearNpc.id==='way'?'Travel':'Talk':'':G.cleared?'Next level':'';if(b._k!==t){b._k=t;b.hidden=!t;b.textContent=t;}
+  const b=$('#useb'),t=anyOpen()||G.state!=='play'?'':G.nearPortal?'Enter':G.mode==='town'?G.nearNpc?G.nearNpc.id==='way'?'Travel':'Talk':'':G.cleared?'Leave':'';if(b._k!==t){b._k=t;b.hidden=!t;b.textContent=t;}
   const w=$('#menu [data-touch]');if(w.hidden!==(G.mode==='town'))w.hidden=G.mode==='town';
 }
 addEventListener('touchstart',e=>{setTouch(true);initAudio();

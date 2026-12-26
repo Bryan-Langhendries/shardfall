@@ -2,7 +2,7 @@
 let balls=new Kept(),auras=new Kept();
 const extra=k=>ST.xproj+(ST.sp.sparks?(k==='spark'?4:SKILLS[k].tags.includes('mel')?3:2):0); // extra projectiles of a free spell
 const stun=(m,s)=>{if(m.type!=='boss'&&m.rar!=='rare'&&!m.dead)m.frz=Math.max(m.frz,s);};
-const rumble=k=>{G.trauma=Math.min(1,G.trauma+k);};
+const rumble=k=>{if(k>=.2)G.trauma=Math.min(1,Math.max(G.trauma,.25+k*.85));}; // only heavy skills shake the screen, and they really do
 const fan=(i,n,w)=>n<2?0:(i/(n-1)-.5)*w;
 function shoot(x,y,a,v,o){const p={x:x+Math.cos(a)*18,y:y+Math.sin(a)*18,vx:Math.cos(a)*v,vy:Math.sin(a)*v,pierce:0,hit:new Set(),...o};projs.push(p);return p;}
 // everything in reach of a swing

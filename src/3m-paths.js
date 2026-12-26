@@ -12,7 +12,7 @@ const CORNERS={
   blood:{n:'Life',a:-54,c:'#ff6a6a',t:{t:['spear','Slayer','A kill casts your right click skill at the next enemy, free, for 60% damage'],s:['guard','Tough','+8% Life',{lifeP:8}],u:['fangs','Big Heart','+10% Life',{lifeP:10}],v:['halo','Mending','+20% Healing, +5% Life',{heal:20,lifeP:5}],n:['grip','Regrowth','Heals 1.2% of your Life every second'],m:['colossus','Giant','+18% Life, +10% Area of Effect',{lifeP:18,area:10}],K:['bburst','Blood Price','Your skills cost Life instead of mana. You deal 40% more damage'],L:['inferno','Burning Heart','You burn everything around you. The more Life you have, the hotter. It costs you 2% of your Life every second']}},
   crit:{n:'Precision',a:18,c:'#ffd860',t:{t:['srush','Sidestep','A dodge casts your right click skill at the nearest enemy, free, for 90% damage'],s:['mark','Sharp Eye','+4% Critical Chance',{crit:4}],u:['fangs','Cruel','+25% Critical Damage',{cmul:25}],v:['knives','Quick Hands','+8% Cast Speed',{cast:8}],n:['assn','Weak Spot','+6% Critical Chance, +30% Critical Damage',{crit:6,cmul:30}],m:['sslash','Frenzy','+14% Cast Speed',{cast:14}],K:['arc','Chain Reaction','Critical hits cast your right click skill at the enemy, free, up to twice a second'],L:['slam','One Big Hit','Skills hit 60% harder, and are 35% slower']}},
   mind:{n:'Energy Shield',a:90,c:'#8fd8ff',t:{t:['well','Fourth Blow','Every 4th use of your right click skill hits 130% harder'],s:['barrier','Shimmer','+15% Energy Shield, and 40 more',{es:40,esP:15}],u:['bless','Quick Shield','Your Energy Shield comes back twice as soon after a hit'],v:['well','Deep Well','+25% Mana Regeneration, +30 mana',{mreg:25,mana:30}],n:['barrier','Thick Shield','+40% Energy Shield',{esP:40}],m:['orb','Overflow','+12% damage while your mana is above half'],K:['halo','Pure Light','You have 1 Life. All the rest becomes Energy Shield, and what heals you fills it at half strength'],L:['field','Mind over Body','40% of the damage you take comes off your mana first']}},
-  aura:{n:'Auras',a:162,c:'#c8a8ff',t:{t:['orb','Heartbeat','Your right click skill casts itself every 4 seconds, free, for 80% damage'],s:['bless','Aura Bearer','Your auras hold back 15% less mana'],u:['barrier','Weathered','+8% to all Resistances',{ares:8}],v:['nova','Wide Reach','+14% Area of Effect',{area:14}],n:['halo','Strong Auras','Your auras are 25% stronger'],m:['swarm','Light Auras','Your auras hold back 25% less mana'],K:['totem','Autopilot','Your skills cast themselves at the nearest enemies, and you cannot cast. Auras hold back half as much mana, so you can run about four'],L:['halo','War Banner','8% more damage for every aura that is on']}},
+  aura:{n:'Auras',a:162,c:'#c8a8ff',t:{t:['orb','Heartbeat','Your right click skill casts itself every 4 seconds, free, for 80% damage'],s:['bless','Aura Bearer','Your auras hold back 15% less mana'],u:['barrier','Weathered','+8% to all Resistances',{ares:8}],v:['nova','Wide Reach','+14% Area of Effect',{area:14}],n:['halo','Strong Auras','Your auras are 25% stronger'],m:['swarm','Light Auras','Your auras hold back 25% less mana'],K:['totem','Autopilot','Your skills cast themselves at the nearest enemies, and lead their shots. Hold a button to aim that skill yourself. Auras hold back half as much mana'],L:['halo','War Banner','Two more auras. You can have six on, and the two dearest hold back no mana. A Rogue has both pairs on at once. 5% more damage for every aura that is on']}},
   guard:{n:'Defence',a:234,c:'#c0b8a8',t:{t:['strike','Payback','When you are hit, your right click skill strikes the nearest enemy, free, for 90% damage'],s:['guard','Plates','You take 4% less damage',{dr:4}],u:['swall','Shield Arm','+8% Chance to Block',{block:8}],v:['srush','Light Feet','+8% Movement Speed',{move:8}],n:['swall','Bulwark','+7% Chance to Block, you take 4% less damage',{block:7,dr:4}],m:['smoke','Slippery','10% chance to dodge a hit completely'],K:['colossus','Iron Body','You take 30% less damage. You never land a critical hit'],L:['warcry','Berserk','Every enemy you hit makes you 1% stronger and faster, up to 35%. You take up to 20% more damage']}},
 };
 const NODES={},SPOTS_E={k:[150,0],a:[222,-10],b:[222,10],c:[296,-13],g:[296,0],d:[296,13],e:[368,-9],f:[368,9],z:[442,-7.5],y:[442,7.5]},SPOTS_C={s:[138,0],u:[206,-10],v:[206,10],n:[286,-9],m:[286,9],t:[346,0],K:[378,-9.5],L:[378,9.5]};
@@ -46,7 +46,7 @@ function loadTals(p){prog.tree=[];prog.apex=p.apex&&typeof p.apex==='object'?Obj
 // ---- ready made plans, so that nobody has to study the whole tree. A click shows the way, a second click spends your free points along it
 const PLANS=[
   {n:'Living shield',d:'No Life at all, only a huge Energy Shield',l:'mind.s mind.u mind.n mind.K mind.v mind.m frost.c frost.a frost.k frost.b frost.g frost.e frost.z frost.f frost.d aura.n aura.u mind.L aura.K aura.s'},
-  {n:'Autopilot',d:'Four auras, and your skills cast themselves',l:'aura.s aura.u aura.n aura.K aura.v aura.m aura.L poison.c poison.a poison.k poison.g poison.e poison.z poison.b poison.d guard.n guard.u guard.s poison.f poison.y'},
+  {n:'Autopilot',d:'Up to six auras, and your skills cast themselves',l:'aura.s aura.u aura.n aura.K aura.v aura.m aura.L poison.c poison.a poison.k poison.g poison.e poison.z poison.b poison.d guard.n guard.u guard.s poison.f poison.y'},
   {n:'Chain caster',d:'Critical hits cast your second skill for free',l:'crit.s crit.u crit.n crit.K crit.v crit.m bolt.c bolt.a bolt.k bolt.g bolt.f bolt.b bolt.d bolt.e bolt.y mind.n mind.u mind.s bolt.z mind.v'},
   {n:'Burning heart',d:'A mountain of Life that burns all it walks past',l:'blood.s blood.v blood.m blood.L blood.u blood.n fire.c fire.a fire.k fire.g fire.b fire.e fire.z fire.f fire.y steel.d steel.b steel.k steel.g steel.f'},
   {n:'Blood price',d:'Pay with Life, hit like a truck',l:'blood.s blood.u blood.n blood.K blood.v blood.m steel.d steel.b steel.k steel.a steel.g steel.f steel.y steel.e steel.z steel.c guard.m guard.n guard.s guard.u'},
@@ -70,7 +70,7 @@ function pathStats(s){const T=s.tree=new Set(prog.tree||[]),h=k=>T.has(k);s.esP=
 }
 // the part of the talents that needs everything else to be counted first
 function talentEnd(s){s.maxEs*=1+(s.esP||0)/100;if(s.iron){s.crit=0;s.dr=Math.min(70,s.dr+(100-s.dr)*.3);}if(s.ci){s.sp.blood=false;s.maxEs+=(s.maxLife-1)*.85;s.maxLife=1;}}
-const talMore=s=>(s.tree.has('aura.L')?1+.08*liveAuras().length:1)*(s.big1?1.6:1)*(s.sp.axname?1.45:1);
+const talMore=s=>(s.tree.has('aura.L')?1+.05*liveAuras().length:1)*(s.big1?1.6:1)*(s.sp.axname?1.45:1);
 // each element at the start of its area: more damage for that element alone
 function pathMult(s){for(const e in s.mult)if(s.tree.has(e+'.k'))s.mult[e]*=1.12;}
 // a skill with a shard counts the better one of its old and its new element, so no gear is lost when you change a shard
@@ -87,7 +87,7 @@ function ail(m,d,el,crit,o){const big=m.type==='boss';
   else if(el==='steel')bleed(m,d);
   else if(el==='poison')envenom(m,d*(o.psn||1)*(crit&&ST.sp.needle?2:1));}
 // the great bosses shrug off one element and fear another
-function bossEl(m,el){const R=m.def&&m.def.res;if(!R)return 1;const f=e=>R[e]===undefined?1:R[e];return f(el);}
+function bossEl(m,el){const R=m.def&&m.def.res;if(!R)return 1;if(ST.sp.axpierce)return Math.max(1,R[el]||1);const f=e=>R[e]===undefined?1:R[e];return f(el);}
 function bleed(m,d){m.bldD=Math.min(((m.bldT>0?m.bldD:0)||0)+d*.38*(1+.7*T1('steel.a'))*(ST.sp.openv?1.6:1)/3,d*1.1);m.bldT=3;}
 function stepBleed(m,dt){m.bldT-=dt;const d=m.bldD*dt;m.hp-=m.type==='boss'?bossTake(m,d):d;if(Math.random()<dt*6)FX.bleed(m);if(m.hp<=0){kill(m,'steel');return true;}return false;}
 function pathHit(m,d,el){if(m.dead||!ST.tree||!ST.tree.size)return;const big=m.type==='boss';
@@ -120,10 +120,20 @@ function chainCast(m){const id=prog.skills.r,k=id&&SKILLS[id];if(!k||P.cocT>G.t|
 function rageHit(){if(!ST.bers||P.berH>G.t)return;P.berH=G.t+.05;P.bers=Math.min(35,(P.bers||0)+1);P.berT=2.5;}
 // Autopilot: every skill goes off by itself as soon as something is close enough for it
 const nearSkill=id=>SKILLS[id].tags.includes('mel')||['nova','cyclone','knives','smoke','bburst','fslam','halo','vburst','warcry','catch'].includes(id);
-function autoCast(){const t=P.autoM&&!P.autoM.dead&&Math.hypot(P.autoM.x-P.x,P.autoM.y-P.y)<470&&G.t<P.autoU?P.autoM:nearest(P.x,P.y,470);if(!t)return;if(t!==P.autoM){if(!los(P.x,P.y,t.x,t.y)&&Math.hypot(t.x-P.x,t.y-P.y)>120)return;P.autoM=t;P.autoU=G.t+.5;}
-  if(t.type==='boss'&&!G.bossAwake)return;const d=Math.hypot(t.x-P.x,t.y-P.y)-t.r,o=[pend.ax,pend.ay];pend.ax=t.x;pend.ay=t.y;P.face=Math.atan2(t.y-P.y,t.x-P.x);
-  for(const s of ['f','e','r','l']){const id=prog.skills[s];if(!id||SKILLS[id].aura&&P.cd[s]>0||d>(nearSkill(id)?130:450))continue;if(SKILLS[id].mana&&s!=='l'&&P.mana<skCost(id))continue;trySkill(s);}
-  [pend.ax,pend.ay]=o;}
+// who to aim at: close ones first, leaders and bosses sooner, and nobody behind a wall
+function autoPick(){const l=[],F=G.boss;query(P.x,P.y,470,(m,d)=>{if(m.dead||m.type==='boss'&&!G.bossAwake)return;l.push([d-(m===P.autoM?45:0)-(m.type==='boss'?220:m.rar==='rare'?110:0),m]);});l.sort((a,b)=>a[0]-b[0]);
+  for(const [,m] of l.slice(0,14))if(Math.hypot(m.x-P.x,m.y-P.y)<60+m.r||los(P.x,P.y,m.x,m.y))return m;return null;}
+const handOn=()=>pend.l||pend.r||pend.e||pend.f;
+// for the whole step everything that asks where you aim gets the target, a little ahead of where it runs. A button you hold yourself aims with the mouse
+function lockAim(dt){if(!P||!ST||!ST.auto||G.mode!=='level'||G.state!=='play')return null;if((P.autoU=(P.autoU||0)-dt)<=0||!P.autoM||P.autoM.dead){const was=P.autoM;P.autoU=.15;P.autoM=autoPick();if(P.autoM!==was)P.autoV=null;}
+  const t=P.autoM;if(!t){P.autoV=null;return null;}const v=P.autoV;if(v&&dt>0){const k=Math.min(1,dt*10),lim=q=>clamp(q,-420,420);v.vx+=(lim((t.x-v.x)/dt)-v.vx)*k;v.vy+=(lim((t.y-v.y)/dt)-v.vy)*k;v.x=t.x;v.y=t.y;}else P.autoV={x:t.x,y:t.y,vx:0,vy:0};
+  if(handOn())return null;const o=[pend.ax,pend.ay],[x,y]=autoAt(t,0);pend.ax=x;pend.ay=y;return o;}
+function autoAt(t,wait){const v=P.autoV||{vx:0,vy:0},d=Math.hypot(t.x-P.x,t.y-P.y),s=Math.min(d/1000+wait,.6);let dx=v.vx*s,dy=v.vy*s;const l=Math.hypot(dx,dy),m=Math.max(0,d-30)*.6;if(l>m&&l>0){dx*=m/l;dy*=m/l;}return isOpen(t.x+dx,t.y+dy)?[t.x+dx,t.y+dy]:[t.x,t.y];}
+// skills that fall from the sky land a moment later
+const LANDS={meteor:.45,arain:.4,pods:.35,well:.3,blizzard:.3,tempest:.2,dawn:.4,quake:.2,trap:.3};
+function autoCast(){const t=P.autoM;if(!t||t.dead)return;const d=Math.hypot(t.x-P.x,t.y-P.y)-t.r,o=[pend.ax,pend.ay,P.face],own=handOn();
+  for(const s of ['f','e','r','l']){const id=prog.skills[s];if(!id||pend[s]||SKILLS[id].aura&&P.cd[s]>0||d>(nearSkill(id)?120:450))continue;if(SKILLS[id].mana&&s!=='l'&&P.mana<skCost(id))continue;[pend.ax,pend.ay]=autoAt(t,LANDS[id]||0);P.face=Math.atan2(pend.ay-P.y,pend.ax-P.x);trySkill(s);}
+  [pend.ax,pend.ay]=o;if(own)P.face=o[2];}
 // ---- arrows
 const bowX=(id,t=1)=>up(id,t)===2?({arrow:1.3}[id]||1.35):1,shot=(a,v,o)=>shoot(P.x,P.y,a,v,{arrow:1,el:'steel',...o});
 function arrowEnd(x,y,D,r){const c=arrowEl();
@@ -144,7 +154,7 @@ Object.assign(DO,{
       for(let i=0;i<n;i++)shoot(x,y,o+i/n*TAU,820,{arrow:1,el:'steel',life:.36,pierce:ST.sp.steady?1:0,dmg:D*.62*f,split:again,seek});}});};
     go(1);if(ST.sp.longq)after(.16,()=>{if(P.life>0)go(.6);});SND.bow(1);},
   multi(k){const ring=up('multi',0)===2,n=(ring?16:up('multi',0)===1?13:9)+extra('arrow'),back=up('multi',1)===1;for(let i=0;i<n;i++)shot(ring?P.face+i/n*TAU:P.face+fan(i,n,1.15),1000,{life:back?.9:.55,ret:back?.45:0,pierce:2+(ST.sp.steady?1:0),dmg:k.dmg*bowX('multi')});SND.bow(1);},
-  arain(k){const [x,y]=aim(560),n=up('arain',0)===1?65:45,R=170*ST.areaX*(up('arain',0)===2?1.18:1),go=up('arain',1)===1,D=k.dmg*bowX('arain');rainOn(x,y,n,R,D,go);SND.bow(1);},
+  arain(k){P.upT=G.t+.45;const [x,y]=aim(560),n=up('arain',0)===1?65:45,R=170*ST.areaX*(up('arain',0)===2?1.18:1),go=up('arain',1)===1,D=k.dmg*bowX('arain');rainOn(x,y,n,R,D,go);SND.bow(1);},
 });
 function rainOn(x,y,n,R,D,go){FX.ring(x,y,R,EL[pEl('steel')].rgb);for(let i=0;i<n;i++)after(.25+i*.045,()=>{const [cx,cy]=go?aim(560):[x,y],a=rnd(0,TAU),d=Math.sqrt(Math.random())*R;let tx=cx+Math.cos(a)*d,ty=cy+Math.sin(a)*d;if(i%2){const m=nearest(tx,ty,R*.6);if(m){tx=m.x;ty=m.y;}}FX.arrowFall(tx,ty);explode(tx,ty,46*ST.areaX,D,'steel',30,{quiet:true});if(i%4===0)SND.arrowHit();});}
 const farOff=m=>Math.hypot(m.x-P.x,m.y-P.y)>260;

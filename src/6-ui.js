@@ -36,23 +36,23 @@ const ICON={
 ICON.ring2=ICON.ring;ICON.off='<path stroke-width="2" fill="none" d="M16 3l11 4v8c0 7-5 11-11 14C10 26 5 22 5 15V7z"/><circle cx="16" cy="14" r="4"/>';
 const icon=(k,x)=>svg(ICON[k],x);
 // ---- painted item pictures, one sheet of 8 by 10: bases first, then Relics, Starforged and currency
-const PICN={};[...SLOTS.flatMap(k=>BASES[k].filter(b=>!RESITEMS.includes(b))),...RELICS.filter(r=>!['rogue','hunt'].includes(r.cls)&&!r.late).map(r=>r.name),...STARS.map(r=>r.name),'glimmer','prism','flask',...NEWBASES,'sever','anchor','whet','zenith','soul','starsword',...CLASSES.rogue.weapons,...RELICS.filter(r=>r.cls==='rogue'&&!r.late).map(r=>r.name),'stardagger',...NEWLEG.map(r=>r.name),'temper','chaos','seed','twist','crown',...RESITEMS,...ARCHREL.map(r=>r.name),...CLASSES.sun.weapons,...SUNREL.map(r=>r.name),...BOWS,...BOWREL.map(r=>r.name),...WEAPONS2,...VREL.map(r=>r.name),...WARWEAP,...WARREL.map(r=>r.name),'starwar',...APREL.map(r=>r.name),...TOXREL.map(r=>r.name),'ruin','twin',...Object.keys(APEX).map(coreId)].forEach((n,i)=>PICN[n]=i);
-PICN['Buckler']=PICN['Round Shield'];PICN['Moon Buckler']=PICN['Knight Shield'];PICN['Spiked Buckler']=PICN['Tower Shield'];PICN['Phantom Dagger']=PICN.Coldlight;PICN['Moon Katana']=PICN['Silent Tide'];PICN['War Glaive']=PICN.Moonrakes;PICN['Storm Sword']=PICN['The Last Thunder'];
-const picOf=it=>it.base==='Starforged Rod'&&prog.look==='war'?PICN.starwar:it.base==='Starforged Rod'&&['rogue','hunt'].includes(prog.look)?PICN.stardagger:it.base==='Starforged Rod'&&prog.look==='void'?PICN.starsword:PICN[it.name]??PICN[it.base]??PICN[BASES[it.slot][0]],PICS=new Image();PICS.src='assets/items.webp';
-const paint=i=>`<i class="pic" style="background-position:${i%8/7*100}% ${Math.floor(i/8)/25*100}%"></i>`;
+const PICN={};[...SLOTS.flatMap(k=>BASES[k].filter(b=>!RESITEMS.includes(b)&&!NEWBASE.includes(b))),...RELICS.filter(r=>!['rogue','hunt'].includes(r.cls)&&!r.late).map(r=>r.name),...STARS.map(r=>r.name),'glimmer','prism','flask',...NEWBASES,'sever','anchor','whet','zenith','soul','starsword',...CLASSES.rogue.weapons,...RELICS.filter(r=>r.cls==='rogue'&&!r.late).map(r=>r.name),'stardagger',...NEWLEG.map(r=>r.name),'temper','chaos','seed','twist','crown',...RESITEMS,...ARCHREL.map(r=>r.name),...CLASSES.sun.weapons,...SUNREL.map(r=>r.name),'Hunting Bow','Horn Bow','Star Bow',...BOWREL.map(r=>r.name),...WEAPONS2,...VREL.map(r=>r.name),...WARWEAP,...WARREL.map(r=>r.name),'starwar',...APREL.filter(r=>r.apex!=='sky').map(r=>r.name),...TOXREL.map(r=>r.name),'ruin','twin',...Object.keys(APEX).map(coreId).filter(k=>SHARDS[k])].forEach((n,i)=>PICN[n]=i);
+NEWPICS.forEach((n,i)=>PICN[n]=208+i);PICN['Mantle of the Last Dawn']=110;PICN['Band of the Broken Sky']=54;PICN['The First Shard']=29;PICN['Buckler']=PICN['Round Shield'];PICN['Moon Buckler']=PICN['Knight Shield'];PICN['Spiked Buckler']=PICN['Tower Shield'];PICN['Phantom Dagger']=PICN.Coldlight;PICN['Moon Katana']=PICN['Silent Tide'];PICN['War Glaive']=PICN.Moonrakes;PICN['Storm Sword']=PICN['The Last Thunder'];
+const picOf=it=>it.base==='Starforged Rod'&&prog.look==='war'?PICN.starwar:it.base==='Starforged Rod'&&['rogue','hunt'].includes(prog.look)?PICN.stardagger:it.base==='Starforged Rod'&&prog.look==='void'?PICN.starsword:PICN[it.name]??PICN[it.base]??PICN[BASES[it.slot][0]],PICS=new Image();PICS.src='assets/items2.webp';
+const paint=i=>`<i class="pic" style="background-position:${i%8/7*100}% ${Math.floor(i/8)/(PICROWS-1)*100}%"></i>`;
 const hexs=n=>'#'+n.toString(16).padStart(6,'0'), pct=v=>(v>=0?'+':'−')+Math.abs(v*100).toFixed(Math.abs(v)<.0995?1:0)+'%';
 const cost=(n,c)=>`<span class="cost ${c==='glimmer'?'g':'p'}">${n} ${c==='glimmer'?'Glimmer':n===1?'Prism':'Prisms'}</span>`;
 
 // ---- item description, shared by the tooltip and the detail pane
-const SLOTN={weapon:'Weapon',helm:'Helm',armor:'Armor',gloves:'Gloves',boots:'Boots',ring:'Ring',amulet:'Amulet',off:'Small Shield',ring2:'Ring'};
+const SLOTN={weapon:'Weapon',helm:'Helm',armor:'Armor',gloves:'Gloves',boots:'Boots',ring:'Ring',amulet:'Amulet',get off(){return usesQuiver()?'Quiver':'Small Shield';},ring2:'Ring'};
 const helps=a=>{if(a!=='xproj'&&!ELK[a]&&!TAGS.includes(a))return '';const l=Object.values(prog.skills).filter(k=>k&&boosts(a,k));return `<small>${l.length?l.length===4?'All your spells':l.map(k=>skName(k)).join(', '):'None of your spells'}</small>`;};
 // a set: its pieces, the ones you wear lit up, and what two, three and four of them give
 function setBox(S,it){const has=p=>WORN.some(s=>inv.equip[s]&&inv.equip[s].special===p),worn=it&&has(it.special)?0:1,n=setCount(S),row=(k,t)=>`<div class="${n>=k?'on':it&&worn&&n+1>=k?'near':''}"><b>${k}</b><span>${t}</span></div>`;
   return `<div class="setb" style="--c:${EL[BUILDS[S.id].el].c}"><h4>${S.n} <small>${n} worn, for ${BUILDS[S.id].n}</small></h4><p>${S.p.map(p=>`<span class="${has(p)?'on':''}">${setPiece(p).name}</span>`).join(', ')}</p>${row(2,setTxt(S.s2))}${row(3,setTxt(S.s3))}${row(4,S.t4)}</div>`;}
 const tierTxt=it=>{const t=topTier(it),f=foundLv(it);return `${it.fl&&it.fl<it.ilvl?`Found at level ${f}. `:''}Can hold <b class="t${t}">T${t}</b> stats${t>1?`, T${t-1} from item level ${TIERLV[t-1]}`:', the best there is'}`;};
 function itemHtml(it,cmp=true){
-  const line=a=>{const rng=a.lo!==undefined&&a.lo!==a.hi?`${a.lo}–${a.hi}`:'';return `<div class="af ${a.imp?'imp':a.cor?'corr':''} ${['poor','','suit','suit top'][fitOf(a.id)+1]}"><span>${fmtAff(a.id,a.v)}${a.ben?' <b class="ben">bench</b>':a.lock?' <b class="held">held</b>':a.z?' <b class="zen">perfect</b>':''}${helps(a.id)}</span><i>${rng}${a.t?` <b class="t${a.t}">T${a.t}</b>`:''}</i></div>`;};
-  let h=`<div class="it r-${it.rarity}">${paint(picOf(it))}<h3>${esc(it.name)}</h3><div class="sub">${it.copy?'Copied ':it.corrupted?'Corrupted ':''}${isFine(it)?'Flawless ':''}${RARITY[it.rarity].n} ${SLOTN[it.slot]}, item level ${it.ilvl||1}${it.slot==='weapon'?`. <b class="wkind ${BU().k.some(k=>!canUse(k,it))?'bad':''}">${WNAME[kindOf(it)]||''}</b>${twoH(it)?'. Needs both hands, so its stats count twice':''}`:it.slot==='off'?'. Worn in your left hand':''}</div>${it.rarity==='magic'||it.rarity==='rare'?`<div class="tl">${tierTxt(it)}</div>`:''}${it.affixes.filter(a=>a.imp).map(line).join('')}${it.rarity==='magic'||it.rarity==='rare'?['P','S'].map(q=>{const l=it.affixes.filter(a=>real(a)&&sideOf(a.id)===q);return l.length?`<div class="sdn">${SIDEN[q]}${l.length>1?'es':''}${it.keep===q?', kept':''}</div>${l.map(line).join('')}`:'';}).join('')+it.affixes.filter(a=>a.cor).map(line).join(''):it.affixes.filter(a=>!a.imp).map(line).join('')}`;
+  const line=a=>{const rng=a.lo!==undefined&&a.lo!==a.hi?`${a.lo}–${a.hi}`:'';return `<div class="af ${a.imp?'imp':a.cor?'corr':''} ${['poor','','suit','suit top'][fitOf(a.id)+1]}"><span>${fmtAff(a.id,a.v)}${a.bx?` <b style="color:${APEX[a.bx].c}">${shortBoss(a.bx)}</b>`:a.mk?` <b style="color:${APEX[a.mk].c}">Core</b>`:a.ben?' <b class="ben">bench</b>':a.lock?' <b class="held">held</b>':a.z?' <b class="zen">perfect</b>':''}${helps(a.id)}</span><i>${rng}${a.t?` <b class="t${a.t}">T${a.t}</b>`:''}</i></div>`;};
+  let h=`<div class="it r-${it.rarity}">${paint(picOf(it))}<h3>${esc(it.name)}</h3><div class="sub">${it.copy?'Copied ':it.corrupted?'Corrupted ':''}${isFine(it)?'Flawless ':''}${RARITY[it.rarity].n} ${SLOTN[it.slot]}, item level ${it.ilvl||1}${it.slot==='weapon'?`. <b class="wkind ${BU().k.some(k=>!canUse(k,it))?'bad':''}">${WNAME[kindOf(it)]||''}</b>${twoH(it)?bowIn(it)?'. Its stats count twice. Goes with a quiver':'. Needs both hands, so its stats count twice':''}`:it.slot==='off'?isQuiver(it)?'. Worn with a bow':'. Worn in your left hand':WEIGHTN[weightOf(it)]?`. ${WEIGHTN[weightOf(it)]}`:''}</div>${it.rarity==='magic'||it.rarity==='rare'?`<div class="tl">${tierTxt(it)}</div>`:''}${it.affixes.filter(a=>a.imp).map(line).join('')}${it.rarity==='magic'||it.rarity==='rare'?['P','S'].map(q=>{const l=it.affixes.filter(a=>real(a)&&sideOf(a.id)===q);return l.length?`<div class="sdn">${SIDEN[q]}${l.length>1?'es':''}${it.keep===q?', kept':''}</div>${l.map(line).join('')}`:'';}).join('')+it.affixes.filter(a=>a.cor).map(line).join(''):it.affixes.filter(a=>!a.imp).map(line).join('')}`;
   for(const m of it.marks||[])h+=`<div class="spec" style="color:${APEX[m].c}"><b>${APEX[m].core[0]}</b><br>${APEX[m].core[1]}</div>`;if(isFine(it))h+='<div class="spec finel">Flawless base: its built-in stat is half again as strong, and it can hold the best tier</div>';if(it.rune)h+=`<div class="spec rn"><b>Rune of ${RUNES[it.rune].n}</b>${RUNES[it.rune].d}. It stays, whatever you craft</div>`;if(!canWear(it))h=h.replace('</div>',`</div><div class="needs">You can wear this at level ${needLv(it)}</div>`);
   if(it.special){const R0=RELICS.find(r=>r.special===it.special);h+=`<div class="spec">${esc(descOf(it))}</div>${it.soul?`<div class="lab">The power of ${esc(it.soul)}</div>`:''}${SETBY[it.special]?setBox(SETBY[it.special],it):R0&&R0.b?`<div class="lab">Made for ${BUILDS[R0.b].n}</div>`:''}`;}{const F=it.affixes.map(a=>fitOf(a.id));if(F.includes(2))h+=`<div class="lab suitn"><i class="star"></i>Best for ${BU().n}, counts extra</div>`;else if(F.includes(1))h+=`<div class="lab suitn"><i></i>Suits ${BU().n}</div>`;if(F.includes(-1))h+=`<div class="lab poorn">Grey stats hardly help ${BU().n}</div>`;}
   if(cmp){const w=spotOf(it);if(w)h+=`<div class="cmp lab">You are wearing this</div>`;else if(!bestSpot(it))h+=`<div class="cmp lab">Your weapon needs both hands. You can wear this with a one-handed one</div>`;else{const c=compare(it),r=(n,v)=>`<div class="af"><span>${n}</span><b class="${v>.0005?'good':v<-.0005?'badc':''}">${pct(v)}</b></div>`;
@@ -80,10 +80,10 @@ const STREAKN=['Slaughter','Massacre','Rampage','Carnage','Cataclysm','Extinctio
 function toast(html,ms=3200){const t=$('#toast');t.innerHTML=html;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms);}
 function pushFeed(html){FEED.unshift({html,t:4.5});if(FEED.length>7)FEED.pop();feedDirty=true;}
 UI={
-  rift(){const I=G.info;$('#rName').textContent=I.name;$('#places').hidden=true;$('#rInfo').textContent=`${I.side?'Monster level '+I.L:`${inAct(I)?'Level':'Map level'} ${mapNo(I.L)}, ${I.realm.name}`}${G.modIds.length?'. '+G.modIds.map(i=>SIGILS.find(s=>s.id===i).name).join(', '):''}${boonText()?'. '+boonText():''}`;
+  rift(){const I=G.info;$('#rName').textContent=I.name;$('#rInfo').textContent=`${I.side&&!I.apex?'Monster level '+mapNo(I.L):`${inAct(I)?'Level':'Map level'} ${mapNo(I.L)}, ${I.realm.name}`}${G.modIds.length?'. '+G.modIds.map(i=>SIGILS.find(s=>s.id===i).name).join(', '):''}${boonText()?'. '+boonText():''}`;
     if(inAct(I)&&I.L%10===1&&!prog.seen['act'+I.act]){prog.seen['act'+I.act]=1;UI.banner(`Act ${ROMAN[I.act]}`,I.realm.name,'#ffdf8a',4);}else UI.banner(I.name,I.boss?`Guarded by ${BOSSES[I.boss].name}`:I.side&&!I.apex?SIDE[I.side].d:SHAPEN[shapeOf(I)],'#ece5d6',2.6);FEED.length=0;feedDirty=true;buildBar();save();},
   auraOff(a,b){toast(`${a} was switched off, or there would not be enough mana for ${b}`,5000);},
-  town(){if(!G.title&&prog.level>=3&&!prog.seen.craft&&inv.glimmer>=4){prog.seen.craft=1;setTimeout(()=>toast('<b>Orsa the Smith</b> can bring gear you like up to your level, so you never have to throw a good item away',8000),2600);}$('#rName').textContent=TOWN.name;$('#rInfo').textContent=away?'The blue portal beside you leads back. Walk in, click it, or press '+keyOf('portal'):boonText();if(!G.title){UI.banner(TOWN.name,'','#ffd9a0',2);if(!prog.seen.city){prog.seen.city=1;setTimeout(()=>toast('The city has grown. Click a place on the left and you walk there by yourself',9000),1500);}}drawPlaces();FEED.length=0;feedDirty=true;buildBar();G.nearNpc=null;},
+  town(){if(!G.title&&prog.level>=3&&!prog.seen.craft&&inv.glimmer>=4){prog.seen.craft=1;setTimeout(()=>toast('<b>Orsa the Smith</b> can bring gear you like up to your level, so you never have to throw a good item away',8000),2600);}$('#rName').textContent=TOWN.name;$('#rInfo').textContent=away?'The blue portal beside you leads back. Walk in, click it, or press '+keyOf('portal'):boonText();if(!G.title){UI.banner(TOWN.name,'','#ffd9a0',2);if(!prog.seen.city){prog.seen.city=1;setTimeout(()=>toast(`Click a person or a place and you walk there. ${kb('map')} opens the Waygate from anywhere in the city`,9000),1500);}}FEED.length=0;feedDirty=true;buildBar();G.nearNpc=null;},
   town1(){if(!away)$('#rInfo').textContent=boonText();},
   resumed(){const I=G.info;UI.rift();$('#rName').textContent=I.name;},
   talk(n){openNpc(n);},
@@ -96,7 +96,7 @@ UI={
     if(rankCap()>rankCap(prog.level-1)&&mySkills().some(k=>(prog.ranks[k]||0)>=rankCap(prog.level-1)))extra+=`<br>Your skills can go up to level ${rankCap()} now`;
     if(prog.level===AURALV)extra+=`<br>You can switch on auras now. They stay on and hold back some of your mana. Press ${kb('skills')}`,G.newSkill=true;
     if(prog.level===BORROW)extra+=`<br>You can try any spell now, even one from another hero. Press ${kb('skills')}`,G.newSkill=true;
-    {const w=[...inv.bag,...inv.stash].filter(i=>needLv(i)===prog.level&&i.req);if(w.length)extra+=`<br>You can wear <b class="r-${w[0].rarity}" style="color:var(--r)">${esc(w[0].name)}</b> now`;}if(prog.level%PERKEV===0)extra+='<br>Pick a perk: click <b>Perk</b> on the right';
+    {const w=[...inv.bag,...inv.stash].filter(i=>needLv(i)===prog.level&&i.req);if(w.length)extra+=`<br>You can wear <b class="r-${w[0].rarity}" style="color:var(--r)">${esc(w[0].name)}</b> now`;}
     UI.banner('Level '+prog.level,'','#ffdf8a',1.8);if(extra)toast(extra.replace(/^<br>/,''),9000);save();},
   noMana(){const t=performance.now();if(t-lastMana<450)return;lastMana=t;const o=$('.orb.mana');o.classList.remove('empty');void o.offsetWidth;o.classList.add('empty');SND.deny();},
   resHint(el){toast(`That was ${RES[el].n} damage. ${RES[el].n} Resistance on your gear makes it hurt less`,6000);},
@@ -135,10 +135,10 @@ function updateHud(dt){
   for(let i=FEED.length-1;i>=0;i--)if((FEED[i].t-=dt)<=0){FEED.splice(i,1);feedDirty=true;}if(feedDirty){feedDirty=false;$('#feed').innerHTML=FEED.map(x=>`<div>${x.html}</div>`).join('');}
   hudT-=dt;if(hudT>0)return;hudT=.2;
   const town=G.mode==='town';$('#prog').hidden=town;$('#rKills').hidden=town;const k=clamp(G.kills/Math.max(1,G.mapTotal),0,1);set($('#prog i'),'s',`scaleX(${k.toFixed(3)})`);const lv=town?-1:G.lives;if(hudC.lv!==lv){hudC.lv=lv;$('#lives').innerHTML=town?'':livesHtml(lv);}set($('#rKills'),'t',G.cleared?'Cleared':`${Math.round(k*100)}% slain`);
-  const bo=prog.bounties.map(b=>`<div class="${b.have>=b.n?'good':''}">${esc(b.txt)} <b class="num">${b.have>=b.n?'done':b.n>1?b.have+'/'+b.n:b.k==='wanted'&&G.wanted?'here':''}</b></div>`).join('');if(hudC.bo!==bo)$('#track').innerHTML=hudC.bo=bo;
+  const bo=trackHtml();if(hudC.bo!==bo)$('#track').innerHTML=hudC.bo=bo;
   const bf=Object.entries(P.buffs).filter(b=>b[1]>0).map(b=>`<span style="--c:${hexs(SHRINES[b[0]].c)}">${SHRINES[b[0]].n.replace('Shrine of ','')}, ${Math.ceil(b[1])} s</span>`).join('')+heroBuff();if(hudC.bf!==bf)$('#buffs').innerHTML=hudC.bf=bf;
   const cu=`<span title="Glimmer">${paint(PICN.glimmer)}${inv.glimmer}</span><span title="Void Prisms">${paint(PICN.prism)}${inv.prism}</span>`;if(hudC.cu!==cu)$('#cur').innerHTML=hudC.cu=cu;
-  const mk=document.querySelectorAll('#menu [data-open] mark'),put=(m,t)=>{m.hidden=!t;if(t)set(m,'t',t);};put(mk[0],G.newBag?G.newBag+' new':'');put(mk[1],G.newGl?'shard':G.newSkill?'new':upOpen().length?'pick':'');put(mk[2],G.newPow?'new':talFree()?talFree()+' free':'');{const n=perkFree(),b=$('#pkb');if(b.hidden!==!n)b.hidden=!n;if(n)set(b.querySelector('mark'),'t',n>1?n+' to pick':'pick');}
+  const mk=document.querySelectorAll('#menu [data-open] mark'),put=(m,t)=>{m.hidden=!t;if(t)set(m,'t',t);};put(mk[0],G.newBag?String(G.newBag):'');put(mk[1],G.newGl||G.newSkill||upOpen().length?'!':'');put(mk[2],talFree()?String(talFree()):G.newPow?'!':'');
 }
 
 // ---- 2D overlay: loot labels, numbers, name plates
@@ -161,7 +161,7 @@ function drawOverlay(){
   overMobs(c);}
 // the better the loot, the bigger its name. A flawless base gets a step extra, small things shrink when a lot lies around
 const NAMEPX={glyph:22,fine:20,common:12,glimmer:13,magic:14,rare:18,prism:21,shard:21,relic:27,star:36};
-function namePx(l,tier,crowd){const s=NAMEPX[tier],small=s<16;return l.item&&tier===l.tier&&isFine(l.item)?NAMEPX.fine:s-(small&&crowd?2:0);}
+function namePx(l,tier,crowd){const s=NAMEPX[tier],small=s<16;return l.item&&tier===l.tier&&(isFine(l.item)||hasBx(l.item))?NAMEPX.fine:s-(small&&crowd?2:0);}
 function overMobs(c){
   // rare leaders carry their name, magic ones only a bar once hurt
   for(const m of mobs){if(m.dead||m.type==='boss'||m.rar==='normal')continue;const rare=m.rar==='rare';if(!m.awake||(!rare&&m.hp>=m.maxhp))continue;const [x,y]=project(m.x,m.y,(m.type==='brute'?2.9:m.type==='gnasher'?1.3:2.4)*m.scale);if(x<-80||y<-40||x>innerWidth+80||y>innerHeight+40)continue;
@@ -192,9 +192,11 @@ function drawGuide(c){const n=performance.now();if(n-guide.t>250){guide.t=n;find
   c.font='700 15px '+FONT;c.lineWidth=3;c.strokeStyle='#000c';c.fillStyle='#ffe9bf';const tx=X+Math.cos(a)*4,ty=Y+26;c.strokeText(guide.txt,tx,ty);c.fillText(guide.txt,tx,ty);}
 // ---- minimap, turned so that up on the map is up on the screen
 const mini=$('#mini'),mctx=mini.getContext('2d'),mapCv=document.createElement('canvas');mapCv.width=mapCv.height=GN*3;let miniT=0;
+const bigOn=()=>document.body.classList.contains('mapbig');
+function bigMap(on){document.body.classList.toggle('mapbig',on);miniT=0;SND.ui();}
 function drawMini(dt){miniT-=dt;if(miniT>0||!P)return;miniT=.1;
   const m=mapCv.getContext('2d'),W=GN*3;m.clearRect(0,0,W,W);for(let y=1;y<GN-1;y++)for(let x=1;x<GN-1;x++){const i=y*GN+x;if(!World.seen[i])continue;if(World.cells[i]===1){m.fillStyle='#807969aa';m.fillRect(x*3,y*3,3,3);}else if(World.cells[i-1]===1||World.cells[i+1]===1||World.cells[i-GN]===1||World.cells[i+GN]===1){m.fillStyle='#c9b98d';m.fillRect(x*3,y*3,3,3);}}
-  const c=mctx,R=210,Z=G.mode==='town'?.16:.112,q=Math.SQRT1_2;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,420,420);c.save();c.beginPath();c.arc(R,R,R-2,0,TAU);c.clip();c.translate(R,R);const at=(x,y)=>[((x-P.x)-(y-P.y))*q*Z,((x-P.x)+(y-P.y))*q*Z];
+  const c=mctx,R=bigOn()?420:210,Z=G.mode==='town'?.16:.112,q=Math.SQRT1_2;c.setTransform(1,0,0,1,0,0);if(mctx.canvas.width!==R*2)mctx.canvas.width=mctx.canvas.height=R*2;c.clearRect(0,0,R*2,R*2);c.save();c.beginPath();c.arc(R,R,R-2,0,TAU);c.clip();c.translate(R,R);const at=(x,y)=>[((x-P.x)-(y-P.y))*q*Z,((x-P.x)+(y-P.y))*q*Z];
   c.save();c.rotate(Math.PI/4);c.scale(Z*CELL/3,Z*CELL/3);c.translate(-P.x/CELL*3,-P.y/CELL*3);c.imageSmoothingEnabled=true;c.drawImage(mapCv,0,0);c.restore();
   const dot=(x,y,r,col)=>{const [a,b]=at(x,y);if(a*a+b*b>R*R)return;c.fillStyle=col;c.beginPath();c.arc(a,b,r,0,TAU);c.fill();},seen=(x,y)=>World.seen[ci(x,y)];
   for(const o of mobs)if(!o.dead&&o.rar==='rare'&&seen(o.x,o.y))dot(o.x,o.y,8,'#ffd34a'); // leaders only, the crowd is on the screen itself
@@ -214,12 +216,13 @@ function drawMini(dt){miniT-=dt;if(miniT>0||!P)return;miniT=.1;
 
 // ============================================================ windows
 let page='items',sel=null,msg='';
+const XB='<button class="xb" data-close aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>';
 const anyOpen=()=>!!document.querySelector('.veil.on')||$('#title').classList.contains('on');
-function openVeil(id){closeAll(true);$(id).classList.add('on');G.paused=id==='#vSet'||id==='#vDead'||touchOn;endDrag();hideTip(); // only the Esc menu stops the world
+function openVeil(id){closeAll(true);if(bigOn())bigMap(false);$(id).classList.add('on');G.paused=id==='#vSet'||id==='#vDead'||touchOn;endDrag();hideTip(); // only the Esc menu stops the world
   for(const k in pend)if(typeof pend[k]==='boolean')pend[k]=false;SND.open();}
 function closeAll(quiet){document.querySelectorAll('.veil.on').forEach(v=>v.classList.remove('on'));G.paused=false;hideTip();if(!quiet){SND.ui();save();}}
 let atSmith=false;const ROMAN=['I','II','III','IV','V','VI'];
-function openBook(p){if(p==='skills'&&G.newGl)p='glyph';if(p==='glyph')G.newGl=false;if(p==='build')p='tree';page=p;if(p==='tree')G.newPow=false;msg='';armId=0;scrap=false;if(p==='items'){if(!sel||!owned(sel))sel=null;}openVeil('#vBook');renderBook();$('#page').scrollTop=0;if(p==='items')G.newBag=0;if(p==='skills'){G.newSkill=false;bookSel=null;swapSlot=null;bookAura=false;modOpen='';}if(p==='build')G.newPow=false;}
+function openBook(p){if(p==='skills'&&G.newGl)p='glyph';if(p==='glyph')G.newGl=false;if(p==='build')p='tree';page=p;if(p==='tree')G.newPow=false;msg='';armId=0;if(p==='items'){if(!sel||!owned(sel))sel=null;}openVeil('#vBook');renderBook();$('#page').scrollTop=0;if(p==='items')G.newBag=0;if(p==='skills'){G.newSkill=false;bookSel=null;swapSlot=null;bookAura=false;modOpen='';}if(p==='build')G.newPow=false;}
 const owned=it=>inv.bag.includes(it)||Object.values(inv.equip).includes(it);
 const PAGES={items:['Bag','I'],skills:['Spellbook','K'],glyph:['Skill Shards','K'],tree:['Talents','P'],codex:['Codex','C']};
 // the world goes on behind the bag: your life shows at the top, and what you gain meanwhile appears, but never while the mouse is on an item, so nothing slides under a click
@@ -230,35 +233,42 @@ function stepBook(){
   if(!live())return;const l=$('#mylife');if(l){set(l.children[0],'s',`scaleX(${clamp(P.life/ST.maxLife,0,1).toFixed(3)})`);set(l.children[1],'t',`Life ${Math.ceil(P.life)}`);}
   $('#book').classList.toggle('hurt',P.hurt>.1);if(hoverIt||btnDown||drag||bookSig===sigOf())return;const y=$('#page').scrollTop,q=$('.detail'),z=q?q.scrollTop:0;renderBook();$('#page').scrollTop=y;if(q)$('.detail').scrollTop=z;retip();}
 function renderBook(){bookSig=sigOf();const fg=atSmith&&page==='items';$('#book').classList.toggle('forging',fg);
-  if(fg){$('#tabs').innerHTML=`<span class="forgetitle">Orsa's forge</span><span class="rowx num"><span class="cost g">${inv.glimmer} Glimmer</span><span class="cost p">${inv.prism} Prisms</span></span><button class="x" data-close>Close <span class="kb">Esc</span></button>`;$('#page').innerHTML=forgePage();hideTip();return;}
-  $('#tabs').innerHTML=Object.entries(PAGES).map(([k,v])=>`<button data-tab="${k}" class="${k===page?'on':''}">${v[0]}</button>`).join('')+(G.mode==='level'?'<span id="mylife"><i></i><b class="num"></b></span>':'')+`<button class="x" data-close>Close <span class="kb">Esc</span></button>`;
+  if(fg){$('#tabs').innerHTML=`<span class="forgetitle">Orsa's forge</span><span class="rowx num"><span class="cost g">${inv.glimmer} Glimmer</span><span class="cost p">${inv.prism} Prisms</span></span>${XB}`;$('#page').innerHTML=forgePage();hideTip();return;}
+  $('#tabs').innerHTML=Object.entries(PAGES).map(([k,v])=>`<button data-tab="${k}" class="${k===page?'on':''}">${v[0]}</button>`).join('')+(G.mode==='level'?'<span id="mylife"><i></i><b class="num"></b></span>':'')+XB;
   $('#page').innerHTML={items:itemsPage,skills:skillsPage,tree:treePage,glyph:glyphPage,codex:codexPage}[page]();hideTip();portrait($('#me'),sel&&!spotOf(sel)&&bestSpot(sel)?tryOn(sel,bestSpot(sel)):inv.equip);
 }
-const cell=(it,slot,o={})=>`<button class="cell ${it?'r-'+it.rarity:''} ${it&&it===sel?'sel':''}" ${it?`data-item="${it.id}"`:''} ${slot?`data-spot="${slot}"`:''} aria-label="${it?esc(it.name):'Empty'}">${it?paint(picOf(it)):slot?icon(slot,'opacity=".5"'):''}${it&&o.up&&isUpgrade(it)?'<span class="up"></span>':''}${it&&it.corrupted?'<span class="cor"></span>':''}${it&&it.rune?'<span class="run"></span>':''}${it&&!canWear(it)?`<span class="nlv">${needLv(it)}</span>`:''}${!it&&slot?`<label>${slot==='off'?twoH(inv.equip.weapon)?'Both hands':'Left hand':SLOTN[slot]}</label>`:''}</button>`;
+const cell=(it,slot,o={})=>`<button class="cell ${it?'r-'+it.rarity:''} ${it&&it===sel?'sel':''}" ${it?`data-item="${it.id}"`:''} ${slot?`data-spot="${slot}"`:''} aria-label="${it?esc(it.name):'Empty'}">${it?paint(picOf(it)):slot?icon(slot,'opacity=".5"'):''}${it&&o.up&&isUpgrade(it)?'<span class="up"></span>':''}${it&&it.corrupted?'<span class="cor"></span>':''}${it&&it.rune?'<span class="run"></span>':''}${it&&!canWear(it)?`<span class="nlv">${needLv(it)}</span>`:''}${!it&&slot?`<label>${slot==='off'?usesQuiver()?'Quiver':twoH(inv.equip.weapon)?'Both hands':'Left hand':SLOTN[slot]}</label>`:''}</button>`;
 const num=v=>v>=1e4?(v/1e3).toFixed(1)+'k':Math.round(v).toLocaleString('en-US');
+// what your numbers are, in three short lists
+function statRows(s,r){const o=[],p=(k,v)=>o.push([k,String(v).replace(/\d+\.\d+(?=%)/g,x=>Math.floor(+x+1e-6))]),plus=k=>{if(s[k]>0)p(STATN[k],'+'+Math.round(s[k])+'%');};
+  if(statTab==='off'){p('Damage',num(r.off*100));p('Critical chance',s.crit.toFixed(0)+'%');p('Critical damage',(s.critX*100).toFixed(0)+'%');p('Cast speed','+'+s.cast+'%');p('Area','+'+s.area+'%');if(s.xproj)p('Extra projectiles','+'+s.xproj);if(s.dmg)p('All damage','+'+Math.round(s.dmg)+'%');['sdmg','ndmg','mdmg','vdmg','tdmg','hdmg','pdmg','ldmg','pro','aoe','mel','dot','bxburn','bxcold','bxrule'].forEach(plus);if(s.bxlvl)p('All skills','+'+s.bxlvl);}
+  else if(statTab==='def'){p('Toughness',num(r.def));p('Life',num(s.maxLife));if(s.maxEs)p('Energy Shield',num(s.maxEs));if(s.arm)p('Armour',num(s.arm)),p('Less physical damage','−'+Math.round(armOf(s)*100)+'%');if(s.eva)p('Evasion',num(s.eva)),p('Chance to dodge',Math.round(evaOf(s)*100)+'%');p('Damage taken','−'+s.dr+'%');if(s.block)p('Chance to block',blockOf(s)+'%');if(s.lok)p('Life on kill','+'+Math.floor(s.lok+1e-6));if(s.heal)p('Healing','+'+s.heal+'%');}
+  else{p('Mana',s.held&&!s.sp.blood?`${num(s.manaCap)} of ${num(s.maxMana)}`:num(s.maxMana));p('Mana per second',s.manaReg.toFixed(1));if(s.bxcost)p('Skill cost','−'+s.bxcost+'%');p('Movement speed','+'+s.move+'%');p('Item rarity','+'+s.rar+'%');p('Item quantity','+'+s.quant+'%');p('Build',BU().n);}
+  return o;}
 function itemsPage(){
   const s=ST,r=rate(s),bag=[...inv.bag].sort((a,b)=>RK[b.rarity]-RK[a.rarity]||SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot)||b.id-a.id);
   const D=[['gloves','helm','amulet'],['weapon','armor','off'],['ring','boots','ring2']].flat();
   const row=(a,b)=>`<dt>${a}</dt><dd class="num">${b}</dd>`;
   const J=inv.bag.filter(i=>i.rarity==='common'||i.rarity==='magic'),W0=weaker(),junk=J.length,weak=W0.length;
   return `<div class="items"><section><div class="doll">${D.map(k=>k?cell(inv.equip[k],k):'<span></span>').join('')}</div>
-    ${resRows()}<dl class="stats" style="margin-top:12px">${row('Damage',num(r.off*100))}${row('Toughness',num(r.def))}${row('Life',num(s.maxLife))}${s.maxEs?row('Energy Shield',num(s.maxEs)):''}${row('Mana',s.held&&!s.sp.blood?`${num(s.manaCap)} of ${num(s.maxMana)}`:num(s.maxMana))}${row('Mana per second',s.manaReg.toFixed(1))}${row('Critical chance',s.crit.toFixed(0)+'%')}${row('Critical damage',(s.critX*100).toFixed(0)+'%')}${row('Cast speed','+'+s.cast+'%')}${row('Area','+'+s.area+'%')}${row('Movement speed','+'+s.move+'%')}${s.block?row('Chance to block',blockOf(s)+'%'):''}${row('Damage taken','−'+s.dr+'%')}${row('Build',BU().n)}${row('Item rarity','+'+s.rar+'%')}${row('Item quantity','+'+s.quant+'%')}</dl></section>
-  <section><div class="rowx" style="justify-content:space-between;margin-bottom:8px"><span class="lab">${inv.bag.length} of ${BAG}. ${scrap?'Click an item to salvage it':touchOn?'Tap to look, hold to put on':'Click to inspect, right-click to equip'}</span><span class="rowx num"><span class="cost g">${inv.glimmer} Glimmer</span><span class="cost p">${inv.prism} Prisms</span></span></div>
-    <div class="scrap ${scrap?'on':''}"><button class="btn ${scrap?'bad':''}" data-do="mode">${scrap?'Stop salvaging':'Salvage by clicking'}</button><span>${scrap?'One click, one item.':touchOn?'':`Or point and press ${kb('salvage')}`}</span><button class="btn" data-do="undo" ${undo.length?'':'disabled'} title="Take back the last salvage"><b>Undo</b> ${undo.length?undo[undo.length-1].items.length>1?undo[undo.length-1].items.length+' items':esc(undo[undo.length-1].items[0].name):''}</button></div>
-    <div class="grid ${scrap?'scrapping':''}">${Array.from({length:BAG},(_,i)=>cell(bag[i],null,{up:true})).join('')}</div>
+    <div class="stabs">${[['off','Offence'],['def','Defence'],['etc','Other']].map(([k,n])=>`<button data-stab="${k}" class="${statTab===k?'on':''}">${n}</button>`).join('')}</div>
+    ${statTab==='def'?resRows():''}<dl class="stats">${statRows(s,r).map(([a,b])=>row(a,b)).join('')}</dl></section>
+  <section><div class="rowx" style="justify-content:space-between;margin-bottom:8px"><span class="lab">${inv.bag.length} of ${BAG}. ${touchOn?'Tap to look, hold to put on':'Click to inspect, right-click to equip'}</span><span class="rowx num"><span class="cost g">${inv.glimmer} Glimmer</span><span class="cost p">${inv.prism} Prisms</span></span></div>
+    <div class="scrap"><span>${touchOn?'':`Point at an item and press ${kb('salvage')} to salvage it`}</span><button class="btn" data-do="undo" ${undo.length?'':'disabled'} title="Take back the last salvage"><b>Undo</b> ${undo.length?undo[undo.length-1].items.length>1?undo[undo.length-1].items.length+' items':esc(undo[undo.length-1].items[0].name):''}</button></div>
+    <div class="grid">${Array.from({length:BAG},(_,i)=>cell(bag[i],null,{up:true})).join('')}</div>
     <div class="altar"><button data-do="junk" ${junk?'':'disabled'}><b>Salvage commons and magic</b><span>${junk?`${junk>1?junk+" items give":"1 item gives"} ${worth(J)}`:'None in your bag'}</span></button><button data-do="weak" ${weak?'':'disabled'}><b>Salvage all non-upgrades</b><span>${weak?`${weak>1?weak+" items give":"1 item gives"} ${worth(W0)}. Legendaries are kept`:'None in your bag'}</span></button>
       <button data-do="scrapAuto"><b>Auto-salvage ${['off','magic','magic and rare'][opt.autoScrap]}</b><span>${opt.autoScrap?'Breaks them as you pick them up. Upgrades are kept':'Click to break magic items as you pick them up'}</span></button></div></section>
   <section class="detail">${detail()}</section></div>`;
 }
-let scrap=false,armId=0;const undo=[]; // salvage by clicking, the Relic waiting for a second press, and what can still be taken back
+let armId=0,statTab='off';const undo=[]; // the Relic waiting for a second press, and what can still be taken back
 const RK={common:0,magic:1,rare:2,relic:3,star:4};
 const weaker=()=>inv.bag.filter(i=>RK[i.rarity]<3&&!i.special&&!i.rune&&canWear(i)&&!isUpgrade(i));
 const ME='<canvas class="me" id="me" width="560" height="760" role="img" aria-label="Your hero in full gear"></canvas>';
 function detail(){
-  const it=sel;if(!it)return ME+`<p class="lab">Pick an item to see what it does and to change it.</p><p class="lab" style="margin-top:12px">A green arrow marks an upgrade. T1 is the best a stat can roll, T5 the worst. T1 only drops from map level ${mapNo(TIERLV[1])}, and you can wear it from level ${TIERNEED[1]}. Crafting happens at Orsa the Smith.</p>${msg?`<div class="msg">${esc(msg)}</div>`:''}`;
+  const it=sel;if(!it)return ME+`${msg?`<div class="msg">${esc(msg)}</div>`:''}`;
   const worn=!!spotOf(it),two=worn?[]:spotsOf(it).filter(s=>inv.equip[s]),big=RK[it.rarity]>=2;
   return itemHtml(it)+`<div class="msg" role="status">${esc(msg)}</div><div class="rowx" style="margin-top:4px">${worn?`<button class="btn" data-do="unequip">Take off</button>`:`${two.length>1?two.map((s,i)=>`<button class="btn pri" data-do="equip${i+1}">Swap with ${esc(inv.equip[s].name)}</button>`).join(''):`<button class="btn pri" data-do="equip">Equip</button>`}<button class="btn ${armId===it.id?'bad':''}" data-do="salvage">${armId===it.id?'Really salvage it?':'Salvage'} ${kb('salvage')}</button>`}<button class="btn" data-do="drop">Drop ${kb('drop')}</button></div>${worn?'':`<p class="lab" style="margin-top:8px">Salvage gives ${worth([it])}</p>`}
-  ${atSmith?'':`<p class="lab" style="margin-top:14px">Orsa the Smith in ${TOWN.name} can bring this item up to your level.${G.mode==='level'?` Press ${kb('portal')} to open a portal to town.`:''}</p>${PIECE[it.base]?ME.replace('"me" id','"me sm" id')+`<p class="lab" style="text-align:center">${worn?'You are wearing it':'How it would look on you'}</p>`:''}`}`;
+  ${atSmith?'':`<p class="lab" style="margin-top:14px">Orsa the Smith in ${TOWN.name} can bring this item up to your level.${G.mode==='level'?` Press ${kb('portal')} to open a portal to town.`:''}</p>${PIECE[it.base]?ME.replace('"me" id','"me sm" id'):''}`}`;
 }
 function equip(it,at){if(!inv.bag.includes(it))return;if(!canWear(it)){msg=`You need level ${needLv(it)} for this`;toast(msg,2500);SND.deny();return;}const s=at&&spotsOf(it).includes(at)?at:bestSpot(it);if(!s){msg='Your weapon needs both hands';toast(msg,2500);SND.deny();return;}if(!wearAt(it,s)){msg='Make room in your bag first';toast(msg,2500);SND.deny();return;}SND.equip(it.slot);msg='Equipped';}
 const worth=l=>{let g=0,p=0;for(const i of l){const v=salvageValue(i);g+=v.g;p+=v.p;}return g||p?`${g?cost(g,'glimmer'):''}${g&&p?' and ':''}${p?cost(p,'prism'):''}`:'nothing';};
@@ -272,7 +282,7 @@ function quickSalvage(it){if(!inv.bag.includes(it))return;const big=it.special||
 function letGo(it){if(!it)return;if(G.state!=='play'){msg='You can drop items once you are back on your feet';toast(msg);SND.deny();return;}if(!toss(it))return;if(sel===it)sel=null;armId=0;msg='';if(!prog.seen.toss){prog.seen.toss=1;toast('It lies beside you. Click its name to pick it up again',5000);}}
 // drag an item out of the window to drop it, or onto your hero's gear to wear it
 let drag=null,dragged=false;
-document.addEventListener('mousedown',e=>{dragged=false;const t=e.button===0&&!scrap&&e.target.closest&&e.target.closest('#vBook [data-item]');drag=t?{it:findItem(t.dataset.item),x:e.clientX,y:e.clientY,el:null}:null;});
+document.addEventListener('mousedown',e=>{dragged=false;const t=e.button===0&&e.target.closest&&e.target.closest('#vBook [data-item]');drag=t?{it:findItem(t.dataset.item),x:e.clientX,y:e.clientY,el:null}:null;});
 document.addEventListener('mousemove',e=>{if(!drag||!drag.it)return;if(!(e.buttons&1)){endDrag();return;}
   if(!drag.el){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9)return;drag.el=document.createElement('div');drag.el.id='drag';drag.el.innerHTML=paint(picOf(drag.it))+'<span>Let go to drop it</span>';document.body.append(drag.el);document.body.classList.add('dragging');}
   drag.el.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;drag.el.classList.toggle('out',!(e.target.closest&&e.target.closest('.win')));});
@@ -281,7 +291,6 @@ document.addEventListener('mouseup',e=>{const d=drag;endDrag();if(!d||!d.el||!$(
   if(!e.target.closest('.win'))letGo(d.it);else if(e.target.closest('.fmid')){sel=d.it;msg='';cutting=askSoul=false;SND.equip(d.it.slot);}else if(e.target.closest('.doll')&&inv.bag.includes(d.it)){const t=e.target.closest('[data-spot]');sel=d.it;equip(d.it,t&&t.dataset.spot);}else return;save();renderBook();});
 document.addEventListener('click',e=>{if(dragged){dragged=false;e.stopPropagation();}},true);
 const DOIT={
-  mode(){scrap=!scrap;armId=0;msg='';SND.ui();},
   undo(){const u=undo[undo.length-1];if(!u)return;if(inv.bag.length+u.items.length>BAG){msg='Make room in your bag first';toast(msg);SND.deny();return;}if(inv.glimmer<u.g||inv.prism<u.p){msg='You already spent that Glimmer';toast(msg);SND.deny();return;}undo.pop();inv.glimmer-=u.g;inv.prism-=u.p;inv.bag.push(...u.items);msg=u.items.length>1?`${u.items.length} items are back`:`${u.items[0].name} is back`;SND.pickup();},
   equip(){equip(sel);},equip1(){equip(sel,spotsOf(sel)[0]);},equip2(){equip(sel,spotsOf(sel)[1]);},unequip(){if(inv.bag.length>=BAG){msg='Your bag is full';return;}inv.equip[spotOf(sel)]=null;inv.bag.push(sel);refresh();SND.pickup();msg='';},
   salvage(){quickSalvage(sel);},drop(){letGo(sel);},
@@ -291,15 +300,15 @@ const DOIT={
 };
 // ---- skills
 // ---- builds: three cards, then what the chosen one gives you and when
-const STATN={block:'Chance to Block',dmg:'Damage',area:'Area of Effect',cast:'Cast Speed',life:'Life',es:'Energy Shield',move:'Movement Speed',crit:'Critical Chance',cmul:'Critical Damage',mreg:'Mana Regeneration',mana:'Mana',dr:'Damage Reduction',sdmg:'Lightning Damage',ndmg:'Frost Damage',mdmg:'Fire Damage',vdmg:'Void Damage',tdmg:'Poison Damage',hdmg:'Shadow Damage',lok:'Life and Mana on Kill',srk:'Lightning Spells',nrk:'Frost Spells',mrk:'Fire Spells',vrk:'Void Spells',trk:'Poison Skills',pdmg:'Physical Damage',prk:'Physical Skills',hrk:'Shadow Skills',ldmg:'Light Damage',lrk:'Light Skills',heal:'Healing',pro:'Projectile Damage',aoe:'Area Spell Damage',mel:'Melee Damage',tot:'Totem Damage',flat:'Attack',dot:'Damage over Time',cold:'Damage to cold enemies',get cln(){return prog.look==='sun'?'Spirit Damage':'Clone Damage';},thorn:'Spikes',fres:'Fire Resistance',nres:'Frost Resistance',sres:'Lightning Resistance',xres:'Dark Resistance',ares:'all Resistances'};
+const STATN={bxboom:'Kills explode',bxburn:'Damage to burning',bxtwice:'Casts twice',bxdash:'Dash',bxcold:'Damage to cold',bxskin:'More Energy Shield',bxven:'Hits poison',bxheal:'Kills heal',bxrule:'Damage to leaders',bxcost:'Skill cost',bxlvl:'All Skills',bxall:'All Resistances',block:'Chance to Block',dmg:'Damage',area:'Area of Effect',cast:'Cast Speed',life:'Life',arm:'Armour',eva:'Evasion',es:'Energy Shield',move:'Movement Speed',crit:'Critical Chance',cmul:'Critical Damage',mreg:'Mana Regeneration',mana:'Mana',dr:'Damage Reduction',sdmg:'Lightning Damage',ndmg:'Frost Damage',mdmg:'Fire Damage',vdmg:'Void Damage',tdmg:'Poison Damage',hdmg:'Shadow Damage',lok:'Life and Mana on Kill',srk:'Lightning Spells',nrk:'Frost Spells',mrk:'Fire Spells',vrk:'Void Spells',trk:'Poison Skills',pdmg:'Physical Damage',prk:'Physical Skills',hrk:'Shadow Skills',ldmg:'Light Damage',lrk:'Light Skills',heal:'Healing',pro:'Projectile Damage',aoe:'Area Spell Damage',mel:'Melee Damage',tot:'Totem Damage',flat:'Attack',dot:'Damage over Time',cold:'Damage to cold enemies',get cln(){return prog.look==='sun'?'Spirit Damage':'Clone Damage';},thorn:'Spikes',fres:'Fire Resistance',nres:'Frost Resistance',sres:'Lightning Resistance',xres:'Dark Resistance',ares:'all Resistances'};
 const statTxt=s=>Object.entries(s).map(([k,v])=>fmtAff(k,v)),chips=l=>l.map(k=>`<span class="chip">${STATN[k]}</span>`).join('');
 function aboutBuild(b){const own=SETS[b.id].p.map(setPiece);return `<div class="aboutg"><div><h3>How to play</h3><p>${b.play}</p><h3>What makes it strong</h3><p><b>${b.fitS.n}</b></p><div class="chips">${Object.keys(b.fitS.best).map(k=>`<span class="chip top">★ ${STATN[k]}</span>`).join('')}${chips(b.want.filter(k=>!b.fitS.best[k]))}</div>${b.fitS.by?`<p class="lab">${byTxt(b.fitS)}</p>`:''}<p class="lab">Hardly helps: ${b.fitS.low.map(k=>STATN[k]).join(', ')}</p><h3>What your levels gave you</h3><p>${statTxt(growth(b,prog.level)).join('<br>')||'Nothing yet'}</p></div><div><h3>Its legendary set</h3>${setBox(SETS[b.id])}<h3>Where to find it</h3>${own.map(r=>`<div class="mini">${paint(PICN[r.name])}<span><b>${r.name}</b>${descOf(r)}. <i>${homeTxt(r)}</i></span></div>`).join('')}</div></div>`;}
-const styleCards=()=>`<div class="bcards">${buildsOf(prog.look).map(x=>buildCard(x,x.k.every((k,i)=>prog.skills[SLOTORD[i]]===k||!prog.skills[SLOTORD[i]]),`data-build="${x.id}"`)).join('')}</div>`;
+const styleCards=()=>`<div class="bcards">${startsOf(prog.look).map(x=>buildCard(x,x.k.every((k,i)=>prog.skills[SLOTORD[i]]===k||!prog.skills[SLOTORD[i]]),`data-build="${x.id}"`)).join('')}</div>`;
 function chooseBuild(id){const b=BUILDS[id];if(!b||b.cls!==prog.look)return;const was=BU().k;prog.build=id;changeKit(was);}
 function changeKit(was){const b=STY(),au=SLOTORD.filter(s=>auraOf1(prog.skills[s])).map(s=>[s,prog.skills[s]]);moveRanks(was,b.k);buildBarFor(b);for(const [s,k] of au)prog.skills[s]=k;traps=new Kept();servs=new Kept();const w=fitWeapon(true);blades=new Kept();totems=new Kept();storms=new Kept();balls=new Kept();auras=new Kept();refresh();buildBar();SND.keystone();toast(`You are ${/^[AEIOU]/.test(b.n)?'an':'a'} ${b.n} now${w?`. ${w}`:''}`,w?6000:3500);save();}
 // ---- codex: the long hunt
 const trayOf=()=>Object.entries(SHARDS).filter(([k,S])=>!S.core&&k!=='twin'||shardN(k)>0);
-const homeTxt=r=>{if(r.apex)return `Only from ${BOSSES[r.apex].name}, ${APODDS[apItems(r.apex).indexOf(r)]}%`;const L=homeLv(r);const i=HOMEB.indexOf(HOME[r.name])>>1;return i<placesOpen()?`Hunt it from ${BOSSES[HOME[r.name]].name}, in the ${REALMS[i].name}`:`Its guardian lives in a place you have not opened yet`;};
+const homeTxt=r=>{if(r.apex)return `Only from ${BOSSES[r.apex].name}, ${apOdds(r.apex)[apItems(r.apex).indexOf(r)]}%`;const L=homeLv(r);const i=HOMEB.indexOf(HOME[r.name])>>1;return i<placesOpen()?`Hunt it from ${BOSSES[HOME[r.name]].name}, in the ${REALMS[i].name}`:`Its guardian lives in a place you have not opened yet`;};
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 // ---- settings and death
 function openSet(){openVeil('#vSet');$('#set').classList.remove('wide');renderSet();}
@@ -321,14 +330,18 @@ function closeTop(){ // closing the bag over the death screen goes back there
   if($('#vDead').classList.contains('on'))return;if(keysOpen()){closeKeys();return;}closeAll();}
 document.addEventListener('mousedown',e=>{if(e.target.classList&&e.target.classList.contains('veil')&&e.target.id!=='vDead')closeTop();});
 document.addEventListener('click',e=>{
-  const t=e.target.closest('button,[data-tal]');if(!t)return;const d=t.dataset;initAudio();if(document.activeElement&&t.tagName==='BUTTON')t.blur();
+  const t=e.target.closest('button,[data-tal]');
+  // a click on nothing puts the open item away, and shows your hero again
+  if(!t&&sel&&!atSmith&&page==='items'&&e.target.closest('#vBook .items')&&!e.target.closest('.detail .it')){sel=null;msg='';armId=0;SND.ui();const y=$('#page').scrollTop;renderBook();$('#page').scrollTop=y;return;}
+  if(!t)return;const d=t.dataset;initAudio();if(document.activeElement&&t.tagName==='BUTTON')t.blur();
   if(d.open){atSmith=false;backTo=$('#vDead').classList.contains('on')?'dead':null;if(d.open==='set')openSet();else openBook(d.open);}
+  else if(d.stab){statTab=d.stab;SND.ui();const y=$('#page').scrollTop;renderBook();$('#page').scrollTop=y;}
   else if(d.tab){page=d.tab;msg='';if(page==='items')G.newBag=0;if(page==='skills')G.newSkill=false;if(page==='tree')G.newPow=false;SND.ui();renderBook();$('#page').scrollTop=0;}
   else if('close' in d)closeTop();
   else if(d.item&&$('#vNpc').classList.contains('on')){if(who&&who.id==='altar')altarPick(findItem(d.item));else if(who&&who.id==='stash')moveStash(findItem(d.item));}
-  else if(d.item){const it=findItem(d.item);if((e.ctrlKey||scrap)&&inv.bag.includes(it)){quickSalvage(it);save();}else{sel=it;msg='';armId=0;cutting=askSoul=false;SND.ui();}renderBook();if(!atSmith)retip();}
-  else if(d.do&&DOIT[d.do]){DOIT[d.do]();if(d.do!=='salvage')armId=0;save();renderBook();}
-  else if(d.forge||d.soul||d.bench||d.cut||d.addst||d.ftab){forgeClick(d);}
+  else if(d.item){const it=findItem(d.item);if(e.ctrlKey&&inv.bag.includes(it)){quickSalvage(it);save();}else{sel=it===sel&&!atSmith?null:it;msg='';armId=0;cutting=askSoul=false;SND.ui();}renderBook();if(!atSmith)retip();}
+  else if(d.do&&DOIT[d.do]){DOIT[d.do]();if(d.do!=='salvage')armId=0;if(/^equip/.test(d.do)&&!atSmith&&!inv.bag.includes(sel))sel=null;save();renderBook();}
+  else if(d.forge||d.soul||d.bench||d.cut||d.addst||d.ftab||d.fsrc){forgeClick(d);}
   else if(d.jump){const q=$('#'+d.jump);if(q)q.scrollIntoView({block:'start'});}
   else if(d.swapslot!==undefined){swapSlot=d.swapslot||null;bookSel=null;bookAura=false;SND.ui();renderBook();$('#page').scrollTop=0;}
   else if(d.bookaura){bookAura=!bookAura;SND.ui();renderBook();$('#page').scrollTop=0;}
@@ -341,22 +354,21 @@ document.addEventListener('click',e=>{
   else if(d.spell){bookSel=bookSel===d.spell?null:d.spell;SND.ui();const y=$('#page').scrollTop;renderBook();$('#page').scrollTop=y;}
   else if(d.catch){catching=d.catch;$('#set').innerHTML=keysPage();}
   else if('keysdone' in d){SND.ui();closeKeys();}else if('keysreset' in d){resetKeys();openKeys();}else if('keys' in d)openKeys();
-  else if(perkClick(d)){}
   else if(townClick(d,t)){}
   else if('rise' in d){if(riseAgain()){closeAll(true);}}
   else if('again' in d)G.info.apex?startApex(G.info.apex):startLevel(G.level,G.info.side);
-  else if('town' in d){forgetLevel();closeAll(true);enterTown();save();}
+  else if('town' in d)toTown();
   else if('leave' in d){closeAll(true);if($('#vNpc').contains(t))UI.travel(()=>{leaveLevel();save();});else openTown();}
   else if('title' in d){closeAll(true);save();showTitle();}
   else if(d.opt){opt[d.opt]=d.v==='true'?true:d.v==='false'?false:isNaN(d.v)?d.v:+d.v;if(d.opt==='quality'){LS.set('shardfall-quality','');applyQuality();}SND.ui();renderSet();save();}
 });
 document.addEventListener('input',e=>{const k=e.target.dataset.range;if(k){opt[k]=+e.target.value;initAudio();setVolumes();if(k==='sfx')SND.coin();}});
 document.addEventListener('change',e=>{if(e.target.dataset.range)save();});
-document.addEventListener('contextmenu',e=>{e.preventDefault();const t=e.target.closest('[data-item]');if(t){const it=findItem(t.dataset.item);if(inv.bag.includes(it)&&$('#vBook').classList.contains('on')){sel=it;armId=0;equip(it);save();renderBook();}}});
+document.addEventListener('contextmenu',e=>{e.preventDefault();const t=e.target.closest('[data-item]');if(t){const it=findItem(t.dataset.item);if(inv.bag.includes(it)&&$('#vBook').classList.contains('on')){sel=it;armId=0;equip(it);if(!atSmith&&!inv.bag.includes(it))sel=null;save();renderBook();}}});
 // after the bag changes, the next item slides under the pointer, so its tooltip has to follow
 const ptr={x:0,y:0};let hoverIt=null;
 function retip(){const t=document.elementFromPoint(ptr.x,ptr.y);if(t)t.dispatchEvent(new MouseEvent('mousemove',{bubbles:true,clientX:ptr.x,clientY:ptr.y}));else hideTip();}
 document.addEventListener('mousemove',e=>{ptr.x=e.clientX;ptr.y=e.clientY;hoverIt=null;if(!anyOpen())return;if(drag&&drag.el){hideTip();return;}const t=e.target.closest&&e.target.closest('[data-item],[data-spell],[data-shop]');if(!t){hideTip();return;}
   if(t.dataset.shop){const o=prog.shop[t.dataset.shop];if(o)showItem(o.it,e.clientX,e.clientY);return;}
-  if(t.dataset.item){const it=findItem(t.dataset.item);hoverIt=it&&inv.bag.includes(it)?it:null;if(it&&(it!==sel||scrap||comparing))showItem(it,e.clientX,e.clientY,(hoverIt&&$('#vBook').classList.contains('on')?`<p class="lab" style="margin-top:8px">${armId===it.id?'<b style="color:#ff8a7a">Once more to salvage it</b>':scrap?'Click to salvage':`${kb('salvage')} to salvage`}: ${worth([hoverIt])}</p>${scrap?'':`<p class="lab">${kb('drop')} to drop, right-click to equip</p>`}`:''));else hideTip();}else{const k=SKILLS[t.dataset.spell];showTip(`<h3 style="color:${EL[k.el].c};font-size:18px">${k.n}</h3><p>${k.d}</p>${tagRow(t.dataset.spell)}`,e.clientX,e.clientY);}});
+  if(t.dataset.item){const it=findItem(t.dataset.item);hoverIt=it&&inv.bag.includes(it)?it:null;if(it&&(it!==sel||comparing))showItem(it,e.clientX,e.clientY,(hoverIt&&$('#vBook').classList.contains('on')?`<p class="lab" style="margin-top:8px">${armId===it.id?'<b style="color:#ff8a7a">Once more to salvage it</b>':`${kb('salvage')} to salvage`}: ${worth([hoverIt])}</p><p class="lab">${kb('drop')} to drop, right-click to equip</p>`:''));else hideTip();}else{const k=SKILLS[t.dataset.spell];showTip(`<h3 style="color:${EL[k.el].c};font-size:18px">${k.n}</h3><p>${k.d}</p>${tagRow(t.dataset.spell)}`,e.clientX,e.clientY);}});
 document.querySelectorAll('.veil').forEach(v=>v.addEventListener('mousedown',e=>{if(e.target===v)closeTop();}));

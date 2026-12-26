@@ -3,8 +3,8 @@
 const ACTS=[
   ['up','Walk up',['z','w','arrowup']],['left','Walk left',['q','a','arrowleft']],['down','Walk down',['s','arrowdown']],['right','Walk right',['d','arrowright']],
   ['l','Main spell',['m0']],['r','Second spell',['m2']],['e','Third spell',['e']],['f','Big spell',['r']],
-  ['dash','Dash',[' ']],['flask','Drink flask',['1']],['use','Talk, take portal',['f']],['portal','Portal to town',['t']],['next','Next level',['n']],
-  ['bag','Bag',['i','tab','b']],['skills','Spellbook',['k']],['build','Talents',['p']],['codex','Codex',['c']],['cmp','Compare with what you wear (hold)',['shift']],['salvage','Salvage item',['x']],['drop','Drop item on the ground',['g','j','u']],['filter','Loot filter',['l','o','y']],['mute','Sound on or off',['m']],
+  ['dash','Dash',[' ']],['flask','Drink flask',['1']],['use','Talk, take portal',['f']],['portal','Portal to town',['t']],['next','Leave a cleared level',['n']],
+  ['bag','Bag',['i','tab','b']],['skills','Spellbook',['k']],['build','Talents',['p']],['map','Map: the Waygate in town, a big map in a level',['m']],['codex','Codex',['c']],['cmp','Compare with what you wear (hold)',['shift']],['salvage','Salvage item',['x']],['drop','Drop item on the ground',['g','j','u']],['filter','Loot filter',['l','o','y']],['mute','Sound on or off',['v']],
 ];
 const WALK={up:'u',left:'l',down:'d',right:'r'},ACTN=Object.fromEntries(ACTS.map(a=>[a[0],a]));
 let binds={},keyMap={},azerty=/^(fr|nl-be|fr-be)/i.test(navigator.language||''),catching=null;

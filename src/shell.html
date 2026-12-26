@@ -15,10 +15,10 @@
 <canvas id="gl"></canvas><canvas id="ov"></canvas>
 <div id="fade" aria-hidden="true"></div><div id="ver">/*VER*/</div>
 <div id="hud" class="off">
-  <div id="rift"><h2 id="rName"></h2><div class="t" id="rInfo"></div><div id="prog"><i></i></div><div class="t num" id="rKills"></div><div id="lives" class="lives" title="Lives left on this map"></div><div id="buffs"></div><div id="track"></div><div id="places" hidden></div></div>
+  <div id="rift"><h2 id="rName"></h2><div class="t" id="rInfo"></div><div id="prog"><i></i></div><div class="t num" id="rKills"></div><div id="lives" class="lives" title="Lives left on this map"></div><div id="buffs"></div><div id="track"></div></div>
   <div id="boss" hidden><h3></h3><div><s></s><i></i></div></div>
   <div id="tr"><canvas id="mini" width="420" height="420"></canvas><div id="cur" class="num"></div>
-    <div id="menu"><button id="pkb" data-perks hidden>Perk <mark></mark></button><button data-open="items">Bag <mark hidden></mark><kbd data-kb="bag">I</kbd></button><button data-open="skills">Spells <mark hidden></mark><kbd data-kb="skills">K</kbd></button><button data-open="build">Talents <mark hidden></mark><kbd data-kb="build">P</kbd></button><button data-open="set">Menu <kbd>Esc</kbd></button><button class="tonly" data-touch="portal">Town</button></div></div>
+    <div id="menu"><button class="mi" data-open="items" aria-label="Bag" title="Bag"><svg viewBox="0 0 48 48"><path class="f" d="M12 20c0-6 5-9 12-9s12 3 12 9l2 17c0 3-2 5-5 5H15c-3 0-5-2-5-5z"/><path d="M18 12c0-5 2-7 6-7s6 2 6 7M11 24c7 5 19 5 26 0"/><path class="g" d="M20 25h8v7h-8z"/></svg><mark hidden></mark><kbd data-kb="bag">I</kbd></button><button class="mi" data-open="skills" aria-label="Spellbook" title="Spellbook"><svg viewBox="0 0 48 48"><path class="f" d="M24 13C19 8 11 8 5 10v28c6-2 14-2 19 3 5-5 13-5 19-3V10c-6-2-14-2-19 3z"/><path d="M24 13v28"/><path class="g" d="M34 16l2 5 5 1-4 3 1 6-4-3-4 3 1-6-4-3 5-1zM10 17h8v2h-8zM10 23h8v2h-8zM10 29h6v2h-6z"/></svg><mark hidden></mark><kbd data-kb="skills">K</kbd></button><button class="mi" data-open="build" aria-label="Talents" title="Talents"><svg viewBox="0 0 48 48"><path d="M24 43V27M24 30L11 19M24 30l13-11M24 27V11"/><circle class="f" cx="24" cy="9" r="5.5"/><circle class="f" cx="10" cy="17" r="5.5"/><circle class="f" cx="38" cy="17" r="5.5"/><circle class="g" cx="24" cy="29" r="4.5"/></svg><mark hidden></mark><kbd data-kb="build">P</kbd></button><button class="tonly" data-open="set">Menu</button><button class="tonly" data-touch="portal">Town</button></div></div>
   <div id="banner"><h1></h1><p></p></div>
   <div id="streak" style="opacity:0"><b class="num"></b><span></span></div>
   <div id="feed"></div><div id="toast"></div>
@@ -30,7 +30,6 @@
 <div class="veil" id="vBook"><div class="win" id="book"><nav id="tabs"></nav><div id="page"></div></div></div>
 <div class="veil" id="vDev"><div class="win" id="dev"></div></div>
 <div class="veil" id="vNpc"><div class="win" id="npc"></div></div>
-<div class="veil" id="vPerk"><div class="win" id="perk"></div></div>
 <div class="veil" id="vSet"><div class="win small" id="set"></div></div>
 <div class="veil" id="vDead"><div class="win small" id="dead"></div></div>
 <div id="tip"></div>

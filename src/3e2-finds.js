@@ -1,8 +1,11 @@
 // ---- a Core turns a weapon into a piece of the boss: one more built-in stat and a power, up to three on one weapon
-const CORES=3,coreId=k=>'core'+k,markN=it=>(it.marks||[]).length;
-for(const k in APEX){const A=APEX[k],C=A.core;SHARDS[coreId(k)]={n:C[0],c:A.c,w:0,s:'Boss power',core:k,d:`Turns a weapon into a piece of ${A.n}. ${C[1]}. A weapon can hold up to ${CORES} different Cores, a legendary one too`,
-  no:it=>it.slot!=='weapon'?'Only for weapons':(it.marks||[]).includes(k)?'This weapon already holds it':markN(it)>=CORES?`${CORES} Cores is the most a weapon can hold`:'',
-  run(it){(it.marks=it.marks||[]).push(k);const [,,id,v]=C,f=AFFBY[id].cap?1:1+.1*(PW(it.ilvl||1)-1),n=ri(Math.round(v*f*.8),Math.round(v*f*1.2));let i=0;while(it.affixes[i]&&it.affixes[i].imp)i++;it.affixes.splice(i,0,{id,v:n,lo:Math.round(v*f*.8),hi:Math.round(v*f*1.2),imp:true,mk:k});return `${it.name} is now a piece of ${A.n}`;}};}
+const CORES=3,CORETOP=20,coreId=k=>'core'+k,heldBy2=it=>[...new Set(it.affixes.filter(a=>a.mk).map(a=>a.mk))],markN=it=>heldBy2(it).length;
+// what a Core gives is luck: one time in five its great power, otherwise one of three plain stats. Another Core of the same boss rolls it again
+const COREALT={cinder:[['dmg',22],['area',11],['fres',20]],tempest:[['cast',7],['crit',3],['sres',20]],rime:[['es',26],['mana',20],['nres',20]],brood:[['life',32],['lok',2],['xres',20]],nameless:[['crit',4],['cmul',22],['rar',15]]};
+for(const k of GREAT){const A=APEX[k],C=A.core;SHARDS[coreId(k)]={n:C[0],c:A.c,w:0,s:'Boss power',core:k,get d(){return `Puts a piece of ${shortBoss(k)} into a weapon, a legendary one too. ${CORETOP}% chance for its great power: ${C[1]}. Otherwise one plain stat: ${COREALT[k].map(a=>STATN[a[0]]).join(', ')}. Another ${C[0]} rolls it again. A weapon holds up to ${CORES} different Cores`;},
+  no:it=>it.slot!=='weapon'?'Only for weapons':(it.marks||[]).includes(k)?'This weapon already has its great power':!heldBy2(it).includes(k)&&markN(it)>=CORES?`${CORES} Cores is the most a weapon can hold`:'',
+  run(it,force){const top=coreId.top=force||Math.random()*100<CORETOP,again=heldBy2(it).includes(k);it.affixes=it.affixes.filter(a=>a.mk!==k);if(top)(it.marks=it.marks||[]).push(k);const [id,v]=top?[C[2],C[3]]:pick(COREALT[k]),f=AFFBY[id].cap?1:1+.1*(PW(it.ilvl||1)-1),lo=Math.max(1,Math.round(v*f*.8)),hi=Math.max(lo,Math.round(v*f*1.2)),n=ri(lo,hi);let i=0;while(it.affixes[i]&&it.affixes[i].imp)i++;it.affixes.splice(i,0,{id,v:n,lo,hi,imp:true,mk:k});
+    return top?`The great power of ${shortBoss(k)}: ${C[1]}`:`${again?'Rolled again':'Only a plain stat'}: ${fmtAff(id,n)}. Another ${C[0]} rolls it again`;}};}
 // ---- two finds that come from anywhere, and almost never
 SHARDS.ruin={n:'Ruin Shard',c:'#c01830',w:4,s:'Corrupt',any:1,d:'Changes an item in a way nobody can foresee, and then nothing can change it again. Works on legendaries too',no:()=>'',
   run(it){return ruin(it);}};

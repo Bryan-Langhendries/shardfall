@@ -22,9 +22,9 @@ Object.assign(HEROES.find(h=>h.id==='storm'),{n:'Wizard'});HEROES.splice(HEROES.
 BUILDS.choir=Object.assign(Object.create(BUILDS.spirit),{id:'choir',n:'Aura Priest',role:'Her skills cast themselves. You walk, and choose her auras',play:'Just walk through the pack. Everything on your buttons goes off by itself, and your auras hold back half as much mana, so switch on several.',k:['sbolt','halo','hnova','guardian'],auto:1});
 Object.defineProperty(SETS,'choir',{get:()=>SETS.spirit});FIT.choir=FIT.spirit;
 const selfCast=()=>prog.look==='sun'&&!!prog.auto,halfAuras=()=>hasTal('aura.K')||selfCast();
-const BODIES=['storm','ember','void','rogue','sun','war'];
+const BODIES=['storm','ember','void','rogue','hunt','sun','war'];
 // ---- which body a hero has. The Wizard keeps the choice between the two they came from
-const bodyOf=(look=prog.look,skin=prog.skin)=>look==='storm'&&skin==='ember'?'ember':look==='hunt'?'rogue':look;
+const bodyOf=(look=prog.look,skin=prog.skin)=>look==='storm'&&skin==='ember'?'ember':look;
 const isHunt=()=>prog.look==='hunt',fireDash=()=>prog.look==='storm'&&!!prog.skills.l&&!SKILLS[prog.skills.l].aura&&skEl(prog.skills.l)==='fire';
 // saves from before: the old name of the hero becomes the new one
 function oldHero(p){if(!p)return p;if(p.look==='ember'){p.look='storm';p.skin='ember';p.mig='ember';}else if(p.look==='rogue'&&['archer','toxic'].includes(p.build)){p.look='hunt';p.mig='hunt';}return p;}

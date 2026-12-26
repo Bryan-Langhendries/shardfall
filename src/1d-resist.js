@@ -18,6 +18,6 @@ const resWorth=s=>1/(.5+.5*Object.keys(RES).reduce((n,e)=>n+resTake(e,s),0)/4);
 const resDot=el=>`<b style="color:${RES[el].c}">${RES[el].n}</b>`;
 // which kinds wait in a level, the ones of the guardian first
 const levelEls=I=>[...new Set([I.boss&&HITEL[BOSSES[I.boss].glow],I.realm.el].filter(Boolean))];
-const resRows=()=>`<h4 class="trayh">Resistances <small>${resPen()?`Down here you lose ${resPen()}%. `:''}${RESMAX}% is the most</small></h4><div class="res">${Object.keys(RES).map(e=>{const v=resOf(e);return `<div style="--c:${RES[e].c}" title="${RES[e].d||RES[e].n} damage. You take ${Math.round(100-v)}% of it"><b class="num ${v<0?'neg':''}">${v<0?'−':''}${Math.abs(v)}%</b><span>${RES[e].n}</span></div>`;}).join('')}</div>`;
+const resRows=()=>`<h4 class="trayh">Resistances <small>${resPen()?`You have lost ${resPen()}% due to progression. `:''}${RESMAX}% is the most</small></h4><div class="res">${Object.keys(RES).map(e=>{const v=Math.floor(resOf(e)+1e-6);return `<div style="--c:${RES[e].c}" title="${RES[e].d||RES[e].n} damage. You take ${Math.round(100-v)}% of it"><b class="num ${v<0?'neg':''}">${v<0?'−':''}${Math.abs(v)}%</b><span>${RES[e].n}</span></div>`;}).join('')}</div>`;
 // the first time each kind really hurts, the game says what helps
 function resHint(el,d){if(!el||d<ST.maxLife*.12||resOf(el)>25)return;const k='res-'+el;if(prog.seen[k])return;prog.seen[k]=1;UI.resHint(el);}

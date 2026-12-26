@@ -18,14 +18,17 @@ const GLYPHS={
   bounce:{k:'shape',n:'Bounce',d:l=>`What it hits sends a bolt on to 3 more enemies, for ${gpc(.6,l)} damage each`,s:'bounces between enemies',p:'M8 14 22 48 34 24 46 48 56 20M46 22 56 20 58 30'},
   march:{k:'shape',n:'March',d:l=>`Goes off three more times, each a step further away, for ${gpc(.28,l)} damage`,s:'marches forward',p:'M8 20 20 32 8 44M24 20 36 32 24 44M40 20 52 32 40 44'},
   seek:{k:'shape',n:'Hunter',d:l=>`Also goes off at two other enemies nearby, for ${gpc(.42,l)} damage each`,s:'hunts two more enemies',p:'M32 14A18 18 0 1 1 31.900 14M32 6V20M32 44V58M6 32H20M44 32H58M32 31V33'},
+  totem:{k:'shape',n:'Totem',d:l=>`You place a totem that casts the skill for you, each time for ${gpc(.5,l)} damage. It stands for 10 seconds, and you can have 2`,s:'is cast by a totem',p:'M24 58V26H40V58M18 58H46M32 6 42 16 32 26 22 16ZM24 36H40M24 47H40M10 14 16 18M54 14 48 18'},
   giant:{k:'shape',n:'Giant',d:l=>`${gpc(.5,l)} more damage and 35% more area, but it comes back a third slower`,s:'is giant',p:'M20 10H10V20M10 10 26 26M44 10H54V20M54 10 38 26M20 54H10V44M10 54 26 38M44 54H54V44M54 54 38 38'},
   pull:{k:'fx',n:'Pull',d:l=>`Drags enemies together where it hits, and deals ${gpc(.2,l)} damage`,s:'pulls enemies together',p:'M8 8 24 24M24 14V24H14M56 8 40 24M40 14V24H50M8 56 24 40M24 50V40H14M56 56 40 40M40 50V40H50'},
   blast:{k:'fx',n:'Aftershock',d:l=>`The spot it hits explodes a moment later for ${gpc(.45,l)} damage`,s:'explodes a moment later',p:'M32 22A10 10 0 1 1 31.900 22M32 4V14M32 50V60M4 32H14M50 32H60M12 12 19 19M45 45 52 52M52 12 45 19M19 45 12 52'},
+  deton:{k:'fx',n:'Detonate',d:l=>`Poison, burning and bleeding on what it hits explode at once: all the damage that was still to come, plus ${gpc(.5,l)}, and half of it to everything around`,s:'sets off poison and burning',p:'M32 24A12 12 0 1 1 31.900 24M41 27 50 18M50 6V12M56 18H62M55 9 59 13M10 10 16 18M8 30 16 32M20 52 14 58M46 52 52 58'},
   leech:{k:'fx',n:'Leech',d:l=>`Every use that hits gives back ${(2*glx(l)).toFixed(1)}% Life and ${Math.round(4*glx(l))} Mana`,s:'heals you',p:'M32 54C14 42 8 32 8 23A12 12 0 0 1 32 18 12 12 0 0 1 56 23C56 32 50 42 32 54M32 26V42M24 34H40'},
   weak:{k:'fx',n:'Weaken',d:l=>`Enemies near the hit take 30% more damage from everything for ${(3*glx(l)).toFixed(1)} seconds`,s:'weakens what it hits',p:'M32 8 52 16V32C52 44 42 52 32 56 22 52 12 44 12 32V16ZM32 8 26 24 38 32 28 42 32 56'},
 };
 const gup=l=>l>1?`, ${6*(l-1)}% stronger`:'';
 const GLMAX=5,GLSLOT=[1,10,25],glx=l=>1+.12*(l-1),gpc=(f,l)=>Math.round(f*glx(l)*100)+'%';
+// a Detonate shard does nothing where nothing burns, so it tells you which skills go with it
 const GLMANA={el:.1,shape:.35,fx:.2};
 // these move you, change you or stay around you, so a copy of the skill itself makes no sense: their glyphs send out a blow of the same strength instead
 const GLSELF=['leap','fjump','srush','flash','frenzy','eleap','rush','cyclone','totem','colossus','guardian','field','inferno','barrier','wrath','bburst','swall','warcry','guard','vburst','grip','wwind','smoke','swarm','serve','prey','mark','halo','dawn','assn','splitter','host','tempest','blizzard','gas','hground'];
@@ -36,7 +39,7 @@ const glSlots=()=>GLSLOT.filter(l=>prog.level>=l).length,glLv=g=>(prog.gly&&prog
 const GLNEED=[0,1,2,4,7,11],glLevel=n=>{let l=0;for(let i=1;i<=GLMAX;i++)if(n>=GLNEED[i])l=i;return l;};
 const glOf=id=>{const l=prog.gl&&prog.gl[id];return l&&glFits(id)?l:null;},glKind=(id,k)=>{const l=glOf(id);return l&&l.find(g=>GLYPHS[g].k===k)||null;};
 const glX=(id,k)=>{const g=glKind(id,k);return g?glx(glLv(g)||1):1;};
-const glMana=id=>{const l=glOf(id);return l&&l.length?1+l.reduce((s,g)=>s+GLMANA[GLYPHS[g].k],0):1;},glCd=id=>glKind(id,'shape')==='giant'?1.35:1;
+const glMana=id=>{const l=glOf(id);return l&&l.length?1+l.reduce((s,g)=>s+GLMANA[GLYPHS[g].k],0):1;},glCd=id=>{const s=glKind(id,'shape');return s==='giant'?1.35:s==='totem'?Math.max(1,.9/SKILLS[id].cd):1;},isTot=id=>glKind(id,'shape')==='totem',totOn=()=>Object.values(prog.skills).some(id=>id&&isTot(id));
 // what is left for the main hit once a shape spreads it out
 const GLMAIN={split:.75,wheel:.75,march:.75,seek:.75};
 function glSay(id){const l=glOf(id);if(!l||!l.length)return'';const s=['el','shape','fx'].map(k=>glKind(id,k)).filter(Boolean).map(g=>GLYPHS[g].s);return s.length<2?s[0]:s.slice(0,-1).join(', ')+' and '+s[s.length-1];}
@@ -64,4 +67,4 @@ function loadGlyphs(p){prog.gly={};prog.gl={};for(const g0 in p.gly||{}){const g
 // what a skill is called once a shard gives it another element: Arrow becomes Venom Arrow, Frost Nova becomes Fire Nova
 const ELPRE={fire:'Fire',frost:'Ice',bolt:'Lightning',poison:'Venom'};
 const ELNOUN={spark:'Spark',arc:'Chain',strike:'Strike',tempest:'Storm',fbolt:'Bolt',nova:'Nova',orb:'Orb',blizzard:'Hail',ball:'Ball',totem:'Totem',field:'Field',colossus:'Great Totem',flame:'Breath',wave:'Wave',combust:'Burst',cinder:'Ball',rain:'Rain',slash:'Slash',cyclone:'Blades',fjump:'Jump',cleave:'Slash',harrow:'Spikes',well:'Vortex',guard:'Shield',grip:'Grip',vblades:'Blades',lance:'Beam',fangs:'Fangs',gas:'Cloud',vburst:'Burst',sslash:'Slash',clones:'Clones',myriad:'Clone Army',flash:'Flash',srush:'Rush',earrow:'Blast Arrow',viper:'Heavy Arrow',pods:'Spores',hnova:'Nova',hground:'Ground',ray:'Ray',barrier:'Barrier',sbolt:'Bolt',guardian:'Spirit',host:'Host',hammer:'Hammer',hex:'Curse',trap:'Trap',serve:'Servants',bburst:'Blood Burst',spear:'Spear',magma:'Boulder'};
-const skName=id=>{const e=shardEl(id);return e&&e!==SKILLS[id].el?`${ELPRE[e]} ${ELNOUN[id]||SKILLS[id].n}`:SKILLS[id].n;};
+const skName=id=>{const e=shardEl(id);return e&&e!==SKILLS[id].el?`${ELPRE[e]} ${ELNOUN[id]||SKILLS[id].n}${isTot(id)?' Totem':''}`:SKILLS[id].n+(isTot(id)?' Totem':'');};
