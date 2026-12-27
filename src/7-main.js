@@ -151,13 +151,16 @@ function readInput(){
 
 // ============================================================ quality and loop
 let perfN=[],perfT=0,autoQ='high',calm=0;
-const STEPS=['high','medium','low','tiny'];
-function applyQuality(){const w=LS.get('shardfall-quality');autoQ=STEPS.includes(w)?w:'high';perfN=[],perfT=0;calm=2;setQuality(opt.quality==='auto'?autoQ:opt.quality);}
+const STEPS=PHONE?['phone','low','tiny']:['high','medium','low','tiny'],QKEY=PHONE?'shardfall-quality-phone':'shardfall-quality',LASTQ=STEPS.length-1;
+function applyQuality(){const w=LS.get(QKEY);autoQ=STEPS.includes(w)?w:STEPS[0];perfN=[],perfT=0;calm=2;setQuality(opt.quality==='auto'?(opt.saver&&PHONE&&autoQ==='phone'?'low':autoQ):opt.quality);}
+// how often the picture is drawn. A computer draws as fast as its screen, a phone 60 times a second, and 30 with the battery saver or while nothing moves. Behind the pause menu the picture stands still
+let stillT=0;
+function drawRate(){if(G.paused&&G.state!=='dead'&&G.state!=='title')return 10;if(!PHONE)return 0;if(opt.saver||G.state==='title'||anyOpen())return 30;return stillT>1?30:60;}
 // on Auto, step down when the machine cannot hold 45 frames per second, and jump further when it is far off. What worked is kept for the next visit
 function watchPerf(rdt){
-  if(opt.quality!=='auto'||G.state!=='play'||G.paused||document.hidden||rdt>1.5){perfN=[],perfT=0;return;}
+  if(opt.quality!=='auto'||drawRate()===10||G.state!=='play'||G.paused||document.hidden||rdt>1.5){perfN=[],perfT=0;return;}
   if(calm>0){calm-=rdt;return;}perfN.push(rdt);perfT+=rdt;if(perfT<2||perfN.length<3)return;const f=perfN.sort((a,b)=>a-b)[perfN.length>>1],i=STEPS.indexOf(autoQ);perfN=[],perfT=0;
-  if(f>.0235&&i<3){autoQ=STEPS[Math.min(3,Math.max(i+1,f>.05?2:0))];setQuality(autoQ);LS.set('shardfall-quality',autoQ);calm=2;}
+  if(f>(PHONE?drawRate()===30?.042:.0255:.0235)&&i<LASTQ){autoQ=STEPS[Math.min(LASTQ,Math.max(i+1,f>.05?LASTQ-1:0))];setQuality(autoQ);LS.set(QKEY,autoQ);calm=2;}
 }
 function advance(rdt){ // game time for one drawn frame, in short steps
   if(G.state==='title'||(G.paused&&G.state!=='dead'))return;
@@ -170,11 +173,12 @@ function titleShot(){R3.dist=38;P.x=World.show[0]+40;P.y=World.show[1]+34;camTar
   R3.shot=[x+Math.cos(a)*8,2.1,z+Math.sin(a)*8,x+Math.sin(a)*-k,1.62,z+Math.cos(a)*k];}
 let last=0;
 function frame(ts){
-  requestAnimationFrame(frame);const rdt=Math.min(.05,(ts-last)/1000||.016);watchPerf((ts-last)/1000);last=ts;tick(rdt);}
+  requestAnimationFrame(frame);const fps=drawRate();if(fps&&!R3.fresh&&ts-last<1000/fps-4)return;const rdt=Math.min(.05,(ts-last)/1000||.016);watchPerf((ts-last)/1000);last=ts;tick(rdt);}
 function tick(rdt){
   if(P&&(!anyOpen()||live()))readInput();else{pend.mx=pend.my=0;}
   if(G.state==='title'){titleShot();stepFx(rdt);}else R3.dist+=((G.mode==='town'?44:G.bossAwake&&G.boss?52:41)-R3.dist)*Math.min(1,rdt*2.5);
   R3.zoom=(R3.zoom||1)+(clamp(opt.zoom||1,ZOOM_IN,1)-(R3.zoom||1))*Math.min(1,rdt*9);
+  stillT=G.mode==='town'&&P&&!P.moving&&!pend.mx&&!pend.my?stillT+rdt:0;
   advance(rdt);if(G.portalLatch&&G.portal&&P&&Math.hypot(P.x-G.portal.x,P.y-G.portal.y)>105)G.portalLatch=false;
   G.trauma=Math.max(0,G.trauma-rdt*1.9);G.dim=Math.max(0,G.dim-rdt*(G.slowT>0?0:.8));G.flash=Math.max(0,G.flash-rdt*2.6);
   draw(rdt);if(G.state!=='title'){updateHud(rdt);stepBook();drawDark();drawOverlay();drawMini(rdt);bossView(rdt);}stepMusic(rdt);

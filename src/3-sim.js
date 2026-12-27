@@ -9,7 +9,7 @@ const inv={equip:{},bag:[],stash:[],glimmer:0,prism:0,mastery:0,attune:0};for(co
 const prog={pair:0,level:1,xp:0,build:'thunder',picks:{},borrow:null,skills:{l:'spark',r:'nova',e:'arc',f:null},auras:[],ranks:{},mods:{},path:null,tal:{},codex:{},best:{},seen:{},bounties:[],shop:[],perks:{},offer:[],look:'storm'};
 // power behind a level: monsters, items and rewards all read from this one curve
 const PW=L=>1+(L-1)*PK;const PK=.3;
-const opt={filter:1,autoScrap:1,shake:1,numbers:true,music:.5,sfx:.8,loot:.85,quality:'auto',mute:false,zoom:1,btn:1,keys:{}};
+const opt={filter:1,autoScrap:1,shake:1,numbers:true,music:.5,sfx:.8,loot:.85,quality:'auto',mute:false,zoom:1,btn:1,saver:false,keys:{}};
 const BAG=60;
 let P=null,ST={},uid=1;
 let mobs=[],projs=new Kept(),shots=[],novas=new Kept(),meteors=new Kept(),blades=new Kept(),wells=new Kept(),totems=new Kept(),stars=[],fires=new Kept(),booms=new Kept(),orbs=new Kept(),waves=new Kept(),npcs=[],teles=[],loot=[],events=[],timers=[];

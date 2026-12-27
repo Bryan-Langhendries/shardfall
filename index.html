@@ -801,7 +801,7 @@ body.touch{position:fixed;inset:0;overscroll-behavior:none;-webkit-touch-callout
 </head>
 <body>
 <canvas id="gl"></canvas><div id="dark" hidden></div><canvas id="ov"></canvas>
-<div id="fade" aria-hidden="true"></div><div id="ver">v92, 26 Dec</div>
+<div id="fade" aria-hidden="true"></div><div id="ver">v93, 27 Dec</div>
 <div id="hud" class="off">
   <div id="rift"><h2 id="rName"></h2><div class="t" id="rInfo"></div><div id="lives" class="lives" title="Lives left on this map"></div><div id="hoardH" hidden></div><div id="buffs"></div><button id="jobB" data-hud="jobs" aria-label="Bounties" title="Bounties" hidden><svg viewBox="0 0 48 48"><path class="f" d="M12 7h24v34l-4-3-4 3-4-3-4 3-4-3-4 3z"/><path d="M18 16h12M18 23h12M18 30h7"/></svg><mark hidden></mark></button><div id="track" hidden></div></div>
   <div id="boss" hidden><h3></h3><div><s></s><i></i></div></div>
@@ -2223,7 +2223,7 @@ const inv={equip:{},bag:[],stash:[],glimmer:0,prism:0,mastery:0,attune:0};for(co
 const prog={pair:0,level:1,xp:0,build:'thunder',picks:{},borrow:null,skills:{l:'spark',r:'nova',e:'arc',f:null},auras:[],ranks:{},mods:{},path:null,tal:{},codex:{},best:{},seen:{},bounties:[],shop:[],perks:{},offer:[],look:'storm'};
 // power behind a level: monsters, items and rewards all read from this one curve
 const PW=L=>1+(L-1)*PK;const PK=.3;
-const opt={filter:1,autoScrap:1,shake:1,numbers:true,music:.5,sfx:.8,loot:.85,quality:'auto',mute:false,zoom:1,btn:1,keys:{}};
+const opt={filter:1,autoScrap:1,shake:1,numbers:true,music:.5,sfx:.8,loot:.85,quality:'auto',mute:false,zoom:1,btn:1,saver:false,keys:{}};
 const BAG=60;
 let P=null,ST={},uid=1;
 let mobs=[],projs=new Kept(),shots=[],novas=new Kept(),meteors=new Kept(),blades=new Kept(),wells=new Kept(),totems=new Kept(),stars=[],fires=new Kept(),booms=new Kept(),orbs=new Kept(),waves=new Kept(),npcs=[],teles=[],loot=[],events=[],timers=[];
@@ -5366,6 +5366,11 @@ const NOISE=`float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){return vn(p)*.55+vn(p*2.1+7.)*.3+vn(p*4.3+3.)*.15;}
 `;
+// the floor needs this noise up to ten times for every pixel, so it reads it from one picture that is drawn once and repeats every 32 steps
+const FLOORNOISE=NOISE.replace(/float fbm[^\n]*/,'uniform sampler2D tN;float fbm(vec2 p){return texture2D(tN,p/32.).r;}');
+function noiseTex(){const N=512,R=32,oct=[[1,.55],[2,.3],[4,.15]].map(([f,w])=>{const n=R*f,g=new Float32Array(n*n);for(let i=0;i<g.length;i++)g[i]=Math.random();return[f,w,n,g];}),d=new Uint16Array(N*N),sm=t=>t*t*(3-2*t);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=0;for(const [f,w,n,g] of oct){const u=x*R/N*f,k=y*R/N*f,i=u|0,j=k|0,a=sm(u-i),b=sm(k-j),i1=(i+1)%n,j1=(j+1)%n;v+=w*lerp(lerp(g[j*n+i],g[j*n+i1],a),lerp(g[j1*n+i],g[j1*n+i1],a),b);}d[y*N+x]=THREE.DataUtils.toHalfFloat(v);}
+  const t=new THREE.DataTexture(d,N,N,THREE.RedFormat,THREE.HalfFloatType);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t;}
 class Quads{
   constructor(max,vs,fs,attrs,order=2,ring=false){this.max=max;this.n=0;this.head=0;this.ring=ring;const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);
     this.at={};for(const k in attrs){const a=new THREE.InstancedBufferAttribute(new Float32Array(max*attrs[k]),attrs[k]);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,a);this.at[k]=a;}
@@ -5514,7 +5519,7 @@ function buildMap(){
   const cave=R3.fu.uR.value>=3&&!rl.town;for(const p of World.pillars)scenery[cave?(p.s<.4?'stal':'stal2'):p.s<.4?'stump':'pillar'].put(p.x*U,0,p.y*U,p.s*6,cave?1.15:1,null,sc);for(const r of rub)scenery[Math.random()<.12?'rub2':'rubble'].put(r[0],0,r[1],rnd(0,6),rnd(.5,1.5),null,sc);
   for(const c of cry){scenery.crystal.put(c[0],0,c[1],rnd(0,6),rnd(.7,1.4),null,ac);}placeProps();
   // strings of small lanterns, hanging a little between their two ends
-  R3.bulbs.begin();if(World.strings&&World.strings.length){const L=[];for(const [x0,h0,y0,x1,h1,y1,sag] of World.strings){let q=null;for(let i=0;i<=24;i++){const k=i/24,p=[lerp(x0,x1,k)*U,lerp(h0,h1,k)-sag*4*k*(1-k),lerp(y0,y1,k)*U];if(q)L.push(...q,...p);q=p;if(i%3===2&&i<24)R3.bulbs.put(p[0],p[1],p[2],i,1);}}
+  R3.bulbs.begin();if(rl.town&&World.strings&&World.strings.length){const L=[];for(const [x0,h0,y0,x1,h1,y1,sag] of World.strings){let q=null;for(let i=0;i<=24;i++){const k=i/24,p=[lerp(x0,x1,k)*U,lerp(h0,h1,k)-sag*4*k*(1-k),lerp(y0,y1,k)*U];if(q)L.push(...q,...p);q=p;if(i%3===2&&i<24)R3.bulbs.put(p[0],p[1],p[2],i,1);}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(L,3));mapGroup.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x1c1611})));}R3.bulbs.end();
  for(const f of World.fires)if(!f.bare)scenery.brazier.put(f.x*U,0,f.y*U,f.s*6,1.1);
   for(const k in scenery)scenery[k].end();
@@ -5533,23 +5538,25 @@ function initPost(){
     void main(){vec2 d=vU-.5;float v=dot(d,d);vec3 c;float ab=(hurt*.006+.0007)*v*4.;c.r=texture2D(tA,vU+d*ab).r;c.g=texture2D(tA,vU).g;c.b=texture2D(tA,vU-d*ab).b;c+=texture2D(tB,vU).rgb*bl;c*=1.-dim*.72;c+=texture2D(tB,vU).rgb*dim*.35;
     c=aces(c*1.12);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.12-low*.75);c=mix(c,c*c*(3.-2.*c),.25);c*=1.-smoothstep(.12,.62,v)*.62;c+=vec3(.75,.02,.0)*(hurt*.4+low*.16*(.7+.3*sin(uT*5.)))*smoothstep(.08,.5,v);c=mix(c,fl.rgb,fl.a);c+=(h(vU*719.+fract(uT))-.5)*.022;gl_FragColor=vec4(c,1.);}`,{tA:{value:null},tB:{value:null},uT:{value:0},bl:{value:.85},hurt:{value:0},dim:{value:0},low:{value:0},fl:{value:new THREE.Vector4()}});
 }
-function sizeTargets(){
+function sizeTargets(){R3.fresh=true;
   const w=Math.max(2,Math.floor(innerWidth*R3.pr)),h=Math.max(2,Math.floor(innerHeight*R3.pr));ren.setPixelRatio(1);ren.setSize(w,h,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
   for(const t of [R3.rt,...(R3.mips||[])])if(t)t.dispose();const o={type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter};
-  R3.rt=new THREE.WebGLRenderTarget(w,h,{...o,samples:R3.q>=2?4:0});R3.mips=[];let a=w,b=h;for(let i=0;i<5;i++){a=Math.max(2,a>>1);b=Math.max(2,b>>1);R3.mips.push(new THREE.WebGLRenderTarget(a,b,{...o,depthBuffer:false}));}
+  R3.rt=new THREE.WebGLRenderTarget(w,h,{...o,samples:R3.aa});R3.mips=[];let a=w,b=h;for(let i=0;i<5;i++){a=Math.max(2,a>>1);b=Math.max(2,b>>1);R3.mips.push(new THREE.WebGLRenderTarget(a,b,{...o,depthBuffer:false}));}
 }
 function pass(mat,to){R3.fq.material=mat;ren.setRenderTarget(to);ren.render(R3.fs,R3.fc);}
-const QUAL={tiny:{pr:.5,q:0,sh:0},low:{pr:.7,q:0,sh:0},medium:{pr:1,q:1,sh:1024},high:{pr:1.5,q:2,sh:2048}};
-function setQuality(name){const s=QUAL[name]||QUAL.high;R3.su.uDet.value=s.q?1:0;R3.qn=name;R3.q=s.q;R3.pr=Math.min(devicePixelRatio||1,s.pr);if(s.pr<1)R3.pr=s.pr;R3.sun.castShadow=!!s.sh;R3.pl.forEach((l,i)=>l.visible=s.q>0||i<3||i===5);if(TYPES)for(const k in TYPES)if(TYPES[k].detail)TYPES[k].detail(s.q);if(s.sh&&R3.sun.shadow.mapSize.x!==s.sh){R3.sun.shadow.mapSize.set(s.sh,s.sh);if(R3.sun.shadow.map){R3.sun.shadow.map.dispose();R3.sun.shadow.map=null;}}sizeTargets();}
+// phone: one picture pixel per screen point with light edge smoothing, small shadows that are redrawn every second frame, and fewer lights
+const PHONE=matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches;
+const QUAL={phone:{pr:1.1,q:1,sh:768,aa:2,few:true},tiny:{pr:.5,q:0,sh:0},low:{pr:.7,q:0,sh:0},medium:{pr:1,q:1,sh:1024},high:{pr:1.5,q:2,sh:2048,aa:4}};
+function setQuality(name){const s=QUAL[name]||QUAL.high;R3.su.uDet.value=s.q?1:0;R3.qn=name;R3.q=s.q;R3.aa=s.aa||0;R3.half=!!s.few;R3.pr=Math.min(devicePixelRatio||1,s.pr);if(s.pr<1)R3.pr=s.pr;R3.sun.castShadow=!!s.sh;R3.pl.forEach((l,i)=>l.visible=(s.q>0&&!s.few)||i<3||i===5);if(TYPES)for(const k in TYPES)if(TYPES[k].detail)TYPES[k].detail(s.few?0:s.q);if(s.sh&&R3.sun.shadow.mapSize.x!==s.sh){R3.sun.shadow.mapSize.set(s.sh,s.sh);if(R3.sun.shadow.map){R3.sun.shadow.map.dispose();R3.sun.shadow.map=null;}}sizeTargets();}
 let TYPES;
 function initRender(canvas){
-  THREE.ColorManagement.legacyMode=false;ren=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false});ren.autoClear=true;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.outputEncoding=THREE.LinearEncoding;ren.toneMapping=THREE.NoToneMapping;
+  THREE.ColorManagement.legacyMode=false;ren=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:PHONE?'default':'high-performance',stencil:false});ren.autoClear=true;ren.shadowMap.enabled=true;ren.shadowMap.type=PHONE?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;ren.outputEncoding=THREE.LinearEncoding;ren.toneMapping=THREE.NoToneMapping;
   scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(30,1,8,140);R3.near0=cam.near;primitives();initPost();
   R3.hemi=new THREE.HemisphereLight(0xffffff,0x120c18,.55);scene.add(R3.hemi);R3.sun=new THREE.DirectionalLight(0xffffff,.75);R3.sun.shadow.camera.left=R3.sun.shadow.camera.bottom=-34;R3.sun.shadow.camera.right=R3.sun.shadow.camera.top=34;R3.sun.shadow.camera.near=1;R3.sun.shadow.camera.far=90;R3.sun.shadow.bias=-.0012;R3.sun.shadow.normalBias=.03;scene.add(R3.sun,R3.sun.target);
   R3.pl=[];for(let i=0;i<8;i++){const l=new THREE.PointLight(0xffffff,0,10,1.6);scene.add(l);R3.pl.push(l);}
-  const blank1=()=>{const c=document.createElement('canvas');c.width=c.height=2;return new THREE.CanvasTexture(c);};R3.mFloor=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:.04});R3.fu={uT:{value:0},uR:{value:0},uA:{value:V(1,1,1)},tA:{value:null},tAn:{value:null},tB:{value:null},tBn:{value:null},uS:{value:new THREE.Vector3(6,8,.5)}};
+  const blank1=()=>{const c=document.createElement('canvas');c.width=c.height=2;return new THREE.CanvasTexture(c);};R3.mFloor=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:.04});R3.fu={tN:{value:noiseTex()},uT:{value:0},uR:{value:0},uA:{value:V(1,1,1)},tA:{value:null},tAn:{value:null},tB:{value:null},tBn:{value:null},uS:{value:new THREE.Vector3(6,8,.5)}};
   R3.mFloor.onBeforeCompile=s=>{Object.assign(s.uniforms,R3.fu);s.vertexShader='varying vec2 vG;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvG=position.xz;');
-    s.fragmentShader='varying vec2 vG;uniform float uT,uR;uniform vec3 uA,uS;uniform sampler2D tA,tAn,tB,tBn;\n'+NOISE+s.fragmentShader
+    s.fragmentShader='varying vec2 vG;uniform float uT,uR;uniform vec3 uA,uS;uniform sampler2D tA,tAn,tB,tBn;\n'+FLOORNOISE+s.fragmentShader
     .replace('#include <color_fragment>',`#include <color_fragment>
       float mac=fbm(vG*.1),gr=fbm(vG*.42+9.),pl=fbm(vG*.13+31.);vec2 gA=vG/uS.x,gB=mat2(.8,.6,-.6,.8)*vG/uS.y;vec3 cA=texture2D(tA,gA).rgb,cB=texture2D(tB,gB).rgb;float patchy=smoothstep(uS.z-.05,uS.z+.05,fbm(vG*.11+17.)+(dot(cA,vec3(.33))-.14)*.5);
       diffuseColor.rgb*=mix(cA,cB,patchy)*2.5;diffuseColor.rgb*=(.5+.95*mac)*mix(.74,1.1,smoothstep(.3,.62,gr));float wet=0.,glow=0.;
@@ -5703,6 +5710,7 @@ function draw(rdt){if(R3.su)R3.su.uT.value=(R3.su.uT.value+rdt)%1000;
   const tr=[...transient];for(const q of loot)if(q.landed&&(q.tier==='star'||q.tier==='relic')&&vis(q.x,q.y))tr.push({x:q.x*U,y:q.y*U,h:1.6,c:q.tier==='star'?hue(t*.3%1):H3(0xff7a1f),i:q.tier==='star'?5:2.4,r:q.tier==='star'?20:11,t:1,m:1});if(G.boss&&vis(G.boss.x,G.boss.y))tr.push({x:G.boss.x*U,y:G.boss.y*U,h:3.4,c:H3(G.boss.def.glow),i:1.3,r:16,t:1,m:1});if(G.portal)tr.push({x:G.portal.x*U,y:G.portal.y*U,h:2,c:[.3,.8,1.6],i:2.5,r:14,t:1,m:1});
   tr.sort((a,b)=>b.i*b.t/b.m-a.i*a.t/a.m);for(let i=0;i<3;i++){const q=tr[i];if(q)set(L[5+i],q.x,q.h,q.y,q.c,q.i*(q.t/q.m),q.r);else L[5+i].intensity=0;}
   // render, bloom, grade
+  R3.odd=!R3.odd;ren.shadowMap.autoUpdate=!R3.half;if(R3.half&&(R3.odd||R3.fresh))ren.shadowMap.needsUpdate=true;R3.fresh=false;
   ren.setRenderTarget(R3.rt);ren.clear();ren.render(scene,cam);
   const mp=R3.mips;let src=R3.rt;for(let i=0;i<mp.length;i++){const m=R3.pDown;m.uniforms.tA.value=src.texture;m.uniforms.px.value.set(1/src.width,1/src.height);m.uniforms.th.value=i?0:.95;pass(m,mp[i]);src=mp[i];}
   ren.autoClear=false;for(let i=mp.length-1;i>0;i--){const m=R3.pUp;m.uniforms.tA.value=mp[i].texture;m.uniforms.px.value.set(1/mp[i].width,1/mp[i].height);m.uniforms.k.value=.95;pass(m,mp[i-1]);}ren.autoClear=true;
@@ -6793,8 +6801,8 @@ const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function openSet(){openVeil('#vSet');$('#set').classList.remove('wide');renderSet();}
 function renderSet(){
   const seg=(k,o)=>`<div class="seg">${o.map(([v,n])=>`<button data-opt="${k}" data-v="${v}" class="${String(opt[k])===String(v)?'on':''}">${n}</button>`).join('')}</div>`,rng=(k,n)=>`<label for="o-${k}">${n}</label><input id="o-${k}" type="range" min="0" max="1" step=".05" value="${opt[k]}" data-range="${k}">`;
-  $('#set').innerHTML=`<h2 style="font-size:28px">Paused</h2><p class="lab where">${esc($('#rName').textContent)}. ${esc($('#rInfo').textContent)}</p><div class="set">${rng('sfx','Combat volume')}${rng('loot','Loot and crafting volume')}${rng('music','Music volume')}${rng('shake','Screen shake')}${touchOn?`<label for="o-zoom">Camera distance</label><input id="o-zoom" type="range" min="${ZOOM_IN}" max="1" step=".05" value="${opt.zoom||1}" data-range="zoom"><span>Button size</span>${seg('btn',[[0,'Small'],[1,'Normal'],[2,'Big']])}`:''}<span>Graphics</span>${seg('quality',[['auto','Auto'],['low','Low'],['medium','Mid'],['high','High']])}<span>Damage numbers</span>${seg('numbers',[[true,'On'],[false,'Off']])}<span>Loot filter ${kb('filter')}</span>${seg('filter',[[0,'All'],[1,'Magic+'],[2,'Rare+']])}</div>
-  <p class="lab" style="margin:-8px 0 18px">Filtered items show up as the Glimmer they are worth. Shards are never hidden.</p><div class="rowx"><button class="btn pri" data-close>Resume</button>${G.mode==='level'&&!G.bossAwake?`<button class="btn" data-leave>Open a portal to town</button>`:''}<button class="btn" data-keys>Controls</button><button class="btn" data-log>Play log</button><button class="btn" data-title>Change hero</button></div><details class="lab" style="margin-top:16px"><summary style="cursor:pointer">Credits</summary><p style="margin-top:6px">Characters, monsters, their animations, scenery and item paintings from the game <a href="https://github.com/flareteam/flare-game">Flare</a> by Clint Bellanger, Justin Jacobs, Justin Nichol, Brandon Morris, Jessica Cox, Sarah Benalene, Stefan Beller and others, used under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, converted, recoloured and relit for this game. Heroes and townspeople built on the character sets and movements by Quaternius, stone giant and werewolf by Grab3D, village and dungeon pieces by Quaternius and KayKit, stone and ground photographs from ambientCG and Poly Haven (all CC0).</p><p style="margin-top:6px">Music and creature, spell and voice recordings from the game Flare: composers Brandon Morris and remaxim, sound Brandon Morris, Justin Jacobs and rubberduck, voices Brandon Morris and Holly Daniel. Used under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, trimmed and balanced for this game. Impact, metal and cloth recordings by <a href="https://kenney.nl">Kenney</a> (CC0). Drums and low hits from SFX Kit by Wyzowl (CC0).</p></details>`;
+  $('#set').innerHTML=`<h2 style="font-size:28px">Paused</h2><p class="lab where">${esc($('#rName').textContent)}. ${esc($('#rInfo').textContent)}</p><div class="set">${rng('sfx','Combat volume')}${rng('loot','Loot and crafting volume')}${rng('music','Music volume')}${rng('shake','Screen shake')}${touchOn?`<label for="o-zoom">Camera distance</label><input id="o-zoom" type="range" min="${ZOOM_IN}" max="1" step=".05" value="${opt.zoom||1}" data-range="zoom"><span>Button size</span>${seg('btn',[[0,'Small'],[1,'Normal'],[2,'Big']])}`:''}${PHONE?`<span>Battery saver</span>${seg('saver',[[false,'Off'],[true,'On']])}`:''}<span>Graphics</span>${seg('quality',[['auto','Auto'],['low','Low'],['medium','Mid'],['high','High']])}<span>Damage numbers</span>${seg('numbers',[[true,'On'],[false,'Off']])}<span>Loot filter ${kb('filter')}</span>${seg('filter',[[0,'All'],[1,'Magic+'],[2,'Rare+']])}</div>
+  <p class="lab" style="margin:-8px 0 18px">Filtered items show up as the Glimmer they are worth. Shards are never hidden.</p><div class="rowx"><button class="btn pri" data-close>Resume</button>${G.mode==='level'&&!G.bossAwake?`<button class="btn" data-leave>Open a portal to town</button>`:''}<button class="btn" data-keys>Controls</button><button class="btn" data-log>Play log</button><button class="btn" data-title>Change hero</button></div><details class="lab" style="margin-top:16px"><summary style="cursor:pointer">Credits</summary><p style="margin-top:6px">Characters, monsters, their animations, scenery and item paintings from the game <a href="https://github.com/flareteam/flare-game">Flare</a> by Clint Bellanger, Justin Jacobs, Justin Nichol, Brandon Morris, Jessica Cox, Sarah Benalene, Stefan Beller and others, used under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, converted, recoloured and relit for this game. Heroes and townspeople built on the character sets and movements by Quaternius, stone giant and werewolf by Grab3D, village and dungeon pieces by Quaternius and KayKit, stone and ground photographs from ambientCG and Poly Haven (all CC0).</p><p style="margin-top:6px">Music and creature, spell and voice recordings from the game Flare: composers Brandon Morris and remaxim, sound Brandon Morris, Justin Jacobs and rubberduck, voices Brandon Morris and Holly Daniel. Used under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, trimmed and balanced for this game. Impact, metal and cloth recordings by <a href="https://kenney.nl">Kenney</a> (CC0). Drums and low hits from SFX Kit by Wyzowl (CC0). Campfire and owls in town from the open source app <a href="https://github.com/remvze/moodist">Moodist</a> (Pixabay licence or CC0).</p></details>`;
 }
 function openDead(){openVeil('#vDead');const I=G.info,n=G.lives,hit=P.hitBy?`<p style="margin:0 0 6px">${resDot(P.hitBy)} damage finished you. You resist <b class="num">${resOf(P.hitBy)}%</b> of it.</p>`:'';
   $('#dead').innerHTML=n>0?`<h2 style="font-size:34px;color:#ffb08a">You fell</h2><div class="lives big">${livesHtml(n)}</div><p style="margin:6px 0">${n===1?'One life left':`${n} lives left`} on this map. The map stays as it is, and you stand up where you fell.</p>${hit}<div class="rowx" style="margin-top:18px"><button class="btn pri" data-rise>Stand up</button><button class="btn" data-open="items">Bag</button><button class="btn" data-town>Give up, back to town</button></div>`
@@ -6839,7 +6847,7 @@ document.addEventListener('click',e=>{
   else if('town' in d)toTown();
   else if('leave' in d){closeAll(true);if($('#vNpc').contains(t))UI.travel(()=>{leaveLevel();save();});else openTown();}
   else if('title' in d){closeAll(true);save();showTitle();}
-  else if(d.opt){opt[d.opt]=d.v==='true'?true:d.v==='false'?false:isNaN(d.v)?d.v:+d.v;if(d.opt==='btn')sizeTouch();if(d.opt==='quality'){LS.set('shardfall-quality','');applyQuality();}SND.ui();renderSet();save();}
+  else if(d.opt){opt[d.opt]=d.v==='true'?true:d.v==='false'?false:isNaN(d.v)?d.v:+d.v;if(d.opt==='btn')sizeTouch();if(d.opt==='quality'){LS.set(QKEY,'');applyQuality();}if(d.opt==='saver')applyQuality();SND.ui();renderSet();save();}
 });
 document.addEventListener('input',e=>{const k=e.target.dataset.range;if(k){opt[k]=+e.target.value;initAudio();setVolumes();if(k==='sfx')SND.coin();}});
 document.addEventListener('change',e=>{if(e.target.dataset.range)save();});
@@ -7814,13 +7822,16 @@ function readInput(){
 
 // ============================================================ quality and loop
 let perfN=[],perfT=0,autoQ='high',calm=0;
-const STEPS=['high','medium','low','tiny'];
-function applyQuality(){const w=LS.get('shardfall-quality');autoQ=STEPS.includes(w)?w:'high';perfN=[],perfT=0;calm=2;setQuality(opt.quality==='auto'?autoQ:opt.quality);}
+const STEPS=PHONE?['phone','low','tiny']:['high','medium','low','tiny'],QKEY=PHONE?'shardfall-quality-phone':'shardfall-quality',LASTQ=STEPS.length-1;
+function applyQuality(){const w=LS.get(QKEY);autoQ=STEPS.includes(w)?w:STEPS[0];perfN=[],perfT=0;calm=2;setQuality(opt.quality==='auto'?(opt.saver&&PHONE&&autoQ==='phone'?'low':autoQ):opt.quality);}
+// how often the picture is drawn. A computer draws as fast as its screen, a phone 60 times a second, and 30 with the battery saver or while nothing moves. Behind the pause menu the picture stands still
+let stillT=0;
+function drawRate(){if(G.paused&&G.state!=='dead'&&G.state!=='title')return 10;if(!PHONE)return 0;if(opt.saver||G.state==='title'||anyOpen())return 30;return stillT>1?30:60;}
 // on Auto, step down when the machine cannot hold 45 frames per second, and jump further when it is far off. What worked is kept for the next visit
 function watchPerf(rdt){
-  if(opt.quality!=='auto'||G.state!=='play'||G.paused||document.hidden||rdt>1.5){perfN=[],perfT=0;return;}
+  if(opt.quality!=='auto'||drawRate()===10||G.state!=='play'||G.paused||document.hidden||rdt>1.5){perfN=[],perfT=0;return;}
   if(calm>0){calm-=rdt;return;}perfN.push(rdt);perfT+=rdt;if(perfT<2||perfN.length<3)return;const f=perfN.sort((a,b)=>a-b)[perfN.length>>1],i=STEPS.indexOf(autoQ);perfN=[],perfT=0;
-  if(f>.0235&&i<3){autoQ=STEPS[Math.min(3,Math.max(i+1,f>.05?2:0))];setQuality(autoQ);LS.set('shardfall-quality',autoQ);calm=2;}
+  if(f>(PHONE?drawRate()===30?.042:.0255:.0235)&&i<LASTQ){autoQ=STEPS[Math.min(LASTQ,Math.max(i+1,f>.05?LASTQ-1:0))];setQuality(autoQ);LS.set(QKEY,autoQ);calm=2;}
 }
 function advance(rdt){ // game time for one drawn frame, in short steps
   if(G.state==='title'||(G.paused&&G.state!=='dead'))return;
@@ -7833,11 +7844,12 @@ function titleShot(){R3.dist=38;P.x=World.show[0]+40;P.y=World.show[1]+34;camTar
   R3.shot=[x+Math.cos(a)*8,2.1,z+Math.sin(a)*8,x+Math.sin(a)*-k,1.62,z+Math.cos(a)*k];}
 let last=0;
 function frame(ts){
-  requestAnimationFrame(frame);const rdt=Math.min(.05,(ts-last)/1000||.016);watchPerf((ts-last)/1000);last=ts;tick(rdt);}
+  requestAnimationFrame(frame);const fps=drawRate();if(fps&&!R3.fresh&&ts-last<1000/fps-4)return;const rdt=Math.min(.05,(ts-last)/1000||.016);watchPerf((ts-last)/1000);last=ts;tick(rdt);}
 function tick(rdt){
   if(P&&(!anyOpen()||live()))readInput();else{pend.mx=pend.my=0;}
   if(G.state==='title'){titleShot();stepFx(rdt);}else R3.dist+=((G.mode==='town'?44:G.bossAwake&&G.boss?52:41)-R3.dist)*Math.min(1,rdt*2.5);
   R3.zoom=(R3.zoom||1)+(clamp(opt.zoom||1,ZOOM_IN,1)-(R3.zoom||1))*Math.min(1,rdt*9);
+  stillT=G.mode==='town'&&P&&!P.moving&&!pend.mx&&!pend.my?stillT+rdt:0;
   advance(rdt);if(G.portalLatch&&G.portal&&P&&Math.hypot(P.x-G.portal.x,P.y-G.portal.y)>105)G.portalLatch=false;
   G.trauma=Math.max(0,G.trauma-rdt*1.9);G.dim=Math.max(0,G.dim-rdt*(G.slowT>0?0:.8));G.flash=Math.max(0,G.flash-rdt*2.6);
   draw(rdt);if(G.state!=='title'){updateHud(rdt);stepBook();drawDark();drawOverlay();drawMini(rdt);bossView(rdt);}stepMusic(rdt);
