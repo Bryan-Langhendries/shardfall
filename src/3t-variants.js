@@ -37,8 +37,8 @@ function stepVar(dt){
 // ---- weapons and skills
 function noWeapon(id){if(gate2('weapon',1800)){toast(`${skName(id)} needs ${WANT1[NEEDS[id]]}`,2600);SND.deny();}}
 // what drops: nearly always the kind your build uses, sometimes the other one, so that you can change your mind
-function weaponDrop(il){const W=WEAP[prog.look],own=typeOfB(BU()),o=Object.keys(W).filter(t=>t!==own),t=o.length&&Math.random()<.14?pick(o):own;return poolOf(t,il);}
-const poolOf=(t,il)=>t==='dagger'?[...CLASSES.rogue.weapons.slice(0,il<14?3:2),...BLADES2.filter(b=>il>=b[2]).map(b=>b[0])].slice(-4):t==='bow'?bowPool(il):WEAP[prog.look][t];
+function weaponDrop(il){const W=WEAP[prog.look],own=typeOfB(BU());if(W.wand1&&!BU().k.some(k=>NEEDS[k])&&Math.random()<(oneHanded()?.6:.3))return poolOf('wand1',il);const o=Object.keys(W).filter(t=>t!==own),t=o.length&&Math.random()<.14?pick(o):own;return poolOf(t,il);}
+const poolOf=(t,il)=>t==='dagger'?[...CLASSES.rogue.weapons.slice(0,il<14?3:2),...BLADES2.filter(b=>il>=b[2]).map(b=>b[0])].slice(-4):t==='bow'?bowPool(il):t==='wand1'?WANDS.filter((_,i)=>il>=WANDLV[i]):WEAP[prog.look][t];
 // puts a weapon that fits in your hands: the best one you own, or one you get for free. Says what happened, or nothing when there was nothing to do
 function fitWeapon(gift){const b=BU(),t=typeOfB(b),w=inv.equip.weapon;if(!b.k.some(k=>NEEDS[k]))return '';if(w&&(kindOf(w)===t||kindOf(w)==='any'))return '';
   const own=[...inv.bag,...inv.stash].filter(i=>i.slot==='weapon'&&canWear(i)&&(kindOf(i)===t||kindOf(i)==='any'));let best=null,v=-1;for(const i of own){const r=rate(calcStats(tryOn(i,'weapon'))).all;if(r>v){v=r;best=i;}}

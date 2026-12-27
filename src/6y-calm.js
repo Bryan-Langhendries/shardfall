@@ -6,7 +6,10 @@ function calmHud(town){
   // the name of the place says hello and goes away. It stays readable in the Esc menu
   const nm=$('#rName').textContent+'|'+$('#rInfo').textContent;if(quietN.name!==nm){quietN.name=nm;quietN.at=G.t;}$('#rift').classList.toggle('quiet',G.t-quietN.at>7||G.t<quietN.at);
   const l=$('#leave'),k=town?touchOn?'way':'':G.bossAwake||!G.cleared&&G.state!=='play'?'':G.cleared?'done':'out';
-  if(l._k!==k){l._k=k;l.hidden=!k;l.classList.toggle('ready',k==='done');if(k){l.innerHTML=k==='way'?GATEI:LEAVEI;l.title=k==='way'?'Travel':k==='done'?'Leave the dungeon':'Portal to town';l.setAttribute('aria-label',l.title);}}
+  // on a computer it stands with the other big buttons at the bottom, where nothing lies underneath it
+  const at=touchOn?$('#qb'):$('#menu');if(l.parentNode!==at){at.prepend(l);if(touchOn)at.append(l);l.classList.toggle('mi',!touchOn);l._k='?';}
+  $('#cur').hidden=!touchOn&&!town;
+  if(l._k!==k){l._k=k;l.hidden=!k;l.classList.toggle('ready',k==='done');if(k){l.innerHTML=(k==='way'?GATEI:LEAVEI)+(touchOn?'':`<kbd>${keyOf('portal')}</kbd>`);l.title=k==='way'?'Travel':k==='done'?'Leave the dungeon':'Portal to town';l.setAttribute('aria-label',l.title);}}
   const n=prog.bounties.filter(jobDone).length,b=$('#jobB'),m=b.querySelector('mark');b.hidden=!prog.bounties.length;m.hidden=!n;if(n)set(m,'t',String(n));}
 const openMenu=on=>document.body.classList.toggle('mopen',on);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-hud]'),k=t&&t.dataset.hud;if(k!=='menu')openMenu(false);if(!t)return;t.blur();

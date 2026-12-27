@@ -4,6 +4,12 @@ const extra=k=>ST.xproj+(ST.sp.sparks?(k==='spark'?4:SKILLS[k].tags.includes('me
 const stun=(m,s)=>{if(m.type!=='boss'&&m.rar!=='rare'&&!m.dead)m.frz=Math.max(m.frz,s);};
 const rumble=k=>{if(k>=.2)G.trauma=Math.min(1,Math.max(G.trauma,.25+k*.85));}; // only heavy skills shake the screen, and they really do
 const fan=(i,n,w)=>n<2?0:(i/(n-1)-.5)*w;
+// Sunspark: a spark turns at random, bounces off walls and never leaves the way it came for long. All sparks of one throw together can hit the same enemy once every .66 seconds, and fly through it until then
+const ZIGWAIT=.66;
+class ZigHits{constructor(){this.at=new Map();}has(m){return G.t-(this.at.get(m)??-9)<ZIGWAIT;}add(m){this.at.set(m,G.t);}clear(){this.at.clear();}get size(){return this.at.size;}}
+function zigStep(p,dt){
+  if((p.zt-=dt)<=0){p.zt=rnd(.06,.15);const m=nearest(p.x,p.y,190,p.hit);if(m)p.a0=Math.atan2(m.y-p.y,m.x-p.x);const v=Math.hypot(p.vx,p.vy),a=Math.atan2(p.vy,p.vx),back=Math.atan2(Math.sin(p.a0-a),Math.cos(p.a0-a)),n=a+rnd(-.85,.85)+back*(m?.5:.22);p.vx=Math.cos(n)*v;p.vy=Math.sin(n)*v;p.tr.push(p.x,p.y);if(p.tr.length>10)p.tr.splice(0,2);}
+  const nx=p.x+p.vx*dt,ny=p.y+p.vy*dt;if(!isOpen(nx,ny)){const ox=isOpen(nx,p.y),oy=isOpen(p.x,ny);if(!ox||oy)p.vx*=-1;if(!oy||ox)p.vy*=-1;p.a0=Math.atan2(p.vy,p.vx);p.tr.push(p.x,p.y);if(!isOpen(p.x+p.vx*dt,p.y+p.vy*dt)){p.vx=p.vy=0;p.life=Math.min(p.life,.05);}}}
 function shoot(x,y,a,v,o){const p={x:x+Math.cos(a)*18,y:y+Math.sin(a)*18,vx:Math.cos(a)*v,vy:Math.sin(a)*v,pierce:0,hit:new Set(),...o};projs.push(p);return p;}
 // everything in reach of a swing
 function reach(R,half,cb){let n=0;query(P.x,P.y,R,(m,d)=>{const a=Math.atan2(m.y-P.y,m.x-P.x)-P.face;if(half<3&&d>26+m.r&&Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))>half)return;n++;cb(m,d||1);});return n;}

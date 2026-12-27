@@ -1,5 +1,5 @@
 // ============================================================ prefixes and suffixes. An item holds up to three of each: prefixes make you stronger, suffixes keep you alive, fast and lucky
-const SUFFIX=new Set(['cast','move','crit','cmul','rar','quant','mreg','dr','lok','mok','area','fres','nres','sres','xres','ares','heal','block','bxburn','bxdash','bxskin','bxheal','bxcost','bxall']);
+const SUFFIX=new Set(['cast','move','crit','cmul','rar','quant','mreg','dr','lok','mcost','area','fres','nres','sres','xres','ares','heal','block','mlife','bxburn','bxdash','bxskin','bxheal','bxcost','bxall']);
 const sideOf=id=>SUFFIX.has(id)?'S':'P',SIDEN={P:'Prefix',S:'Suffix'},SIDES=3;
 const real=a=>!a.imp&&!a.cor;
 const sideRoom=(it,s)=>{const m=it.rarity==='rare'?SIDES:it.rarity==='relic'||it.rarity==='star'?9:1;return m-it.affixes.filter(a=>real(a)&&sideOf(a.id)===s).length;};
@@ -37,9 +37,9 @@ const SHARDS={
 const noShards=()=>Object.fromEntries(Object.keys(SHARDS).map(k=>[k,0]));
 inv.shards=noShards();
 // the legendaries a Soul Shard can take from
-const soulPicks=it=>!it||it.corrupted||it.rarity!=='rare'||it.special?[]:inv.bag.filter(r=>r!==it&&r.rarity==='relic'&&r.slot===it.slot&&r.special);
+const soulPicks=it=>!it||it.corrupted||it.rarity!=='rare'||it.special?[]:inv.bag.filter(r=>r!==it&&r.rarity==='relic'&&r.slot===it.slot&&r.special&&forMe(r));
 // why a shard cannot be used on an item, or nothing when it can
-function shardWhy(k,it){if(!it)return 'Pick an item first';if(it.corrupted&&k!=='twin')return it.copy?'A copy cannot be changed':'Corrupted items cannot be changed';if(fixedIt(it)&&!SHARDS[k].any&&!SHARDS[k].core)return FIXED;if(k==='soul')return it.rarity!=='rare'?'Only a rare item can take in the power of a legendary':it.special?'This item already carries a power':soulPicks(it).length?'':'Needs a legendary for the same slot in your bag';return SHARDS[k].no(it);}
+function shardWhy(k,it){if(!it)return 'Pick an item first';if(it.corrupted&&k!=='twin')return it.copy?'A copy cannot be changed':'Corrupted items cannot be changed';if(!forMe(it))return 'Made for another hero';if(fixedIt(it)&&!SHARDS[k].any&&!SHARDS[k].core)return FIXED;if(k==='soul')return it.rarity!=='rare'?'Only a rare item can take in the power of a legendary':it.special?'This item already carries a power':soulPicks(it).length?'':'Needs a legendary for the same slot in your bag';return SHARDS[k].no(it);}
 const shardN=k=>k==='prism'?inv.prism:inv.shards[k];
 // how good the item is in its slot, compared with what you wear there, or with itself before the shard when you wear it
 const worthOf=(it,base)=>{const s=spotOf(it)||bestSpot(it),w=s&&inv.equip[s];return !s||base&&w&&w!==it?rate(ST).all:rate(calcStats(tryOn(it,s))).all;};

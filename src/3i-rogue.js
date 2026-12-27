@@ -3,7 +3,7 @@ let shades=new Kept(),gases=new Kept();
 const isRogue=()=>prog.look==='rogue',kitAt=i=>BU().k[i],drain=(n,k=1)=>healP(.005*Math.min(6,n)*k);
 const inSmoke=()=>gases.some(g=>g.smoke&&Math.hypot(g.x-P.x,g.y-P.y)<g.r);
 // ---- poison: every hit adds to it, up to seven hits deep, and starts the clock again
-function envenom(m,d){if(m.dead)return;const T=3.5/(ST.sp.quickp?2:1),dps=d*.55*dotX('poison')*kindX('dot','poison')*(ST.sp.strongv?1.5:1)/T;m.psnD=Math.max(m.psnT>0?m.psnD:0,Math.min((m.psnT>0?m.psnD:0)+dps,dps*(ST.sp.axven?14:7)));m.psnT=T;m.psnN=Math.min(ST.sp.axven?14:7,(m.psnN||0)+1);}
+function envenom(m,d,k=.55){if(m.dead)return;const T=3.5/(ST.sp.quickp?2:1),dps=d*k*dotX('poison')*kindX('dot','poison')*(ST.sp.strongv?1.5:1)/T;m.psnD=Math.max(m.psnT>0?m.psnD:0,Math.min((m.psnT>0?m.psnD:0)+dps,dps*(ST.sp.axven?14:7)));m.psnT=T;m.psnN=Math.min(ST.sp.axven?14:7,(m.psnN||0)+1);}
 function stepPoison(m,dt){m.psnT-=dt;m.hp-=m.type==='boss'?bossTake(m,m.psnD*dt):m.psnD*dt;if(m.psnT<=0){m.psnN=0;m.psnD=0;}if(Math.random()<dt*5)FX.venom(m);if(m.hp<=0){kill(m,'poison');return true;}return false;}
 // ---- a shadow: it runs from one place to an enemy, slashes n times and is gone
 function sendShade(x,y,m,o){if(shades.length>=70)return;const a=m?Math.atan2(m.y-y,m.x-x):o.a??P.face,d=m?Math.hypot(m.x-x,m.y-y):o.d??70,k=m?Math.max(0,d-m.r-16):d;
@@ -17,17 +17,20 @@ function flashTo(m,dmg,r,big){const x0=P.x,y0=P.y,a=Math.atan2(m.y-y0,m.x-x0),[x
 const flashAim=(f=1)=>{const R=(ST.sp.stepless?560:400)*f,skip=P.flSeen||(P.flSeen=[]),S=new Set(skip.slice(-4)),ok=m=>m&&Math.hypot(m.x-P.x,m.y-P.y)<R&&los(P.x,P.y,m.x,m.y)?m:null;
   const [ax,ay]=aim(R);return ok(nearest(ax,ay,170,S))||ok(nearest(P.x,P.y,R,S))||ok(nearest(ax,ay,170))||ok(nearest(P.x,P.y,R));};
 const knife=(x,y,a,v,o)=>shoot(x,y,a,v,{knife:1,...o});
+// how much of the poison Venom Burst pops: half, and 1% more for every level of the skill
+const popOf=()=>Math.min(.9,.5+.01*(prog.ranks.vburst||0)+(up('vburst',1)===2?.2:0));
 Object.assign(DO,{
+  pblades(k){const b=P.pbl||(P.pbl={n:0,tick:0,a:0});b.n=Math.min(pblMax(),b.n+2);b.t=PBT;b.dmg=k.dmg;b.gc=GC;FX.ring(P.x,P.y,pblR(),EL[skEl('pblades')].rgb);SND.throwK();},
   fangs(k){const four=up('fangs',0)===1,n=four?4:2,R=98*ST.areaX*(up('fangs',0)===2?1.4:1),f=(four?.6:1)*.62,deep=up('fangs',1)===1?1.6:1;P.swing=(P.swing||0)+1;const s0=P.swing;
     for(let i=0;i<n;i++)after(i*.075,()=>{const c=reach(R,.95,(m,d)=>hit(m,k.dmg*f,'poison',(m.x-P.x)/d*60,(m.y-P.y)/d*60,{psn:deep}));FX.stab(P.x,P.y,P.face+(i%2?.22:-.22),R,'poison');if(!i){spend('',2*Math.min(4,c));drain(c,up('fangs',1)===2?2:1);if(c)rumble(.03);}SND.stab(c);});
     const b=extra('fangs');for(let i=0;i<b;i++)knife(P.x,P.y,P.face+fan(i,b,.2*b),900,{life:.45,dmg:k.dmg*.5,el:'poison'});},
   knives(k){const n=16+(up('knives',0)===1?8:0)+8*SPN('moreknives'),back=up('knives',0)===2,p=up('knives',1),ring=(m,f,v)=>{for(let i=0;i<m;i++)knife(P.x,P.y,P.face+(i+.5*(f<1))/m*TAU,v,{life:back?.8:.42,ret:back?.4:0,pierce:p===1?5:1,dmg:k.dmg*f,el:'poison',spin:1});};
     ring(n,1,840);if(p===2)after(.16,()=>ring(Math.round(n*.6),.6,700));FX.knifeRing(P.x,P.y);SND.knives();},
   gas(k){const [x,y]=aim(600),long=(up('gas',1)===1?8:5)*(ST.sp.pcoat?2:1);gases.push({x,y,r:165*ST.areaX*(up('gas',0)===2?1.18:1),t:long,age:0,tick:0,dmg:k.dmg,choke:up('gas',1)===2,go:up('gas',0)===1,on:ST.sp.pcoat});if(gases.filter(g=>!g.smoke&&!g.pet).length>3)gases.splice(gases.findIndex(g=>!g.smoke&&!g.pet),1);FX.flask2(x,y);SND.gas();},
-  vburst(k){const l=[],keep=up('vburst',0)===2,r=74*ST.areaX*(up('vburst',0)===1?1.18:1),D=k.dmg*(up('vburst',1)===2?1.4:1),n0=G.totalKills;query(P.x,P.y,620,m=>{if(m.psnT>0)l.push(m);});
-    if(!l.length){const [x,y]=aim(480);explode(x,y,130*ST.areaX,D*.7,'poison',120,{big:true});SND.vburst(.6);return;}
-    l.sort((a,b)=>b.psnN-a.psnN||b.maxhp-a.maxhp);l.forEach((m,i)=>after(Math.min(.4,i*.018),()=>{if(m.dead)return;const left=m.psnD*Math.max(0,m.psnT)*1.5,f=.7+.09*(m.psnN||1),x=m.x,y=m.y;if(!keep){m.psnT=0;m.psnN=0;m.psnD=0;}FX.venomBurst(x,y,r,i);
-      if(i<14)query(x,y,r,q=>{if(q!==m)hit(q,D*.45,'poison',0,0,{noCrit:true,psn:ST.sp.vcoil?1.2:.5});});hit(m,D*f,'poison',0,0,{psn:keep?1:.3});if(!m.dead)rawDmg(m,left,'poison');if(up('vburst',1)===1)spend('',3);}));
+  vburst(k){const l=[],keep=up('vburst',0)===2,r=74*ST.areaX*(up('vburst',0)===1?1.18:1),D=k.dmg,n0=G.totalKills;query(P.x,P.y,620,m=>{if(m.psnT>0)l.push(m);});
+    if(!l.length){const [x,y]=aim(480);explode(x,y,130*ST.areaX,D*.7,'poison',60,{big:true,psn:2});SND.vburst(.6);return;}
+    const pop=popOf(),x3=rawPow('vburst')*elX('vburst');l.sort((a,b)=>b.psnD*b.psnT-a.psnD*a.psnT);l.forEach((m,i)=>after(Math.min(.4,i*.018),()=>{if(m.dead||!(m.psnT>0))return;const d=m.psnD*m.psnT*pop*x3,x=m.x,y=m.y;if(!keep)m.psnT*=1-pop;FX.venomBurst(x,y,r,i);
+      if(i<14)query(x,y,r,q=>{if(q===m||q.dead)return;if(ST.sp.vcoil)envenom(q,d*.3);rawDmg(q,d*.1,'poison');});if(!m.dead){FX.hit(m,d,false,'poison');rawDmg(m,d,'poison');}if(up('vburst',1)===1)spend('',3);}));
     SND.vburst(1);rumble(.25);if(ST.sp.epidemic)after(.5,()=>{if(G.totalKills-n0>=4){quicken('vburst',99);FX.ring(P.x,P.y,60,EL.poison.rgb);}});},
   sslash(k){const full=up('sslash',0)===1,R=108*ST.areaX*(up('sslash',0)===2?1.4:1),half=full?Math.PI:1.15;P.swing=(P.swing||0)+1;const n=reach(R,half,(m,d)=>hit(m,k.dmg,'shade',(m.x-P.x)/d*120,(m.y-P.y)/d*120));spend('',2*Math.min(4,n));drain(n,up('sslash',1)===2?2:1);if(n)rumble(.04);
     FX.swing(P.x,P.y,P.face,R,half,P.swing%2?1:-1,false,'shade');SND.cleave(n);const w=1+(up('sslash',1)===1?1:0)+SPN('hands2');for(let i=0;i<w;i++){const s=i%2?-1:1,a=P.face+s*1.5;sendShade(P.x+Math.cos(a)*34,P.y+Math.sin(a)*34,null,{a:P.face,d:44+i*22,n:1,dmg:k.dmg*.55,wait:.07+i*.09,r:R/ST.areaX*.92});}
@@ -45,7 +48,12 @@ Object.assign(DO,{
     line(1);P.rush={x0,y0,x1,y1,t:0,dur:.14};P.goal=null;P.ifr=Math.max(P.ifr,.4);FX.rush(x0,y0,x1,y1,w);SND.rush();rumble(.1);if(up('srush',1)===1)after(.34,()=>{line(.6);FX.rush(x1,y1,x0,y0,w,1);SND.rush();});},
   frenzy(k){if(!nearest(P.x,P.y,460))return false;P.fz={gc:GC,n:(up('frenzy',0)===1?22:14)+10*SPN('hbreath'),tick:0,dmg:k.dmg,r:84*ST.areaX*(up('frenzy',0)===2?1.2:1),hit:new Set()};P.ifr=Math.max(P.ifr,.5);SND.frenzy();},
 });
+// the ring of Poison Blades. All blades strike together, as one hit that grows with their number
+const pblR=()=>94*ST.areaX*(up('pblades',0)===2?1.16:1);
+function stepBlades(dt){const b=P.pbl;if(!b)return;b.t-=dt;b.a+=dt*5.2;if(b.t<=0){P.pbl=null;return;}b.tick-=dt;if(b.tick>0)return;b.tick=.3/ST.castX;const D=b.dmg*b.n/10,psn=up('pblades',1)===1?1.5:1;let n=0;
+  withGC(b.gc,()=>query(P.x,P.y,pblR()+14,(m,d)=>{n++;hit(m,D,'poison',(m.x-P.x)/(d||1)*12,(m.y-P.y)/(d||1)*12,{psn,quietCrit:1});}));if(n){spend('',.6*Math.min(4,n));drain(n,.4);}}
 function stepRogue(dt){
+  stepBlades(dt);
   if((P.momT=(P.momT||0)-dt)<=0)P.mom=0;
   if(P.rush){const r=P.rush;r.t+=dt;const k=Math.min(1,r.t/r.dur);P.x=lerp(r.x0,r.x1,k);P.y=lerp(r.y0,r.y1,k);if(k>=1)P.rush=null;}
   const f=P.fz;if(f)withGC(f.gc,()=>{P.ifr=Math.max(P.ifr,.35);f.tick-=dt;if(f.tick<=0){f.tick=.072;const see=q=>q&&los(P.x,P.y,q.x,q.y)?q:null;let m=see(nearest(P.x,P.y,460,f.hit));if(!m){f.hit.clear();m=see(nearest(P.x,P.y,460));}

@@ -5,12 +5,13 @@ const CXPLAN={army:'Three elements',grave:'Three elements',binder:'Blood price',
 const cxIs=r=>(prog.codex[r.name]||0)>0,cxCount=l=>`${l.filter(cxIs).length}/${l.length}`,cxSet=id=>SETS[id].p.map(setPiece);
 // the legendary items that belong to a build without being part of its set
 const cxMore=id=>RELICS.filter(r=>!r.apex&&r.b===id&&!SETS[id].p.includes(r.special));
-const CXALL=()=>({all:{n:'For every hero',c:'#ff9440',l:RELICS.filter(r=>!r.apex&&!r.b&&(!r.cls||r.cls===cxHero)),d:'These can drop for every hero and fit many builds.'},
+const CXALL=()=>({all:{n:'For every hero',c:'#ff9440',l:RELICS.filter(r=>!r.apex&&!r.low&&!r.b&&(!r.cls||r.cls===cxHero)),d:'These can drop for every hero and fit many builds.'},
+  low:{n:'For levelling',c:'#ffd98a',l:RELICS.filter(r=>r.low&&(!r.for||r.for.includes(cxHero))),d:`Simple legendaries that help you on the way up. They drop until level ${LOWTOP-1}.`},
   apex:{n:'Great bosses',c:'#ff6a5a',l:APREL,d:'Only the great bosses drop these.'},star:{n:'Starforged',c:'#fff',l:STARS,d:'The rarest items there are. They only show themselves once you find one.'}});
 function cxRow(r){const n=prog.codex[r.name]||0,star=STARS.includes(r),other=r.cls&&r.cls!==prog.look;
   return `<div class="cx r-${star?'star':'relic'} ${n?'':'no'}">${paint(PICN[r.name])}<div><h3>${star&&!n?'An unknown star':r.name}</h3><p>${star&&!n?'Few have ever seen one':esc(descOf(r))}</p><p class="lab">${n?`<b class="cxok">Found${n>1?` ${n} times`:''}.</b> `:''}${star?'':other?`Only drops for ${/^[AEIOU]/.test(CLASSES[r.cls].n)?'an':'a'} ${CLASSES[r.cls].n}`:homeTxt(r)+(!n&&HOME[r.name]&&(HOMEB.indexOf(HOME[r.name])>>1)<placesOpen()?`. Your chance on the next kill there: ${Math.round(100*luckOf(HOME[r.name]))}%`:'')}</p></div></div>`;}
 function cxBuild(b){const S=SETS[b.id],pi=PLANS.findIndex(p=>p.n===CXPLAN[b.id]),pl=PLANS[pi],more=cxMore(b.id),me=b.cls===prog.look;
-  return `<div class="cxg"><section><h2>${b.hid?S.n:b.n}</h2><p class="cxr">${b.role}</p><p>${b.play}</p>
+  return `<div class="cxg"><section><h2>${b.hid?S.n:b.n}</h2><p class="cxr">${b.role}</p><p>${b.play}</p>${b.alt?`<p><b>${b.alt[0]}:</b> ${b.alt[1]}</p>`:''}
   <h4>Skills</h4><div class="cxs">${b.k.map(k=>`<div title="${esc(SKILLS[k].d)}">${photo(k)}<span>${SKILLS[k].n}</span></div>`).join('')}</div>
   <h4>Look for these stats</h4><div class="chips">${Object.keys(b.fitS.best).map(k=>`<span class="chip top">★ ${STATN[k]}</span>`).join('')}${chips(b.want.filter(k=>!b.fitS.best[k]).slice(0,5))}</div>
   <h4>Weapon</h4><p>${WNAME[typeOfB(b)]||({dual:'Two one-handed weapons',shield:'Weapon and shield',great:'One huge axe'})[typeOfB(b)]||''}</p>

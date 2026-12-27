@@ -24,8 +24,8 @@ function offer(it,force){const no=altarWhy(it);if(no){SND.deny();return{ok:false
 const mysteryCost=s=>Math.round((22+G.maxLevel*1.3)*(s==='weapon'||s==='amulet'||s==='ring'?1.3:1));
 const relicOdds=()=>Math.min(12,1+.05*(prog.dry||0)); // percent
 function mystery(s){const c=mysteryCost(s);if(inv.glimmer<c)return{ok:false,msg:`That costs ${c} Glimmer`};if(inv.bag.length>=BAG)return{ok:false,msg:'Your bag is full'};
-  inv.glimmer-=c;const r=Math.random()*100,q=relicOdds(),can=k=>(k==='star'?STARS:relicPool().filter(hereToo)).some(i=>i.slot===s);let t=r<.04&&can('star')?'star':r<q&&can('relic')?'relic':r<q+34?'rare':'magic';
-  huntSlot=s;const il=Math.min(G.maxLevel,prog.level+2);let it=makeItem(t,il);for(let i=0;t==='star'&&it.slot!==s&&i<60;i++)it=makeItem(t,il);huntSlot=null;
+  inv.glimmer-=c;const r=Math.random()*100,q=relicOdds(),il=Math.min(G.maxLevel,prog.level+2),can=k=>k==='star'?il>=STARFROM&&STARS.some(i=>i.slot===s):relicPool().some(i=>hereToo(i)&&i.slot===s&&relFits(i,il));let t=r<.04&&can('star')?'star':r<q&&can('relic')?'relic':r<q+34?'rare':'magic';
+  huntSlot=s;let it=makeItem(t,il);for(let i=0;t==='star'&&it.slot!==s&&i<60;i++)it=makeItem(t,il);huntSlot=null;
   prog.dry=RK[t]>2?0:(prog.dry||0)+1;inv.bag.push(it);G.newBag++;if(t==='relic')G.relicsFound++;if(t==='star')G.starsFound++;return{ok:true,it,t};}
 
 // ============================================================ the captain's board: one wanted monster, one challenge, one ordinary job

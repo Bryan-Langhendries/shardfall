@@ -72,8 +72,8 @@ const ELITE={
 
 // ============================================================ items
 const SLOTS=['weapon','helm','armor','gloves','boots','ring','amulet'];
-const BASES={weapon:['Ashwood Wand','Runed Rod','Gloam Scepter'],helm:['Threadbare Hood','Iron Visage','Seer Circlet'],armor:['Wayfarer Robe','Scaled Vest','Warden Plate'],gloves:['Linen Wraps','Studded Grips','Channeler Gloves'],boots:['Soft Wraps','Iron Greaves','Strider Boots'],ring:['Copper Band','Opal Ring','Hollow Loop'],amulet:['Bone Charm','Jade Torc','Moon Pendant']};
-const IMPL={'Ashwood Wand':['dmg',4,10],'Runed Rod':['area',5,10],'Gloam Scepter':['crit',2,4],'Threadbare Hood':['es',8,16],'Iron Visage':['life',10,20],'Seer Circlet':['crit',1,3],
+const BASES={weapon:['Ashwood Staff','Runed Rod','Gloam Scepter'],helm:['Threadbare Hood','Iron Visage','Seer Circlet'],armor:['Wayfarer Robe','Scaled Vest','Warden Plate'],gloves:['Linen Wraps','Studded Grips','Channeler Gloves'],boots:['Soft Wraps','Iron Greaves','Strider Boots'],ring:['Copper Band','Opal Ring','Hollow Loop'],amulet:['Bone Charm','Jade Torc','Moon Pendant']};
+const IMPL={'Ashwood Staff':['dmg',4,10],'Runed Rod':['area',5,10],'Gloam Scepter':['crit',2,4],'Threadbare Hood':['es',8,16],'Iron Visage':['life',10,20],'Seer Circlet':['crit',1,3],
   'Wayfarer Robe':['es',15,28],'Scaled Vest':['life',10,20],'Warden Plate':['life',20,35],'Linen Wraps':['es',6,12],'Studded Grips':['life',8,16],'Channeler Gloves':['cast',3,7],
   'Soft Wraps':['mreg',8,15],'Iron Greaves':['life',10,20],'Strider Boots':['move',4,8],'Copper Band':['life',5,12],'Opal Ring':['cast',3,7],'Hollow Loop':['rar',5,12],
   'Bone Charm':['crit',1,3],'Jade Torc':['life',8,16],'Moon Pendant':['quant',2,5]};
@@ -98,7 +98,7 @@ const AFF=[
   {id:'tdmg', f:v=>`+${v}% Poison Damage`,min:10,max:40,w:4},
   {id:'hdmg', f:v=>`+${v}% Shadow Damage`,min:10,max:40,w:4},
   {id:'lok',  f:v=>`+${v} Life and Mana on Kill`,min:1,max:4,w:4,cap:1},
-  {id:'mok',  f:v=>`+${v} Mana on Kill`,min:1,max:5,w:7,cap:1},
+  {id:'mcost',f:v=>`−${v} Mana Cost of Skills`,min:1,max:3,w:7,cap:1},
   {id:'srk',  f:v=>`+${v} to Lightning Spells`,min:1,max:5,w:4},
   {id:'nrk',  f:v=>`+${v} to Frost Spells`,min:1,max:5,w:4},
   {id:'mrk',  f:v=>`+${v} to Fire Spells`,min:1,max:5,w:4},
@@ -193,7 +193,7 @@ const SKILLS={
   fangs:  {n:'Twin Fangs',      el:'poison',tags:['mel'],     mana:0, cd:.3, dmg:40, x:.24,d:'Two quick stabs. Poisons and heals you.'},
   knives: {n:'Knife Ring',      el:'poison',tags:['pro'],     mana:12,cd:1.1,dmg:58, d:'16 poisoned knives fly out in a circle.'},
   gas:    {n:'Poison Cloud',    el:'poison',tags:['aoe'],     mana:16,cd:4.5,dmg:23, d:'A cloud of poison at your cursor for 5 seconds.'},
-  vburst: {n:'Venom Burst',     el:'poison',tags:['aoe'],     mana:20,cd:3.4,dmg:70, d:'Every poisoned enemy bursts at once.'},
+  vburst: {n:'Venom Burst',     el:'poison',tags:['aoe'],     mana:20,cd:3.4,dmg:70, get d(){return `Pops ${Math.round(popOf()*100)}% of the poison left in every enemy at once, and a part of it splashes on the others. If nothing is poisoned, it poisons what is at your cursor.`;}},
   sslash: {n:'Shadow Slash',    el:'shade', tags:['mel'],     mana:0, cd:.36,dmg:37, x:.24,d:'A wide slash. Your shadow does it again. Heals you.'},
   clones: {n:'Shadow Clones',   el:'shade', tags:['mel','aoe'],mana:15,cd:2.4,dmg:41, d:'4 clones rush into the pack and slash 3 times each.'},
   smoke:  {n:'Smoke Bomb',      el:'shade', tags:['aoe'],     mana:14,cd:7,  dmg:26, d:'Thick smoke for 5 seconds. You take 40% less damage in it.'},
@@ -243,7 +243,7 @@ const MODS={
   fangs:[[['Four Fangs','Stabs 2 → 4, 60% damage each'],['Long Fangs','Range +40%']],[['Deep Venom','Poison from it hurts 60% more'],['Drain','Heals 2× as much']]],
   knives:[[['More Knives','Knives 16 → 24'],['Return','Knives fly back to you']],[['Pierce','Pierces 1 → 5 enemies'],['Double Throw','Throws a second, smaller ring']]],
   gas:[[['Drifting Cloud','Follows your cursor'],['Big Cloud','Area +40%']],[['Long Cloud','Lasts 5 → 8 seconds'],['Choking','Enemies inside take 30% more damage']]],
-  vburst:[[['Big Burst','Burst size +40%'],['Stay Poisoned','Enemies keep their poison']],[['Fuel','Every burst gives 3 mana'],['Heavy Burst','Damage +40%']]],
+  vburst:[[['Big Burst','Burst size +40%'],['Stay Poisoned','Enemies keep their poison']],[['Fuel','Every burst gives 3 mana'],['Heavy Burst','Pops 20% more of the poison']]],
   sslash:[[['Full Circle','Hits all around you'],['Long Reach','Range +40%']],[['Two Shadows','Shadows 1 → 2'],['Drain','Heals 2× as much']]],
   clones:[[['More Clones','Clones 4 → 6'],['Long Fight','Slashes 3 → 5 times']],[['Last Breath','Clones explode when they vanish'],['Drain','Clones heal you when they hit']]],
   smoke:[[['Big Smoke','Area +40%'],['Long Smoke','Lasts 5 → 8 seconds']],[['Ambush','2 clones step out of the smoke'],['Blind','Enemies in the smoke get stunned']]],

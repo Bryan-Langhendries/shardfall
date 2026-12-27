@@ -65,5 +65,5 @@ const shardLuck=()=>1+(ST.sp.ru_gold?.4:0)+.2*(ST.sp.pkCraft||0);
 const RUNEW={giant:.1,end:.12,streak:.15,calm:.15,blast:.08,big:.02,quick:.02,thrift:.05},runeWorth=s=>{let k=1;for(const r in RUNEW)if(s.sp['ru_'+r])k*=1+RUNEW[r];return k;};
 // ---- some finds are ahead of you: stronger than anything around, but you have to grow into them
 // The best stats ask the most. In the acts you may wear what is a bit ahead of you. What you wore before this rule stays yours to wear.
-const TIERNEED=[0,81,58,32,14,1],needLv=it=>{const l=it.ilvl||1,t=it.affixes.reduce((n,a)=>Math.max(n,real(a)&&TIERNEED[a.t]||1),1);return Math.min(90,Math.max(it.req||1,t,Math.round(l<=60?l*.72:43+(l-60)*.9)));},canWear=it=>!!it.old||prog.level>=needLv(it);
+const TIERNEED=[0,81,58,32,14,1],needLv=it=>{const l=it.ilvl||1,t=it.affixes.reduce((n,a)=>Math.max(n,real(a)&&TIERNEED[a.t]||1),1);return Math.min(90,Math.max(it.req||1,t,Math.round(l<=60?l*.72:43+(l-60)*.9)));},canWear=it=>forMe(it)&&(!!it.old||prog.level>=needLv(it));
 function maybeAhead(it){if(prog.level<5||prog.level>84||G.level<prog.level-6||it.rarity!=='rare'||Math.random()>=.1)return it;it.req=prog.level+ri(2,4);it.ilvl=it.req+3;it.affixes=[];rerollItem(it);for(let i=0;i<3&&modCount(it)<5;i++)rollAffix(it);addImplicit(it);return it;}

@@ -7,7 +7,7 @@ const pacted=()=>P.pactT>0;
 // how hard and how fast a minion hits, next to the strength of its skill
 const minX=q=>kindX('cln','bone')*(pacted()?up('pact',1)===2?1.45:1.3:1)*(auraOn('grim')?1+.2*AP('grim'):1)*(q.charge>0?1.5:1)*(q.k==='golem'?(ST.sp.nk_big?1.4:1)*(ST.sp.nkw3?1.5:1)*(onPath('soul')?1.5:1)*brightX('golem'):q.k==='mage'?brightX('smages'):up('raise',0)===2?1.35:1);
 const minFast=q=>ST.castX**.6*(pacted()?1.3:1)*(ST.sp.nk_fast?1.2:1)*(q.k==='skel'?(up('raise',1)===1?1.3:1)*(ST.sp.nkg1?1.25:1):1);
-const minLife=k=>(ST.maxLife+ST.maxEs*.6)*MINLIFE[k]*(onPath('queen')?1.3:1)*(k==='skel'&&up('raise',1)===2?2:1)*(k==='golem'?(up('golem',0)===2?2:1)*(ST.sp.nk_big?1.5:1):1);
+const minLife=(k,s=ST)=>(s.maxLife+s.maxEs*.6)*(1+(s.mlife||0)/100)*MINLIFE[k]*(onPath('queen')?1.3:1)*(k==='skel'&&up('raise',1)===2?2:1)*(k==='golem'?(up('golem',0)===2?2:1)*(ST.sp.nk_big?1.5:1):1);
 function addMin(k,x,y,t=0){const [u,v]=openNear(x,y,P.x,P.y),hp=minLife(k),q={k,type:MINLOOK[k],x:u,y:v,vx:0,vy:0,mx:0,my:0,r:k==='golem'?20:11,hp,max:hp,face:P.face,walk:0,wind:0,lunge:0,cd:rnd(.1,.5),think:0,born:0,id:uid++,t,m:null,seed:rnd(0,1),charge:0};mins.push(q);FX.raise(u,v,k==='golem');return q;}
 const golems=()=>mins.filter(q=>q.k==='golem');
 // one hit of a minion: it carries the shards of the skill that made it

@@ -59,6 +59,7 @@ const GLYPH=(()=>{
    swarm:()=>around(8,20,.66,knife,0).replace(/scale\(.66\)/g,'rotate(62) scale(.66)')+dot('B',32,32,5)+dot('W',32,32,2.4),
    fangs:()=>at(20,28,176,.96,dagger)+at(44,28,184,.96,dagger)+at(18,59,0,.3,drop('W'))+at(46,59,0,.3,drop('W')),
    knives:()=>around(10,21,.68,knife)+at(32,33,0,.62,drop('B')),
+   pblades:()=>ring(5,a=>`<g transform="translate(32 32) rotate(${a}) translate(0 -21) rotate(68) scale(.6)">${knife}</g>`)+orbit(29)+at(32,34,0,.95,drop('A')),
    gas:()=>at(32,40,0,1.25,cloud('G'))+at(26,24,0,.95,cloud('B'))+at(32,37,0,.62,p('W b','M0-20C12-20 17-12 17-3 17 3 13 6 11 8V16H-11V8C-13 6-17 3-17-3-17-12-12-20 0-20Z')+dot('K',-6.5,-3,4.6)+dot('K',6.5,-3,4.6)+p('K','M0 3 3 8H-3ZM-5 11H-3V16H-5ZM3 11H5V16H3Z')),
    vburst:()=>at(32,33,0,1,p('D',star(10,31,17)))+at(32,31,0,1.5,drop('A'))+around(8,26,.4,drop('B'),22)+p('W','M27 36A6 6 0 0 0 32 42 9 9 0 0 1 27 36Z'),
    sslash:()=>at(27,25,0,.92,arc('D'))+at(30,33,0,1.02,arc('B'))+at(34,42,0,1.08,arc('A')),
@@ -95,6 +96,7 @@ const GLYPH=(()=>{
    barrier:()=>p('B m','M32 4 56 12V30C56 46 44 55 32 60 20 55 8 46 8 30V12Z')+p('K','M32 11 50 17V30C50 42 41 49 32 53 23 49 14 42 14 30V17Z')+at(32,31,0,1,p('A',star(8,16,8)))+dot('W',32,31,5),
    halo:()=>`<ellipse class="L" cx="32" cy="32" rx="25" ry="25"/><circle class="LW" cx="32" cy="32" r="18"/>`+around(8,28,.42,p('A','M0-12 7 8H-7Z'))+p('LD','M14 32H50M32 14V50'),
    wrath:()=>at(32,32,0,1,p('D',star(12,31,20)))+at(32,32,15,1,p('A',star(12,22,13)))+at(32,31,0,.42,p('W','M0-26 22-19V0C22 15 11 24 0 28-11 24-22 15-22 0V-19Z')),
+   sspark:()=>[-64,-22,22,64].map((a,i)=>`<g transform="translate(32 56) rotate(${a})">${p(i%2?'W':'LW','M0-8 6-15-6-24 5-32-3-42')}${dot('A',-3,-44,3.6)}</g>`).join('')+dot('B',32,56,8)+dot('W',32,56,4.5),
    sbolt:()=>at(34,28,45,1.5,p('A','M0-13C8-13 11-6 10 1 9 10 4 14 6 24 1 20-1 22-5 27-4 18-10 11-10 1-11-6-8-13 0-13Z')+dot('K',-3.800,-3,2.600)+dot('K',3.800,-3,2.600)+p('K','M0 3 2 7H-2Z'))+p('LD','M6 40 16 34M18 60 24 50'),
    guardian:()=>at(32,34,0,1,p('B','M-6-4C-18-22-30-18-31-8-24-10-24-4-28 0-20 0-20 6-22 10-14 8-9 10-6 14ZM6-4C18-22 30-18 31-8 24-10 24-4 28 0 20 0 20 6 22 10 14 8 9 10 6 14Z'))+at(32,37,0,.72,man('A'))+`<ellipse class="LW" cx="35" cy="10" rx="9" ry="3"/>`,
    bless:()=>p('A','M16 60C12 48 14 40 22 36L30 44V60ZM48 60C52 48 50 40 42 36L34 44V60Z')+at(32,22,0,1,p('B',star(8,19,10)))+dot('W',32,22,7),
@@ -135,7 +137,7 @@ const iconSvg=k=>`<svg class="ico" viewBox="0 0 64 64" aria-hidden="true">${GLYP
 
 // ---- the painted pictures: a grey sheet with glow, material and warmth side by side. The colour of the skill's element goes on here, so one picture works in every colour
 const ICOS=new Image(),ICOCSS=document.createElement('style'),icoSeen={};document.head.append(ICOCSS);
-ICOS.onload=()=>{for(const c in icoSeen)icoRule(c);};ICOS.src='assets/icons2.webp';
+ICOS.onload=()=>{for(const c in icoSeen)icoRule(c);};ICOS.src='assets/icons4.webp';
 function icoRule(cls){const [i,hex]=icoSeen[cls],S=144,W=11,cv=document.createElement('canvas');cv.width=S*3;cv.height=S;const x=cv.getContext('2d',{willReadFrequently:true});
   for(let j=0;j<3;j++)x.drawImage(ICOS,(j*W+i%W)*S,Math.floor(i/W)*S,S,S,j*S,0,S,S);
   const d=x.getImageData(0,0,S*3,S).data,o=x.createImageData(S,S),c=[1,3,5].map(k=>parseInt(hex.slice(k,k+2),16)/255),lo=c.map(v=>Math.pow(v,1.9)*.62),cool=[1,1.02,1.06],warm=[1.32,.98,.56],R=[0,1,2].map(k=>{const r=new Float32Array(256);for(let e=0;e<256;e++){const E=e/255;r[e]=E<.5?lo[k]*Math.pow(E/.5,1.35):E<.8?lo[k]+(c[k]-lo[k])*(E-.5)/.3:c[k]+(1-c[k])*(E-.8)/.2;}return r;});

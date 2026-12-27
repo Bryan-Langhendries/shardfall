@@ -71,7 +71,8 @@ function startLevel(L,side=null,card=null){const c=side?SIDE[side].cost:diffCost
 // ---- the portal at the end: back to town, or stay for the loot. What comes next is picked at the Waygate
 const TOWNI='<svg viewBox="0 0 48 48"><path class="f" d="M6 42V20l5-5 5 5v6h16v-6l5-5 5 5v22z"/><path d="M4 42h40M11 15V7l5 2.500-5 2.500M37 15V7l5 2.500-5 2.500M16 26v-5h4v3h3v-3h3v3h3v-3h3v5"/><path class="g" d="M19 42v-7a5 5 0 0 1 10 0v7z"/></svg>';
 function openExit(){openVeil('#vNpc');who=null;$('#npc').dataset.at='exit';const left=goodLeft();
-  $('#npc').innerHTML=`<button class="exb" data-town aria-label="Back to town">${TOWNI}<b>Town</b>${kb('use')}</button><div class="exn"><b>${G.info.name}</b><span class="${left?'warn':''}">${left?'Good loot is still on the floor':'Cleared'}</span>${G.cleared?runSum():''}</div><button class="exb stay" data-close>Stay a little longer</button>`;}
+  $('#npc').innerHTML=`<h2>${G.info.name}</h2>${left?'<p>Good loot is still on the floor</p>':''}<div class="exr"><button class="exb" data-town>${TOWNI}<b>To town</b>${kb('use')}</button><button class="exb stay" data-close>${STAYI}<b>Stay a little longer</b></button></div>`;}
+const STAYI='<svg viewBox="0 0 64 64"><path class="f" d="M18 10h28v6c0 8-9 11-9 16s9 8 9 16v6H18v-6c0-8 9-11 9-16s-9-8-9-16z"/><path d="M14 10h36M14 54h36"/><path class="g" d="M24 50c1-5 5-6 8-9 3 3 7 4 8 9zM26 21h12c-1 4-5 5-6 9-1-4-5-5-6-9z"/></svg>';
 const atExit=()=>$('#vNpc').classList.contains('on')&&$('#npc').dataset.at==='exit';
 function toTown(){forgetLevel();closeAll(true);enterTown();save();if((prog.seen.mway|0)<3){prog.seen.mway=(prog.seen.mway|0)+1;setTimeout(()=>toast(`${kb('map')} opens the Waygate. Pick your next ${G.riftMax?'map':'level'} there`,5000),1200);}}
 

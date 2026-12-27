@@ -13,6 +13,7 @@ Object.assign(SKILLS,{
   halo:    {n:'Halo',           el:'holy',tags:['pro'],mana:11,cd:1.3,dmg:66, d:'A ring of light flies out and comes back. Hits refill your Energy Shield.'},
   wrath:   {n:'Judgement',      el:'holy',tags:['aoe'],mana:20,cd:7,  dmg:190,d:'Turns all your Energy Shield into one explosion. More shield, more damage.'},
   sbolt:   {n:'Spirit Bolt',    el:'holy',tags:['pro'],mana:0, cd:.4, dmg:30, x:.3, d:'2 small spirits that find enemies on their own.'},
+  sspark:  {n:'Sunspark',       el:'holy',tags:['pro'],mana:0, cd:.42,dmg:40, x:.25,d:'Throws 4 sparks that wander about, bounce off walls and last 2 seconds. One more spark for every 2 auras you have on.'},
   guardian:{n:'Guardian Spirit',el:'holy',tags:[],     mana:12,cd:1.8,dmg:66, d:'Calls a spirit that fights for you, up to 3. All of them charge at your cursor.'},
   bless:   {n:'Blessing',       el:'holy',tags:[],     mana:18,cd:12, dmg:0,  d:'8 seconds of faster skills and 20% more damage. Heals you.'},
   host:    {n:'Heavenly Host',  el:'holy',tags:['aoe'],mana:26,cd:10, dmg:62, d:'22 spirits come down on the pack at your cursor.'},
@@ -29,13 +30,14 @@ Object.assign(MODS,{
   halo:    [[['Two Halos','Halos 1 → 2, 65% damage each'],['Big Halo','40% wider']],[['Quick Halo','Ready 40% sooner'],STRONGL]],
   wrath:   [[['Keep Half','Uses only half your Energy Shield'],['Wide Wrath','Area +40%']],[['Awe','Stuns everything it hits'],STRONGL]],
   sbolt:   [[['Third Spirit','Spirits 2 → 3'],['Pierce','Each spirit hits 3 enemies']],[['Mercy','Hits heal you a little'],STRONGL]],
+  sspark:  [[['Long Sparks','They last 2 → 3 seconds'],['Pierce','Each spark goes through 2 enemies']],[['All Around','2 more sparks, and they fly out in every direction'],STRONGL]],
   guardian:[[['Fast Spirits','Your spirits attack 40% faster'],['Wide Wings','They hit a 40% wider area']],[['Explosive','Their charge ends in an explosion'],STRONGL]],
   bless:   [[['Long Blessing','Lasts 8 → 12 seconds'],['Quick Blessing','Ready 35% sooner']],[['Mercy','Heals 2× as much'],['Zeal','30% more damage, not 20%']]],
   host:    [[['Greater Host','Spirits 22 → 32'],['Wide Host','Area +40%']],[['Follow Me','They come down where you aim'],STRONGL]],
   hammer:  [[['Wide Hammer','Area +40%'],['Holy Ground','Leaves Holy Ground behind']],HARD_()],
 });
 function HARD_(){return [['Full Swing','Damage +40%'],['Quick Hands','Wind-up 30% shorter']];}
-CLASSES.sun.skills.push('smite','hnova','hground','dawn','ray','barrier','halo','wrath','sbolt','guardian','bless','host','hammer');for(const k of CLASSES.sun.skills)SKILLS[k].cls='sun';
+CLASSES.sun.skills.push('smite','hnova','hground','dawn','ray','barrier','halo','wrath','sbolt','sspark','guardian','bless','host','hammer');for(const k of CLASSES.sun.skills)SKILLS[k].cls='sun';
 Object.assign(BUILDS,{
   light:{id:'light',cls:'sun',n:'Light Priest',el:'holy',role:'Heals so much that it hurts the others',play:'Walk into the pack and hold right click. Healing you do not need bursts out of you as light.',k:['smite','hnova','hground','dawn'],want:['heal','ldmg','lrk','area','aoe','mreg'],up:['area','mreg','ldmg'],down:['crit','cmul'],
     fit:{smite:[1,2],hnova:[1,1],hground:[2,1],dawn:[2,1]},pow:['Overflow','Your bursts of light are 80% stronger and wider','overfl'],

@@ -130,4 +130,4 @@ const boonLeft=()=>{const n=prog.boon.n+(G.mode==='level'?1:0);return n===1?G.mo
 const boonText=()=>[prog.boon&&(prog.boon.n>0||G.mode==='level')?`${BOONS[prog.boon.id].n}, ${boonLeft()}`:'',prog.hunt?`Hunting ${SLOTN[prog.hunt].toLowerCase()}`:''].filter(Boolean).join('. ');
 // ---- the tavern: a hunter's tip about what the next boss carries
 let huntSlot=null;
-function huntPay(b){const s=prog.hunt;if(!s)return;prog.hunt=null;after(1.7,()=>{huntSlot=s;const t=relicPool().filter(hereToo).some(r=>r.slot===s)&&Math.random()<.1?'relic':'rare';dropOf(b,t);huntSlot=null;toast(`The tip was good: ${s==='armor'||s==='gloves'||s==='boots'?'':'a '}${SLOTN[s].toLowerCase()}`,3500);});}
+function huntPay(b){const s=prog.hunt;if(!s)return;prog.hunt=null;after(1.7,()=>{huntSlot=s;const t=relicPool().filter(hereToo).some(r=>r.slot===s&&relFits(r,ILVL()))&&Math.random()<.1?'relic':'rare';dropOf(b,t);huntSlot=null;toast(`The tip was good: ${s==='armor'||s==='gloves'||s==='boots'?'':'a '}${SLOTN[s].toLowerCase()}`,3500);});}

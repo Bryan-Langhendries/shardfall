@@ -12,7 +12,7 @@ const NEEDS={slash:'sabre',cleave:'sword',execute:'sword',slam:'hammer',quake:'h
 const BTYPE={archer:'bow',warden:'hammer',dance:'sabre'},typeOfB=b=>BTYPE[b.id]||Object.keys(WEAP[b.cls])[0];
 const KINDOF={};for(const c in WEAP)for(const t in WEAP[c])for(const w of WEAP[c][t])KINDOF[w]=t;
 // legendary weapons made for one hero have the kind of the build they belong to. The ones every hero can find, and the Starforged one, fit every skill
-const kindOf=it=>{if(!it||it.slot!=='weapon')return '';if(it.rarity==='star')return 'any';if(it.rarity==='relic'){const r=RELICS.find(r=>r.name===it.name);return !r||!r.cls?'any':r.b&&BTYPE[r.b]||KINDOF[r.base]||'any';}return KINDOF[it.base]||'any';};
+const kindOf=it=>{if(!it||it.slot!=='weapon')return '';if(it.rarity==='star')return 'any';if(it.rarity==='relic'){const r=RELICS.find(r=>r.name===it.name);if(r&&r.kind)return r.kind;return !r||!r.cls?'any':r.b&&BTYPE[r.b]||KINDOF[r.base]||'any';}return KINDOF[it.base]||'any';};
 const canUse=(id,w=inv.equip.weapon)=>{const n=NEEDS[id];if(!n||id===prog.borrow)return true;const k=kindOf(w);return k===n||k==='any';};
 // what a weapon would leave you unable to use, out of the skills on your buttons
 const lostWith=w=>[...new Set(Object.values(prog.skills).filter(k=>k&&!canUse(k,w)).map(k=>NEEDS[k]))];

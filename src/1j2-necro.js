@@ -2,11 +2,11 @@
 CLASSES.necro={n:'Necromancer',c:'#9fe6b4',rgb:0x9fe6b4,el:'bone',els:['bone'],role:'Raises the dead and lets them do the fighting',
   skills:[],start:{l:'bshard',r:'raise',e:null},big:'golem',
   pas:['Restless Dead','Some of what you kill stands up again and fights for you for 10 seconds'],dash:['Grave Step','Leaves bones behind that burst'],
-  st:{mreg:20,life:20,dr:4},stTxt:'More mana, and never alone',weapons:['Bone Wand','Grave Staff','Skull Scepter'],
-  kit:[['weapon','Bone Wand','Gravedigger\'s Wand',[['dmg',10],['mana',8]]],['ring','Copper Band','Mourning Ring',[['life',14]]]]};
+  st:{mreg:20,life:20,dr:4},stTxt:'More mana, and never alone',weapons:['Bone Staff','Grave Staff','Skull Scepter'],
+  kit:[['weapon','Bone Staff','Gravedigger\'s Wand',[['dmg',10],['mana',8]]],['ring','Copper Band','Mourning Ring',[['life',14]]]]};
 EL.bone={n:'Bone',k:'bdmg',c:'#9fe6b4',rgb:0x9fe6b4};RKS.bone='brk';ELK.bdmg=ELK.brk='bone';
 AFF.push({id:'bdmg',f:v=>`+${v}% Bone Damage`,min:10,max:40,w:4},{id:'brk',f:v=>`+${v} to Bone Skills`,min:1,max:5,w:4});for(const k of ['bdmg','brk'])AFFBY[k]=AFF.find(a=>a.id===k);
-FITBY.cln.push('necro');AFFBY.cln.f=v=>`+${v}% ${prog.look==='sun'?'Spirit':prog.look==='necro'?'Minion':'Clone'} Damage`;
+FITBY.cln.push('necro');FITBY.mlife=['necro'];AFF.push({id:'mlife',f:v=>`+${v}% Minion Life`,min:5,max:18,w:4});AFFBY.mlife=AFF.find(a=>a.id==='mlife');AFFBY.cln.f=v=>`+${v}% ${prog.look==='sun'?'Spirit':prog.look==='necro'?'Minion':'Clone'} Damage`;
 Object.assign(SKILLS,{
   bshard:{n:'Bone Shards',     el:'bone',tags:['pro'],      mana:0, cd:.4, dmg:23, x:.33,d:'3 sharp shards that go through one enemy. Your minions attack what you hit.'},
   raise: {n:'Raise Skeletons', el:'bone',tags:[],           mana:12,cd:.9, dmg:22, d:'3 skeletons rise and stay with you. You can have more as you raise this skill. Once you have them all, they charge at your cursor.'},
@@ -40,13 +40,13 @@ Object.assign(BUILDS,{
     t:[[['Blood Bond','While Dark Pact lasts, every hit of your minions heals you','nk_bond'],['Double Blow','While Dark Pact lasts, your Golem strikes twice','nk_twice']],[LIVE.iron,LIVE.stone],LOOTING,[['Spiked Ribs','What hits your Golem is hurt','nk_thorn'],['Heavy Steps','Your Golem breaks the ground with every blow','nk_quake']],[['Old Debt','Dark Pact is ready 30% sooner','nk_debt'],['Last Friend','You take 15% less damage while your Golem stands','nk_friend']]]},
 });
 Object.assign(FIT,{
-  army:  {n:'Minion damage and Life',best:{cln:2.2,life:1.2}, low:['crit','cmul','flat']},
+  army:  {n:'Minion damage and Life',best:{cln:2.2,mlife:1.5,life:1.2}, low:['crit','cmul','flat']},
   grave: {n:'Bone damage and size',  best:{area:1.5,bdmg:1.5},low:['cmul','flat','cln']},
-  binder:{n:'Life and minion damage',best:{life:1.25,cln:1.8},low:['crit','cmul','area'],by:['life',100,6]},
+  binder:{n:'Life and minion damage',best:{life:1.25,cln:1.8,mlife:1.6},low:['crit','cmul','area'],by:['life',100,6]},
 });
 const NECB=['army','grave','binder'];for(const id of NECB){const b=BUILDS[id],f=FIT[id];b.fitS=f;b.want=[...Object.keys(f.best),...b.want.filter(k=>!f.best[k]&&!f.low.includes(k))];}
 WEAP.necro={staff:CLASSES.necro.weapons};for(const w of WEAP.necro.staff)KINDOF[w]='staff';for(const id of NECB)BTYPE[id]='staff';
-Object.assign(IMPL,{'Bone Wand':['dmg',4,10],'Grave Staff':['mreg',8,16],'Skull Scepter':['area',6,12]});
+Object.assign(IMPL,{'Bone Staff':['dmg',4,10],'Grave Staff':['mreg',8,16],'Skull Scepter':['area',6,12]});
 Object.assign(VARS,{
   army:  {p:'Nothing but the dead', at:2,v:[['hex','Grave Warlord','Cursed enemies fall much faster to your army'],['serve','Two Armies','Shadows fight beside your skeletons']]},
   grave: {p:'Nothing but corpses',  at:2,v:[['hex','Plague Mother','Curse the pack, then blow it up'],['trap','Grave Keeper','Traps make the first corpses for you']]},

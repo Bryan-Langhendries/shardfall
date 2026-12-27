@@ -40,7 +40,7 @@ Object.assign(BUILDS,{
     fit:{dstrike:[2,2],wwind:[1,2],faxes:[1,1],rampage:[1,1]},pow:['Battle Fever','Rage also makes you up to 30% faster','fever'],
     t:[[['Open Veins','Bleeding hurts 60% more','openv'],['Quick Hands','Faster skills',null,{cast:14}]],[LIVE.blood,LIVE.stone],LOOTING,[['Steel Storm','Every turn of Whirlwind throws a blade at an enemy','wsteel'],['First Strike','50% more damage to healthy enemies','opener']],[['Never Tired','Kills make Rampage ready sooner','norest'],['Red Mist','Full Rage gives 30% more damage','redmist']]]},
   bulwark:{id:'bulwark',cls:'war',n:'Shield Warrior',el:'steel',role:'Slow, and almost impossible to kill',play:'Walk in, let them hit you, and answer with your shield. Shield Wall pulls them close.',k:['sbash','sthrow','swall','fslam'],want:['life','dr','thorn','pdmg','prk','lok'],up:['life','dr','pdmg'],down:['crit','cmul','cast'],
-    fit:{sbash:[1,1],sthrow:[1,2],swall:[1,1],fslam:[2,1]},pow:['Iron Wall','You block every 4th hit and hit back all around you. Much more Life, but slow','iwall',{life:90,dr:14,move:-10}],
+    fit:{sbash:[1,1],sthrow:[1,2],swall:[1,1],fslam:[2,1]},pow:['Iron Wall','You block every 4th hit and hit back all around you. Much more Life, but slow','iwall',{life:90,move:-10}],
     t:[[['Heavy Shield','Shield Bash is 30% wider and 20% stronger','hshield'],['Spikes','What hits you is hurt and bleeds','spiked']],[LIVE.iron,LIVE.stone],LOOTING,[['Ricochet','Shield Throw hits 4 more enemies','rico'],['Mass','More Life means more damage, up to 60%','mass']],[['Fortress','Stand still to take 30% less damage and deal 30% more','fortr'],['Last Stand','Much stronger below 35% Life','laststand']]]},
   quaker:{id:'quaker',cls:'war',n:'Earthshaker',el:'steel',role:'One huge axe, and the ground does the rest',play:'Leap into the pack with right click, split the ground with E, and swing.',k:['gcleave','eleap','fissure','cata'],want:['mel','area','aoe','pdmg','prk','life'],up:['area','life','pdmg'],down:['cast','crit'],
     fit:{gcleave:[1,2],eleap:[2,1],fissure:[1,1],cata:[1,2]},pow:['Aftershock','Every slam shakes the ground a second time at half strength','aftsh'],
@@ -57,7 +57,7 @@ WEAP.war={dual:['Hatchet','Soldier Blade','Raider Axe'],shield:['Round Shield','
 Object.assign(WNAME,{dual:'One-handed',shield:'Sword and Shield',great:'Great Axe'});Object.assign(WANT1,{dual:'a one-handed weapon',shield:'a shield',great:'a great axe'});
 Object.assign(NEEDS,{dstrike:'dual',faxes:'dual',sbash:'shield',sthrow:'shield',swall:'shield',fslam:'shield',gcleave:'great',splitter:'great'});Object.assign(BTYPE,{twin:'dual',bulwark:'shield',quaker:'great'});
 for(const t in WEAP.war)for(const w of WEAP.war[t])KINDOF[w]=t;
-Object.assign(IMPL,{'Hatchet':['dmg',4,10],'Soldier Blade':['cast',4,8],'Raider Axe':['crit',2,4],'Round Shield':['life',12,22],'Knight Shield':['es',14,26],'Tower Shield':['life',18,32],'Timber Axe':['dmg',5,12],'Battle Axe':['area',6,12],'Giant Axe':['cmul',12,24]});
+Object.assign(IMPL,{'Hatchet':['dmg',4,10],'Soldier Blade':['cast',4,8],'Raider Axe':['crit',2,4],'Round Shield':['life',12,22],'Knight Shield':['thorn',6,12],'Tower Shield':['life',18,32],'Timber Axe':['dmg',5,12],'Battle Axe':['area',6,12],'Giant Axe':['cmul',12,24]});
 const WARWEAP=[...WEAP.war.dual,...WEAP.war.shield,...WEAP.war.great];
 Object.assign(VARS,{
   twin:   {p:'Nothing but steel',             at:2,v:[['bburst','Blood Berserker','Pay with Life in the middle of the pack, and spin it back'],['prey','Slayer','Mark the biggest one. Every cut is a critical hit']]},

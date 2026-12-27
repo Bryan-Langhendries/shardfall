@@ -4,18 +4,19 @@ const WORN=['weapon','off','helm','armor','gloves','boots','ring','ring2','amule
 const ONEH=new Set(['dagger','dual','sword','sabre']);
 const handKind=it=>{const k=kindOf(it);return k==='any'?typeOfB(BU()):k;};
 const twoH=it=>!!it&&it.slot==='weapon'&&!ONEH.has(handKind(it));
-const oneHanded=()=>ONEH.has(typeOfB(BU()));
+const oneHanded=()=>ONEH.has(typeOfB(BU()))||!!inv.equip.weapon&&!twoH(inv.equip.weapon);
 // the small shield. It gives up the damage of a second blade for a chance to take no damage at all
 BASES.off=['Buckler','Moon Buckler','Spiked Buckler'];
 Object.assign(IMPL,{'Buckler':['life',15,28],'Moon Buckler':['es',18,32],'Spiked Buckler':['dmg',6,14]});
-const BLOCKIMP=[14,18],BLOCKMAX=50;
+const BLOCKIMP=[14,18],BLOCKMAX=50,BIGBLOCK=20; // BIGBLOCK: what a tower shield brings by itself. It fills both hands, so it has to beat the small one
 AFF.push({id:'block',f:v=>`+${v}% Chance to Block`,min:4,max:7,w:9,cap:1});AFFBY.block=AFF[AFF.length-1];
 const rollsOn=(id,it)=>gearTakes(id,it); // see 1p-armour.js
 // what can drop for you. Rings and one-handed weapons come more often, since you wear two
 const KINDS=()=>oneHanded()||usesQuiver()?[...SLOTS,'off']:SLOTS,dropKinds=()=>[...KINDS(),'ring',...(oneHanded()?['weapon']:[])];
 // ---- which places an item fits, and which one it would take
 const spotOf=it=>WORN.find(s=>inv.equip[s]===it)||null;
-function spotsOf(it,eq=inv.equip){const w=eq.weapon;if(it.slot==='ring')return['ring','ring2'];if(it.slot==='off')return isQuiver(it)?bowIn(w)||!w&&usesQuiver()?['off']:[]:w&&twoH(w)?[]:['off'];if(it.slot==='weapon')return twoH(it)||!w||twoH(w)?['weapon']:['weapon','off'];return[it.slot];}
+const forMe=it=>!it.own||it.own===prog.look; // see 3z10-others.js
+function spotsOf(it,eq=inv.equip){if(!forMe(it))return[];const w=eq.weapon;if(it.slot==='ring')return['ring','ring2'];if(it.slot==='off')return isQuiver(it)?bowIn(w)||!w&&usesQuiver()?['off']:[]:w&&twoH(w)?[]:['off'];if(it.slot==='weapon')return twoH(it)||!w||twoH(w)?['weapon']:['weapon','off'];return[it.slot];}
 const filled=it=>spotsOf(it).every(s=>inv.equip[s]); // no empty place left for it
 const freeSpot=it=>twoH(it)&&inv.equip.off&&!pairs(it,inv.equip.off)?undefined:spotsOf(it).find(s=>!inv.equip[s]);
 const tryOn=(it,s,eq=inv.equip)=>{const o={...eq,[s]:it};if(s==='weapon'&&o.off&&!pairs(it,o.off))o.off=null;return o;};
@@ -27,7 +28,8 @@ function wearAt(it,s){const q=inv.equip,off=s==='weapon'&&q.off&&!pairs(it,q.off
 // a hero who always fought with two blades gets the left one as an item of its own
 function leftBlade(rar){const w=inv.equip.weapon;if(!w||inv.equip.off||!['dagger','dual'].includes(handKind(w)))return false;const lv=Math.min(w.ilvl||1,prog.level),it={id:uid++,ilvl:Math.max(1,lv),slot:'weapon',base:RK[w.rarity]<3?w.base:pick(poolOf(handKind(w),lv)),rarity:rar,affixes:[]};rerollItem(it);addImplicit(it);inv.equip.off=it;return true;}
 // ---- blocking
-const blockOf=s=>Math.min(BLOCKMAX,s.block||0);
+// 50% is the most, unless the hero is built for it: 15 more from the Bulwark talent, 10 more on the Guardian's path
+const blockMax=()=>BLOCKMAX+(hasTal('guard.n')?15:0)+(onPath('guard')?10:0),blockOf=s=>Math.min(blockMax(),s.block||0),bigShield=it=>!!it&&it.slot==='weapon'&&handKind(it)==='shield';
 function handBlock(){if(!ST.block||Math.random()*100>=blockOf(ST))return false;P.ifr=Math.max(P.ifr,.2);FX.block(P.x,P.y,P.face);SND.block();return true;}
 // weapons had names for a pair when one item was both blades
 const OLDNAME={'Twin Hatchets':'Hatchet','Soldier Blades':'Soldier Blade','Raider Axes':'Raider Axe','Phantom Daggers':'Phantom Dagger','Twin Katanas':'Moon Katana','War Glaives':'War Glaive','Storm Swords':'Storm Sword'};

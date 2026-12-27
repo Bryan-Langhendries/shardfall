@@ -1,5 +1,5 @@
 // ============================================================ the heroes as they are now. The Stormcaller and the Ember Witch became one Wizard with all their spells, and the bow got a hero of its own
-Object.assign(CLASSES.storm,{n:'Wizard',els:['bolt','frost','fire'],role:'Lightning, ice and fire from far away',dash:['Blink','Leaves lightning behind, or fire when your left click is a fire skill'],stTxt:'More mana'});
+Object.assign(CLASSES.storm,{n:'Wizard',els:['bolt','frost','fire'],role:'Lightning, ice and fire from far away',dash:['Blink','Leaves lightning behind, or fire when your left click is a fire skill'],stTxt:'More mana',st:{mreg:30,cast:4,es:45,life:15}});
 CLASSES.storm.skills=[...new Set([...CLASSES.storm.skills,...CLASSES.ember.skills])];
 for(const k of CLASSES.ember.skills)if(!VSK.includes(k))SKILLS[k].cls='storm';
 for(const id of ['burn','sky','dance'])BUILDS[id].cls='storm';
@@ -19,7 +19,7 @@ for(const r of [...ARCHREL,...BOWREL,...TOXREL])r.cls='hunt';
 const HUNTAURA=['toxic','cut'];
 Object.assign(HEROES.find(h=>h.id==='storm'),{n:'Wizard'});HEROES.splice(HEROES.findIndex(h=>h.id==='ember'),1);HEROES.splice(HEROES.findIndex(h=>h.id==='rogue')+1,0,{id:'hunt',n:'Archer',c:CLASSES.hunt.c});
 // ---- a Priest of many auras
-BUILDS.choir=Object.assign(Object.create(BUILDS.spirit),{id:'choir',n:'Aura Priest',role:'Many auras at once, paid with mana or Life',play:'Switch on as many auras as you can carry, and walk through the pack.',k:['sbolt','halo','hnova','guardian']});
+BUILDS.choir=Object.assign(Object.create(BUILDS.spirit),{id:'choir',n:'Aura Priest',role:'Many auras at once, paid with mana or Life',play:'Switch on as many auras as you can carry. Every second one adds a spark to your left click.',k:['sspark','guardian','dawn','host'],fit:{sspark:[1,1],guardian:[1,2],dawn:[1,2],host:[1,2]}});
 Object.defineProperty(SETS,'choir',{get:()=>SETS.spirit});FIT.choir=FIT.spirit;
 const BODIES=['storm','ember','void','rogue','hunt','sun','war','necro'];
 // ---- which body a hero has. The Wizard keeps the choice between the two they came from

@@ -10,18 +10,18 @@ const ASC={
   blood:  {cls:'void',b:'caller',i:'bburst',n:'Blood Knight',s:'Strongest close to death',t:['The less Life you have, the harder you hit, up to 40% more','Every kill heals 1% of your Life','+15% Cast Speed']},
   assn:   {cls:'rogue',b:'blinker',i:'assn',n:'Assassin',s:'One perfect hit',t:['+8% Critical Chance, and 30% more damage to enemies that are not hurt yet','+50% Critical Damage','20% more damage to leaders and Guardians']},
   shad:   {cls:'rogue',b:'shade',i:'smoke',n:'Shadow',s:'Never where they strike',t:['10% chance to dodge a hit. After every dash you deal 25% more damage for 3 seconds','+10% Movement Speed','Another 8% chance to dodge, and your dash comes back a third sooner']},
-  plague: {cls:'rogue',b:'venom',i:'gas',n:'Plaguebearer',s:'Let the poison work',t:['Poison hurts 35% more','Poisoned enemies take 15% more damage from everything','Poisoned enemies that die sometimes leave a cloud of poison']},
+  plague: {cls:'rogue',b:'venom',i:'gas',n:'Plaguebearer',s:'Let the poison work',t:['Poison hurts 35% more','Poisoned enemies take 15% more damage from everything, and you dodge 12% of all hits while one is near you','When you dodge, everything near you is poisoned. Poisoned enemies that die sometimes leave a cloud of poison']},
   sharp:  {cls:'hunt',b:'archer',i:'mark',n:'Sharpshooter',s:'Far away and deadly',t:['The further away an enemy is, the harder you hit, up to 35% more','+6% Critical Chance, +25% Critical Damage','20% more damage to leaders and Guardians']},
   volley: {cls:'hunt',b:'archer',r:'multi',i:'multi',n:'Volley Master',s:'More arrows, always',t:['Skills that shoot more than once shoot 1 more','+14% Cast Speed','And 1 more']},
   trapper:{cls:'hunt',b:'toxic',i:'trap',n:'Trapper',s:'Hurt them, then walk away',t:['Poison and burning hurt 30% more','+8% Movement Speed, and you take 8% less damage','+20% Area of Effect']},
   wild:   {cls:'war',b:'twin',i:'warcry',n:'Berserker',s:'All attack, no defence',t:['20% more damage and +10% Cast Speed, but you take 10% more damage','Every kill heals 1% of your Life','30% more damage below half your Life']},
-  guard:  {cls:'war',b:'bulwark',i:'swall',n:'Guardian',s:'They break on your shield',t:['+12% Chance to Block, and you take 10% less damage','What hits you is hit back, together with everything near you','A fifth of your Life again as Energy Shield']},
+  guard:  {cls:'war',b:'bulwark',i:'swall',n:'Guardian',s:'They break on your shield',t:['+12% Chance to Block, your limit for it is 10% higher, and you take 10% less damage','What hits you is hit back, together with everything near you','A fifth of your Life again as Energy Shield']},
   lord:   {cls:'war',b:'quaker',i:'fslam',n:'Warlord',s:'The bigger the pack, the better',t:['+18% Area of Effect. Every enemy near you gives 3% more damage, up to 24%','Every hit has a 10% chance to stun','You take 10% less damage']},
   queen:  {cls:'necro',b:'army',i:'raise',n:'Bone Queen',s:'An army that never ends',t:['2 more skeletons, and all your minions have 30% more Life','Fallen skeletons get up again after 5 seconds','1 more mage, and 1.5% more damage for every minion you have']},
   gwitch: {cls:'necro',b:'grave',i:'cexp',n:'Grave Witch',s:'One corpse is enough',t:['Corpse Explosion hits 35% harder and uses 2 more corpses','Everything you kill has a 20% chance to blow up','Withered enemies take another 20% more damage']},
   soul:   {cls:'necro',b:'binder',i:'golem',n:'Soul Binder',s:'What hurts you, hurts your Golem',t:['Your Golem hits 50% harder and takes a quarter of the damage you take','+20% Life','You can have 2 Golems']},
   auto:   {cls:'sun',b:'spirit',i:'sbolt',n:'Oracle',s:'Her spells cast themselves',t:['Your skills cast themselves and lead their shots. Hold a button to aim that one yourself. They cost 40% more mana','+12% Cast Speed','+18% Area of Effect, and your skills cost no extra mana any more']},
-  high:   {cls:'sun',b:'choir',i:'halo',n:'High Priestess',s:'A choir of auras',t:['Your auras are 20% stronger','Your auras reserve 25% less','One more aura, and 2% more damage for each one that is on']},
+  high:   {cls:'sun',b:'choir',i:'halo',n:'High Priestess',s:'A choir of auras',t:['Your auras are 20% stronger','Your auras reserve 25% less, and every aura that is on makes your spells cost 8% less mana','One more aura, and 2% more damage for each one that is on']},
   saint:  {cls:'sun',b:'light',i:'dawn',n:'Saint',s:'Cannot be put down',t:['Healing is 40% stronger, and +30% Energy Shield','You take 10% less damage','Once in every level you get back up with half your Life']},
 };
 const ascsOf=c=>Object.keys(ASC).filter(k=>ASC[k].cls===c),ascNow=()=>ASC[prog.asc]&&ASC[prog.asc].cls===prog.look?ASC[prog.asc]:null;
@@ -49,7 +49,10 @@ function ascHit(m){if(m.dead||!prog.asc)return;if(onPath('elem',2)&&Math.random(
   if(onPath('lord',1)&&m.type!=='boss'&&Math.random()<.1)stun(m,.8);if(onPath('exec',2)&&m.type!=='boss'&&m.hp>0&&m.hp<m.maxhp*.12)m.hp=0;}
 function ascKill(m){if(onPath('blood',1)||onPath('wild',1))healP(.01);if(onPath('plague',2)&&m.psnT>0&&Math.random()<.15&&gases.length<8)gases.push({x:m.x,y:m.y,r:95*ST.areaX,t:3,age:0,tick:.1,dmg:main()*.3,fen:1});}
 function ascStep(dt){if(!prog.asc||G.mode!=='level')return;if(P.dashT>0)P.shT=G.t+3;if(onPath('jug',1))P.slow=0;if(onPath('lord')&&(P.nrT=(P.nrT||0)-dt)<=0){P.nrT=.25;P.nearN=0;query(P.x,P.y,260,()=>P.nearN++);}}
-const ascDodge=()=>(onPath('shad')?.1:0)+(onPath('shad',2)?.08:0),ascTake=()=>onPath('wild')?1.1:1;
+// a poisoned enemy close by, for the Plaguebearer who is hard to hit
+const psnNear=()=>{let n=false;query(P.x,P.y,260,m=>{if(m.psnT>0)n=true;});return n;};
+function ascDodged(){if(onPath('plague',2)){FX.venomBurst(P.x,P.y,170,0);query(P.x,P.y,180*Math.sqrt(ST.areaX),m=>envenom(m,main()*2));}}
+const ascDodge=()=>(onPath('shad')?.1:0)+(onPath('shad',2)?.08:0)+(onPath('plague',1)&&psnNear()?.12:0)+(P.pbl&&up('pblades',1)===2?.015*P.pbl.n:0),ascTake=()=>onPath('wild')?1.1:1;
 // choosing. The first time is free, after that the Glimmer goes to whoever has to teach you again
 function takePath(k){if(!ASC[k]||ASC[k].cls!==prog.look||k===prog.asc)return false;const c=ascNow()?ASCCOST():0;if(inv.glimmer<c){SND.deny();toast(`Changing your path costs ${c} Glimmer`,3000);return false;}inv.glimmer-=c;prog.asc=k;refresh();trimAuras();refresh();if(P)buildBar();SND.keystone();save();return true;}
 const pathTiers=k=>ASC[k].t.map((t,i)=>`<li class="${prog.level>=ASCLV[i]?'on':''}">${i?`<em>Level ${ASCLV[i]}</em>`:''}${t}</li>`).join('');

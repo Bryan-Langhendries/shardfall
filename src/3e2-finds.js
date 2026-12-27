@@ -9,7 +9,7 @@ for(const k of GREAT){const A=APEX[k],C=A.core;SHARDS[coreId(k)]={n:C[0],c:A.c,w
 // ---- two finds that come from anywhere, and almost never
 SHARDS.ruin={n:'Ruin Shard',c:'#c01830',w:4,s:'Corrupt',any:1,d:'Changes an item in a way nobody can foresee, and then nothing can change it again. Works on legendaries too',no:()=>'',
   run(it){return ruin(it);}};
-SHARDS.twin={n:'Twin Glass',c:'#e8f4ff',w:.03,s:'Copy an item',any:1,d:'Makes an exact copy of an item. The copy can never be changed',no:it=>it.copy?'A copy cannot be copied':inv.bag.length>=BAG?'Make room in your bag first':'',
+SHARDS.twin={n:'Twin Mirror',c:'#e8f4ff',w:.08,s:'Copy an item',any:1,d:'Makes an exact copy of an item. The copy can never be changed. The rarest find there is: only in maps from level 60 on, and from great bosses',no:it=>it.copy?'A copy cannot be copied':inv.bag.length>=BAG?'Make room in your bag first':'',
   run(it){const c=JSON.parse(JSON.stringify(it));c.id=uid++;c.copy=true;c.corrupted=true;delete c.keep;for(const a of c.affixes)delete a.lock;inv.bag.push(c);G.newBag++;return `There are two of ${it.name} now`;}};
 const RUIN=[['none',24],['gift',26],['wild',24],['new',20],['two',6]];
 function ruin(it,force){const o=force||wpick(RUIN);it.corrupted=true;delete it.keep;for(const a of it.affixes)delete a.lock;

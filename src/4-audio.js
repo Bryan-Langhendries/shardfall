@@ -196,6 +196,7 @@ const Synth={
   barEnd(){clip('glassH',.4,{rate:.9});clip('ward',.45,{rate:.8,len:.8,rev:.3});clip('thump',.55,{rate:.85});},
   halo(){clip('swing',.4,{rate:1.05,pan:side()});clip('metalH',.12,{rate:.8,len:.4,rev:.3});},
   wrath(){duck(.5,1);clip('drumX',.6,{rate:.9});clip('ward',.55,{rate:.7,rev:.4});clip('thunder',.3,{rate:.8,len:1.1});clip('slam',.35,{rate:.9,len:.7});},
+  sspark(){if(gate('sspark',.08)){clip('shock',.3,{rate:rnd(1.35,1.6),len:.24,pan:side(),hp:260});clip('shoot',.1,{rate:rnd(1.2,1.4),len:.2,pan:side()});}},
   sbolt(){if(gate('sbolt',.07))clip('cloth',.26,{rate:rnd(1.4,1.7),len:.25,pan:side()});if(gate('sbolt2',.25))clip('blink',.13,{rate:1.4,len:.3});},
   corpse(i=0){if(!gate('corpse',.05))return;clip('slamB',.62-.05*Math.min(6,i),{rate:rnd(1.12,1.34),len:.6,pan:side()});clip('soft',.5,{rate:rnd(.62,.8),pan:side()});},
   ghostBolt(){if(gate('gbolt',.09))clip('blink',.13,{rate:rnd(1.5,1.8),pan:side()});},
