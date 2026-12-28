@@ -12,7 +12,7 @@ BASES.helm.push('Hunter Cowl');BASES.armor.push('Ranger Coat');BASES.gloves.push
 const NEWBASE=['Hunter Cowl','Ranger Coat','Leather Gloves'];
 // pictures at the end of the sheet
 const NEWPICS=['Recurve Bow','Longbow','Thorn Bow','War Bow',...QUIVERS,...NEWBASE,...CLASSES.necro.weapons],PICROWS=30;
-const usesQuiver=()=>prog.look==='hunt',bowIn=w=>!!w&&w.slot==='weapon'&&handKind(w)==='bow',pairs=(w,o)=>isQuiver(o)?bowIn(w):!twoH(w);
+const usesQuiver=()=>inv.equip.weapon?bowIn(inv.equip.weapon):prog.look==='hunt',bowIn=w=>!!w&&w.slot==='weapon'&&handKind(w)==='bow',pairs=(w,o)=>isQuiver(o)?bowIn(w):!twoH(w);
 // may this stat be on this item?
 function gearTakes(id,it){const s=it.slot,w=weightOf(it),worn=['helm','armor','gloves','boots'].includes(s);
   if(id==='block')return s==='off'&&!isQuiver(it)||bigShield(it);if(id==='move')return s==='boots';if(id==='mcost')return s==='ring';if(id==='arm')return w==='heavy';if(id==='eva')return w==='quick';

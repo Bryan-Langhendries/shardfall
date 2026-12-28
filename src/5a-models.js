@@ -194,4 +194,4 @@ function drawHero(T,o,x,h,z,A,rim,rdt,t){const L=T.L,C=T.C,s=L.s;
   if(ca>0){const B2=mix(c,T.t2||(T.t2=new Float32Array(bw))),M=(B,k,m)=>m.set(B[k*12],B[k*12+1],B[k*12+2],B[k*12+3],B[k*12+4],B[k*12+5],B[k*12+6],B[k*12+7],B[k*12+8],B[k*12+9],B[k*12+10],B[k*12+11],0,0,0,1);
     M(B0,HR.hip,_m1).multiply(M(B2,HR.hip,_m2).invert());for(let b=0;b<bw/12;b++){if(HR.low.includes(b))continue;_m3.copy(_m1).multiply(M(B2,b,_m2));const e=_m3.elements;for(let y=0;y<3;y++)for(let x2=0;x2<4;x2++){const j=b*12+y*4+x2;B0[j]=B0[j]*(1-ca)+e[x2*4+y]*ca;}}}
   if(o.bow)bowPose(T,B0,o,rdt);F.set(B0,row);
-  T.tex.needsUpdate=true;A[0]=T.fr*257;A[1]=0;const ln=o.dashT>0?turned(o.face,.35):null;T.put(x,h,z,o.face,s,A,rim,ln);if(o.bow)placeBow(o,x,h,z,s,!!ln,T.home);}
+  T.tex.needsUpdate=true;A[0]=T.fr*257;A[1]=0;const ln=o.dashT>0?turned(o.face,.35):null;T.put(x,h,z,o.face,s,A,rim,ln);if(o.bow)placeBow(o,x,h,z,s,!!ln,T.home);placeLent(T,o,B0,x,h,z,s,!!ln,T.home);}

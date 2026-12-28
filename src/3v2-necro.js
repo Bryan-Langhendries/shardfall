@@ -12,7 +12,7 @@ function addMin(k,x,y,t=0){const [u,v]=openNear(x,y,P.x,P.y),hp=minLife(k),q={k,
 const golems=()=>mins.filter(q=>q.k==='golem');
 // one hit of a minion: it carries the shards of the skill that made it
 function minHit(q,m,D,push=14,o){const id=MINSK[q.k],c=glOf(id)&&!q.t?{id,el:shardEl(id),sh:glKind(id,'shape'),fx:glKind(id,'fx'),D,n:0,b:0,ax:m.x,ay:m.y}:null,d=Math.hypot(m.x-q.x,m.y-q.y)||1,s=ST.sp,was=minNow;
-  if(s.nk_mark&&m===G.foe)D*=1.3;minNow=true;try{withGC(c,()=>hit(m,D,'bone',(m.x-q.x)/d*push,(m.y-q.y)/d*push,o));}finally{minNow=was;}
+  if(s.nk_mark&&m===G.foe)D*=1.3;D*=doomX(m);minNow=true;try{withGC(c,()=>hit(m,D,'bone',(m.x-q.x)/d*push,(m.y-q.y)/d*push,o));}finally{minNow=was;}
   if(m.dead)return;if(s.nk_bleed){m.bldD=Math.max(m.bldT>0?m.bldD||0:0,D*ST.mult.bone*.3);m.bldT=Math.max(m.bldT||0,3);}if(q.k==='golem'&&s.nkh3)stun(m,.6);if(q.k==='skel'&&up('raise',1)===2&&Math.random()<.12)stun(m,.6);if(s.nk_bond&&pacted())healP(.0012);}
 const minDmg=q=>(q.t?PD('raise')*.8:SD(MINSK[q.k]))*minX(q);
 function pushGrave(x,y,hp){if(graves.length>44)graves.shift();graves.push({x,y,hp,t:ST.sp.nk_chain?16:8,a:rnd(0,TAU)});}
@@ -27,7 +27,7 @@ function minShot(e){for(const q of mins)if((e.x-q.x)**2+(e.y-q.y)**2<(q.r+7)**2)
 // who a monster goes for: her, or whatever of hers stands closer. The Golem draws them
 function foeOf(m,dt){if(!m.awake)return P;m.foT=(m.foT||0)-dt;if(m.foe&&(m.foe.gone||m.foe!==P&&!mins.includes(m.foe)))m.foT=0;if(m.foe&&!m.foe.gone&&(m.foT>0||m.rush>0||m.rushW>0||m.wind>0))return m.foe;m.foT=rnd(.35,.6);
   let b=P,bd=Math.hypot(P.x-m.x,P.y-m.y);const far=up('golem',0)===2?.4:.6;for(const q of mins){const d=Math.hypot(q.x-m.x,q.y-m.y);if(d>340)continue;const v=d*(q.k==='golem'?far:.9);if(v<bd&&los(m.x,m.y,q.x,q.y)){bd=v;b=q;}}return m.foe=b;}
-function minTarget(q){const c=q.charge>0&&q.to,o=c?{x:q.to[0],y:q.to[1]}:q,R=c?300:q.k==='mage'?430:400;const f=G.foe;if(!c&&f&&!f.dead&&Math.hypot(f.x-P.x,f.y-P.y)<560&&Math.hypot(f.x-q.x,f.y-q.y)<460&&los(q.x,q.y,f.x,f.y)&&(q.seed<.6||q.k==='golem'))return f;
+function minTarget(q){const dm=dooms.length&&doomOf(q);if(dm)return dm;const c=q.charge>0&&q.to,o=c?{x:q.to[0],y:q.to[1]}:q,R=c?300:q.k==='mage'?430:400;const f=G.foe;if(!c&&f&&!f.dead&&Math.hypot(f.x-P.x,f.y-P.y)<560&&Math.hypot(f.x-q.x,f.y-q.y)<460&&los(q.x,q.y,f.x,f.y)&&(q.seed<.6||q.k==='golem'))return f;
   let b=null,bv=1e9;query(o.x,o.y,R,(m,d)=>{if(m.dummy||m.type==='boss'&&!G.bossAwake||Math.hypot(m.x-P.x,m.y-P.y)>(c?800:520))return;const v=d+((m.id*7+q.id*13)%10)*9;if(v<bv&&los(q.x,q.y,m.x,m.y)){bv=v;b=m;}});return b;}
 const slotAt=(q,i,n)=>{const back=P.face+Math.PI,a=back+(i-(n-1)/2)*Math.min(.62,5/n),R=q.k==='golem'?70:q.k==='mage'?92:66+(i%2)*26;return[P.x+Math.cos(a)*R,P.y+Math.sin(a)*R];};
 function stepMin(q,i,n,dt){const s=ST.sp;q.born+=dt;q.cd-=dt;q.lunge=Math.max(0,q.lunge-dt*4);q.flash=Math.max(0,(q.flash||0)-dt*8);q.charge-=dt;q.hp=Math.min(q.max,q.hp+q.max*.02*dt);if(q.t){q.t-=dt;if(q.t<=0){q.gone=1;FX.boneBits(q.x,q.y,6);return;}}if(q.born<.45)return;

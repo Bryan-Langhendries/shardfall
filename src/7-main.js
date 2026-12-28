@@ -12,7 +12,7 @@ function load(i){
   for(const k in SHARDS)inv.shards[k]=Math.max(0,Math.floor(+(d.inv.shards||{})[k]||0));
   const p=d.prog||{},open=old?oldLevel(Math.max(1,d.maxTier||1)):d.maxLevel||1;G.maxLevel=clamp(open,1,LAST);G.riftMax=old?(open>LAST?1:0):d.riftMax||0;G.totalKills=d.totalKills||0;G.relicsFound=d.relicsFound||0;G.starsFound=d.starsFound||0;G.comboBest=d.comboBest||0;
   const all=[...inv.bag,...inv.stash,...Object.values(inv.equip)].filter(Boolean);uid=Math.max(d.uid||1,1,...all.map(i=>(i.id||0)+1));for(const it of all)if(!it.id)it.id=uid++;
-  if(d.opt)for(const k in opt)if(typeof d.opt[k]===typeof opt[k])opt[k]=d.opt[k];
+  if(d.opt)for(const k in opt)if(k!=='mute'&&typeof d.opt[k]===typeof opt[k])opt[k]=d.opt[k]; // sound off lasts until you close the page, so a stray key never keeps a hero silent
   prog.level=clamp(p.level|0,1,MAXLV);if(old){prog.level=clamp(Math.max(prog.level,Math.round(G.maxLevel*.9)),1,MAXLV);G.migrated=G.maxLevel>1||prog.level>1;}else prog.xp=+p.xp||0;
   if(!(p.wear>=2))for(const s of WORN)if(inv.equip[s])inv.equip[s].old=1; // worn before the best stats asked for a higher level: it stays wearable
   {const m=p.maps&&typeof p.maps==='object'?p.maps:{},n=placesOpen(topL());prog.maps={fav:Number.isInteger(m.fav)&&m.fav>=0&&m.fav<n?m.fav:null};if(Array.isArray(m.l)&&m.l.length===3&&m.l.every(c=>c&&Number.isInteger(c.r)&&c.r>=0&&c.r<n&&c.n>=0&&c.n<10&&c.b>=0&&c.b<3&&(c.tw==null||TWISTS.includes(c.tw))))Object.assign(prog.maps,{l:m.l.map(c=>({r:c.r,n:c.n|0,b:c.b|0,tw:c.tw||null,...(Array.isArray(c.ev)&&c.ev.length&&c.ev.every(k=>ENC[k])?{ev:c.ev.slice(0,3)}:{})})),at:m.at|0});}
@@ -70,7 +70,7 @@ function showTitle(){
 function toKits(){moveRanks(Object.keys(prog.ranks).filter(k=>SKILLS[k].cls===prog.look),STY().k);if(prog.borrow&&!Object.values(prog.skills).includes(prog.borrow))prog.borrow=null;buildBarFor(STY());}
 function playHero(i){
   const d=read(i);if(d&&!(d.v>=5)&&pickNew!==i){pickNew=i;pickAuto=false;newLook=lookOf(d);newAsc=ascsOf(newLook)[0];newBuild=ASC[newAsc].b;showTitle();return;}
-  if(d)LS.set(bak(i),JSON.stringify(d));const had=load(i);let back=-1,moved=false;if(!had){prog.look=newLook;prog.name=cleanName(typedName);typedName='';prog.skin=newLook==='storm'?newSkin:null;prog.asc=ASC[newAsc]&&ASC[newAsc].cls===newLook?newAsc:null;prog.build=newBuild;buildBarFor(STY());if(prog.asc&&ASC[prog.asc].r)prog.skills.r=ASC[prog.asc].r;for(const s in prog.skills){const F=prog.skills[s]&&famOf(prog.skills[s]);if(F&&F.shard)prog.skills[s]=F.shard;}hid=newId();starter();}else if(!(d.v>=5)){back=toClass(newLook);prog.build=newBuild;buildBarFor(STY());prog.shop=[];}else if(d.v<7){LS.set('shardfall-before-kits-'+hid,JSON.stringify(d));if(d.v<6)prog.build=guessBuild();moved=true;}if(had&&!(d.v>=7))toKits();
+  if(d)LS.set(bak(i),JSON.stringify(d));const had=load(i);let back=-1,moved=false;if(!had){const test=isTester();prog.look=newLook;prog.name=cleanName(typedName);typedName='';prog.skin=newLook==='storm'?newSkin:null;prog.asc=ASC[newAsc]&&ASC[newAsc].cls===newLook?newAsc:null;prog.build=newBuild;buildBarFor(STY());if(prog.asc&&ASC[prog.asc].r)prog.skills.r=ASC[prog.asc].r;for(const s in prog.skills){const F=prog.skills[s]&&famOf(prog.skills[s]);if(F&&F.shard)prog.skills[s]=F.shard;}hid=newId();starter();if(test)testKit();}else if(!(d.v>=5)){back=toClass(newLook);prog.build=newBuild;buildBarFor(STY());prog.shop=[];}else if(d.v<7){LS.set('shardfall-before-kits-'+hid,JSON.stringify(d));if(d.v<6)prog.build=guessBuild();moved=true;}if(had&&!(d.v>=7))toKits();
   let wmsg='';prog.seen.tal2=1;refresh();if(!had)prog.seen.kinds=1;else if(!prog.seen.kinds)wmsg=oldWeapon();if(had&&G.needLeft){G.needLeft=false;if(leftBlade('magic')){refresh();wmsg=`You can hold two weapons and wear two rings now. Your left blade is an item of its own${wmsg?`. ${wmsg}`:''}`;}else wmsg=wmsg||'You can wear two rings now';}
   pickNew=-1;pickAuto=false;G.title=false;R3.shot=null;refresh();setCursors();applyQuality();setVolumes();newStock(true);fillBounties();$('#title').classList.remove('on');$('#heroes').innerHTML='';$('#hud').classList.remove('off');G.paused=false;enterTown();save();Cloud.queue(hid,true);
   if(G.perkNote&&back<0&&!moved){G.perkNote=false;toast('Perks are gone. Loot is rarer now, and the captain in the barracks pays with shards and, after the acts, with key pieces for the great bosses',12000);}
@@ -109,7 +109,7 @@ function press(a){
   if(a==='salvage'&&book&&page==='items'){const it=hoverIt||(sel&&inv.bag.includes(sel)?sel:null);if(it){quickSalvage(it);save();renderBook();retip();}return;}
   if(a==='drop'){if(book&&page==='items'&&!drag){const it=hoverIt||sel;if(it&&owned(it)){letGo(it);save();renderBook();retip();}}return;}
   if(a==='filter'){if(book||anyOpen())return;opt.filter=(opt.filter+1)%3;toast(FILT[opt.filter],1500);save();return;}
-  if(a==='mute'){opt.mute=!opt.mute;setVolumes();toast(opt.mute?'Sound off':'Sound on',1200);save();return;}
+  if(a==='mute'){muteAll(!opt.mute);return;}
   if(live()&&(WALK[a]||a==='dash'||a==='flask')){if(WALK[a])keys.add(WALK[a]);else pend[a]=true;return;} // with the bag open you can still run, dash and drink
   if(anyOpen()){if(a==='use'&&$('#vNpc').classList.contains('on'))closeTop();return;}
   if(a==='next'){if(G.cleared)openExit();return;}
@@ -152,16 +152,28 @@ function readInput(){
 
 // ============================================================ quality and loop
 let perfN=[],perfT=0,autoQ='high',calm=0;
-const STEPS=PHONE?['phone','low','tiny']:['high','medium','low','tiny'],QKEY=PHONE?'shardfall-quality-phone':'shardfall-quality',LASTQ=STEPS.length-1;
+const STEPS=PHONE?['phone','low','tiny']:['high','medium','low','tiny'],QKEY=PHONE?'shardfall-auto-phone':'shardfall-auto',LASTQ=STEPS.length-1;
 function applyQuality(){const w=LS.get(QKEY);autoQ=STEPS.includes(w)?w:STEPS[0];perfN=[],perfT=0;calm=2;setQuality(opt.quality==='auto'?(opt.saver&&PHONE&&autoQ==='phone'?'low':autoQ):opt.quality);}
 // how often the picture is drawn. A computer draws as fast as its screen, a phone 60 times a second, and 30 with the battery saver or while nothing moves. Behind the pause menu the picture stands still
 let stillT=0;
 function drawRate(){if(G.paused&&G.state!=='dead'&&G.state!=='title')return 10;if(!PHONE)return 0;if(opt.saver||G.state==='title'||anyOpen())return 30;return stillT>1?30:60;}
-// on Auto, step down when the machine cannot hold 45 frames per second, and jump further when it is far off. What worked is kept for the next visit
+// on Auto: slow for two looks in a row (about 4 seconds) means one step down. One hiccup means nothing
+// it also goes back up: on the way into a new map it tries one step better, and if that turns out too slow it waits longer before the next try
+// some screens and browsers never draw more than 30 pictures a second. If less detail did not help at all, the detail was not the problem, and it goes back to where it was
+const Auto={bad:0,ok:0,from:null,wait:PHONE?600:60,tryT:-1,at:'',stuck:false};
+const saveAuto=q=>{autoQ=q;setQuality(q);LS.set(QKEY,q);perfN=[];perfT=0;calm=2.5;Auto.bad=0;};
+function resetAuto(){Object.assign(Auto,{bad:0,ok:0,from:null,wait:PHONE?600:60,tryT:-1,stuck:false});}
 function watchPerf(rdt){
   if(opt.quality!=='auto'||drawRate()===10||G.state!=='play'||G.paused||document.hidden||rdt>1.5){perfN=[],perfT=0;return;}
-  if(calm>0){calm-=rdt;return;}perfN.push(rdt);perfT+=rdt;if(perfT<2||perfN.length<3)return;const f=perfN.sort((a,b)=>a-b)[perfN.length>>1],i=STEPS.indexOf(autoQ);perfN=[],perfT=0;
-  if(f>(PHONE?drawRate()===30?.042:.0255:.0235)&&i<LASTQ){autoQ=STEPS[Math.min(LASTQ,Math.max(i+1,f>.05?LASTQ-1:0))];setQuality(autoQ);LS.set(QKEY,autoQ);calm=2;}
+  const at=G.mode+G.run,i=STEPS.indexOf(autoQ);
+  if(at!==Auto.at){Auto.at=at;Auto.bad=0;perfN=[];perfT=0;calm=3;if(!Auto.stuck&&i>0&&Auto.ok>=Auto.wait&&!(PHONE&&opt.saver)){Auto.tryT=20;Auto.ok=0;Auto.from=null;saveAuto(STEPS[i-1]);calm=3;}return;}
+  if(calm>0){calm-=rdt;return;}perfN.push(rdt);perfT+=rdt;if(perfT<2||perfN.length<3)return;const f=perfN.sort((a,b)=>a-b)[perfN.length>>1],T=perfT;perfN=[],perfT=0;
+  if(f<=(PHONE?drawRate()===30?.042:.0255:.0235)){Auto.bad=0;Auto.ok+=T;if(Auto.ok>30)Auto.from=null;if(Auto.tryT>0)Auto.tryT-=T;return;}
+  if(Auto.stuck||++Auto.bad<2)return;
+  if(Auto.tryT>0){Auto.tryT=-1;Auto.wait=Math.min(3600,Auto.wait*4);} // the better picture was too much, so the next try comes later
+  Auto.ok=0;if(!Auto.from)Auto.from={i,f};
+  if(i>=2&&Auto.from.i<i&&f>Auto.from.f*.9){Auto.stuck=true;saveAuto(STEPS[Auto.from.i]);return;}
+  if(i<LASTQ)saveAuto(STEPS[Math.min(LASTQ,Math.max(i+1,f>.05?LASTQ-1:0))]);
 }
 function advance(rdt){ // game time for one drawn frame, in short steps
   if(G.state==='title'||(G.paused&&G.state!=='dead'))return;

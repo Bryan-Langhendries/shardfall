@@ -15,7 +15,7 @@ const CORNERS={
   aura:{n:'Auras',a:162,c:'#c8a8ff',t:{t:['orb','Heartbeat','Your right click skill casts itself every 4 seconds, free, for 80% damage'],s:['bless','Aura Bearer','Your auras hold back 15% less mana'],u:['barrier','Weathered','+8% to all Resistances',{ares:8}],v:['nova','Wide Reach','+14% Area of Effect',{area:14}],n:['halo','Strong Auras','Your auras are 25% stronger'],m:['swarm','Light Auras','Your auras hold back 25% less mana'],K:['totem','Devotion','Your auras are 50% stronger. You deal 15% less damage'],L:['halo','War Banner','One more aura, and the dearest one reserves nothing. A Rogue has both pairs on at once. 5% more damage for every aura that is on']}},
   guard:{n:'Defence',a:234,c:'#c0b8a8',t:{t:['strike','Payback','When you are hit, your right click skill strikes the nearest enemy, free, for 90% damage'],s:['guard','Plates','You take 4% less damage',{dr:4}],u:['swall','Shield Arm','+8% Chance to Block',{block:8}],v:['srush','Light Feet','+8% Movement Speed',{move:8}],n:['swall','Bulwark','+7% Chance to Block, your limit for it is 15% higher, and you take 4% less damage',{block:7,dr:4}],m:['smoke','Slippery','10% chance to dodge a hit completely'],K:['colossus','Iron Body','You take 30% less damage. You never land a critical hit'],L:['warcry','Berserk','Every enemy you hit makes you 1% stronger and faster, up to 35%. You take up to 20% more damage']}},
 };
-const NODES={},SPOTS_E={k:[150,0],a:[222,-10],b:[222,10],c:[296,-13],g:[296,0],d:[296,13],e:[368,-9],f:[368,9],z:[442,-7.5],y:[442,7.5]},SPOTS_C={s:[138,0],u:[206,-10],v:[206,10],n:[286,-9],m:[286,9],t:[346,0],K:[378,-9.5],L:[378,9.5]};
+const SMALLB={},NODES={},SPOTS_E={k:[150,0],a:[222,-10],b:[222,10],c:[296,-13],g:[296,0],d:[296,13],e:[368,-9],f:[368,9],z:[442,-7.5],y:[442,7.5]},SPOTS_C={s:[138,0],u:[206,-10],v:[206,10],n:[286,-9],m:[286,9],t:[346,0],K:[378,-9.5],L:[378,9.5]};
 const LINKS_E=['ka','kb','ac','ag','bg','bd','ce','ge','gf','df','ez','fy'],LINKS_C=['su','sv','un','vm','nm','nK','mL','nt','mt'];
 const addNode=(area,k,o,spots)=>{const [r,d]=spots[k],a=(o.a+d)*Math.PI/180,id=area+'.'+k;NODES[id]={id,area,k,x:Math.cos(a)*r,y:Math.sin(a)*r,i:o.t[k][0],n:o.t[k][1],d:o.t[k][2],st:o.t[k][3],to:[],big:'zyKL'.includes(k)?2:'kcgdnmt'.includes(k)?1:0};};
 for(const e in AREAS)for(const k in SPOTS_E)addNode(e,k,AREAS[e],SPOTS_E);
@@ -24,12 +24,34 @@ const TLINKS=[],tie=(a,b)=>{NODES[a].to.push(b);NODES[b].to.push(a);TLINKS.push(
 for(const e in AREAS)for(const l of LINKS_E)tie(e+'.'+l[0],e+'.'+l[1]);
 for(const e in CORNERS)for(const l of LINKS_C)tie(e+'.'+l[0],e+'.'+l[1]);
 {const E=Object.keys(AREAS),C=['blood','crit','mind','aura','guard'];C.forEach((c,i)=>{tie(E[i]+'.d',c+'.n');tie(c+'.m',E[(i+1)%5]+'.c');});}
+// ---- between every two elements a bridge: talents for skills and gear that mix them. The tree grows outward here
+const BRIDGES={forge:{e:['steel','fire'],n:'Steel and Flame'},plasma:{e:['fire','bolt'],n:'Flame and Storm'},aurora:{e:['bolt','frost'],n:'Storm and Ice'},blight:{e:['frost','poison'],n:'Ice and Venom'},wound:{e:['poison','steel'],n:'Venom and Steel'}};
+{const ASK={fire:'xf',frost:'xn',bolt:'xs',poison:'xt',steel:'xp'},SK={steel:'pdmg',fire:'mdmg',bolt:'sdmg',frost:'ndmg',poison:'tdmg'},hex=(a,b)=>'#'+[1,3,5].map(i=>Math.round((parseInt(a.slice(i,i+2),16)+parseInt(b.slice(i,i+2),16))/2).toString(16).padStart(2,'0')).join(''),
+ say={steel:'they bleed',fire:'they burn',bolt:'they are shocked',frost:'they are cold',poison:'they are poisoned'},
+ T={forge:['magma','Molten Edge','Critical hits on an enemy that bleeds and burns erupt, twice a second'],plasma:['combust','Overload','An enemy that burns and is shocked explodes when you hit it, twice a second'],aurora:['arc','Superconductor','Hits on an enemy that is cold and shocked jump to 2 more for half the damage'],blight:['gas','Black Frost','Poison hurts 50% more while the enemy is cold'],wound:['dcut','Festering Wounds','Bleeding and poison hurt 40% more on an enemy that has both']};
+ for(const b in BRIDGES){const B=BRIDGES[b],[x,y]=B.e,N=e=>EL[e].n,ax=AREAS[x],c=Object.keys(CORNERS).find(k=>CORNERS[k].a===ax.a+36);B.a=ax.a+36;B.c=hex(EL[x].c,EL[y].c);
+  const t={h:['ring','Both Hands',`+10% ${N(x)} and ${N(y)} Damage`,{[SK[x]]:10,[SK[y]]:10}],j:['ring','Two Minds',`+10% ${N(x)} and ${N(y)} Damage`,{[SK[x]]:10,[SK[y]]:10}],
+   p:[SK[y]&&AREAS[y].t.k[0],`Touch of ${AREAS[y].n}`,`Your hits deal 8% of their damage again as ${N(y)}`,{[ASK[y]]:8}],q:[AREAS[x].t.k[0],`Touch of ${AREAS[x].n}`,`Your hits deal 8% of their damage again as ${N(x)}`,{[ASK[x]]:8}],
+   m:['orb','Alloy','Elemental damage that is added to your hits counts 40% more',{addm:40}],X:[AREAS[x].t.e[0],'Weak to Both',`Enemies take 20% more damage while ${say[x]} and ${say[y].replace(/^they /,'')}`],D:T[b]};
+  t.h[0]=AREAS[x].t.a[0];t.j[0]=AREAS[y].t.a[0];
+  for(const [k,r,d,big] of [['h',232,-14.5,0],['j',232,14.5,0],['p',462,-13.5,0],['q',462,13.5,0],['X',500,0,1],['m',440,0,0],['D',574,0,2]]){const a=(B.a+d)*Math.PI/180,id=b+'.'+k;NODES[id]={id,area:b,k,x:Math.cos(a)*r,y:Math.sin(a)*r,i:t[k][0],n:t[k][1],d:t[k][2],st:t[k][3],to:[],big};}
+  SMALLB[b]=[[`+5% ${N(x)} and ${N(y)} Damage`,{[SK[x]]:5,[SK[y]]:5}],['+3% damage',{dmgP:3}],[`+5% ${N(x)} and ${N(y)} Damage`,{[SK[x]]:5,[SK[y]]:5}]];
+  tie(b+'.h',x+'.b');tie(b+'.h',c+'.u');tie(b+'.j',y+'.a');tie(b+'.j',c+'.v');
+  tie(b+'.p',x+'.f');tie(b+'.p',x+'.y');tie(b+'.q',y+'.e');tie(b+'.q',y+'.z');tie(b+'.X',b+'.p');tie(b+'.X',b+'.q');tie(b+'.X',b+'.D');tie(b+'.X',b+'.m');}}
+const hasEl=(m,e)=>e==='fire'?m.ign>0:e==='bolt'?m.shk>0:e==='frost'?m.chill>0||m.frz>0:e==='poison'?m.psnT>0:m.bldT>0,hasBoth=(m,b)=>BRIDGES[b].e.every(e=>hasEl(m,e));
+const rotX=m=>(T1('blight.D')&&(m.chill>0||m.frz>0)?1.5:1)*(T1('wound.D')&&m.bldT>0?1.4:1);
+function bridgeHit(m,d,crit){if(bridgeHit.on)return;const go=(x,y,k,el)=>{bridgeHit.on=true;try{explode(x,y,115*ST.areaX,main()*k,el,90,{noCrit:true});}finally{bridgeHit.on=false;}SND.pop();};
+  if(!(m.brgT>G.t)){if(T1('plasma.D')&&hasBoth(m,'plasma')){m.brgT=G.t+.5;go(m.x,m.y,1.6,'fire');}else if(crit&&T1('forge.D')&&hasBoth(m,'forge')){m.brgT=G.t+.5;go(m.x,m.y,2.1,'steel');}}
+  if(T1('aurora.D')&&hasBoth(m,'aurora')&&!(P.auT>G.t)){P.auT=G.t+.12;const S=new Set([m]);bridgeHit.on=true;try{for(let i=0;i<2;i++){const q=nearest(m.x,m.y,220,S);if(!q)break;S.add(q);FX.bolt(m.x,m.y,16,q.x,q.y,16);rawDmg(q,d*.5,'bolt');}}finally{bridgeHit.on=false;}}}
 // a small node on the way between every two talents
 const SMALL={steel:[['+3% damage',{dmgP:3}],['+2% Life',{lifeP:2}],['+8% Critical Damage',{cmul:8}]],fire:[['+3% damage',{dmgP:3}],['+4% Area of Effect',{area:4}],['+3% Cast Speed',{cast:3}]],bolt:[['+3% Cast Speed',{cast:3}],['+1% Critical Chance',{crit:1}],['+3% damage',{dmgP:3}]],frost:[['+6% Energy Shield',{esP:6}],['+3% damage',{dmgP:3}],['+8% Mana Regeneration',{mreg:8}]],poison:[['+3% damage',{dmgP:3}],['+2% Life',{lifeP:2}],['+3% damage',{dmgP:3}]],
-  blood:[['+3% Life',{lifeP:3}],['+6% Healing',{heal:6}],['+1 Mana on Kill',{mok:1}]],crit:[['+8% Critical Damage',{cmul:8}],['+1% Critical Chance',{crit:1}],['+1 Mana on Kill',{mok:1}]],mind:[['+6% Energy Shield',{esP:6}],['+10 mana',{mana:10}],['+8% Mana Regeneration',{mreg:8}]],aura:[['+2% to all Resistances',{ares:2}],['+3% Area of Effect',{area:3}],['+6% Mana Regeneration',{mreg:6}]],guard:[['You take 1% less damage',{dr:1}],['+2% Chance to Block',{block:2}],['+2% Life',{lifeP:2}]]};
+  ...SMALLB,blood:[['+3% Life',{lifeP:3}],['+6% Healing',{heal:6}],['+1 Mana on Kill',{mok:1}]],crit:[['+8% Critical Damage',{cmul:8}],['+1% Critical Chance',{crit:1}],['+1 Mana on Kill',{mok:1}]],mind:[['+6% Energy Shield',{esP:6}],['+10 mana',{mana:10}],['+8% Mana Regeneration',{mreg:8}]],aura:[['+2% to all Resistances',{ares:2}],['+3% Area of Effect',{area:3}],['+6% Mana Regeneration',{mreg:6}]],guard:[['You take 1% less damage',{dr:1}],['+2% Chance to Block',{block:2}],['+2% Life',{lifeP:2}]]};
 {const n={};for(let i=0,L=TLINKS.length;i<L;i++){const [a,b]=TLINKS[i];if(/\.t$/.test(b))continue;const A=NODES[a],B=NODES[b],e=A.area,S=SMALL[e],[d,st]=S[(n[e]=(n[e]??-1)+1)%S.length],id=a+'~'+b;
   NODES[id]={id,area:e,k:'~',x:(A.x+B.x)/2,y:(A.y+B.y)/2,n:'On the way',d,st,to:[a,b],big:-1};A.to[A.to.indexOf(b)]=id;B.to[B.to.indexOf(a)]=id;TLINKS.push([id,b]);TLINKS[i]=[a,id];}}
-const FIRST=id=>/\.(k|s)$/.test(id),areaC=a=>CORNERS[a]?CORNERS[a].c:EL[a].c,areaN=a=>(AREAS[a]||CORNERS[a]).n;
+// three around the middle, for everyone: what keeps your mana coming
+for(const [k,a,i,n,d] of [['a',-72,'halo','Mana Leech','Enemies you hit give back mana, up to 6% of all your mana every second'],['b',-108,'well','Deep Leech','They give back up to 5% more every second'],['c',-36,'bless','Light Hand','All your skills cost 12% less mana']])NODES['mana.'+k]={id:'mana.'+k,area:'mana',k,x:Math.cos(a*Math.PI/180)*88,y:Math.sin(a*Math.PI/180)*88,i,n,d,to:k==='a'?['mana.b','mana.c']:['mana.a'],big:0};
+TLINKS.push(['mana.a','mana.b'],['mana.a','mana.c']);
+const FIRST=id=>/\.(k|s)$/.test(id)||id==='mana.a',areaC=a=>a==='mana'?MANAC:BRIDGES[a]?BRIDGES[a].c:CORNERS[a]?CORNERS[a].c:EL[a].c,areaN=a=>a==='mana'?'Mana':(BRIDGES[a]||AREAS[a]||CORNERS[a]).n;
 const TALEV=3,talPts=(lv=prog.level)=>Math.floor(lv/TALEV)+Object.keys(prog.apex||{}).length,talUsed=()=>(prog.tree||[]).length,talFree=()=>Math.max(0,talPts()-talUsed()),hasTal=id=>(prog.tree||[]).includes(id);
 const talOpen=(id,T=prog.tree)=>FIRST(id)||NODES[id].to.some(n=>T.includes(n));
 const talWhy=id=>hasTal(id)?'':!talOpen(id)?'Take one next to it first':talFree()?'':talPts()?'No points left':`Your first point comes at level ${TALEV}`;
@@ -52,10 +74,10 @@ const PLANS=[
   {n:'Blood price',d:'Pay with Life, hit like a truck',l:'blood.s blood.u blood.n blood.K blood.v blood.m steel.d steel.b steel.k steel.a steel.g steel.f steel.y steel.e steel.z steel.c guard.m guard.n guard.s guard.u'},
   {n:'Poison hunter',d:'Poison that jumps, and kills leaders fast',l:'poison.k poison.a poison.g poison.e poison.c poison.f poison.y poison.b poison.d poison.z guard.n guard.u guard.s guard.m aura.m aura.n aura.v aura.s aura.u guard.v'},
   {n:'Berserker',d:'Faster and stronger with every hit',l:'guard.s guard.v guard.m guard.L steel.c steel.a steel.k steel.g steel.e steel.f steel.y steel.z steel.b steel.d blood.n blood.u blood.s guard.u guard.n blood.v'},
-  {n:'Three elements',d:'For skills that burn, shock and freeze',l:'fire.k bolt.k frost.k fire.a bolt.a frost.a fire.c bolt.c frost.c fire.e bolt.e frost.e bolt.g bolt.b fire.g frost.g frost.z bolt.d bolt.f fire.b'},
+  {n:'Three elements',d:'Skills and gear that burn, shock and freeze at once',l:'fire.k fire.b plasma.h bolt.k bolt.a plasma.j frost.k bolt.b aurora.h fire.d fire.f plasma.p plasma.X plasma.D plasma.m plasma.q bolt.e bolt.f aurora.p aurora.X aurora.D aurora.m aurora.q'},
 ];
 // the whole way of a plan, with the small nodes in between
-for(const p of PLANS){const T=[];for(const id of p.l.split(' '))T.push(...talWay(id,T));p.l=T;}
+for(const p of PLANS){if(p.n!=='Blood price'){const w=p.l.split(' ');w.splice(8,0,'mana.b');w.splice(3,0,'mana.c');p.l='mana.a '+w.join(' ');}const T=[];for(const id of p.l.split(' '))T.push(...talWay(id,T));p.l=T;}
 function followPlan(i){const p=PLANS[i];let n=0;for(const id of p.l){if(!talFree())break;if(hasTal(id)||!talOpen(id))continue;prog.tree.push(id);n++;}if(!n){SND.deny();return 0;}SND.keystone();talDone();return n;}
 // ---- what the talents give
 const T1=id=>ST.tree&&ST.tree.has(id)?1:0;
@@ -78,7 +100,7 @@ const mX=(own,el=pEl(own))=>Math.max(ST.mult[own],ST.mult[el]);
 const dotX=el=>ascDot(el)*(el==='poison'?(1+.5*T1('poison.a'))*(T1('poison.g')?1.3:1):1+.7*T1('fire.a'));
 function pathMore(m){let k=ST.tree&&P?1+.01*(P.bers||0):1;if(!ST.tree||!ST.tree.size)return k;const boss=m.rar==='rare'||m.type==='boss';
   if(m.psnT>0)k*=(1+.22*T1('poison.e'))*(boss&&T1('poison.y')?1.3:1);if(m.ign>0)k*=1+.22*T1('fire.e');if(m.chill>0||m.frz>0)k*=1+.22*T1('frost.e');if(m.shk>0)k*=1+.22*T1('bolt.e');
-  if(P.burnN>4&&T1('fire.y'))k*=1.25;if(m.bldT>0&&m.hp<m.maxhp*.5&&T1('steel.d'))k*=1.25;if(T1('mind.m')&&P.mana>ST.manaCap*.5)k*=1.12;return k;}
+  if(P.burnN>4&&T1('fire.y'))k*=1.25;if(m.bldT>0&&m.hp<m.maxhp*.5&&T1('steel.d'))k*=1.25;if(T1('mind.m')&&P.mana>ST.manaCap*.5)k*=1.12;for(const b in BRIDGES)if(T1(b+'.X')&&hasBoth(m,b))k*=1.2;return k;}
 // what an element does to whoever it hits. 
 function ail(m,d,el,crit,o){const big=m.type==='boss';
   if(el==='fire'){m.ign=2.2;m.ignD=Math.max(m.ignD*(m.ign>0?1:0),d*.28*dotX('fire')*kindX('dot','fire')*(ST.sp.kindle?2:1)*(ST.sp.mitts?2:1));}
@@ -89,8 +111,8 @@ function ail(m,d,el,crit,o){const big=m.type==='boss';
 // the great bosses shrug off one element and fear another
 function bossEl(m,el){const R=m.def&&m.def.res;if(!R)return 1;if(ST.sp.axpierce)return Math.max(1,R[el]||1);const f=e=>R[e]===undefined?1:R[e];return f(el);}
 function bleed(m,d){m.bldD=Math.min(((m.bldT>0?m.bldD:0)||0)+d*.38*(1+.7*T1('steel.a'))*(ST.sp.openv?1.6:1)/3,d*1.1);m.bldT=3;}
-function stepBleed(m,dt){m.bldT-=dt;const d=m.bldD*dt;m.hp-=m.type==='boss'?bossTake(m,d):d;if(Math.random()<dt*6)FX.bleed(m);if(m.hp<=0){kill(m,'steel');return true;}return false;}
-function pathHit(m,d,el){if(m.dead||!ST.tree||!ST.tree.size)return;const big=m.type==='boss';
+function stepBleed(m,dt){m.bldT-=dt;const d=m.bldD*dt*(T1('wound.D')&&m.psnT>0?1.4:1);m.hp-=m.type==='boss'?bossTake(m,d):d;if(Math.random()<dt*6)FX.bleed(m);if(m.hp<=0){kill(m,'steel');return true;}return false;}
+function pathHit(m,d,el,crit){if(m.dead||!ST.tree||!ST.tree.size)return;bridgeHit(m,d,crit);const big=m.type==='boss';
   if(el==='frost'&&T1('frost.a')&&!big&&m.rar!=='rare'&&Math.random()<.2)m.frz=Math.max(m.frz,1.3);
   if(el==='bolt'){if(T1('bolt.a')&&Math.random()<.34)m.shk=2.5;if(T1('bolt.c')&&!pathHit.on&&Math.random()<.14&&!(P.jsT>G.t)){P.jsT=G.t+.1;const S=new Set([m]);let x=m.x,y=m.y;pathHit.on=true;for(let i=0;i<2;i++){const q=nearest(x,y,200,S);if(!q)break;S.add(q);FX.bolt(x,y,16,q.x,q.y,16);rawDmg(q,d*.55,'bolt');x=q.x;y=q.y;}pathHit.on=false;}}
   if(el==='steel'&&T1('steel.c')&&Math.random()<.1)stun(m,1);}

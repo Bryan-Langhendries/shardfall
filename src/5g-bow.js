@@ -1,6 +1,6 @@
 // ============================================================ bows and quivers. Every bow is a model of its own, held in the left hand. The right hand takes an arrow, draws the string and lets go
 // shapes are made here from a few points. +x is where the arrow flies, y runs along the bow, the grip is at 0
-const bowOn=()=>prog.look==='hunt'&&(G.state==='title'||heldKind()==='bow');
+const bowOn=(eq=inv.equip)=>{const k=kindOf(eq.weapon);return k==='bow'||prog.look==='hunt'&&(!k||k==='any');};
 function bowShop(){const B={mat:[],met:[],glo:[]},c=new THREE.Color(),V=(...a)=>new THREE.Vector3(...a);
   const tri=(b,a,d,e,k)=>{c.set(k);const n=d.clone().sub(a).cross(e.clone().sub(a)).normalize();if(!isFinite(n.x)||n.lengthSq()<.5)return;for(const p of [a,d,e])B[b].push(p.x,p.y,p.z,n.x,n.y,n.z,c.r,c.g,c.b);},quad=(b,p,q,r,s,k)=>{tri(b,p,q,r,k);tri(b,p,r,s,k);};
   const S={tri,quad,V,
@@ -59,24 +59,24 @@ const mirZ=m=>{const e=m.elements;for(const k of [2,6,8,9,14])e[k]=-e[k];return 
 const bRead=(B,b,m)=>{const k=b*12;return m.set(B[k],B[k+1],B[k+2],B[k+3],B[k+4],B[k+5],B[k+6],B[k+7],B[k+8],B[k+9],B[k+10],B[k+11],0,0,0,1);};
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z),mAll=(...a)=>a.reduce((x,y)=>x.multiply(y),new THREE.Matrix4()),mTo=v=>new THREE.Matrix4().makeTranslation(v.x,v.y,v.z);
 // where a closed hand has to be to hold something at p that points along a, with the elbow behind it at b
-function handAt(p,a,b,s){const F=FIST.woman,f=v=>V3(v[0],v[1],v[2]*s);a=a.clone().normalize();b=b.clone().addScaledVector(a,-b.dot(a)).normalize();const c=a.clone().cross(b).multiplyScalar(s),m=new THREE.Matrix4().makeBasis(a,b,c),r=new THREE.Matrix4().makeBasis(f(F.a),f(F.b),f(F.c)).invert(),o=f(F.o);return mAll(mTo(p),m,r,mTo(o.negate()));}
-function armTo2(M,A,H,hint){const s=A.s,J=v=>V3(v[0],v[1],v[2]*s),A0=J(RJ.a),E0=J(RJ.e),W0=J(RJ.w),L1=A0.distanceTo(E0),L2=E0.distanceTo(W0),S=A0.clone().applyMatrix4(M[A.c]);let W=W0.clone().applyMatrix4(H),u=W.clone().sub(S),d=u.length();const D=clamp(d,.12,(L1+L2)*.995);u.divideScalar(d||1);if(D!==d){const go=u.clone().multiplyScalar(D-d);H=mAll(mTo(go),H);W.add(go);}
+function handAt(p,a,b,s){const F=BP.fist,f=v=>V3(v[0],v[1],v[2]*s);a=a.clone().normalize();b=b.clone().addScaledVector(a,-b.dot(a)).normalize();const c=a.clone().cross(b).multiplyScalar(s),m=new THREE.Matrix4().makeBasis(a,b,c),r=new THREE.Matrix4().makeBasis(f(F.a),f(F.b),f(F.c)).invert(),o=f(F.o);return mAll(mTo(p),m,r,mTo(o.negate()));}
+function armTo2(M,A,H,hint){const s=A.s,J=v=>V3(v[0],v[1],v[2]*s),A0=J(BP.j.a),E0=J(BP.j.e),W0=J(BP.j.w),L1=A0.distanceTo(E0),L2=E0.distanceTo(W0),S=A0.clone().applyMatrix4(M[A.c]);let W=W0.clone().applyMatrix4(H),u=W.clone().sub(S),d=u.length();const D=clamp(d,.12,(L1+L2)*.995);u.divideScalar(d||1);if(D!==d){const go=u.clone().multiplyScalar(D-d);H=mAll(mTo(go),H);W.add(go);}
   const v=hint.clone().addScaledVector(u,-hint.dot(u)).normalize(),c=(L1*L1+D*D-L2*L2)/(2*D),h=Math.sqrt(Math.max(0,L1*L1-c*c)),E=S.clone().addScaledVector(u,c).addScaledVector(v,h),n=v.clone().cross(u).normalize(),r0=V3(0,0,s),n0=r0.clone().cross(V3(1,0,0)),B0=new THREE.Matrix4().makeBasis(r0,n0,r0.clone().cross(n0)).invert();
-  const seg=(p,q,p0)=>{const r=q.clone().sub(p).normalize(),m=new THREE.Matrix4().makeBasis(r,n,r.clone().cross(n));return mAll(mTo(p),m,B0,mTo(p0.clone().negate()));};M[A.c+1]=seg(S,E,A0);M[A.c+2]=seg(E,W,E0);M[A.h]=H;for(let i=0;i<20;i++){const f=BP.fr[i].clone();M[A.h+1+i]=H.clone().multiply(s>0?f:mirZ(f));}return H;}
-function bowPose(T,B,o,rdt){const q=o.bow,R=T.R0||(T.R0=RAW[T.L.m]);if(!BP.fr){const g=T.F.subarray(48*T.bw*4,49*T.bw*4),h=bRead(g,34,new THREE.Matrix4()).invert();BP.fr=Array.from({length:20},(_,i)=>h.clone().multiply(bRead(g,35+i,new THREE.Matrix4())));}
-  const M=BP.m;for(let b=0;b<=54;b++)bRead(B,b,M[b]||(M[b]=new THREE.Matrix4()));
+  const seg=(p,q,p0)=>{const r=q.clone().sub(p).normalize(),m=new THREE.Matrix4().makeBasis(r,n,r.clone().cross(n));return mAll(mTo(p),m,B0,mTo(p0.clone().negate()));};M[A.c+1]=seg(S,E,A0);M[A.c+2]=seg(E,W,E0);M[A.h]=H;for(let i=0;i<BP.fr.length;i++){const f=BP.fr[i].clone();M[A.h+1+i]=H.clone().multiply(s>0?f:mirZ(f));}return H;}
+function bowPose(T,B,o,rdt){const q=o.bow,R=T.R0||(T.R0=RAW[T.L.m]);const rog=T.L.m==='rogue',FN=rog?18:20,HRB=rog?32:34,LB=HRB+FN,RR=rog?{c:29,h:32,s:1}:RARM.r;BP.fist=FIST[FISTOF[T.L.m]];BP.j=T.L.m==='woman'?RJ:ARMJ;if(!T.bfr){const g=T.F.subarray(48*T.bw*4,49*T.bw*4),h=bRead(g,HRB,new THREE.Matrix4()).invert();T.bfr=Array.from({length:FN},(_,i)=>h.clone().multiply(bRead(g,HRB+1+i,new THREE.Matrix4())));}BP.fr=T.bfr;
+  const M=BP.m;for(let b=0;b<=LB;b++)bRead(B,b,M[b]||(M[b]=new THREE.Matrix4()));
   // the clock of one shot: let go, reach back to the string with a new arrow, draw, hold
   if(o.wind)q.t=9;else if(q.wnd||o.castT>(q.ct||0)+.01)q.t=0;q.wnd=!!o.wind;q.ct=o.castT;const spd=q.show?1:clamp(ST?ST.castX:1,1,3);q.t=(q.t??9)+rdt*spd;const t=q.t,ez=x=>{x=clamp(x,0,1);return x*x*(3-2*x);},want=q.aim?1:0;q.w=q.show?want:clamp((q.w||0)+(want?rdt/.12:-rdt/.25),0,1);
   let hand,str;if(t<.07){hand=FULLD+.13*t/.07;str=NOCK;}else if(t<.17){hand=FULLD+.13-(FULLD+.13-NOCK)*ez((t-.07)/.1);str=NOCK;}else{const full=t>1.6&&!o.wind?.36:FULLD;q.h=q.h===undefined?full:q.h+(full-q.h)*Math.min(1,rdt*6);hand=str=t<.4?NOCK+(FULLD-NOCK)*ez((t-.17)/.21):q.h;if(t<.4)q.h=FULLD;}
   q.str=str;q.nocked=t>=.17;q.kick=t<.16?Math.sin(t/.16*Math.PI):0;const w=q.w;
   if(w>0){const P0=V3(-.03,1.02,0).applyMatrix4(M[2]),tw=-.95,el=(q.up||0)*.9;
-    for(let b=2;b<=54;b++){const k=(b===2?.3:b===3?.65:b===5?.45:b===6?.12:1)*tw;M[b].premultiply(mAll(mTo(P0),new THREE.Matrix4().makeRotationY(k),mTo(P0.clone().negate())));}
-    const Sh=V3(RJ.a[0],RJ.a[1],-RJ.a[2]).applyMatrix4(M[7]),D=V3(Math.cos(el),Math.sin(el),0),Up=V3(-Math.sin(el),Math.cos(el),-.16).normalize(),Gp=Sh.clone().addScaledVector(D,.505-.02*q.kick).add(V3(0,-.03,.05)),Bk=D.clone().negate();
+    for(let b=2;b<=LB;b++){const k=(b===2?.3:b===3?.65:b===5?.45:b===6?.12:1)*tw;M[b].premultiply(mAll(mTo(P0),new THREE.Matrix4().makeRotationY(k),mTo(P0.clone().negate())));}
+    const Sh=V3(BP.j.a[0],BP.j.a[1],-BP.j.a[2]).applyMatrix4(M[7]),D=V3(Math.cos(el),Math.sin(el),0),Up=V3(-Math.sin(el),Math.cos(el),-.16).normalize(),Gp=Sh.clone().addScaledVector(D,.505-.02*q.kick).add(V3(0,-.03,.05)),Bk=D.clone().negate();
     q.tilt=.28*q.kick;const Ub=Up.clone().addScaledVector(D,q.tilt).normalize();armTo2(M,RARM.l,handAt(Gp,Ub,Bk,-1),V3(0,-1,-.35));
-    const real0=V3(FIST.woman.o[0],FIST.woman.o[1],-FIST.woman.o[2]).applyMatrix4(M[10]);armTo2(M,RARM.r,handAt(real0.clone().addScaledVector(D,-hand+.03),Up,Bk,1),V3(-.5,.35,.9));
+    const real0=V3(BP.fist.o[0],BP.fist.o[1],-BP.fist.o[2]).applyMatrix4(M[10]);armTo2(M,RR,handAt(real0.clone().addScaledVector(D,-hand+.03),Up,Bk,1),V3(-.5,.35,.9));
     q.g=real0;q.d=D;q.u=Ub;
-    for(let b=2;b<=54;b++){const e=M[b].elements,j=b*12;for(let y=0;y<3;y++)for(let x=0;x<4;x++){const i=j+y*4+x;B[i]+=(e[x*4+y]-B[i])*w;}}}
-  if(q.held&&!(w>0)){const H=handAt(V3(.2,.98,-.42),V3(.12,1,-.1),V3(-.6,.3,.35),-1);armTo2(M,RARM.l,H,V3(-.5,-.6,-.6));q.g=V3(FIST.woman.o[0],FIST.woman.o[1],-FIST.woman.o[2]).applyMatrix4(M[10]);q.d=V3(.3,0,-.95).normalize();q.u=V3(.12,1,-.1).normalize();q.str=NOCK;q.nocked=false;for(let b=7;b<=30;b++){const e=M[b].elements,j=b*12;for(let y=0;y<3;y++)for(let x=0;x<4;x++)B[j+y*4+x]=e[x*4+y];}}
+    for(let b=2;b<=LB;b++){const e=M[b].elements,j=b*12;for(let y=0;y<3;y++)for(let x=0;x<4;x++){const i=j+y*4+x;B[i]+=(e[x*4+y]-B[i])*w;}}}
+  if(q.held&&!(w>0)){const H=handAt(V3(.2,.98,-.42),V3(.12,1,-.1),V3(-.6,.3,.35),-1);armTo2(M,RARM.l,H,V3(-.5,-.6,-.6));q.g=V3(BP.fist.o[0],BP.fist.o[1],-BP.fist.o[2]).applyMatrix4(M[10]);q.d=V3(.3,0,-.95).normalize();q.u=V3(.12,1,-.1).normalize();q.str=NOCK;q.nocked=false;for(let b=7;b<RR.c;b++){const e=M[b].elements,j=b*12;for(let y=0;y<3;y++)for(let x=0;x<4;x++)B[j+y*4+x]=e[x*4+y];}}
   (q.back||(q.back=new THREE.Matrix4())).copy(bRead(B,4,BP.a));}
 const _bm=new THREE.Matrix4();
 function placeBow(o,x,h,z,s,lean,home=scene){const q=o.bow;for(const k in R3.bows||{})R3.bows[k].visible=false;if(!q||!q.back)return;
@@ -90,4 +90,4 @@ function placeBow(o,x,h,z,s,lean,home=scene){const q=o.bow;for(const k in R3.bow
   B.updateMatrixWorld(true);Q.updateMatrixWorld(true);}
 const bowTint=()=>TINT[ST?skEl(prog.skills.l&&!SKILLS[prog.skills.l].aura?prog.skills.l:'arrow'):'steel']||TINT.steel;
 // what the hero in the world holds this frame
-function readyBow(eq){if(!P)return;if(!bowOn()||G.state==='dead'){P.bow=null;return;}const q=P.bow||(P.bow={});q.it=eq.weapon;q.qv=eq.off&&isQuiver(eq.off)?eq.off:null;q.col=bowTint();q.held=G.state==='title';q.aim=!q.held&&P.fightT>0;q.up=P.upT>G.t?Math.min(1,(q.up||0)+.25):Math.max(0,(q.up||0)-.12);}
+function readyBow(eq){if(!P)return;if(!bowOn(eq)||G.state==='dead'){P.bow=null;return;}const q=P.bow||(P.bow={});q.it=eq.weapon;q.qv=eq.off&&isQuiver(eq.off)?eq.off:null;q.col=bowTint();q.held=G.state==='title';q.aim=!q.held&&P.fightT>0;q.up=P.upT>G.t?Math.min(1,(q.up||0)+.25):Math.max(0,(q.up||0)-.12);}

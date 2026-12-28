@@ -36,7 +36,7 @@ const FLAT=.4,flatOf=s=>(s.flat||0)*FLAT;
 const flatX=id=>clamp((SKILLS[id].dmg||60)/60,.5,2.2);
 // what t/paths21.js measured: skills that hit far too hard or far too softly next to the others
 const TUNE={arrow:.72,dstrike:.7,tknife:.8,frenzy:.85,guardian:.85,host:.85,sbolt:.9,sspark:2.5,
-  flame:1.95,wave:1.8,combust:1.9,meteor:1.4,fbolt:1.8,nova:1.6,orb:1.15,cleave:1.7,leap:1.6,harrow:1.5,well:1.4,lance:1.4,slam:1.25,quake:1.3,sbash:1.15,gcleave:1.6,eleap:1.4,fissure:1.5,cata:1.3,
+  flame:2.5,spark:.88,cinder:1.7,wave:1.8,combust:1.9,meteor:2.6,fbolt:2.6,nova:1.6,orb:1.15,cleave:1.7,leap:1.6,harrow:1.5,well:1.4,lance:1.4,slam:1.25,quake:1.3,sbash:1.15,gcleave:1.6,eleap:1.4,fissure:1.5,cata:1.3,
   smite:1.6,hnova:1.5,hground:1.35,dawn:1.35,fangs:1.4,knives:1.25,vburst:1.5,bshard:1.35,raise:1.25,smages:1.25,golem:1.3,vblades:1.2,cexp:1.3,wither:1.3},tuneOf=id=>TUNE[id]||1;
 // legendary items made for one build carry the stats of that build where they had plain damage
 {const amt=(id,v)=>Math.max(1,Math.round(v*(AFFBY[id].cap?.75:1)*AFFBY[id].max/30));

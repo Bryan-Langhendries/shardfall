@@ -2,7 +2,7 @@
 const Au={ctx:null,buf:null,last:{},prev:{},live:0,mood:0,off:0,tracks:{},cur:null,war:0,duckT:0,duckK:1};
 const FAMILY={};for(const k in CLIPS){const m=k.match(/^(.*?[a-zA-Z])\d$/),f=m?m[1]:k;(FAMILY[f]=FAMILY[f]||[]).push(k);}
 function initAudio(ctx){
-  if(Au.ctx){if(Au.ctx.state==='suspended'&&Au.ctx.resume)Au.ctx.resume();return;}
+  if(Au.ctx){if(Au.ctx.state!=='running'&&Au.ctx.resume){const r=Au.ctx.resume();if(r)r.catch(()=>{});}return;}
   const C=ctx||new (window.AudioContext||window.webkitAudioContext)();Au.ctx=C;
   const glue=C.createDynamicsCompressor();glue.threshold.value=-15;glue.knee.value=12;glue.ratio.value=3.2;glue.attack.value=.006;glue.release.value=.16;
   const lim=C.createDynamicsCompressor();lim.threshold.value=-4;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.09;
@@ -14,6 +14,7 @@ function initAudio(ctx){
   setVolumes();
   if(!ctx)fetch('audio/sfx.mp3').then(r=>r.arrayBuffer()).then(b=>C.decodeAudioData(b)).then(useClips).catch(()=>{});
   if(!ctx)fetch('audio/loot9.mp3').then(r=>r.arrayBuffer()).then(b=>C.decodeAudioData(b)).then(b=>{Au.shift2=mark(b);Au.buf2=b;}).catch(()=>{});
+  if(!ctx)fetch('audio/salvage1.mp3').then(r=>r.arrayBuffer()).then(b=>C.decodeAudioData(b)).then(b=>{Au.buf3=b;}).catch(()=>{});
 }
 // the file opens with a marker, so a decoder that adds a little silence at the front cannot shift the clips
 const mark=b=>{const d=b.getChannelData(0),n=b.sampleRate*.3|0;let i=0;while(i<n&&Math.abs(d[i])<.25)i++;return i<n?i/b.sampleRate-.1:0;};
@@ -21,7 +22,9 @@ function useClips(b){Au.shift=mark(b);Au.buf=b;}
 // one of the four big drop sounds. They were mixed with their own hall, so they stay out of the shared one
 const big=(k,v,o)=>{if(!Au.buf2)return false;clip(k,v,{fix:1,rev:0,top:1,...o});return true;};
 function setVolumes(){if(!Au.ctx)return;const t=Au.ctx.currentTime,m=opt.mute?0:1,s=opt.sfx*opt.sfx*m,l=opt.loot*opt.loot*m;Au.sfx.gain.setTargetAtTime(s*.7,t,.03);Au.loot.gain.setTargetAtTime(l*1.05,t,.03);Au.revG.gain.setTargetAtTime(Math.max(s,l)*.8,t,.03);}
-const now=()=>Au.ctx.currentTime;
+function showMute(){$('#snd').hidden=!opt.mute;}
+function muteAll(on){opt.mute=on;initAudio();setVolumes();showMute();if(!on)toast('Sound on',1200);}
+const SALV=1,now=()=>Au.ctx.currentTime;
 // limits how often one sound may start, so a hundred kills never turn into mush
 function gate(k,s){const t=now();if(t-(Au.last[k]??-9)<s)return false;Au.last[k]=t;return true;}
 // the same recording played backwards, made once
@@ -150,10 +153,8 @@ const Synth={
   dash(){if(!gate('dash',.05))return;clip('swing',.4,{rate:1.15});clip('cloth',.45);},
   // currency drops into a purse, gear goes into the pack. Each kind of gear sounds like what it is made of
   coin(big){if(!gate(big?'coinB':'coin',big?.3:.16))return;if(!Au.buf2)clip('purse',.4,{rate:rnd(1,1.15),len:.35});else clip(big?'pickS':'pickC',big?.55:.42,{top:1,rev:.04});},
-  // salvage: break it, crush it, and the pieces fall into the pouch. Better gear is heavier, a big pile takes longer
-  salvage(g=1,n=1,big=0){const k=Math.min(1,n/12);clip(big?'pot':'chop',.6);clip(big>1?'plateH':'metal',.42+.08*big,{at:.03,rate:.92-.06*big,len:.6});clip('wood',.4,{at:.05,rate:.85});
-    const m=Math.round(4*k);for(let i=0;i<m;i++)clip(['metal','plank','tin','leather'][i%4],.4,{at:.09+i*.085,rate:rnd(.85,1.05)});if(big>1)clip('anvil',.4,{at:.05,rate:.85,rev:.35});
-    const at=.17+m*.08;clip('gem',.4,{at});if(g>=4)clip('coins',.5,{at:at+.05});if(g>=40)clip('coins',.4,{at:at+.3,rate:.9});clip('shard',.2,{at:at+.03,rate:1.1});},
+  // salvage: one recording that bryan made. A whole pile sounds once, a little fuller than a single item
+  salvage(g=1,n=1){if(!gate('salvage',.05))return;if(!Au.buf3){clip('pickS',.55,{top:1,rev:.04});return;}const C=Au.ctx,s=C.createBufferSource(),v=C.createGain();s.buffer=Au.buf3;s.playbackRate.value=rnd(.98,1.02);v.gain.value=SALV*(n>1?1.12:1);s.connect(v);v.connect(Au.cur1);Au.live++;s.onended=()=>Au.live--;s.start(now()+Au.off);},
   // Orsa at the anvil
   craft(k){
     if(k==='temper'||k==='reforge'){const n=k==='temper'?2:3;for(let i=0;i<n;i++)clip('anvil',.55+.1*i,{at:i*.3,rate:k==='temper'?1.05:.9,rev:.3});clip('ice',.2,{at:n*.3+.02,rate:1.3,hp:900});}
@@ -226,18 +227,20 @@ SND=new Proxy({},{get:(o,k)=>k==='later'?(t,n,...a)=>play(n,a,t):(...a)=>play(k,
 const SONGV={boss:.45,arena:.42,calm:.85,fire:.7,ice:.85,town:.7,church:.8,crypt:.74,deep:.8,morvane:.43},ACTSONG={2:'church',3:'fire',4:'crypt',5:'ice',6:'deep'};
 const songFile=n=>'audio/'+n+((n in SONGV||n==='campfire')&&new Audio().canPlayType('audio/ogg; codecs="vorbis"')?'.ogg':'.mp3');
 function track(name){let t=Au.tracks[name];if(!t){const e=new Audio(songFile(name));e.loop=true;e.volume=0;e.preload='auto';t=Au.tracks[name]={e,v:0,on:false};
-    e.addEventListener('error',()=>{if(t.blob)return;t.blob=1;fetch(songFile(name)).then(r=>r.ok?r.blob():0).then(b=>{if(b){e.src=URL.createObjectURL(b);if(t.on)e.play().catch(()=>{});}}).catch(()=>{});});}
+    e.addEventListener('error',()=>{if(t.blob)return;t.blob=1;fetch(songFile(name)).then(r=>r.ok?r.blob():0).then(b=>{if(b){e.src=URL.createObjectURL(b);if(t.on)e.play().catch(()=>{});}else t.dead=1;}).catch(()=>{t.dead=1;});});}
   return t;}
 // the owl over the town: two calls, now and then an answer from further away. Never the same pause, so you do not hear a loop
 let owlT=20,owlLast=0;function owls(dt,town,s){if(!town||G.paused||(owlT-=dt)>0)return;owlT=rnd(40,110);if(s<=0)return;const k=Math.random()<.75?3-(owlLast||ri(1,2)):owlLast||1;owlLast=k;owlCall(k,s*rnd(.22,.45));if(Math.random()<.3)setTimeout(()=>{if(G.mode==='town')owlCall(3-k,s*.14);},rnd(3200,5200));}
 function owlCall(k,v){const e=new Audio(`audio/owl${k}.mp3`);e.volume=clamp(v,0,1);e.preservesPitch=false;e.playbackRate=rnd(.93,1.07);e.play().catch(()=>{});}
+// headphones, a media key, a call or another app can stop a song from outside, and a song can fail to load once. Both are tried again every few seconds, not every frame
+function reviveSongs(dt){if((Au.look=(Au.look||0)-dt)>0||document.hidden)return;Au.look=3;for(const k in Au.tracks){const t=Au.tracks[k];if(t.dead){t.e.pause();delete Au.tracks[k];}else if(t.on&&t.e.paused){t.on=false;t.v=0;}t.no=0;}}
 function stepMusic(dt){
   if(!Au.ctx)return;const near=G.mode==='level'&&G.state==='play'?mobs.reduce((n,m)=>n+(m.awake&&m.los!==false&&Math.abs(m.x-P.x)<520&&Math.abs(m.y-P.y)<520?1:0),0):0,boss=G.mode==='level'&&G.bossAwake&&G.boss;
   Au.mood+=(clamp(near/18+G.combo/160,0,1)-Au.mood)*Math.min(1,dt*(near>8?.5:.16));Au.war=Math.max(0,Au.war-dt);if(Au.mood>.62&&G.mode==='level')Au.war=Math.max(Au.war,14);
   const act=1+Math.max(0,REALMS.indexOf(G.realm)),town=G.mode==='town',sky=G.info&&G.info.boss==='sky',song=town?'town':boss?sky?'morvane':'boss':Au.war>0?'arena':ACTSONG[act]||'calm',air=town?'campfire':act===4||act===5?'wind':'cave';
   Au.duckT=Math.max(0,Au.duckT-dt);const d=Au.duckT>0?Au.duckK:1,m=opt.mute?0:opt.music*opt.music,s=opt.mute?0:opt.sfx*opt.sfx,want={[song]:m*SONGV[song]*d*(G.paused?.55:1),[air]:s*(town?.65*(.8+.25*Math.sin(performance.now()/17000)):.3)};owls(dt,town,s*d);
-  for(const k in want)track(k);if(sky&&!town)track('morvane'); // fetched on the way in, so it starts at once
-  for(const k in Au.tracks){const t=Au.tracks[k],w=want[k]||0;t.v+=(w-t.v)*Math.min(1,dt*(w<t.v?(Au.duckT>0?8:1.1):.9));if(w===0&&t.v<.004){t.v=0;if(t.on){t.on=false;t.e.pause();}continue;}t.e.volume=clamp(t.v,0,1);if(!t.on&&w>0){t.on=true;const p=t.e.play();if(p)p.catch(()=>{t.on=false;});}}
+  reviveSongs(dt);for(const k in want)track(k);if(sky&&!town)track('morvane'); // fetched on the way in, so it starts at once
+  for(const k in Au.tracks){const t=Au.tracks[k],w=want[k]||0;t.v+=(w-t.v)*Math.min(1,dt*(w<t.v?(Au.duckT>0?8:1.1):.9));if(w===0&&t.v<.004){t.v=0;if(t.on){t.on=false;t.e.pause();}continue;}t.e.volume=clamp(t.v,0,1);if(!t.on&&w>0&&!t.no&&!t.dead){t.on=true;const p=t.e.play();if(p)p.catch(()=>{t.on=false;t.no=1;});}}
   // footsteps
   if(P&&P.moving&&!G.paused&&G.state==='play'&&P.dashT<=0){Au.walk=(Au.walk||0)+dt*ST.speed/250;if(Au.walk>.34){Au.walk=0;SND.step(1);}}else Au.walk=.25;
 }

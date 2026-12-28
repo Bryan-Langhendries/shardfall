@@ -35,13 +35,13 @@ Object.assign(DO,{
   rain(k){const [x0,y0]=aim(620),n=up('rain',0)===1?20:14,R=175*ST.areaX,big=(up('rain',0)===2?1.35:1),D=k.dmg*(up('rain',1)===2?1.35:1);
     for(let i=0;i<n;i++)after(.05+i*1.7/n,()=>{const [cx,cy]=up('rain',1)===1?aim(620):[x0,y0],m=i%3===0?nearest(cx,cy,R):null,a=rnd(0,TAU),d=Math.sqrt(Math.random())*R,[x,y]=m?[m.x,m.y]:openNear(cx+Math.cos(a)*d,cy+Math.sin(a)*d,cx,cy);meteors.push({x,y,t:0,dur:.36,r:80*ST.areaX*big,dmg:D,small:true});});SND.meteorFall();SND.wave();},
   slash(k){const full=up('slash',0)===1,R=110*ST.areaX*(up('slash',0)===2?1.4:1),half=full?Math.PI:1.15;P.swing=(P.swing||0)+1;
-    const n=reach(R,half,(m,d)=>hit(m,k.dmg,'fire',(m.x-P.x)/d*150,(m.y-P.y)/d*150));spend('',2*Math.min(4,n));healP((up('slash',1)===2?.007:.002)*Math.min(8,n));if(n)rumble(.05);
+    const n=reach(R,half,(m,d)=>hit(m,k.dmg,'fire',(m.x-P.x)/d*150,(m.y-P.y)/d*150));healP((up('slash',1)===2?.007:.002)*Math.min(8,n));if(n)rumble(.05);
     const b=extra('slash')+(up('slash',1)===1&&P.swing%3===0?1:0);for(let i=0;i<b;i++)shoot(P.x,P.y,P.face+fan(i,b,.2*b),620,{life:.7,dmg:k.dmg*.7,el:'fire',boom:64*ST.areaX});FX.swing(P.x,P.y,P.face,R,half,P.swing%2?1:-1,false,'fire');if(ST.sp.cthief&&P.swing%3===0)waves.push({x:P.x,y:P.y,a:P.face,d:20,w:95*ST.areaX,t:0,tick:0,hit:new Set(),dmg:k.dmg*1.6,kb:240});SND.cleave(n);SND.cinder();},
   fjump(k){const r=140*ST.areaX*(up('fjump',0)===2?1.18:1),a1=up('fjump',1),boom=(x,y,f)=>{explode(x,y,r,k.dmg*f,'fire',420,{big:true});SND.boom(.6*f);rumble(.28);};if(a1===2)boom(P.x,P.y,.7);
     jumpTo(380,()=>{boom(P.x,P.y,1);fires.push({x:P.x,y:P.y,r:r*.6,t:(a1===1?4:1.4)*(ST.sp.scorch?2:1),tick:.2,dmg:a1===1?26:9,big:true});});},
   inferno(k){startAura('inferno',k.dmg*(up('inferno',1)===1?1.4:1),up('inferno',0)===2?8:5);SND.boom(.8);SND.wave();rumble(.3);FX.ring(P.x,P.y,auraR('inferno'),EL.fire.rgb);},
   slam(k){P.swing=(P.swing||0)+1;const third=up('slam',1)===1&&P.swing%3===0,r=100*ST.areaX*(up('slam',0)===1?1.18:1),x=P.x+Math.cos(P.face)*66,y=P.y+Math.sin(P.face)*66;let n=0;P.slamT=.2;
-    query(x,y,r,m=>{n++;if(up('slam',1)===2&&Math.random()<.22)stun(m,.9);});explode(x,y,r,k.dmg*(third?2:1),'void',190,{quiet:true});FX.slam(x,y,r,third);spend('',2*Math.min(4,n));healP(.007*Math.min(8,n));rumble(n?.1:.04);if(up('slam',0)===2)spikeLine(P.face,5,k.dmg*.5);if(ST.sp.gbreak&&P.swing%3===0)for(let i=0;i<6;i++)spikeLine(P.face+i*TAU/6,4,k.dmg*.7);
+    query(x,y,r,m=>{n++;if(up('slam',1)===2&&Math.random()<.22)stun(m,.9);});explode(x,y,r,k.dmg*(third?2:1),'void',190,{quiet:true});FX.slam(x,y,r,third);healP(.007*Math.min(8,n));rumble(n?.1:.04);if(up('slam',0)===2)spikeLine(P.face,5,k.dmg*.5);if(ST.sp.gbreak&&P.swing%3===0)for(let i=0;i<6;i++)spikeLine(P.face+i*TAU/6,4,k.dmg*.7);
     const b=extra('slam');for(let i=0;i<b;i++)shadowBlade(P.face+fan(i,b,.2*b),k.dmg*.5);SND.slam(n);},
   grip(k){const r=350*ST.areaX*(up('grip',0)===1?1.35:1),l=[];query(P.x,P.y,r,(m,d)=>l.push([m,d]));for(const [m,d] of l){m.awake=true;if(m.pack)m.pack.awake=true;hit(m,k.dmg,'void');if(m.dead)continue;if(up('grip',1)===1)m.weak=G.t+4;if(m.type==='boss')continue;const v=Math.max(0,d-58)*7.2*(m.rar==='rare'?.6:1);m.vx=(P.x-m.x)/(d||1)*v;m.vy=(P.y-m.y)/(d||1)*v;m.chill=1.5;stun(m,.35);}
     if(up('grip',1)===2)healP(.01*Math.min(12,l.length));FX.grip(P.x,P.y,l.slice(0,26).map(q=>q[0]),r);SND.grip();rumble(.16);},
@@ -57,7 +57,7 @@ function stepSpellbook(dt){
     if(!f&&up('inferno',1)===2)healP(.006);if(l.length)f?SND.zap():SND.burn();}
   auras=auras.filter(a=>a.t>0);
   for(const b of balls){b.t-=dt;b.tick-=dt;const nx=b.x+b.vx*dt,ny=b.y+b.vy*dt;if(isOpen(nx,ny)){b.x=nx;b.y=ny;}else b.t=Math.min(b.t,.25);
-    if(b.tick<=0){b.tick=.22/ST.castX;const s=new Set();for(let i=0;i<b.n;i++){const m=nearest(b.x,b.y,150*Math.sqrt(ST.areaX),s);if(!m)break;s.add(m);FX.bolt(b.x,b.y,26,m.x,m.y,16*m.scale);hit(m,b.dmg,'bolt',(m.x-b.x)*.3,(m.y-b.y)*.3);if(b.mp>0){b.mp--;spend('',2);}}if(s.size)SND.zap();}
+    if(b.tick<=0){b.tick=.22/ST.castX;const s=new Set();for(let i=0;i<b.n;i++){const m=nearest(b.x,b.y,150*Math.sqrt(ST.areaX),s);if(!m)break;s.add(m);FX.bolt(b.x,b.y,26,m.x,m.y,16*m.scale);hit(m,b.dmg,'bolt',(m.x-b.x)*.3,(m.y-b.y)*.3);}if(s.size)SND.zap();}
     if(b.t<=0&&b.boom){explode(b.x,b.y,120*ST.areaX,b.dmg*4,'bolt',240,{big:true});SND.pop();}}
   balls=balls.filter(b=>b.t>0);
   for(const p of projs){if(p.ret&&p.life<p.ret){p.ret=0;p.vx*=-1;p.vy*=-1;p.hit.clear();}

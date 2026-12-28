@@ -20,7 +20,7 @@ const PERKS={
   craft:{n:'Scavenger',  d:'Monsters drop 20% more crafting shards',i:'cinder',f:s=>s.sp.pkCraft=(s.sp.pkCraft||0)+1},
   // these change how a build works, so each can be taken once
   blade:{n:'Spellblade', d:'Your Melee or Projectile Damage also counts for skills that are neither',i:'sslash',one:1,f:s=>s.sp.pkBlade=true},
-  caster:{n:'Caster',    d:'Skills that cost mana hit 25% harder. Free attacks hit 20% weaker',i:'meteor',one:1,f:s=>s.sp.pkCaster=true},
+  caster:{n:'Caster',    d:'Strong skills hit 25% harder. Left click attacks hit 20% weaker',i:'meteor',one:1,f:s=>s.sp.pkCaster=true},
   fighter:{n:'Fighter',  d:'Free attacks hit 40% harder. Other skills hit 15% weaker',i:'cleave',one:1,f:s=>s.sp.pkFighter=true},
   mind:{n:'Mind Shield', d:'A quarter of the damage you take comes off your mana instead',i:'barrier',one:1,f:s=>s.sp.pkMind=true},
   well:{n:'Living Well', d:'1% more damage for every 5 mana you can use, up to 60%. Reserved mana does not count',i:'orb',one:1,f:s=>s.sp.pkMana=true},

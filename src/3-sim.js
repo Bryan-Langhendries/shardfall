@@ -34,19 +34,18 @@ const skX=(id,s=ST)=>tuneOf(id)*elX(id)*rawPow(id)*(1+.08*((prog.ranks[id]||0)+(
 const rankX=id=>skX(id), SD=id=>(SKILLS[id].dmg&&SKILLS[id].dmg+flatOf(ST)*flatX(id))*skX(id), PD=id=>(SKILLS[id].dmg+flatOf(ST)*flatX(id))*Math.max(skX(id),...BU().k.map(k=>tuneOf(id)*(1+.08*(prog.ranks[k]||0)))); // PD: free extras hit as hard as your best rank
 const MAXLV=100;
 const up=(id,t)=>(prog.ranks[id]||0)>=MODRANK[t]&&prog.mods[id]?prog.mods[id][t]||0:0; // 0 none, 1 or 2 for the chosen upgrade
-const upOpen=()=>mySkills().filter(id=>MODS[id]&&MODS[id].some((_,t)=>(prog.ranks[id]||0)>=MODRANK[t]&&!up(id,t)));
+// upgrades you could choose and have not been shown yet. Looking into the Spellbook once is enough, the mark on its button then waits for the next one
+// only the skills on your bar count: the book shows no others, so a trained skill you put away would keep the mark on forever
+const upNews=()=>[...new Set(Object.values(prog.skills))].filter(id=>id&&MODS[id]&&!auraOf1(id)).flatMap(id=>(MODS[id]||[]).map((_,t)=>(prog.ranks[id]||0)>=MODRANK[t]&&!up(id,t)&&!prog.seen['up_'+id+t]?'up_'+id+t:0).filter(Boolean));
+function bookSeen(){G.newSkill=G.newGl=false;for(const k of upNews())prog.seen[k]=1;if(prog.level>=AURALV)prog.seen.aura=1;}
 const ownKit=()=>prog.look==='hunt'||prog.look==='rogue'||prog.look==='sun'||prog.look==='war'||prog.look==='necro'; // heroes whose powers follow the buttons and not one skill
 const heat=()=>P&&P.heat>0?1+P.heat*.01:1;
-// a skill you have raised asks for a little more
-// what you can cast all the time costs the most, and hitting a whole area costs more than one line. Skills with a long wait stay payable next to auras
-const dearX=id=>{const k=SKILLS[id];return id==='flash'?1.4:id==='wwind'?1.8:k.cd>=5?1.7:k.tags.includes('aoe')||['multi','knives','halo','arc'].includes(id)?2.2:1.9;};
-const manaOf=id=>Math.round(SKILLS[id].mana*dearX(id)*(1+.03*(prog.ranks[id]||0))*(onPath('auto')&&!onPath('auto',2)?1.4:1));
 // a new Wizard has only a few spells to live on, so they cost 40% less at the start. By level 12 they cost the full price
 const wizEase=()=>prog.look==='storm'?1-.4*clamp((12-prog.level)/11,0,1):1;
 // the High Priestess pays for her auras with mana she would cast with, so every aura that is on gives some of it back
 const choirEase=()=>onPath('high',1)?1-Math.min(.6,.08*liveAuras().length):1;
-const skCost0=id=>wizEase()*choirEase()*(ST.sp.axname||ST.sp.hand&&id===prog.borrow||P&&P.charged||id==='flash'&&(ST.sp.stepless||P&&P.fstep)?0:manaOf(id)*(id==='meteor'&&up(id,1)===2?1.4:1))*glMana(id)*(ST.sp.ru_thrift?.75:1)*(ST.sp.lvthrift?.7:1)*(1-Math.min(60,ST.bxcost||0)/100);
-const skCost=id=>{const c=skCost0(id);return c>0?Math.max(1,c-flatLess(ST)):0;};
+const skCost0=id=>wizEase()*choirEase()*(ST.sp.axname||ST.sp.hand&&id===prog.borrow||P&&P.charged||id==='flash'&&(ST.sp.stepless||P&&P.fstep)?0:manaOf(id)*(id==='meteor'&&up(id,1)===2?1.4:1))*glMana(id)*(ST.sp.ru_thrift?.75:1)*(ST.sp.lvthrift?.7:1)*(hasTal('mana.c')?.88:1)*(1-Math.min(60,ST.bxcost||0)/100);
+const skCost=id=>{const c=skCost0(id);return c>0?lessCost(c):0;};
 const skCd=id=>SKILLS[id].cd*glCd(id)/ST.castX/heat()/(P&&P.bers>0?1+P.bers*.01:1)*(ST.sp.star&&(ownKit()?BU().k[3]:CL().big)===id?.4:1)*warCd(id)*necCd(id)*(id==='barrier'&&up(id,1)===1||id==='bless'&&up(id,0)===2?.65:1)*(id==='halo'&&up(id,1)===1?.6:1)/(P&&P.bless>0?1.25:1)*(id==='srush'&&up(id,0)===2?.6:1)*(id==='meteor'&&up(id,0)===2?.65:1)*(id==='leap'&&up(id,0)===1?.75:1)*(id==='fjump'&&up(id,0)===1||id==='grip'&&up(id,0)===2?.65:1)*(id==='strike'&&up(id,1)===2?1.2:1)*(id==='nova'&&ST.sp.snap||id==='guard'&&ST.sp.longguard?.6:1)*(id==='well'&&ST.sp.loop?.5:1)/(P&&P.rv>0?1+P.rv*.02:1)/(P&&P.mom>0?1+P.mom*.02:1)/(P&&ST.sp.gfeath&&P.gfT>G.t?1+P.gf*.01:1);
 
 // ============================================================ stats
@@ -62,9 +61,9 @@ function calcStats(eq=inv.equip){
   if(prog.look==='storm'&&prog.level<12)s.dmg+=Math.round(30*(1-prog.level/12));
   if(prog.level<12&&(SKILLS[BU().k[0]].tags.includes('mel')||prog.look==='rogue'))s.dr+=Math.round(18*(1-prog.level/12)); // up close is hard before you have any armour
   s.dr=Math.min(s.dr,60);s.crit=Math.min(95,5+s.crit);s.critX=2+s.cmul/100;
-  s.maxLife=Math.max(60,110+s.life)*(s.sp.trophy?.85:1)*(1+s.lifeP/100);s.maxEs=Math.max(0,s.es)*(1+s.bxskin/100);s.maxMana=60+prog.level*.8+s.mana;s.manaReg=(5.5+prog.level*.12)*(1+s.mreg/100);talentEnd(s);
+  s.maxLife=Math.max(60,110+s.life)*(s.sp.trophy?.85:1)*(1+s.lifeP/100);s.maxEs=Math.max(0,s.es)*(1+s.bxskin/100);s.maxMana=60+prog.level*.8+s.mana;s.manaReg=manaRegen(prog.level,s.mreg);talentEnd(s);
   let more=(auraOn('fury')?1+.15*AP('fury'):1)*(1+s.dmgP/100)*(1+s.byP/100)*(1+inv.mastery*.02);auraHold(s);if(s.sp.pkMana)more*=1+Math.min(.6,s.manaCap/500);more*=talMore(s);if(s.sp.blood)more*=1.4;if(s.sp.glass)more*=1.6;if(s.sp.mass)more*=1+Math.min(.6,s.maxLife/2500);
-  s.mult={};let top=0;for(const e of CL().els)top=Math.max(top,s.mult[e]=(1+s.dmg/100)*(1+s[EL[e].k]/100)*more);for(const e in EL)if(!s.mult[e])s.mult[e]=top;s.mult.steel=top;pathMult(s);
+  s.mult={};let top=0;for(const e of CL().els)top=Math.max(top,s.mult[e]=(1+s.dmg/100)*(1+s[EL[e].k]/100)*more);{const own=growth(BU(),prog.level)[EL[CL().el].k]||0;for(const e in EL)if(!s.mult[e])s.mult[e]=Math.max(top,(1+s.dmg/100)*(1+((s[EL[e].k]||0)+own)/100)*more);}pathMult(s);s.adds=addsOf(s);
   s.areaX=Math.sqrt(1+s.area/50);// radius grows with the square root, so area stays strong without covering the screen
   s.castX=(1+s.cast/100)*(s.big1?.65:1);s.speed=250*(1+Math.min(s.move,110)/100);
   s.flaskMax=3+(s.sp.vial?2:0)+(s.sp.lvflask?2:0)+(s.pkFlask||0);
@@ -75,7 +74,7 @@ function refresh(){tidyHands();G.gear=(G.gear||0)+1;ST=calcStats();trimAuras();i
 const MINSKILL=['raise','smages','golem'];
 function rate(s){
   let off=0;const used=Object.values(prog.skills).filter(id=>id&&!SKILLS[id].aura);
-  for(const id of used){const k=SKILLS[id];let v=s.mult[k.el]*skX(id,s)*(k.cd>2?1.1:1)*(k.dmg?1+flatOf(s)*flatX(id)/k.dmg:1)*(k.el==='fire'?1+.22*(kindX('dot','fire',s)-1):k.el==='poison'?1+.73*(kindX('dot','poison',s)-1):k.el==='frost'?1+.7*(kindX('cold','frost',s)-1):1)*(id==='clones'||id==='myriad'?kindX('cln','shade',s):MINSKILL.includes(id)?kindX('cln','bone',s):1);if(k.x&&(!k.mana||k.px))v*=1+s.xproj*k.x;off+=v;}
+  for(const id of used){const k=SKILLS[id];const bm=Math.max(s.mult[k.el],s.mult[skEl(id)]);let v=bm*(1+addsX(s,bm))*skX(id,s)*(k.cd>2?1.1:1)*(k.dmg?1+flatOf(s)*flatX(id)/k.dmg:1)*(k.el==='fire'?1+.22*(kindX('dot','fire',s)-1):k.el==='poison'?1+.73*(kindX('dot','poison',s)-1):k.el==='frost'?1+.7*(kindX('cold','frost',s)-1):1)*(id==='clones'||id==='myriad'?kindX('cln','shade',s):MINSKILL.includes(id)?kindX('cln','bone',s):1);if(k.x&&(!k.mana||k.px))v*=1+s.xproj*k.x;off+=v;}
   off/=Math.max(1,used.length);if(s.thorn)off*=1+s.thorn/500;off*=s.castX*(1+s.crit/100*(s.critX-1))*(1+s.area/160)*(1+Math.min(s.mreg,150)/700)*(1+s.mana/600)*(1+flatLess(s)*.012);
   const def=(s.maxLife+s.maxEs*.9)/(1-s.dr/100)/(.5+.5*armTake(s,false))/(1-evaOf(s))/s.less/(1-blockOf(s)/100)*(1+s.lok/45)*resWorth(s)*(s.mlife&&used.some(id=>MINSKILL.includes(id))?1+s.mlife/900:1);
   off*=runeWorth(s);return{off,def,all:off*Math.pow(def,.55)*(1+s.move/260)*(1+s.rar/900)*(1+s.quant/500)};
@@ -101,7 +100,7 @@ function rollAffix(it,mult=1,forceT){const pr=sideRoom(it,'P')>0,su=sideRoom(it,
 function addImplicit(it){const im=IMPL[it.base],own=armourImp(it);if(im&&!(own&&own.id===im[0])){const sc=AFFBY[im[0]].cap?1:1+.1*(PW(it.ilvl||1)-1),lo=Math.max(1,Math.round(im[1]*sc)),hi=Math.max(lo,Math.round(im[2]*sc));it.affixes.unshift({id:im[0],v:ri(lo,hi),lo,hi,imp:true});}if(own)it.affixes.unshift(own);if(it.slot==='off'&&!isQuiver(it)){const [l,h]=BLOCKIMP;it.affixes.unshift({id:'block',v:ri(l,h),lo:l,hi:h,imp:true});}}
 const rareName=()=>`${pick(RP)} ${pick(RS)}`;
 function rerollItem(it){
-  it.affixes=it.affixes.filter(a=>a.imp||a.lock);const kept=it.affixes.some(a=>a.lock)?1:0;for(const a of it.affixes)delete a.lock;
+  it.affixes=it.affixes.filter(a=>a.imp||a.lock||a.fix);const kept=it.affixes.filter(a=>a.lock||a.fix).length;for(const a of it.affixes)delete a.lock;
   if(it.rarity==='common'){rollAffix(it,.45,5);it.name=it.base;}
   else if(it.rarity==='magic'){const n=ri(1,2);for(let i=kept;i<n;i++)rollAffix(it);it.name=`${it.base} of ${pick(MAGSUF)}`;}
   else{const n=ri(3,5);for(let i=kept;i<n;i++)rollAffix(it);if(!it.name||it.name===it.base)it.name=rareName();}
@@ -176,8 +175,8 @@ function genRift(L=G.level,side=null,card=null){G.flash=0;
   for(const s of spots){if(used.length>=want)break;if(used.every(u=>Math.hypot(u[0]-s[0],u[1]-s[1])>185*WIDE)){used.push(s);spawnPack(s[0],s[1],false);}}
   if(!AX)placeWanted(spots);
   // events
-  const evSpot=()=>{for(const s of spots)if(events.every(e=>Math.hypot(e.x-s[0],e.y-s[1])>500)&&isOpen(s[0]+40,s[1])&&isOpen(s[0]-40,s[1])&&isOpen(s[0],s[1]+40)&&isOpen(s[0],s[1]-40))return s;return pick(spots);};
-  const add=(type,n)=>{for(let i=0;i<n;i++){const s=evSpot();events.push({type,x:s[0],y:s[1],state:'idle',t:0,kind:type==='shrine'?pick(Object.keys(SHRINES)):null,r:ENCR[type]||0,kills:0,wave:0,mobs:[]});}};
+  const evSpot=type=>{for(const s of spots)if((type!=='duel'||Math.hypot(s[0]-World.boss.x,s[1]-World.boss.y)>World.boss.r+520)&&events.every(e=>Math.hypot(e.x-s[0],e.y-s[1])>500)&&isOpen(s[0]+40,s[1])&&isOpen(s[0]-40,s[1])&&isOpen(s[0],s[1]+40)&&isOpen(s[0],s[1]-40))return s;return pick(spots);};
+  const add=(type,n)=>{for(let i=0;i<n;i++){const s=evSpot(type);events.push({type,x:s[0],y:s[1],state:'idle',t:0,kind:type==='shrine'?pick(Object.keys(SHRINES)):null,r:ENCR[type]||0,kills:0,wave:0,mobs:[]});}};
   if(!AX)placeMix(add,S);G.tw={};if(!AX)twistStart(spots,add);
   let B=null;
   if(I.boss){const b=BOSSES[I.boss];B=spawnMob('boss',World.boss.x,World.boss.y,'boss');B.hp=B.maxhp=1.6*MT.boss.hp*(b.hp||1)*Math.pow(1.47,Math.min(G.pw,12)-1)*Math.pow(1.38,Math.max(0,G.pw-12))*mapHp()*G.mod.hp*Math.min(1,.35+L*.065)*ramp(G.pw,.9,2,12);B.def=b;B.name=b.name;bossReady(B);B.r=42;B.scale=1;B.atkT=2.2;}
@@ -201,15 +200,15 @@ function hit(m,base,el,kx=0,ky=0,o={}){
   if(m.dead)return;const el0=el;el=pEl(el);let d=base*mX(el0,el)*rnd(.88,1.12)*heat();
   if(P.buffs.wrath>0)d*=1.6;if(ST.sp.devour&&P.devT>0)d*=1+Math.min(.4,P.dev*.01);if(ST.sp.laststand&&P.life<ST.maxLife*.35)d*=1.5;if(m.shk>0)d*=ST.sp.overcharge?1.35:1.2;if(m.weak>G.t)d*=1.3;if(m.fogT>G.t)d*=1.3;if(m.psnT>0&&ST.sp.weakp)d*=1.25;d*=moreDmg(m)*setMore(m)*pathMore(m)*bowMore(m)*growMore(m)*varMore(m)*boardMore(m)*auraMore(m)*apexMore(m);if(m.ward>0)d*=.6;
   const crit=!o.noCrit&&(o.sure||m.preyT>G.t||P.sure&&!o.quietCrit&&prog.look==='rogue'?(P.sure=false,true):Math.random()*100<ST.crit);if(crit){d*=ST.critX;if(ST.sp.brittle&&(m.chill>0||m.frz>0))d*=1.4;}
-  const rot=el==='poison'&&!o.front?ROTHIT:1;d*=rot;if(m.type==='boss'&&!(d=bossTake(m,d*bossEl(m,el))))return;m.hp-=d;onHit(m,d,el,crit,o);m.flash=1;m.awake=true;if(m.pack)m.pack.awake=true;
+  const rot=el==='poison'&&!o.front?ROTHIT:1;let ex=null,sum=0;if(ST.adds.length){const b=mX(el0,el),bs=m.type==='boss';ex=ST.adds.map(([e,r])=>{const p=d*r*ST.mult[e]/b*(bs?bossEl(m,e):1);sum+=p*(e==='poison'?ROTHIT:1);return[e,p];});}d*=rot;const d0=d;if(m.type==='boss')d*=bossEl(m,el);d+=sum;if(m.type==='boss'&&!(d=bossTake(m,d)))return;m.hp-=d;onHit(m,d,el,crit,o);m.flash=1;m.awake=true;if(m.pack)m.pack.awake=true;
   if(m.type!=='boss'){const w=MT[m.type].hp>150?.35:1/(m.scale*m.scale);m.vx+=kx*w;m.vy+=ky*w;}
   const big=m.type==='boss';
-  ail(m,d/rot,el,crit,o);
+  ail(m,(ex?Math.min(d,d0):d)/rot,el,crit,o);if(ex)for(const [e,p] of ex)if(e!=='bolt'&&e!=='frost'||Math.random()<.4)ail(m,p,e,false,{});
   rageHit();ascHit(m);apexHit(m,d,crit,el);if(GC)glyphHit(m);if(crit)gTrig('crit',m);if(crit&&ST.coc)chainCast(m);
-  FX.hit(m,d,crit,el);SND.hit();
+  FX.hit(m,d,crit,el);SND.hit();manaLeech();
   if(ST.sp.cull&&!big&&m.hp>0&&m.hp<m.maxhp*.15)m.hp=0;
   if(ST.sp.detonate&&crit&&m.ign>0&&!o.noCrit&&booms.length<90)booms.push({x:m.x,y:m.y,d:d*.4,r:70*ST.areaX,t:.05});
-  if(m.hp<=0)kill(m,el,kx,ky,d);else{hitExtra(m,d,el);pathHit(m,d,el);}
+  if(m.hp<=0)kill(m,el,kx,ky,d);else{hitExtra(m,d,el);pathHit(m,d,el,crit);}
 }
 function explode(x,y,r,dmg,el,kb=160,o={}){
   if(dmg>0)query(x,y,r,(m,d)=>{if(o.skip&&o.skip.has(m))return;const k=(1-Math.min(1,d/r)*.4)*kb/(d||1);hit(m,dmg*(1-Math.min(1,d/r)*.25),el,(m.x-x)*k,(m.y-y)*k,o);});
@@ -305,12 +304,14 @@ function drinkFlask(){if(P.flask<=0||P.heal>0||(ST.ci?P.es>=ST.maxEs-1:P.life>=S
 function blink(wx,wy){if(P.cd.dash>0||P.leap||P.fz||P.rush)return;const c=(ST.sp.step?.84:1.4)*(ST.sp.axstep?.4:1)*(1-Math.min(60,ST.bxdash||0)/100)*(ST.sp.quick||ST.sp.lightf?.5:1)*(ST.sp.lvdash?.7:1)*(onPath('shad',2)?.67:1);P.cd.dash=c;P.cdMax=P.cdMax||{};P.cdMax.dash=c;if(!wx&&!wy){wx=Math.cos(P.face);wy=Math.sin(P.face);}P.wind=null;P.dashT=.13;gTrig('dodge');P.ddx=wx*1750;P.ddy=wy*1750;P.ifr=Math.max(P.ifr,.28);SND.dash();FX.dash();dashStart();if(ST.sp.axstep)after(.14,()=>{const S=new Set();for(let i=0;i<4;i++){const m=nearest(P.x,P.y,260,S);if(!m)break;S.add(m);FX.bolt(m.x+20,m.y-20,260,m.x,m.y,16);hit(m,main1()*50/ST.mult[CL().el],'bolt',0,0,{noCrit:true});}SND.zap();});if(ST.sp.step){const el=CL().el;explode(P.x,P.y,95*ST.areaX,45,el,260);after(.14,()=>explode(P.x,P.y,95*ST.areaX,45,el,260));}}
 
 // ============================================================ loot
+// gear falls 1.4 times as often as before and Glimmer has a smaller part in it, so there are about twice as many magic and rare items and as much Glimmer as ever
+const GEARUP=1.4;
 // everything drops half as often as it used to. The first levels stay kinder, so that a new hero finds something to wear
 const LESS=()=>clamp(1-(G.level-5)*.05,.5,1),few=n=>{n*=LESS();return Math.floor(n)+(Math.random()<n%1?1:0);};
 function lootMult(){return{q:(1+(ST.quant+G.mod.quant)/100)*(P.buffs.greed>0?2:1),r:1+(ST.rar+G.mod.rar)/100};}
-function rollRarity(r,b=1){return wpick([['common',20],['magic',26],['rare',4.5*r*b],['glimmer',13],['prism',.6*r*b],['relic',.036*r*b*G.mod.relic]]);}
+function rollRarity(r,b=1){return wpick([['common',20],['magic',43],['rare',12*r*b],['glimmer',13],['prism',.6*r*b],['relic',.05*r*b*G.mod.relic]]);}
 function rollLoot(m){
-  if(m.type==='boss')return;const {q,r}=lootMult();let n=(m.rar==='normal'?.045:m.rar==='magic'?.25:1.6)*q*(m.extra?.5:1)*LESS();if(m.rar==='rare'&&ST.sp.hunger)n+=2;
+  if(m.type==='boss')return;const {q,r}=lootMult();let n=(m.rar==='normal'?.045:m.rar==='magic'?.25:1.6)*GEARUP*q*(m.extra?.5:1)*LESS();if(m.rar==='rare'&&ST.sp.hunger)n+=2;
   n=Math.floor(n)+(Math.random()<n%1?1:0);for(let i=0;i<n;i++)drop(m.x,m.y,rollRarity(r,m.rar==='rare'?2.5:1));
   if(Math.random()<(m.rar==='normal'?1/220000:m.rar==='magic'?1/70000:1/15000)*r*G.mod.star*LESS())drop(m.x,m.y,'star');
   if(m.rar==='rare'&&ST.sp.trophy&&Math.random()<.5)drop(m.x,m.y,'rare');
@@ -318,15 +319,15 @@ function rollLoot(m){
 }
 // which sound and look a drop deserves
 // the drops the whole screen reacts to: Starforged, great boss items, Cores and the Twin Mirror. Everything else keeps its light and its sound
-const insane=L=>L.tier==='star'||!!L.item&&APREL.some(r=>r.name===L.item.name)||L.tier==='shard'&&(L.shard==='twin'||!!SHARDS[L.shard].core);
-const dropKind=L=>L.tier==='shard'?L.shard==='twin'||SHARDS[L.shard].core?'relicSet':SHARDS[L.shard].w<8?'shardTop':'shard':L.tier==='relic'&&wanted(L.item)?'relicSet':L.tier==='relic'&&L.item&&APREL.some(r=>r.name===L.item.name)?'relicSet':L.item&&(isFine(L.item)||hasBx(L.item))?'fine':L.tier;
+const insane=L=>L.tier==='star'||!!L.item&&APREL.some(r=>r.name===L.item.name)||L.tier==='shard'&&(DEEPONLY.includes(L.shard)||!!SHARDS[L.shard].core);
+const dropKind=L=>L.tier==='shard'?DEEPONLY.includes(L.shard)||SHARDS[L.shard].core?'relicSet':SHARDS[L.shard].w<8?'shardTop':'shard':L.tier==='relic'&&wanted(L.item)?'relicSet':L.tier==='relic'&&L.item&&APREL.some(r=>r.name===L.item.name)?'relicSet':L.item&&(isFine(L.item)||hasBx(L.item))?'fine':L.tier;
 // a legendary of the set your build wants and you do not wear yet counts as the best kind of legendary
 const wanted=it=>{const S=SETBY[it.special];return!!S&&S.id===BU().id&&!WORN.some(s=>inv.equip[s]&&inv.equip[s].special===it.special);};
 let shardForce=null;
 function drop(x,y,tier){if(tier==='star'&&G.level<STARFROM)tier='relic';
   const L={id:uid++,sx:x,sy:y,x,y,z:0,t:0,dur:tier==='star'?1.25:tier==='relic'?.62:tier==='shard'||tier==='prism'?.42:rnd(.5,.65),tier,landed:false,done:false,amt:1};
   let tx=x,ty=y;for(let i=0;i<10;i++){const a=rnd(0,TAU),d=rnd(25,95);if(isOpen(x+Math.cos(a)*d,y+Math.sin(a)*d)){tx=x+Math.cos(a)*d;ty=y+Math.sin(a)*d;break;}}L.tx=tx;L.ty=ty;
-  if(tier==='glimmer'){L.amt=ri(2,4)+(ST.sp.keen?1:0)+(ST.sp.lvpenny?2:0);L.name=L.amt>1?`${L.amt} Glimmer Shards`:'Glimmer Shard';}else if(tier==='prism')L.name='Void Prism';else if(tier==='shard'){L.shard=shardForce||wpick(Object.entries(SHARDS).map(([k,s])=>[k,k==='twin'&&G.level<60?0:s.w]));const S=SHARDS[L.shard];L.amt=S.w>15?ri(1,2):1;L.name=L.amt>1?`${L.amt} ${S.n}s`:S.n;}else{L.item=groundItem(tier);if(dropBx.k)putBx(L.item,dropBx.k);L.name=L.item.name+(forMe(L.item)?'':` (${CLASSES[L.item.own].n})`);}
+  if(tier==='glimmer'){L.amt=ri(2,4)+(ST.sp.keen?1:0)+(ST.sp.lvpenny?2:0);L.name=L.amt>1?`${L.amt} Glimmer Shards`:'Glimmer Shard';}else if(tier==='prism')L.name='Void Prism';else if(tier==='shard'){L.shard=shardForce||wpick(Object.entries(SHARDS).map(([k,s])=>[k,DEEPONLY.includes(k)&&G.level<60?0:s.w]));const S=SHARDS[L.shard];L.amt=S.w>15?ri(1,2):1;L.name=L.amt>1?`${L.amt} ${S.n}s`:S.n;}else{L.item=groundItem(tier);if(dropBx.k)putBx(L.item,dropBx.k);L.name=L.item.name+(forMe(L.item)?'':` (${CLASSES[L.item.own].n})`);}
   G.runDrops[tier]=(G.runDrops[tier]||0)+1;if(tier==='rare'||tier==='relic'||tier==='star')logAdd('good');
   if(tier==='star'){G.slowT=1.7;G.slowTo=.25;G.dim=1;G.starsFound++;SND.starSwell();}else if(tier!=='common')SND.drop(dropKind(L),L.dur);if(tier==='relic'){G.relicsFound++;if(insane(L)){G.slowT=1;G.slowTo=.25;G.dim=1;}else G.dim=.35;}else if(insane(L)){G.slowT=.8;G.slowTo=.3;G.dim=.9;}
   loot.push(L);
@@ -348,7 +349,7 @@ const LIVES=3,PULL=215;
 // breaks down magic items, or rare ones too, as you pick them up. An item that is better than yours, or fits an empty slot, is always kept
 const scraps=L=>{const it=L.item;if(!opt.autoScrap||!it||L.mine||it.special||it.rune||isFine(it)||forMe(it)&&!canWear(it)||it.rarity!=='magic'&&!(opt.autoScrap>1&&it.rarity==='rare'))return false;if(L.scG!==G.gear){L.scG=G.gear;L.sc=filled(it)&&!isUpgrade(it);}return L.sc;};
 // back on your feet where you fell. What stood close is thrown back, and nothing can touch you for a moment
-function riseAgain(){if(G.state!=='dead'||G.lives<1)return false;Object.assign(P,{wind:null,life:ST.maxLife,es:ST.maxEs,mana:ST.manaCap,flask:Math.max(P.flask,2),ifr:3,hurt:0,slow:0,fz:null,leap:null,rush:null,dashT:0,goal:null});shots=[];teles=teles.filter(t=>t.k==='p'&&Math.hypot(t.x-P.x,t.y-P.y)>t.r+30);
+function riseAgain(){if(G.state!=='dead'||G.lives<1)return false;bloodOut();Object.assign(P,{wind:null,life:ST.maxLife,es:ST.maxEs,mana:ST.manaCap,flask:Math.max(P.flask,2),ifr:3,hurt:0,slow:0,fz:null,...(G.boss&&(mechOff(G.boss),G.boss.rocks=null),{}),leap:null,rush:null,dashT:0,goal:null});shots=[];teles=teles.filter(t=>t.k==='p'&&Math.hypot(t.x-P.x,t.y-P.y)>t.r+30);
   for(const m of mobs)if(!m.dead&&m.type!=='boss'){const dx=m.x-P.x,dy=m.y-P.y,d=Math.hypot(dx,dy)||1;if(d<330){m.vx+=dx/d*900;m.vy+=dy/d*900;m.wind=0;m.cd=Math.max(m.cd||0,1.2);}}
   G.state='play';G.slowT=0;G.timeScale=1;buildFlow(P.x,P.y);FX.ring(P.x,P.y,330,0xffe0a0);FX.nova&&FX.ring(P.x,P.y,190,0xffffff);SND.shrine();return true;}
 function pickup(L){
@@ -359,7 +360,7 @@ function pickup(L){
   const it=L.item;
   if(L.mine){if(inv.bag.length>=BAG){UI.bagFull();return;}L.done=true;inv.bag.push(it);SND.pickup(it.slot);UI.took(it);return;}
   if(junk(it)){const v=salvage(it);L.done=true;if(v.g){SND.coin();UI.got(`+${v.g} Glimmer`,'glimmer');}return;}
-  const at=canWear(it)&&freeSpot(it),c=forMe(it)?compare(it):null;
+  const at=canWear(it)&&(it.slot!=='weapon'||!inv.equip.weapon||['any',typeOfB(BU()),handKind(inv.equip.weapon)].includes(kindOf(it)))&&freeSpot(it),c=forMe(it)?compare(it):null;
   if(scraps(L)){const v=salvage(it);L.done=true;SND.coin();UI.got(v.g||v.p?`+${v.g} Glimmer${v.p?`, +${v.p} Prism`:''}`:'Salvaged',v.g||!v.p?'glimmer':'prism');return;}
   const wear=!!at; // only an empty slot fills itself. What you wear is your choice
   if(!wear&&inv.bag.length>=BAG){UI.bagFull();return;}
@@ -397,7 +398,7 @@ function champDeath(b){G.champ=null;huntPay(b);G.slowT=.5;G.slowTo=.35;SND.chest
 
 // ============================================================ rift events
 function updateEvents(dt){stepBoard();
-  for(const e of [...events]){if(e.type==='hoard'||e.type==='seal'||e.type==='brazier')continue;const d=Math.hypot(P.x-e.x,P.y-e.y);e.t+=dt;if(XEV[e.type]){XEV[e.type](e,dt,d);continue;}
+  for(const e of [...events]){if(G.blood&&G.blood.e!==e)continue;if(e.type==='hoard'||e.type==='seal'||e.type==='brazier')continue;const d=Math.hypot(P.x-e.x,P.y-e.y);e.t+=dt;if(XEV[e.type]){XEV[e.type](e,dt,d);continue;}
     if(e.state==='idle'){if(d>46)continue;e.t=0;
       if(e.type==='shrine'){e.state='done';const sec=Math.round(25*bdPay('shrine')*(bdRule('shrine')===1?2:1));P.buffs[e.kind]=sec;SND.shrine();UI.banner(SHRINES[e.kind].n,SHRINES[e.kind].d+` for ${sec} seconds`,'#'+SHRINES[e.kind].c.toString(16).padStart(6,'0'),2.2);FX.ring(e.x,e.y,260,SHRINES[e.kind].c);}
       else if(e.type==='fissure')fisOpen(e);
@@ -432,7 +433,7 @@ function stepPlayer(dt){
   if(P.leap||P.fz||P.rush){P.mx=P.my=0;}else if(P.dashT>0){P.dashT-=dt;moveBy(P,P.ddx*dt,P.ddy*dt,P.r);dashStep();FX.dashTrail();}else{P.mx=lerp(P.mx,wx*sp,Math.min(1,dt*18));P.my=lerp(P.my,wy*sp,Math.min(1,dt*18));moveBy(P,P.mx*dt,P.my*dt,P.r);}
   P.moving=!!(wx||wy);if(P.moving)P.walk+=dt*sp/42;
   P.face=Math.atan2(pend.ay-P.y,pend.ax-P.x);
-  if(ST.sp.lvregen&&P.life>0)P.life=Math.min(ST.maxLife,P.life+ST.maxLife*.01*dt);P.mana=Math.min(ST.manaCap,P.mana+ST.manaReg*dt);P.devT-=dt;P.shieldT-=dt;if((P.esT=(P.esT||0)-dt)<=0||G.mode==='town')P.es=Math.min(ST.maxEs,(P.es||0)+ST.maxEs*(ST.sp.cglass?.7:.35)*dt);P.life=Math.min(ST.maxLife,P.life+ST.maxLife*(G.mode==='town'?.5:.008)*dt);
+  if(ST.sp.lvregen&&P.life>0)P.life=Math.min(ST.maxLife,P.life+ST.maxLife*.01*dt);P.mana=Math.min(ST.manaCap,P.mana+ST.manaReg*dt);stepLeech(dt);P.devT-=dt;P.shieldT-=dt;if((P.esT=(P.esT||0)-dt)<=0||G.mode==='town')P.es=Math.min(ST.maxEs,(P.es||0)+ST.maxEs*(ST.sp.cglass?.7:.35)*dt);P.life=Math.min(ST.maxLife,P.life+ST.maxLife*(G.mode==='town'?.5:.008)*dt);
   if(P.heal>0&&ST.ci){P.es=Math.min(ST.maxEs,P.es+ST.maxEs*.3*dt/.7);P.heal-=.55*dt/.7;if(P.heal<.01)P.heal=0;}else if(P.heal>0){const h=Math.min(P.heal,ST.maxLife*.55*dt/.7);P.heal-=h;P.life=Math.min(ST.maxLife,P.life+h);if(P.heal<.01)P.heal=0;}
   if(pend.dash){blink(wx,wy);pend.dash=false;}if(pend.flask){drinkFlask();pend.flask=false;}
   if(!calmTown())for(const s of ['f','e','r','l'])if(pend[s])trySkill(s);
@@ -445,7 +446,7 @@ function stepMobs(dt){
   for(const m of mobs){if(m.dead)continue;m.flash=Math.max(0,m.flash-dt*9);m.born+=dt;m.lunge=Math.max(0,m.lunge-dt*4);
     if(m.ign>0){m.ign-=dt;m.hp-=m.type==='boss'?bossTake(m,m.ignD*dt/2.2*.8):m.ignD*dt/2.2;if(Math.random()<dt*7)FX.ember(m);if(m.hp<=0){kill(m,'fire');continue;}}
     if(m.psnT>0&&stepPoison(m,dt))continue;if(m.bldT>0&&stepBleed(m,dt))continue;
-    if(m.type==='boss'){m.chill-=dt;m.shk-=dt;bossAI(m,dt);continue;}if(m.run){stepRun(m,dt);continue;}
+    if(m.type==='boss'){m.chill-=dt;m.shk-=dt;bossAI(m,dt);continue;}if(duelWaits(m))continue;if(m.run){stepRun(m,dt);continue;}
     const Q=mins.length?foeOf(m,dt):P,px=Q.x,py=Q.y,dx=px-m.x,dy=py-m.y,d=Math.hypot(dx,dy)||1;
     if(!m.awake){if(d<760&&!(m.pack&&m.pack.hoard&&!m.pack.awake)){m.losT-=dt;if(m.pack&&m.pack.awake)m.awake=true;else if(m.losT<=0){m.losT=.25;const f=F[ci(m.x,m.y)];if(f<11||(d<600&&f<19&&los(m.x,m.y,px,py))){m.awake=true;if(m.pack)m.pack.awake=true;}}}if(!m.awake&&Math.abs(m.vx)+Math.abs(m.vy)<4)continue;}
     m.chill-=dt;m.shk-=dt;m.frz-=ST.sp.abs?dt*.5:dt;
@@ -493,7 +494,7 @@ const bladeEl=()=>({storm:'frost',ember:'fire',void:'void',rogue:'shade',sun:'ho
 const bladeR=()=>88*ST.areaX*(up('cyclone',0)===2?1.6:1);
 function stepSpells(dt){
   for(const p of projs){GC=p.gc||null;if(p.zig)zigStep(p,dt);if(p.seek){const m=nearest(p.x,p.y,210,p.hit);if(m){const a=Math.atan2(p.vy,p.vx),b=Math.atan2(m.y-p.y,m.x-p.x),v=Math.hypot(p.vx,p.vy),n=a+clamp(Math.atan2(Math.sin(b-a),Math.cos(b-a)),-9*dt,9*dt);p.vx=Math.cos(n)*v;p.vy=Math.sin(n)*v;}}p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(!isOpen(p.x,p.y)){p.life=0;p.wall=true;}
-    if(p.life>0)query(p.x,p.y,p.flame?20:p.wide?12:7,m=>{if(p.life<=0||p.hit.has(m))return;p.hit.add(m);if(p.dmg||!p.on)hit(m,p.dmg*(p.flame?kindX('dot','fire'):1),p.el||'bolt',p.vx*.16,p.vy*.16,p.o);if(p.cast&&p.cast.n<4){p.cast.n++;P.mana=Math.min(ST.manaCap,P.mana+(p.cast.m||2));}if(p.on)p.on(m,p);if(p.boom){explode(p.x,p.y,p.boom,p.dmg*.6,'fire',120,{skip:new Set([m]),noCrit:true});if(p.coal&&fires.length<40)fires.push({x:p.x,y:p.y,r:36*ST.areaX,t:1.6*(ST.sp.scorch?2:1),tick:.2,dmg:8});}if(!p.el)explode(p.x,p.y,40*ST.areaX,p.dmg*.4,'bolt',60,{skip:p.hit,noCrit:true});if(!p.flame&&!p.hunt)SND.pop();
+    if(p.life>0)query(p.x,p.y,p.flame?20:p.wide?12:7,m=>{if(p.life<=0||p.hit.has(m))return;p.hit.add(m);if(p.dmg||!p.on)hit(m,p.dmg*(p.flame?kindX('dot','fire'):1),p.el||'bolt',p.vx*.16,p.vy*.16,p.o);if(p.on)p.on(m,p);if(p.boom){explode(p.x,p.y,p.boom,p.dmg*.6,'fire',120,{skip:new Set([m]),noCrit:true});if(p.coal&&fires.length<40)fires.push({x:p.x,y:p.y,r:36*ST.areaX,t:1.6*(ST.sp.scorch?2:1),tick:.2,dmg:8});}if(!p.el)explode(p.x,p.y,40*ST.areaX,p.dmg*.4,'bolt',60,{skip:p.hit,noCrit:true});if(!p.flame&&!p.hunt)SND.pop();
       if(p.split){p.split=false;const a=Math.atan2(p.vy,p.vx),s=Math.hypot(p.vx,p.vy);for(const o of [-.5,.5])projs.push({x:p.x,y:p.y,vx:Math.cos(a+o)*s,vy:Math.sin(a+o)*s,life:.32,pierce:0,hit:new Set(p.hit),dmg:p.dmg*.75,el:p.el});}
       if(--p.pierce<0)p.life=0;});
     if(p.life<=0&&p.boom&&!p.hit.size){explode(p.x-p.vx*.012,p.y-p.vy*.012,p.boom,p.dmg*.6,'fire',120);SND.pop();}

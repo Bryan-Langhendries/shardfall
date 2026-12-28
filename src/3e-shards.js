@@ -1,10 +1,10 @@
-// ============================================================ prefixes and suffixes. An item holds up to three of each: prefixes make you stronger, suffixes keep you alive, fast and lucky
-const SUFFIX=new Set(['cast','move','crit','cmul','rar','quant','mreg','dr','lok','mcost','area','fres','nres','sres','xres','ares','heal','block','mlife','bxburn','bxdash','bxskin','bxheal','bxcost','bxall']);
+// ============================================================ prefixes and suffixes. An item holds up to three of each: the sides follow Path of Exile. Prefixes: Life, Armour, Energy Shield, Mana, damage and skill levels. Suffixes: resistances, speed, crits, more projectiles, damage over time and luck
+const SUFFIX=new Set(['cast','xproj','dot','move','crit','cmul','rar','quant','mreg','dr','lok','mcost','area','fres','nres','sres','xres','ares','heal','block','mlife','bxburn','bxdash','bxskin','bxheal','bxcost','bxall']);
 const sideOf=id=>SUFFIX.has(id)?'S':'P',SIDEN={P:'Prefix',S:'Suffix'},SIDES=3;
 const real=a=>!a.imp&&!a.cor;
 const sideRoom=(it,s)=>{const m=it.rarity==='rare'?SIDES:it.rarity==='relic'||it.rarity==='star'?9:1;return m-it.affixes.filter(a=>real(a)&&sideOf(a.id)===s).length;};
 // a stat stays when it is held, or when the bench keeps its whole side for the next shard
-const stays=(it,a)=>!real(a)||!!a.lock||it.keep===sideOf(a.id);
+const stays=(it,a)=>!real(a)||!!a.lock||!!a.fix||it.keep===sideOf(a.id);
 const loose=it=>it.affixes.filter(a=>!stays(it,a));
 const spent=it=>{delete it.keep;for(const a of it.affixes)delete a.lock;};
 const addOne=(it,t)=>{const n=it.affixes.length;rollAffix(it,1,t);return it.affixes.length>n?it.affixes[it.affixes.length-1]:null;};
@@ -28,8 +28,8 @@ const SHARDS={
     run(it){it.rarity='rare';it.name=rareName();const n=ri(3,5);while(modCount(it)<n&&addOne(it));return `It is now a rare: ${it.name}`;}},
   whet:{n:'Whetting Shard',c:'#46d67c',w:11,s:'Raise a stat',d:'Raises one random stat by a whole tier',no:it=>it.rarity!=='common'&&it.affixes.some(a=>real(a)&&a.t>topTier(it))?'':`An item found at level ${foundLv(it)} cannot hold a better tier`,
     run(it){const a=pick(it.affixes.filter(a=>real(a)&&a.t>topTier(it))),v0=a.v,z=rollMod(AFFBY[a.id],a.t-1,1,it.ilvl||1);z.v=Math.max(z.v,v0);z.hi=Math.max(z.hi,z.v);Object.assign(a,z);return `Now tier ${a.t}: ${say(a)}`;}},
-  anchor:{n:'Anchor Shard',c:'#6aa8ff',w:11,s:'Hold a stat',d:'Holds one random stat. The next shard that changes the item leaves it alone',no:it=>!isRM(it)?'Only for magic and rare items':it.affixes.some(a=>a.lock)?'One stat is already held':it.affixes.some(real)?'':'There is no stat to hold',
-    run(it){const a=pick(it.affixes.filter(real));a.lock=true;return `${say(a)} is held`;}},
+  anchor:{n:'Anchor Shard',c:'#6aa8ff',w:11,s:'Hold a stat',d:'Holds one random stat. The next shard that changes the item leaves it alone',no:it=>!isRM(it)?'Only for magic and rare items':it.affixes.some(a=>a.lock)?'One stat is already held':it.affixes.some(a=>real(a)&&!a.fix)?'':'There is no stat to hold',
+    run(it){const a=pick(it.affixes.filter(a=>real(a)&&!a.fix));a.lock=true;return `${say(a)} is held`;}},
   zenith:{n:'Zenith Shard',c:'#ffc040',w:1.4,s:'Perfect a stat',d:'Lifts one random stat 15% above its highest roll. Once per stat',no:it=>it.affixes.some(a=>SHARDS.zenith.ok(a))?'':'Every stat here is already beyond perfect',ok:a=>real(a)&&!a.z&&a.hi!==undefined&&Math.round(a.hi*1.15)>a.v,
     run(it){const a=pick(it.affixes.filter(SHARDS.zenith.ok));a.v=Math.round(a.hi*1.15);a.z=true;return `Beyond perfect: ${say(a)}`;}},
   soul:{n:'Soul Shard',c:'#c88aff',w:.8,s:'Move a power',d:'Moves the power of a legendary in your bag into a rare item for the same slot. The legendary is lost',ask:'Which legendary should give up its power?'},
@@ -49,10 +49,12 @@ function judge(it,was,k,say2){rollGood=null;const w=inv.equip[spotOf(it)||bestSp
 function askFirst(k,it){if(!rollGood||rollGood.it!==it||rollGood.asked||!RISKY.includes(k))return false;rollGood.asked=true;return true;}
 function useShard(k,it,i=0){const S=SHARDS[k],no=S?shardN(k)<1?'You have none of these':shardWhy(k,it):'?';if(no){SND.deny();return{ok:false,msg:no};}if(askFirst(k,it)){SND.deny();return{ok:false,msg:'This one is better than yours. Press again to roll on'};}let q=null;if(k==='soul'&&!(q=soulPicks(it)[i]))return{ok:false,msg:''};if(k==='prism')inv.prism--;else inv.shards[k]--;let msg;const was=k==='soul'?0:worthOf(it,1);
   if(k==='soul'){inv.bag.splice(inv.bag.indexOf(q),1);it.special=q.special;it.desc=q.desc;it.soul=q.name;msg=`${it.name} now carries the power of ${q.name}`;}else{msg=S.run(it);if(it.rarity==='rare')judge(it,was,k,r=>msg+=r);}
-  refresh();SND.craft({temper:'temper',chaos:'reforge',sever:'reforge',twist:'reforge',anchor:'temper'}[k]||'exalt');if(k==='zenith'||k==='soul'||S.core&&coreId.top||k==='twin'||k==='ruin')SND.later(.55,'drop','relic');return{ok:true,msg};}
+  refresh();SND.craft({temper:'temper',chaos:'reforge',sever:'reforge',twist:'reforge',anchor:'temper'}[k]||'exalt');if(k==='zenith'||k==='soul'||S.core&&coreId.top||k==='twin'||k==='eternal'||k==='ruin')SND.later(.55,'drop','relic');return{ok:true,msg};}
 const SHARD_MIN=2;
+// the general halving counts for shards only late: early on they are already cut to a third, and both together were far too much
+const shardLess=()=>clamp(1-(G.level-25)/70,.5,1);
 // a third of the crafting shards at the start, and all of them again from level 60 on: every piece you craft should feel like a step
 const scarce=()=>clamp(1/3+(G.level-15)/45*2/3,1/3,1);
 function dropShard(x,y){if(G.level>=SHARD_MIN&&Math.random()<scarce())drop(x,y,'shard');}
 // a good handful in every level, so that you can keep rolling. Leaders and guardians are the best place to look
-function rollShard(m){const r=Math.sqrt(1+(ST.rar+G.mod.rar)/300);if(Math.random()<(m.rar==='normal'?.0055:m.rar==='magic'?.028:.24)*r*shardLuck()*(m.extra?.5:1)*LESS())dropShard(m.x,m.y);}
+function rollShard(m){const r=Math.sqrt(1+(ST.rar+G.mod.rar)/300);if(Math.random()<(m.rar==='normal'?.0055:m.rar==='magic'?.028:.24)*r*shardLuck()*(m.extra?.5:1)*shardLess())dropShard(m.x,m.y);}

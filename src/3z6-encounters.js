@@ -16,7 +16,7 @@ const actMix=L=>{const l=encOpen(L),s=L*3+Math.floor(L/3);return[...new Set([0,1
 const drawMix=(not=[])=>{const all=encOpen(G.maxLevel).sort(()=>Math.random()-.5),l=[...all.filter(k=>!not.includes(k)),...all.filter(k=>not.includes(k))];return l.slice(0,3);};
 const mixOf=I=>I.apex?[]:I.card?bdMix(I.card.ev||(I.card.ev=drawMix())):I.side?I.mix||(I.mix=drawMix()):actMix(I.L);
 const mixHtml=I=>{const l=mixOf(I);return l.length?`<span class="mix">${l.map(k=>`<i class="${I.card&&bdOf().on.slice(0,bdSlots()).includes(k)?'my':''}" style="--c:${ENC[k].c}">${ENC[k].n}</i>`).join('')}</span>`:'';};
-function placeMix(add,S){for(const k of mixOf(G.info))add(k,ENC[k].k()+bdMore(k));if(G.mod.fiss)add('fissure',G.mod.fiss);const c=(ST.sp.trove?1:0)+(S&&S.cache||0);if(c)add('cache',c);
+function placeMix(add,S){G.blood=null;for(const k of mixOf(G.info))add(k,ENC[k].k()+bdMore(k));if(G.mod.fiss)add('fissure',G.mod.fiss);const c=(ST.sp.trove?1:0)+(S&&S.cache||0);if(c)add('cache',c);
   // a word of its own, so no two encounters need the same rules
   for(const e of events){const R={duel:250,pact:170,nest:110}[e.type];if(R)mobs=mobs.filter(m=>m.run||m.rar==='boss'||Math.hypot(m.x-e.x,m.y-e.y)>R);if(e.type==='nest')nestUp(e);else if(e.type==='runner')runnerUp(e);else if(e.type==='pact')e.deal=Object.keys(PACTS).sort(()=>Math.random()-.5).slice(0,2);else if(e.type==='duel')e.who=pick(GRAVES);}}
 // what an encounter pays. n is the number of drops, good is how much better than usual they are
@@ -42,7 +42,7 @@ const XEV={
     e.left-=dt;if(d<50){e.n++;if(bdRule('lights')===2)P.buffs.haste=Math.max(P.buffs.haste||0,7);SND.shrine();FX.ring(e.x,e.y,120,0x8fe0ff);if(e.n>=lightsN()){e.state='done';FX.blast(e.x,e.y,150,'frost',true);payOut(e,7,2);UI.banner('All of them','The lights rest','#8fe0ff',2);}else nextLight(e);}
     else if(e.left<=0){e.state='done';FX.ring(e.x,e.y,60,0x4a6a80);e.x=P.x;e.y=P.y;if(e.n)payOut(e,e.n*.8);UI.banner('The light faded',`${e.n} of ${lightsN()}`,'#8fa8b8',1.8);}},
   // ---- champion's grave: one strong enemy, inside a ring that neither of you leaves
-  duel(e,dt,d){if(e.state==='idle'){if(d>46)return;e.state='open';e.next=2.4;SND.bossWake?SND.bossWake():SND.horn();G.trauma=Math.max(G.trauma,.4);UI.banner(e.who.n,'Only one of you leaves the ring','#f0e6d0',2.4);
+  duel(e,dt,d){if(e.state==='idle'){if(d>46||bossUp())return;e.state='open';G.duel=e;shots=[];teles=[];e.next=2.4;SND.bossWake?SND.bossWake():SND.horn();G.trauma=Math.max(G.trauma,.4);UI.banner(e.who.n,'Only one of you leaves the ring','#f0e6d0',2.4);
       const p=openNear(e.x+120,e.y,e.x,e.y),m=e.mob=spawnMob(e.who.t,p[0],p[1],'rare');m.name=e.who.n;m.awake=true;m.extra=true;m.scale*=1.2;m.hp=m.maxhp*=2.6*(bdRule('duel')===1?2:1);m.duel=e;collide(m,m.r);return;}
     if(e.state!=='open')return;const m=e.mob;if(m.dead){e.state='done';SND.chest();payOut(e,4.5,2.4);UI.banner('Rest now',e.who.n,'#f0e6d0',2);return;}
     for(const o of [P,m]){const x=o.x-e.x,y=o.y-e.y,l=Math.hypot(x,y),R=e.r-o.r;if(l>R){const nx=e.x+x/l*R,ny=e.y+y/l*R;if(isOpen(nx,ny)){o.x=nx;o.y=ny;if(o===P)P.mx=P.my=0;}}}
@@ -52,14 +52,22 @@ const XEV={
       else for(let i=0;i<10;i++){const a=i*TAU/10+(e.odd?.3:0);shots.push({x:m.x,y:m.y,vx:Math.cos(a)*230,vy:Math.sin(a)*230,life:2,dmg:m.dmg*.6,c:0x9dff5a});}e.odd=!e.odd;}},
   // ---- dark pact: two stones, two bargains. Walk into one, or walk past
   pact(e,dt){if(e.state!=='idle')return;for(let i=0;i<2;i++){const [x,y]=pactAt(e,i);if(Math.hypot(P.x-x,P.y-y)<38&&!(e.took||[]).includes(i)){const A=PACTS[e.deal[i]];if(A.ok&&!A.ok())continue;e.took=[...(e.took||[]),i];if(bdRule('pact')!==1||e.took.length>1)e.state='done';A.f(e);SND.fissure();FX.blast(x,y,130,'void',true);UI.banner(A.n,A.g,'#ff8aa0',2.6);return;}}},
-  // ---- blood circle: it wakes everything around, and only what dies inside the ring counts
-  circle(e,dt,d){if(e.state==='idle'){if(d>46)return;e.state='open';e.left=bdRule('circle')===1?38:26;e.got=0;SND.horn();G.trauma=Math.max(G.trauma,.3);UI.banner('Blood circle',`Kill ${circN()} inside the ring`,'#ff6a5a',2.4);
-      let n=0;const l=mobs.filter(m=>!m.dead&&m.type!=='boss'&&!m.champ&&!m.run&&!m.hunter&&!(m.pack&&(m.pack.hoard||G.champ&&m.pack===G.champ.pack))).sort((a,b)=>World.flow[ci(a.x,a.y)]-World.flow[ci(b.x,b.y)]);for(const m of l){if(n>=(bdRule('circle')===1?52:34))break;if(!m.awake){m.awake=true;m.called=true;}n++;}return;}
-    if(e.state!=='open')return;e.left-=dt;if(e.got>=circN()){e.state='done';FX.blast(e.x,e.y,e.r,'fire',true);SND.chest();payOut(e,7,2);UI.banner('The circle is fed','','#ff8a6a',1.8);}
-    else if(e.left<=0){e.state='done';if(e.got>3)payOut(e,e.got*.13);UI.banner('The circle dries',`${e.got} of ${circN()}`,'#a89a90',1.8);}}
+  // ---- blood circle: it takes you to the other side of the same place. The map waits, monsters rise around you, and every kill counts wherever it happens
+  circle(e,dt,d){if(e.state==='idle'){if(d<46&&!bossUp())bloodIn(e);return;}
+    if(e.state!=='open')return;e.left-=dt;if(e.got>=circN()){bloodOut();payOut(e,6,2);SND.chest();UI.banner('The blood is paid','It pays you back','#ff8a6a',1.8);return;}
+    if(e.left<=0){bloodOut();if(e.got>3)payOut(e,e.got*.13);UI.banner('Too late',`${e.got} of ${circN()}`,'#a89a90',1.8);return;}
+    if((e.next-=dt)<=0){e.next=.7;const most=Math.min(18,9+e.got/2);for(let n=0,live=mobs.length;n<4&&live<most;n++,live++)circMob(e);}}
 };
-const CIRC=30,ENCR={duel:235,circle:175,lights:30,nest:80,pact:120,runner:30};
-function circleKill(m){for(const e of events)if(e.type==='circle'&&e.state==='open'&&Math.hypot(m.x-e.x,m.y-e.y)<e.r+m.r){e.got++;FX.ring(m.x,m.y,26,0xff3a2a);}}
+const CIRC=30,ENCR={duel:235,circle:58,lights:30,nest:80,pact:120,runner:30};
+function bloodIn(e){G.blood={e,mobs};mobs=[];shots=[];teles=[];Object.assign(e,{state:'open',left:bdRule('circle')===1?52:35,got:0,next:.9});P.goal=null;P.ifr=Math.max(P.ifr,1);
+  G.flash=.9;G.flashC=[1,.08,.04];G.trauma=Math.max(G.trauma,.5);SND.fissure();SND.horn();FX.blast(e.x,e.y,220,'fire',true);moodLight();UI.banner('The other side',`Kill ${circN()} before the blood dries`,'#ff6a5a',2.4);}
+function bloodOut(){const B=G.blood;if(!B)return;G.blood=null;B.e.state='done';for(const m of mobs)if(!m.dead)FX.vanish(m);mobs=B.mobs;shots=[];teles=[];P.x=B.e.x;P.y=B.e.y;P.goal=null;P.ifr=Math.max(P.ifr,1.5);buildFlow(P.x,P.y);G.flash=.7;G.flashC=[1,.3,.2];SND.portal();moodLight();}
+function circMob(e){for(let k=0;k<20;k++){const a=rnd(0,TAU),r=rnd(110,300),x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(!isOpen(x,y)||!los(P.x,P.y,x,y))continue;
+  const m=spawnMob(wpick([['gnasher',50],['husk',42],['brute',4]]),x,y,Math.random()<.06?'magic':'normal');m.awake=true;m.extra=true;m.circ=e;collide(m,m.r);FX.ring(x,y,34,0xff3a2a);return;}}
+function circleKill(){if(G.blood)G.blood.e.got++;}
+// a duel is between two. While it lasts the boss sleeps, the others stand and watch, and it cannot start while the boss is after you
+const duelNow=()=>{const e=G.duel;return e&&e.state==='open'&&G.mode==='level'&&events.includes(e)?e:null;},bossUp=()=>!!(G.bossAwake&&G.boss&&!G.boss.dead);
+const duelWaits=m=>{const e=G.duel&&duelNow();if(!e||m===e.mob||m.dummy)return false;m.wind=m.rushW=m.rush=m.leapW=m.leap=0;m.vx=m.vy=0;m.cd=Math.max(m.cd||0,.8);m.face=Math.atan2(e.y-m.y,e.x-m.x);return true;};
 function nextLight(e){const x0=e.x,y0=e.y;let b=null,bv=-1;for(let i=0;i<70;i++){const a=rnd(0,TAU),r=rnd(300,520),x=x0+Math.cos(a)*r,y=y0+Math.sin(a)*r;if(!isOpen(x,y)||World.cells[ci(x,y)]!==1)continue;const f=World.flow[ci(x,y)];if(f>22)continue;const v=(los(x0,y0,x,y)?2:0)+Math.random()+Math.hypot(x-e.start[0],y-e.start[1])/900;if(v>bv){bv=v;b=[x,y];}}
   if(!b)b=openNear(x0+120,y0,x0,y0);e.x=b[0];e.y=b[1];e.left=e.max=Math.max(4.2,World.flow[ci(b[0],b[1])]*CELL/ST.speed*1.25+1.8)*(bdRule('lights')===2?1.3:1);FX.ring(e.x,e.y,90,0x8fe0ff);}
 const GRAVES=[{n:'Aldric the Unburied',t:'brute',a:'slam'},{n:'Sister Vael',t:'hexer',a:'cross'},{n:'The Quiet Knife',t:'leaper',a:'spray'},{n:'Gorm Two-Graves',t:'brute',a:'cross'},{n:'Old Marrow',t:'husk',a:'slam'}];
@@ -87,7 +95,7 @@ function drawEnc(e,t,gput){const c=H3(parseInt((ENC[e.type]||{c:'#ffffff'}).c.sl
   else if(e.type==='runner'){gput(e.x,e.y,40,40,0,0,[1.5,1,.25],.9);if(on)gput(e.x,e.y,46,46,7,0,[1.6,1.1,.3],.7);}
   else if(e.type==='lights'){const k=on?e.left/e.max:1;gput(e.x,e.y,60,60,0,0,[.3,.9,1.6],1);gput(e.x,e.y,36+90*k,36+90*k,7,0,[.4,1.1,1.7],.9,0,.1);}
   else if(e.type==='duel'){gput(e.x,e.y,on?e.r:58,on?e.r:58,7,0,c,on?1.1:.6,0,.1);}
-  else if(e.type==='circle'){gput(e.x,e.y,on?e.r:58,on?e.r:58,7,0,[1.7,.25,.15],on?1.2:.7,0,.1);if(on)gput(e.x,e.y,e.r*Math.min(1,e.got/circN()),e.r*Math.min(1,e.got/circN()),0,0,[1,.08,.04],.7,0,.05);}
+  else if(e.type==='circle'){gput(e.x,e.y,58,58,7,0,[1.7,.25,.15],.8,0,.1);gput(e.x,e.y,50,50,0,0,[.9,.05,.03],.8,0,.05);}
   else if(e.type==='pact')for(let i=0;i<2;i++){if((e.took||[]).includes(i))continue;const [x,y]=pactAt(e,i);gput(x,y,50,50,7,0,[1.6,.3,.5],.9,0,.1);}
   else if(e.type==='seal')gput(e.x,e.y,56,56,7,0,[1.7,.2,.1],.9,0,.1);else if(e.type==='brazier')gput(e.x,e.y,52,52,7,0,[1.6,.9,.3],.9,0,.1);}
 function encModels(e,t,vis){if(e.state==='done'||!vis(e.x,e.y))return;if(e.type==='pact')for(let i=0;i<2;i++){const [x,y]=pactAt(e,i);R3.shr.put(x*U,0,y*U,.4,.85,null,[1.5,.2,.4,1.1]);}
@@ -95,13 +103,14 @@ function encModels(e,t,vis){if(e.state==='done'||!vis(e.x,e.y))return;if(e.type=
 function encGems(e,t,vis){if(e.state==='done'||!vis(e.x,e.y))return;if(e.type==='lights'){R3.gem.put(e.x*U,1.1+Math.sin(t*3)*.15,e.y*U,t*2,3,null,[.5,1.4,2.2,1.6]);}
   else if(e.type==='circle'&&e.state==='idle')for(let i=0;i<4;i++){const a=i*TAU/4+t*.5;R3.gem.put((e.x+Math.cos(a)*44)*U,.5,(e.y+Math.sin(a)*44)*U,a,1.7,null,[1.8,.2,.12,1.3]);}
   else if(e.type==='runner')for(let i=0;i<3;i++){const a=i*TAU/3+t*3;R3.gem.put((e.x+Math.cos(a)*16)*U,1.7,(e.y+Math.sin(a)*16)*U,a,1.1,null,[1.9,1.25,.3,1.3]);}}
+function countPlate(c,a,b){const X=innerWidth/2,Y=touchOn?16:26;c.textAlign='center';c.fillStyle='#160706dd';c.fillRect(X-85,Y,170,56);c.font='700 24px '+FONT;c.fillStyle='#ff8a7a';c.fillText(a,X,Y+20);c.font='500 15px '+FONT;c.fillStyle='#e8d8cc';c.fillText(b,X,Y+42);}
 function drawEncText(c){if(G.mode!=='level'||anyOpen())return;const plateAt=(x,y,h,a,b,col,b2)=>{const [px,py]=project(x,y,h),f='700 17px '+FONT,g='500 14px '+FONT,w=Math.max(tw(a,f),b?tw(b,g):0,b2?tw(b2,g):0)+22,H=b2?60:b?42:25;if(px<-100||px>innerWidth+100||py<0||py>innerHeight+60)return;const X=clamp(px,w/2+6,innerWidth-w/2-6),Y=Math.max(H+4,py);c.fillStyle='#0d0c0bdd';c.fillRect(X-w/2,Y-H,w,H);c.textAlign='center';c.font=f;c.fillStyle=col;c.fillText(a,X,Y-H+13);c.font=g;if(b){c.fillStyle=b2?'#ff9a8a':'#dad3c4';c.fillText(b,X,Y-H+31);}if(b2){c.fillStyle='#a8f0b0';c.fillText(b2,X,Y-H+48);}};
-  for(const e of events){if(e.state==='done')continue;const d=Math.hypot(P.x-e.x,P.y-e.y),on=e.state==='open',E=ENC[e.type];
+  for(const e of events){if(e.state==='done'||G.blood&&G.blood.e!==e)continue;const d=Math.hypot(P.x-e.x,P.y-e.y),on=e.state==='open',E=ENC[e.type];
     if(e.type==='pact'){if(d<300)for(let i=0;i<2;i++){if((e.took||[]).includes(i))continue;const A=PACTS[e.deal[i]],[x,y]=pactAt(e,i);plateAt(x,y,3,A.n,A.b,'#ff9ab0',A.g);}}
-    else if(e.type==='circle'&&on)plateAt(e.x,e.y,2.2,`${e.got} of ${circN()}`,`${Math.ceil(e.left)} seconds left`,'#ff8a7a');
+    else if(e.type==='circle'&&on)countPlate(c,`${Math.min(e.got,circN())} of ${circN()}`,`${Math.ceil(e.left)} seconds left`);
     else if(e.type==='lights'&&on&&d<900)plateAt(e.x,e.y,2.6,`${e.n} of ${lightsN()}`,'','#a8e8ff');
     else if(e.type==='runner'&&on)plateAt(e.x,e.y,3,`${Math.ceil(e.left)} s`,'','#ffd060');
-    else if(!on&&d<190&&['circle','lights','duel'].includes(e.type))plateAt(e.x,e.y,2.4,E.n,{circle:`Step in, then kill ${circN()} inside the ring`,lights:`Touch it, then catch ${lightsN()===7?'seven':'five'} in a row`,duel:`Step up to face ${e.who&&e.who.n}`}[e.type],E.c);
+    else if(!on&&d<190&&['circle','lights','duel'].includes(e.type))plateAt(e.x,e.y,2.4,E.n,{circle:bossUp()?'Kill the boss first':`Step in to cross over. Kill ${circN()} there in time`,lights:`Touch it, then catch ${lightsN()===7?'seven':'five'} in a row`,duel:bossUp()?'Kill the boss first':`Step up to face ${e.who&&e.who.n}`}[e.type],E.c);
     else if(e.type==='seal'&&d<260)plateAt(e.x,e.y,2.6,'Hunter\'s seal','Step up to break it','#ff8a6a');}
   // the light you are after may be off the screen
-  for(const e of events)if(e.state==='open'&&(e.type==='lights'||e.type==='runner'||e.type==='fissure')){const [x,y]=project(e.x,e.y,0),m=58;if(x>m&&y>m&&x<innerWidth-m&&y<innerHeight-m)continue;const cx=innerWidth/2,cy=innerHeight/2,dx=x-cx,dy=y-cy,k=Math.min((cx-m)/Math.abs(dx||1),(cy-m)/Math.abs(dy||1)),a=Math.atan2(dy,dx);c.save();c.translate(cx+dx*k,cy+dy*k);c.rotate(a);c.fillStyle=ENC[e.type].c;c.strokeStyle='#000';c.lineWidth=3;c.beginPath();c.moveTo(20,0);c.lineTo(-12,-13);c.lineTo(-5,0);c.lineTo(-12,13);c.closePath();c.stroke();c.fill();c.restore();}}
+  for(const e of events)if(!G.blood&&e.state==='open'&&(e.type==='lights'||e.type==='runner'||e.type==='fissure')){const [x,y]=project(e.x,e.y,0),m=58;if(x>m&&y>m&&x<innerWidth-m&&y<innerHeight-m)continue;const cx=innerWidth/2,cy=innerHeight/2,dx=x-cx,dy=y-cy,k=Math.min((cx-m)/Math.abs(dx||1),(cy-m)/Math.abs(dy||1)),a=Math.atan2(dy,dx);c.save();c.translate(cx+dx*k,cy+dy*k);c.rotate(a);c.fillStyle=ENC[e.type].c;c.strokeStyle='#000';c.lineWidth=3;c.beginPath();c.moveTo(20,0);c.lineTo(-12,-13);c.lineTo(-5,0);c.lineTo(-12,13);c.closePath();c.stroke();c.fill();c.restore();}}

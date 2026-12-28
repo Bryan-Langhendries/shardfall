@@ -4,7 +4,7 @@ AFF.push({id:'pdmg',f:v=>`+${v}% Physical Damage`,min:10,max:40,w:4},{id:'prk',f
 FITBY.thorn.push('war');
 Object.assign(SKILLS,{
   dstrike: {n:'Twin Strike',   el:'steel',tags:['mel'],      mana:0, cd:.34,dmg:27, x:.24,d:'Two quick cuts, one from each hand.'},
-  wwind:   {n:'Whirlwind',     el:'steel',tags:['mel','aoe'],mana:4, cd:.3, dmg:36, d:'Hold it to spin through the pack. Every hit gives mana back.'},
+  wwind:   {n:'Whirlwind',     el:'steel',tags:['mel','aoe'],mana:4, cd:.3, dmg:36, d:'Hold it to spin through the pack.'},
   faxes:   {n:'Flying Axes',   el:'steel',tags:['mel','pro'],mana:11,cd:1.3,dmg:64, d:'2 axes cut through everything, then fly back to you.'},
   rampage: {n:'Rampage',       el:'steel',tags:[],           mana:18,cd:14, dmg:0,  d:'8 seconds of faster attacks and 25% more damage. Every kill makes it last longer.'},
   sbash:   {n:'Shield Bash',   el:'steel',tags:['mel'],      mana:0, cd:.6, dmg:84, x:.18,d:'A slow, heavy blow with your shield. Sometimes stuns.'},
@@ -16,7 +16,7 @@ Object.assign(SKILLS,{
   fissure: {n:'Fissure',       el:'steel',tags:['aoe'],      mana:17,cd:3.4,dmg:92, d:'Splits the ground in a line. A moment later it breaks open again.'},
   cata:    {n:'Cataclysm',     el:'steel',tags:['mel','aoe'],mana:26,cd:9,  dmg:96, d:'4 waves of breaking ground, each wider than the last.'},
   warcry:  {n:'War Cry',       el:'steel',tags:['aoe'],      mana:10,cd:8,  dmg:20, d:'Fills your Rage. Enemies around you take 20% more damage for 6 seconds.'},
-  splitter:{n:'Skull Splitter',el:'steel',tags:['mel'],      mana:0, cd:.3, dmg:300,x:.2,wind:.65,d:'One chop from above that splits whoever stands in front of you.'},
+  splitter:{n:'Skull Splitter',el:'steel',tags:['mel'],      mana:0, cd:.3, dmg:440,x:.2,wind:.65,d:'One chop from above that splits whoever stands in front of you.'},
 });
 Object.assign(MODS,{
   dstrike: [[['Wide Cuts','Area +40%'],['Cross Cut','Every 3rd strike hits with both at once, 2× as hard']],[['Thirst','Hits heal you 2× as much'],STRONGL]],
@@ -54,7 +54,7 @@ Object.assign(FIT,{
 const WARB=['twin','bulwark','quaker'];for(const id of WARB){const b=BUILDS[id],f=FIT[id];b.fitS=f;b.want=[...Object.keys(f.best),...b.want.filter(k=>!f.best[k]&&!f.low.includes(k))];}
 // ---- weapons. A shield always comes with something to hit with
 WEAP.war={dual:['Hatchet','Soldier Blade','Raider Axe'],shield:['Round Shield','Knight Shield','Tower Shield'],great:['Timber Axe','Battle Axe','Giant Axe']};
-Object.assign(WNAME,{dual:'One-handed',shield:'Sword and Shield',great:'Great Axe'});Object.assign(WANT1,{dual:'a one-handed weapon',shield:'a shield',great:'a great axe'});
+Object.assign(WNAME,{dual:'Axe or Sword',shield:'Sword and Shield',great:'Great Axe'});Object.assign(WANT1,{dual:'a one-handed weapon',shield:'a shield',great:'a great axe'});
 Object.assign(NEEDS,{dstrike:'dual',faxes:'dual',sbash:'shield',sthrow:'shield',swall:'shield',fslam:'shield',gcleave:'great',splitter:'great'});Object.assign(BTYPE,{twin:'dual',bulwark:'shield',quaker:'great'});
 for(const t in WEAP.war)for(const w of WEAP.war[t])KINDOF[w]=t;
 Object.assign(IMPL,{'Hatchet':['dmg',4,10],'Soldier Blade':['cast',4,8],'Raider Axe':['crit',2,4],'Round Shield':['life',12,22],'Knight Shield':['thorn',6,12],'Tower Shield':['life',18,32],'Timber Axe':['dmg',5,12],'Battle Axe':['area',6,12],'Giant Axe':['cmul',12,24]});

@@ -16,12 +16,12 @@ function skyForm(b,i){const D=b.def,Q=APEX[FORMS[i]];if(!Q){D.glow=0xff4a55;D.ki
 const bossSafe=b=>b.immune>0||b.keep.length>0;
 // what a guardian really loses from a hit
 function bossTake(b,d){
-  if(!G.bossAwake){bossAwaken();return 0;}
+  if(!G.bossAwake){if(!duelNow())bossAwaken();return 0;}
   if(bossSafe(b))return 0;
-  const cap=b.maxhp*(b.x2.marks.length>1?.8:1)*(b.def.apex==='sky'?.42:b.def.apex?.75:1)*BOSSCAP;if(b.dw>cap)d*=(cap/b.dw)**2;d=Math.min(d,b.maxhp*(b.def.apex==='sky'?.007:b.def.apex?.012:.02));b.dw+=d;
+  const cap=b.maxhp*(b.x2.marks.length>1?.8:1)*(b.def.apex==='sky'?.42:b.def.apex?.75:1)*BOSSCAP*(opened(b)?b.def.apex?1.35:1.8:1)*(b.dizzy>0?1.7:1);if(b.dizzy>0)d*=1.5;if(b.flag&&Math.hypot(b.x-b.flag.x,b.y-b.flag.y)<b.flag.r)d*=.2;if(b.dw>cap)d*=(cap/b.dw)**2;d=Math.min(d,b.maxhp*(b.def.apex==='sky'?.007:b.def.apex?.012:.02));b.dw+=d;
   const mark=b.x2.marks[b.phase];if(mark&&b.hp-d<=b.maxhp*mark){d=Math.max(.01,b.hp-b.maxhp*mark);nextPhase(b);}
   return d;}
-function nextPhase(b){const k=b.x2.turn[b.phase++];b.immune=2;b.rage=b.phase>=b.x2.marks.length;if(b.def.apex==='sky')skyForm(b,b.phase);b.dash=null;b.pull=0;b.ign=0;shots=[];teles=teles.filter(t=>t.k==='p');
+function nextPhase(b){const k=b.x2.turn[b.phase++];b.immune=2;b.rage=b.phase>=b.x2.marks.length;if(b.def.apex==='sky')skyForm(b,b.phase);b.dash=null;b.pull=0;b.ign=0;mechOff(b);b.rocks=null;shots=[];teles=teles.filter(t=>t.k==='p');
   G.trauma=.8;SND.horn();FX.blast(b.x,b.y,240,'void',true);const dx=P.x-b.x,dy=P.y-b.y,d=Math.hypot(dx,dy)||1;if(d<260&&!P.leap){b.push={t:.18,x:dx/d*850,y:dy/d*850};P.ifr=Math.max(P.ifr,.35);}
   after(.9,()=>{if(!b.dead)bossDo(b,k);});b.atkT=k==='guards'||k==='nest'?3.4:4.6;b.sigT=11;}
 function bossDo(b,k){b.last=k;if(BSAY[k]){const seen=G.bossSaid||(G.bossSaid={}),n=seen[k]=(seen[k]||0)+1;if(n<4||k==='guards'||k==='nest')UI.banner(BSAY[k][0],'',BSAY[k][1],1.7);}BOSS_ATK[k](b);}
@@ -30,7 +30,7 @@ const tele=(o)=>{teles.push({t:0,...o});};
 const lead=s=>[P.x+(P.mx||0)*s,P.y+(P.my||0)*s]; // where the player will be in s seconds
 // burning or webbed floor that stays for a while
 function stepPool(t,dt){if(t.t<t.dur)return;if(t.t>t.dur+t.stay){t.done=true;return;}if(Math.hypot(P.x-t.x,P.y-t.y)<t.r+2){t.hot=(t.hot||0)-dt;if(t.hot<=0){t.hot=.45;hurt(t.dmg,HITEL[t.c]);if(t.slow)P.slow=Math.max(P.slow,t.slow);}}else t.hot=.12;}
-function bossKeep(b,types,rar){b.keep=[];b.keepT=22;SND.summon();const n=types.length;for(let i=0;i<n;i++){const a=i*TAU/n+b.face,q=openNear(b.x+Math.cos(a)*150,b.y+Math.sin(a)*150,b.x,b.y),s=spawnMob(types[i],q[0],q[1],rar);s.awake=true;s.extra=true;s.keeper=true;s.hp=s.maxhp=b.maxhp*.016*Math.min(1,3.6/b.def.hp);collide(s,s.r);b.keep.push(s);FX.ring(s.x,s.y,40,0xffe08a);}}
+function bossKeep(b,types,rar){b.keep=[];b.keepT=22;SND.summon();const n=types.length;for(let i=0;i<n;i++){const a=i*TAU/n+b.face,q=openNear(b.x+Math.cos(a)*150,b.y+Math.sin(a)*150,b.x,b.y),s=spawnMob(types[i],q[0],q[1],rar);s.awake=true;s.extra=true;s.keeper=true;s.hp=s.maxhp=b.maxhp*.016*Math.min(1,3.6/(b.def.hp||1));collide(s,s.r);b.keep.push(s);FX.ring(s.x,s.y,40,0xffe08a);}}
 Object.assign(G,{bossSaid:{}});
 const BOSS_ATK={
   slam(b){const n=b.rage?3:2;for(let i=0;i<n;i++){const q=i===1?lead(.85):[P.x,P.y];tele({k:'c',x:q[0]+(i>1?rnd(-170,170):0),y:q[1]+(i>1?rnd(-170,170):0),r:150,dur:.95+i*.16,dmg:b.dmg*1.7,c:b.def.glow,big:true});}SND.warn();b.cast=.9;},
@@ -66,19 +66,19 @@ const BOSS_ATK={
 };
 function bossLeap(b,q,dur,r){const p=openNear(q[0],q[1],b.x,b.y),dx=p[0]-b.x,dy=p[1]-b.y;tele({k:'c',x:p[0],y:p[1],r,dur,dmg:b.dmg*1.7,c:b.def.glow,big:true});b.cast=Math.max(b.cast,dur+.2);after(dur-.26,()=>{if(!b.dead&&!b.dash)b.dash={t:.26,vx:dx/.26,vy:dy/.26};});}
 function bossAI(b,dt){
-  if(!G.bossAwake){if(Math.hypot(P.x-b.x,P.y-b.y)<World.boss.r*.95+60&&los(P.x,P.y,b.x,b.y))bossAwaken();return;}
-  const dx=P.x-b.x,dy=P.y-b.y,d=Math.hypot(dx,dy)||1;b.cast=(b.cast||0)-dt;b.immune-=dt;b.dw*=Math.exp(-dt);b.sigT-=dt;
+  if(!G.bossAwake){if(!duelNow()&&Math.hypot(P.x-b.x,P.y-b.y)<World.boss.r*.95+60&&los(P.x,P.y,b.x,b.y))bossAwaken();return;}
+  const dx=P.x-b.x,dy=P.y-b.y,d=Math.hypot(dx,dy)||1;b.cast=(b.cast||0)-dt;b.immune-=dt;b.dw*=Math.exp(-dt);b.sigT-=dt;const held=stepMech(b,dt);if(held&&!b.mech.some(q=>q.hold))b.immune=Math.min(b.immune,0);
   if(b.auxT!==undefined&&!b.keep.length&&(b.auxT-=dt)<=0){b.auxT=b.rage?4.2:6.2;const c=b.cast;BOSS_ATK[b.def.aux?pick(b.def.aux):APEX[b.def.apex].aux](b);b.cast=c;}
   if(b.keep.length){b.keep=b.keep.filter(m=>!m.dead);b.keepT-=dt;if(b.keepT<=0)b.keep=[];if(!b.keep.length){b.immune=0;SND.shatter();FX.blast(b.x,b.y,170,'frost',true);G.trauma=.6;P.flask=Math.min(ST.flaskMax,P.flask+1);UI.banner('Its shield is broken','','#ffe08a',1.4);}}
   if(b.push){b.push.t-=dt;moveBy(P,b.push.x*dt,b.push.y*dt,P.r);if(b.push.t<=0)b.push=null;}
   if(b.pull>0){b.pull-=dt;if(d>60&&!(P.dashT>0)&&!P.leap)moveBy(P,-dx/d*105*dt,-dy/d*105*dt,P.r);}
-  if(b.dash){b.dash.t-=dt;moveBy(b,b.dash.vx*dt,b.dash.vy*dt,b.r*.8);if(b.dash.t<=0){b.dash=null;FX.blast(b.x,b.y,110,'fire',true);}return;}
+  if(b.dash){b.dash.t-=dt;moveBy(b,b.dash.vx*dt,b.dash.vy*dt,b.r*.8);if(b.dash.t<=0){b.dash=null;FX.blast(b.x,b.y,110,'fire',true);}return;}if(held)return;
   b.face=Math.atan2(dy,dx);
   if(b.cast<=0&&d>b.r+P.r+4){const s=b.sp*1.25*(b.chill>0?.8:1)*(b.rage?1.25:1);const f=los(b.x,b.y,P.x,P.y)?[dx/d,dy/d]:flowDir(b.x,b.y);moveBy(b,f[0]*s*dt,f[1]*s*dt,b.r*.8);b.walk+=dt*s/40;}
   b.atk-=dt;if(d<b.r+P.r+8&&b.atk<=0){b.atk=1;b.lunge=1;hurt(b.dmg*.8);}
   // keeping your distance only works for so long
   if(d>330||!los(b.x,b.y,P.x,P.y))b.far+=dt;else b.far=Math.max(0,b.far-dt*.5);
   if(b.far>3.2&&b.cast<=0){b.far=0;bossLeap(b,[P.x-dx/d*40,P.y-dy/d*40],.95,130);SND.warn();b.atkT=Math.max(b.atkT,1.3);return;}
-  b.atkT-=dt;if(b.atkT<=0&&b.cast<=.2){let k;if(b.sigT<=0&&!(b.keep.length&&['nest','guards'].includes(b.x2.sig))){k=b.x2.sig;b.sigT=(b.rage?9:12)*(b.def.apex?.8:1);}else{k=wpick(b.def.kit);if(k===b.last)k=wpick(b.def.kit);if(k==='summon'&&mobs.length>260)k=b.def.kit[0][0];}
+  b.atkT-=dt;if(b.atkT<=0&&b.cast<=.2){let k;if(b.sigT<=0&&!(b.keep.length&&['nest','guards'].includes(b.x2.sig))&&!(b.mech&&b.mech.some(q=>!q.bg))){k=sigOfBoss(b);b.sigT=(b.rage?9:12)*(b.def.apex?.8:1);}else{k=wpick(b.def.kit);if(k===b.last)k=wpick(b.def.kit);if(k==='summon'&&mobs.length>260)k=b.def.kit[0][0];}
     bossDo(b,k);b.atkT=(b.rage?1.2:b.phase?1.5:1.9)*(b.def.apex?.85:1)*rnd(.9,1.15)*(b.keep.length?1.5:1);}
 }

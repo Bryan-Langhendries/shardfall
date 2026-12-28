@@ -4,7 +4,7 @@ const isRogue=()=>prog.look==='rogue',kitAt=i=>BU().k[i],drain=(n,k=1)=>healP(.0
 const inSmoke=()=>gases.some(g=>g.smoke&&Math.hypot(g.x-P.x,g.y-P.y)<g.r);
 // ---- poison: every hit adds to it, up to seven hits deep, and starts the clock again
 function envenom(m,d,k=.55){if(m.dead)return;const T=3.5/(ST.sp.quickp?2:1),dps=d*k*dotX('poison')*kindX('dot','poison')*(ST.sp.strongv?1.5:1)/T;m.psnD=Math.max(m.psnT>0?m.psnD:0,Math.min((m.psnT>0?m.psnD:0)+dps,dps*(ST.sp.axven?14:7)));m.psnT=T;m.psnN=Math.min(ST.sp.axven?14:7,(m.psnN||0)+1);}
-function stepPoison(m,dt){m.psnT-=dt;m.hp-=m.type==='boss'?bossTake(m,m.psnD*dt):m.psnD*dt;if(m.psnT<=0){m.psnN=0;m.psnD=0;}if(Math.random()<dt*5)FX.venom(m);if(m.hp<=0){kill(m,'poison');return true;}return false;}
+function stepPoison(m,dt){m.psnT-=dt;const pd=m.psnD*dt*rotX(m);m.hp-=m.type==='boss'?bossTake(m,pd):pd;if(m.psnT<=0){m.psnN=0;m.psnD=0;}if(Math.random()<dt*5)FX.venom(m);if(m.hp<=0){kill(m,'poison');return true;}return false;}
 // ---- a shadow: it runs from one place to an enemy, slashes n times and is gone
 function sendShade(x,y,m,o){if(shades.length>=70)return;const a=m?Math.atan2(m.y-y,m.x-x):o.a??P.face,d=m?Math.hypot(m.x-x,m.y-y):o.d??70,k=m?Math.max(0,d-m.r-16):d;
   shades.push({x,y,x0:x,y0:y,tx:x+Math.cos(a)*k,ty:y+Math.sin(a)*k,m,a,t:-(o.wait||0),run:Math.max(.07,Math.min(.26,d/1500)),n:o.n||1,tick:0,cut:0,dmg:o.dmg*kindX('cln',o.el||'shade'),el:o.el||'shade',r:(o.r||74)*ST.areaX,face:a,side:Math.random()<.5?1:-1,fade:0,boom:o.boom,heal:o.heal,id:uid++});}
@@ -22,7 +22,7 @@ const popOf=()=>Math.min(.9,.5+.01*(prog.ranks.vburst||0)+(up('vburst',1)===2?.2
 Object.assign(DO,{
   pblades(k){const b=P.pbl||(P.pbl={n:0,tick:0,a:0});b.n=Math.min(pblMax(),b.n+2);b.t=PBT;b.dmg=k.dmg;b.gc=GC;FX.ring(P.x,P.y,pblR(),EL[skEl('pblades')].rgb);SND.throwK();},
   fangs(k){const four=up('fangs',0)===1,n=four?4:2,R=98*ST.areaX*(up('fangs',0)===2?1.4:1),f=(four?.6:1)*.62,deep=up('fangs',1)===1?1.6:1;P.swing=(P.swing||0)+1;const s0=P.swing;
-    for(let i=0;i<n;i++)after(i*.075,()=>{const c=reach(R,.95,(m,d)=>hit(m,k.dmg*f,'poison',(m.x-P.x)/d*60,(m.y-P.y)/d*60,{psn:deep}));FX.stab(P.x,P.y,P.face+(i%2?.22:-.22),R,'poison');if(!i){spend('',2*Math.min(4,c));drain(c,up('fangs',1)===2?2:1);if(c)rumble(.03);}SND.stab(c);});
+    for(let i=0;i<n;i++)after(i*.075,()=>{const c=reach(R,.95,(m,d)=>hit(m,k.dmg*f,'poison',(m.x-P.x)/d*60,(m.y-P.y)/d*60,{psn:deep}));FX.stab(P.x,P.y,P.face+(i%2?.22:-.22),R,'poison');if(!i){drain(c,up('fangs',1)===2?2:1);if(c)rumble(.03);}SND.stab(c);});
     const b=extra('fangs');for(let i=0;i<b;i++)knife(P.x,P.y,P.face+fan(i,b,.2*b),900,{life:.45,dmg:k.dmg*.5,el:'poison'});},
   knives(k){const n=16+(up('knives',0)===1?8:0)+8*SPN('moreknives'),back=up('knives',0)===2,p=up('knives',1),ring=(m,f,v)=>{for(let i=0;i<m;i++)knife(P.x,P.y,P.face+(i+.5*(f<1))/m*TAU,v,{life:back?.8:.42,ret:back?.4:0,pierce:p===1?5:1,dmg:k.dmg*f,el:'poison',spin:1});};
     ring(n,1,840);if(p===2)after(.16,()=>ring(Math.round(n*.6),.6,700));FX.knifeRing(P.x,P.y);SND.knives();},
@@ -32,7 +32,7 @@ Object.assign(DO,{
     const pop=popOf(),x3=rawPow('vburst')*elX('vburst');l.sort((a,b)=>b.psnD*b.psnT-a.psnD*a.psnT);l.forEach((m,i)=>after(Math.min(.4,i*.018),()=>{if(m.dead||!(m.psnT>0))return;const d=m.psnD*m.psnT*pop*x3,x=m.x,y=m.y;if(!keep)m.psnT*=1-pop;FX.venomBurst(x,y,r,i);
       if(i<14)query(x,y,r,q=>{if(q===m||q.dead)return;if(ST.sp.vcoil)envenom(q,d*.3);rawDmg(q,d*.1,'poison');});if(!m.dead){FX.hit(m,d,false,'poison');rawDmg(m,d,'poison');}if(up('vburst',1)===1)spend('',3);}));
     SND.vburst(1);rumble(.25);if(ST.sp.epidemic)after(.5,()=>{if(G.totalKills-n0>=4){quicken('vburst',99);FX.ring(P.x,P.y,60,EL.poison.rgb);}});},
-  sslash(k){const full=up('sslash',0)===1,R=108*ST.areaX*(up('sslash',0)===2?1.4:1),half=full?Math.PI:1.15;P.swing=(P.swing||0)+1;const n=reach(R,half,(m,d)=>hit(m,k.dmg,'shade',(m.x-P.x)/d*120,(m.y-P.y)/d*120));spend('',2*Math.min(4,n));drain(n,up('sslash',1)===2?2:1);if(n)rumble(.04);
+  sslash(k){const full=up('sslash',0)===1,R=108*ST.areaX*(up('sslash',0)===2?1.4:1),half=full?Math.PI:1.15;P.swing=(P.swing||0)+1;const n=reach(R,half,(m,d)=>hit(m,k.dmg,'shade',(m.x-P.x)/d*120,(m.y-P.y)/d*120));drain(n,up('sslash',1)===2?2:1);if(n)rumble(.04);
     FX.swing(P.x,P.y,P.face,R,half,P.swing%2?1:-1,false,'shade');SND.cleave(n);const w=1+(up('sslash',1)===1?1:0)+SPN('hands2');for(let i=0;i<w;i++){const s=i%2?-1:1,a=P.face+s*1.5;sendShade(P.x+Math.cos(a)*34,P.y+Math.sin(a)*34,null,{a:P.face,d:44+i*22,n:1,dmg:k.dmg*.55,wait:.07+i*.09,r:R/ST.areaX*.92});}
     if(ST.sp.secshade&&P.swing%3===0)callClones(pend.ax,pend.ay,1,PD('clones')*.8,{n:2,salt:P.swing});const b=extra('sslash');for(let i=0;i<b;i++)knife(P.x,P.y,P.face+fan(i,b,.2*b),900,{life:.5,dmg:k.dmg*.5,el:'shade'});},
   clones(k){const [x,y]=aim(520),n=4+(up('clones',0)===1?2:0)+2*SPN('moreclones');callClones(x,y,n,k.dmg,{n:up('clones',0)===2?5:3,boom:up('clones',1)===1,heal:up('clones',1)===2,salt:P.swing=(P.swing||0)+1});FX.puff(P.x,P.y,1);SND.clones();},
@@ -51,7 +51,7 @@ Object.assign(DO,{
 // the ring of Poison Blades. All blades strike together, as one hit that grows with their number
 const pblR=()=>94*ST.areaX*(up('pblades',0)===2?1.16:1);
 function stepBlades(dt){const b=P.pbl;if(!b)return;b.t-=dt;b.a+=dt*5.2;if(b.t<=0){P.pbl=null;return;}b.tick-=dt;if(b.tick>0)return;b.tick=.3/ST.castX;const D=b.dmg*b.n/10,psn=up('pblades',1)===1?1.5:1;let n=0;
-  withGC(b.gc,()=>query(P.x,P.y,pblR()+14,(m,d)=>{n++;hit(m,D,'poison',(m.x-P.x)/(d||1)*12,(m.y-P.y)/(d||1)*12,{psn,quietCrit:1});}));if(n){spend('',.6*Math.min(4,n));drain(n,.4);}}
+  withGC(b.gc,()=>query(P.x,P.y,pblR()+14,(m,d)=>{n++;hit(m,D,'poison',(m.x-P.x)/(d||1)*12,(m.y-P.y)/(d||1)*12,{psn,quietCrit:1});}));if(n){drain(n,.4);}}
 function stepRogue(dt){
   stepBlades(dt);
   if((P.momT=(P.momT||0)-dt)<=0)P.mom=0;

@@ -28,8 +28,8 @@ const CRACKD=7,CRACKW=.95;
 function crackAt(x,y,r){if(!isOpen(x,y))return;tele({k:'p',x,y,r,dur:CRACKW,stay:3,c:0xff6a20,dmg:CRACKD*.32*dmgScale(G.pw)*mapDmg()*learn()*G.mod.dmg});
   after(CRACKW,()=>{if(G.mode!=='level')return;FX.blast(x,y,r,'fire');SND.boom(.3);rumble(.1);if(P.life>0&&P.ifr<=0&&Math.hypot(P.x-x,P.y-y)<r+4)logAdd('hit'),hurt(CRACKD*dmgScale(G.pw)*mapDmg()*learn()*G.mod.dmg,'fire');
     const l=[];query(x,y,r,m=>{if(m.type!=='boss'&&m.born>.3)l.push(m);});for(const m of l)rawDmg(m,m.maxhp*(m.rar==='rare'?.05:m.rar==='magic'?.1:.2),'fire');logAdd('burn',l.filter(m=>m.dead).length);});}
-function stepTwist(dt){if(G.mode!=='level'||G.state!=='play')return;for(const e of events)if(e.type==='hoard')stepHoard(e);
-  if(!hasTwist('crack')||(G.crackT-=dt)>0)return;let near=0;query(P.x,P.y,520,m=>{if(m.awake)near++;});if(!near||G.cleared){G.crackT=.5;return;}G.crackT=G.bossAwake?3.6:rnd(2.1,2.8);
+function stepTwist(dt){if(G.blood||G.mode!=='level'||G.state!=='play')return;for(const e of events)if(e.type==='hoard')stepHoard(e);
+  if(!hasTwist('crack')||(G.crackT-=dt)>0)return;let near=0;query(P.x,P.y,520,m=>{if(m.awake)near++;});if(!near||G.cleared||duelNow()){G.crackT=.5;return;}G.crackT=G.bossAwake?3.6:rnd(2.1,2.8);
   // the first one opens where you are heading, the others beside your way
   const [x,y]=lead(.55),a=Math.atan2(P.my||rnd(-1,1),P.mx||rnd(-1,1));crackAt(x,y,82);for(const s of [1,-1]){const b=a+s*rnd(.7,1.5),d=rnd(130,215);after(rnd(.12,.4),()=>crackAt(P.x+Math.cos(b)*d,P.y+Math.sin(b)*d,rnd(58,78)));}}
 // how much is still in the hoard, in the corner of the screen: one coin for each treasure, and the ones you lost go dark

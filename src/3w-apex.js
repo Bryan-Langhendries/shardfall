@@ -16,7 +16,7 @@ function apexDeath(b){const k=b.def.apex,A=APEX[k],odds=apOdds(k),I=apItems(k),f
   hoard(b,12,[['rare',40],['glimmer',30],['prism',14],['magic',10]]);after(.9,()=>{for(let i=0;i<4;i++)after(.12*i,()=>dropShard(b.x,b.y));});
   // the first time it always gives one of its two common items, so that nobody goes home with nothing
   const luck=Math.min(1.6,Math.sqrt(r));let any=false;after(2.1,()=>{I.forEach((q,i)=>{if(Math.random()*100<odds[i]*(i===2?luck:1)||first&&i===1&&!any){any=true;after(.35*i,()=>dropThe(b,q));}});for(let i=0;i<(A.last?2:Math.random()<.6?1:0);i++)after(.5+.3*i,()=>dropBx(b,A.last&&i?pick(GREAT):k));
-    if(A.last){after(1.2,()=>dropShardOf(b,coreId(pick(GREAT))));if(Math.random()<.5)after(1.4,()=>dropShardOf(b,coreId(pick(GREAT))));if(Math.random()<.15)after(1.9,()=>drop(b.x,b.y,'star'));}else if(Math.random()*100<COREODDS)after(1.2,()=>dropShardOf(b,coreId(k)));if(Math.random()<(A.last?.05:.01))after(1.6,()=>dropShardOf(b,'twin'));});
+    if(A.last){after(1.2,()=>dropShardOf(b,coreId(pick(GREAT))));if(Math.random()<.5)after(1.4,()=>dropShardOf(b,coreId(pick(GREAT))));if(Math.random()<.15)after(1.9,()=>drop(b.x,b.y,'star'));}else if(Math.random()*100<COREODDS)after(1.2,()=>dropShardOf(b,coreId(k)));if(Math.random()<(A.last?.05:.01))after(1.6,()=>dropShardOf(b,'twin'));if(Math.random()<(A.last?.08:.02))after(1.8,()=>dropShardOf(b,'eternal'));});
   prog.apex[k]=(prog.apex[k]||0)+1;if(!A.last){prog.seals=prog.seals||{};prog.seals[k]=Math.min(99,sealN(k)+1);after(first?6.5:3,()=>{pushFeed(`<span style="color:${A.c}">Seal of ${shortBoss(k)}</span>`);if(GREAT.every(q=>sealN(q)>0))toast('You hold all five Seals. Something looks down at you from the broken sky',7000);});}if(first)after(3.2,()=>{UI.banner('A talent point','for the first victory over '+APEX[k].n,APEX[k].c,3);G.newPow=true;SND.rank();});
   areaDone(b,1.1);save();}
 // ---- what their items and Cores do
@@ -39,7 +39,7 @@ function apexStep(dt){const s=ST.sp;if(G.mode!=='level')return;
 const doses=m=>ST.set4==='toxic'?1+.08*(ST.sp.axven?14:7):1+.08*(m.psnT>0?m.psnN||0:0),txPsn=()=>1.25*(ST.sp.txglove?1.5:1);
 Object.assign(DO,{
   viper(k){const two=up('viper',0)===1,n=(two?2:1)+extra('viper'),f=two?.65:1,bite=up('viper',0)===2?1.6:1,game=up('viper',1)===2,cast={n:0,m:3};
-    const go=(a,D,o={})=>shoot(P.x,P.y,a,1250,{arrow:1,big2:1,life:.62,cast,pierce:ST.sp.steady?1:0,seek:up('viper',1)===1,dmg:0,el:'poison',on:m=>{if(m.dead)return;hit(m,D*doses(m)*(game&&(m.rar==='rare'||m.type==='boss')?1.4:1),'poison',0,0,{psn:txPsn()*bite});},...o});
+    const go=(a,D,o={})=>shoot(P.x,P.y,a,1250,{arrow:1,big2:1,life:.62,cast,pierce:ST.sp.steady?1:0,seek:up('viper',1)===1,dmg:0,el:'poison',on:m=>{if(m.dead)return;openUp(m);hit(m,D*doses(m)*(game&&(m.rar==='rare'||m.type==='boss')?1.4:1),'poison',0,0,{psn:txPsn()*bite});},...o});
     for(let i=0;i<n;i++)go(P.face+fan(i,n,Math.min(.5,.07*n)),k.dmg*f*(i>(two?1:0)?.5:1));if(ST.sp.txbow){const m=nearest(P.x,P.y,470,new Set([nearest(pend.ax,pend.ay,90)].filter(Boolean)));if(m)go(Math.atan2(m.y-P.y,m.x-P.x),k.dmg*.7,{seek:1});}SND.bow();},
   pods(k){const [x,y]=aim(580),n=podN(),r=76*ST.areaX*(up('pods',0)===2?1.18:1),D=k.dmg*(up('pods',1)===2?1.35:1),stick=up('pods',1)===1,R=(70+n*7)*Math.sqrt(ST.areaX);FX.ring(x,y,R,EL[pEl('poison')].rgb);
     for(let i=0;i<n;i++)after(.12+i*.035,()=>{const a=i*2.4,d=i?Math.sqrt(i/n)*R:0,tx=x+Math.cos(a)*d,ty=y+Math.sin(a)*d;if(!isOpen(tx,ty))return;FX.arrowFall(tx,ty);if(i%2===0)SND.arrowHit();if(stick)query(tx,ty,r,m=>stun(m,.6));

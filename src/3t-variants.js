@@ -36,9 +36,12 @@ function stepVar(dt){
 
 // ---- weapons and skills
 function noWeapon(id){if(gate2('weapon',1800)){toast(`${skName(id)} needs ${WANT1[NEEDS[id]]}`,2600);SND.deny();}}
-// what drops: nearly always the kind your build uses, sometimes the other one, so that you can change your mind
-function weaponDrop(il){const W=WEAP[prog.look],own=typeOfB(BU());if(W.wand1&&!BU().k.some(k=>NEEDS[k])&&Math.random()<(oneHanded()?.6:.3))return poolOf('wand1',il);const o=Object.keys(W).filter(t=>t!==own),t=o.length&&Math.random()<.14?pick(o):own;return poolOf(t,il);}
-const poolOf=(t,il)=>t==='dagger'?[...CLASSES.rogue.weapons.slice(0,il<14?3:2),...BLADES2.filter(b=>il>=b[2]).map(b=>b[0])].slice(-4):t==='bow'?bowPool(il):t==='wand1'?WANDS.filter((_,i)=>il>=WANDLV[i]):WEAP[prog.look][t];
+// what drops: half of the time the kind your build uses, otherwise any kind, so that you can mix
+let kindForce=null;// every kind of weapon there is, your own first. The two kinds of staff count as one
+const ALLK=['wand','wand1','sword','sabre','hammer','dagger','dual','shield','great','bow'],kindsOf=()=>{const o=typeOfB(BU());return[o,...ALLK.filter(t=>WNAME[t]!==WNAME[o])];};
+const ANYWEP=.5; // how often a weapon on the ground is of any kind at all
+function weaponDrop(il){if(kindForce)return poolOf(kindForce,il);if(!huntSlot&&Math.random()<ANYWEP)return poolOf(pick(kindsOf()),il);const W=WEAP[prog.look],own=typeOfB(BU());if(W.wand1&&!BU().k.some(k=>NEEDS[k])&&Math.random()<(oneHanded()?.6:.3))return poolOf('wand1',il);return poolOf(own,il);}
+const poolOf=(t,il)=>t==='dagger'?[...CLASSES.rogue.weapons.slice(0,il<14?3:2),...BLADES2.filter(b=>il>=b[2]).map(b=>b[0])].slice(-4):t==='bow'?bowPool(il):t==='wand1'?WANDS.filter((_,i)=>il>=WANDLV[i]):WEAP[prog.look][t]||Object.values(WEAP).find(w=>w[t])[t];
 // puts a weapon that fits in your hands: the best one you own, or one you get for free. Says what happened, or nothing when there was nothing to do
 function fitWeapon(gift){const b=BU(),t=typeOfB(b),w=inv.equip.weapon;if(!b.k.some(k=>NEEDS[k]))return '';if(w&&(kindOf(w)===t||kindOf(w)==='any'))return '';
   const own=[...inv.bag,...inv.stash].filter(i=>i.slot==='weapon'&&canWear(i)&&(kindOf(i)===t||kindOf(i)==='any'));let best=null,v=-1;for(const i of own){const r=rate(calcStats(tryOn(i,'weapon'))).all;if(r>v){v=r;best=i;}}
@@ -46,5 +49,5 @@ function fitWeapon(gift){const b=BU(),t=typeOfB(b),w=inv.equip.weapon;if(!b.k.so
   inv.bag=inv.bag.filter(i=>i!==best);inv.stash=inv.stash.filter(i=>i!==best);if(w)inv.bag.push(w);inv.equip.weapon=best;refresh();if(!inv.equip.off&&!twoH(best)){let o=null,q=rate(ST).all;for(const i of inv.bag)if(canWear(i)&&spotsOf(i).includes('off')){const r=rate(calcStats(tryOn(i,'off'))).all;if(r>q){q=r;o=i;}}if(o)wearAt(o,'off');else leftBlade('common');}return free?`You get ${WANT1[t]} for it: ${best.name}`:`You hold ${best.name} now`;}
 // heroes from before weapons had kinds: a plain weapon simply becomes the right kind with everything on it, a legendary goes to the bag and a new one takes its place
 function oldWeapon(){const b=BU(),t=typeOfB(b),w=inv.equip.weapon;prog.seen.kinds=1;if(!w)return fitWeapon(true);if(!b.k.some(k=>NEEDS[k])||kindOf(w)===t||kindOf(w)==='any')return '';
-  if(RK[w.rarity]<3){const from=WEAP[prog.look][kindOf(w)],to=WEAP[prog.look][t],i=Math.max(0,from.indexOf(w.base)),nb=to[Math.min(i,to.length-1)];w.name=w.name.replace(w.base,nb);w.base=nb;refresh();return `Your weapon is ${WANT1[t]} now, with the same stats`;}
+  if(RK[w.rarity]<3&&WEAP[prog.look][kindOf(w)]){const from=WEAP[prog.look][kindOf(w)],to=WEAP[prog.look][t],i=Math.max(0,from.indexOf(w.base)),nb=to[Math.min(i,to.length-1)];w.name=w.name.replace(w.base,nb);w.base=nb;refresh();return `Your weapon is ${WANT1[t]} now, with the same stats`;}
   return fitWeapon(true);}

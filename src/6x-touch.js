@@ -58,9 +58,9 @@ document.addEventListener('click',e=>{if(!touchOn||!e.target.closest)return;cons
   if(d.item&&who&&who.id==='stash'&&$('#vNpc').classList.contains('on')){const it=findItem(d.item);if(it&&tapTip('i'+d.item,()=>showItem(it,x,y,more(inv.bag.includes(it)?'Tap it again to put it in your stash':'Tap it again to put it in your bag')),x))stop();return;}
   tapOn='';hideTip();},true);
 // two fingers, or the buttons, zoom the talent tree. The smallest size shows all of it, and what is between your fingers stays there
-let treeW=0;const treeFit=()=>{const m=$('.tmap');return Math.max(200,Math.min(m.clientWidth,m.clientHeight*1040/1024)-4);};
-function sizeTree(w,x,y){const m=$('.tmap'),s=m&&m.querySelector('svg');if(!s||!touchOn)return;const lo=treeFit(),old=s.getBoundingClientRect(),r=m.getBoundingClientRect();treeW=clamp(w||treeW||lo,lo,1500);
-  if(x===undefined){x=r.x+r.width/2;y=r.y+r.height/2;}const fx=(x-old.x)/old.width,fy=(y-old.y)/old.height;s.style.width=treeW+'px';s.style.height=treeW*1024/1040+'px';if(!w)return;
+let treeW=0;const treeFit=()=>{const m=$('.tmap');return Math.max(200,Math.min(m.clientWidth,m.clientHeight*1360/1180)-4);};
+function sizeTree(w,x,y){const m=$('.tmap'),s=m&&m.querySelector('svg');if(!s||!touchOn)return;const lo=treeFit(),old=s.getBoundingClientRect(),r=m.getBoundingClientRect();treeW=clamp(w||treeW||lo,lo,2000);
+  if(x===undefined){x=r.x+r.width/2;y=r.y+r.height/2;}const fx=(x-old.x)/old.width,fy=(y-old.y)/old.height;s.style.width=treeW+'px';s.style.height=treeW*1180/1360+'px';if(!w)return;
   const n=s.getBoundingClientRect();m.scrollLeft+=n.x+fx*n.width-x;m.scrollTop+=n.y+fy*n.height-y;}
 let pinch=null;const two=e=>{const [a,b]=e.touches;return{d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2};};
 document.addEventListener('touchstart',e=>{if(e.touches.length===2&&e.target.closest&&e.target.closest('.tmap')){const q=two(e),s=$('.tmap svg');pinch={d:q.d,w:s.getBoundingClientRect().width,x:q.x,y:q.y};if(e.cancelable)e.preventDefault();}},{passive:false});

@@ -11,7 +11,7 @@ const GIFTS=[['xproj',1],['dmg',34],['area',20],['lok',4],['cast',16],['crit',8]
 const altarCost=it=>({relic:2,star:4}[it.rarity]||1);
 const altarWhy=it=>!it?'Pick an item first':it.corrupted?'The altar has already touched this item':inv.prism<altarCost(it)?`Needs ${altarCost(it)} Prism${altarCost(it)>1?'s':''}`:'';
 function giftOf(it){const [id,b]=wpick(GIFTS.filter(g=>!useless(g[0])&&rollsOn(g[0],it)).map(g=>[g,g[0]==='xproj'?.5:fitOf(g[0])>0?2:1])),v=AFFBY[id].cap||id==='xproj'?b:Math.round(b*(1+.1*(PW(it.ilvl||1)-1)));const a={id,v,lo:v,hi:v,cor:true};it.affixes.push(a);return a;}
-const scaleAll=(it,k)=>{for(const a of it.affixes)if(a.id!=='xproj'){a.v=Math.max(1,k>1?Math.ceil(a.v*k):Math.floor(a.v*k));a.hi=Math.max(a.hi??a.v,a.v);a.lo=Math.min(a.lo??a.v,a.v);}};
+const scaleAll=(it,k)=>{for(const a of it.affixes)if(a.id!=='xproj'&&!(a.fix&&k<1)){a.v=Math.max(1,k>1?Math.ceil(a.v*k):Math.floor(a.v*k));a.hi=Math.max(a.hi??a.v,a.v);a.lo=Math.min(a.lo??a.v,a.v);}};
 function offer(it,force){const no=altarWhy(it);if(no){SND.deny();return{ok:false,msg:no};}
   inv.prism-=altarCost(it);const o=force?ODDS.find(q=>q.k===force):wpick(ODDS.map(q=>[q,q.w]));let txt=o.d;it.corrupted=true;delete it.keep;for(const a of it.affixes)delete a.lock;
   if(o.k==='top'){scaleAll(it,1.25);const a=giftOf(it);txt=`${fmtAff(a.id,a.v)}, and everything else is stronger`;}
@@ -23,9 +23,9 @@ function offer(it,force){const no=altarWhy(it);if(no){SND.deny();return{ok:false
 // ---- mystery items: you pick the kind, luck picks the rest. Every miss makes the next one a little better
 const mysteryCost=s=>Math.round((22+G.maxLevel*1.3)*(s==='weapon'||s==='amulet'||s==='ring'?1.3:1));
 const relicOdds=()=>Math.min(12,1+.05*(prog.dry||0)); // percent
-function mystery(s){const c=mysteryCost(s);if(inv.glimmer<c)return{ok:false,msg:`That costs ${c} Glimmer`};if(inv.bag.length>=BAG)return{ok:false,msg:'Your bag is full'};
+function mystery(k){const [s,kind]=k.split(':'),c=mysteryCost(s);if(inv.glimmer<c)return{ok:false,msg:`That costs ${c} Glimmer`};if(inv.bag.length>=BAG)return{ok:false,msg:'Your bag is full'};
   inv.glimmer-=c;const r=Math.random()*100,q=relicOdds(),il=Math.min(G.maxLevel,prog.level+2),can=k=>k==='star'?il>=STARFROM&&STARS.some(i=>i.slot===s):relicPool().some(i=>hereToo(i)&&i.slot===s&&relFits(i,il));let t=r<.04&&can('star')?'star':r<q&&can('relic')?'relic':r<q+34?'rare':'magic';
-  huntSlot=s;let it=makeItem(t,il);for(let i=0;t==='star'&&it.slot!==s&&i<60;i++)it=makeItem(t,il);huntSlot=null;
+  huntSlot=s;kindForce=kind||null;let it=makeItem(t,il);for(let i=0;i<60&&(it.slot!==s||kind&&![kind,'any'].includes(kindOf(it)));i++)it=makeItem(i<40?t:'rare',il);huntSlot=kindForce=null;t=it.rarity;
   prog.dry=RK[t]>2?0:(prog.dry||0)+1;inv.bag.push(it);G.newBag++;if(t==='relic')G.relicsFound++;if(t==='star')G.starsFound++;return{ok:true,it,t};}
 
 // ============================================================ the captain's board: one wanted monster, one challenge, one ordinary job

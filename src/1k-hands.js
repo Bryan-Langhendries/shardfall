@@ -15,7 +15,7 @@ const rollsOn=(id,it)=>gearTakes(id,it); // see 1p-armour.js
 const KINDS=()=>oneHanded()||usesQuiver()?[...SLOTS,'off']:SLOTS,dropKinds=()=>[...KINDS(),'ring',...(oneHanded()?['weapon']:[])];
 // ---- which places an item fits, and which one it would take
 const spotOf=it=>WORN.find(s=>inv.equip[s]===it)||null;
-const forMe=it=>!it.own||it.own===prog.look; // see 3z10-others.js
+const forMe=it=>!it.own||it.own===prog.look||it.slot==='weapon'; // every hero can hold every weapon. See 3z10-others.js
 function spotsOf(it,eq=inv.equip){if(!forMe(it))return[];const w=eq.weapon;if(it.slot==='ring')return['ring','ring2'];if(it.slot==='off')return isQuiver(it)?bowIn(w)||!w&&usesQuiver()?['off']:[]:w&&twoH(w)?[]:['off'];if(it.slot==='weapon')return twoH(it)||!w||twoH(w)?['weapon']:['weapon','off'];return[it.slot];}
 const filled=it=>spotsOf(it).every(s=>inv.equip[s]); // no empty place left for it
 const freeSpot=it=>twoH(it)&&inv.equip.off&&!pairs(it,inv.equip.off)?undefined:spotsOf(it).find(s=>!inv.equip[s]);

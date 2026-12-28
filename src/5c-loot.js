@@ -14,7 +14,7 @@ const LOOTK={
   star:{bg:'#ffffff',fg:'#e00016',edge:'#ff1024',beam:0xff1830,h:34,w:1.15,lvl:3},
 };
 const dark=(c,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.substr(i,2),16)*k).toString(16).padStart(2,'0')).join('');
-{for(const k in SHARDS){const c=SHARDS[k].c,top=SHARDS[k].w<8;if(k==='twin'){LOOTK['shard-twin']=LOOTK.star;continue;}LOOTK['shard-'+k]=top?{...LOOTK.shardTop,fg:dark(c,.55),edge:c,beam:parseInt(c.slice(1),16)}:{...LOOTK.shard,bg:c,beam:parseInt(c.slice(1),16)};}}
+{for(const k in SHARDS){const c=SHARDS[k].c,top=SHARDS[k].w<8;if(DEEPONLY.includes(k)){LOOTK['shard-'+k]=k==='twin'?LOOTK.star:{...LOOTK.star,bg:'#e9fff7',fg:'#0a5a48',edge:c,beam:0x5dfac8};continue;}LOOTK['shard-'+k]=top?{...LOOTK.shardTop,fg:dark(c,.55),edge:c,beam:parseInt(c.slice(1),16)}:{...LOOTK.shard,bg:c,beam:parseInt(c.slice(1),16)};}}
 for(const k in GLK){const c=GLK[k].c;LOOTK['glyph-'+k]={bg:c,fg:'#17130f',edge:'#ffffff',beam:parseInt(c.slice(1),16),h:14,w:.6,lvl:2};}LOOTK.glyph=LOOTK['glyph-shape'];
 function lootK(l){if(l.lkG===G.gear&&l.lk)return l.lk;l.lkG=G.gear;return l.lk=l.gly?LOOTK['glyph-'+GLYPHS[l.gly].k]:l.tier==='shard'&&LOOTK['shard-'+l.shard]||(l.mine?LOOTK[l.tier]:LOOTK[dropKind(l)])||LOOTK.common;}
 // the name plate. It jumps up as the item lands, and a gleam runs over the great ones
