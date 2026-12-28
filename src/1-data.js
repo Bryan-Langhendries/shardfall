@@ -267,4 +267,4 @@ const SIGILS=[
   {id:'deep',name:'Deep Void',d:'Monsters have 40% more Life and damage',b:'Drops are +4 item level',cost:3,hp:1.4,dmg:1.4,ilvl:4},
   {id:'fortune',name:'Star-Crossed',d:'Monsters have twice the Life',b:'Legendaries ×2, Starforged ×3',cost:5,hp:2,relic:2,star:3},
 ];
-const SHRINES={haste:{n:'Shrine of Haste',d:'+40% move and cast speed',c:0x7dffb0},wrath:{n:'Shrine of Wrath',d:'+60% damage',c:0xff5a4a},flow:{n:'Shrine of Flow',d:'Spells are free',c:0x6ab8ff},greed:{n:'Shrine of Greed',d:'Twice the drops',c:0xffd84a}};
+const SHRINES={haste:{n:'Shrine of Haste',d:'+40% move, attack and cast speed',c:0x7dffb0},wrath:{n:'Shrine of Wrath',d:'+60% damage',c:0xff5a4a},flow:{n:'Shrine of Flow',d:'Spells are free',c:0x6ab8ff},greed:{n:'Shrine of Greed',d:'Twice the drops',c:0xffd84a}};

@@ -11,7 +11,7 @@ const BSAY={court:['Stand in the light','#8dffc0'],tide:['Find the gap or dash t
 const BGUARD={regent:'husk',choir:'hexer',warlord:'archer',sovereign:'hexer'};
 function bossReady(b){const A=APEX[G.info.boss];b.x2=A?{marks:A.marks,turn:A.turn,sig:A.sig}:BOSSX[G.info.boss]||BOSSX.gorehide;if(A){b.dmg*=A.hard||1.35;b.auxT=4;if(A.last)skyForm(b,0);}b.phase=0;b.dw=0;b.immune=0;b.keep=[];b.far=0;b.sigT=9;b.dmg*=BOSSDMG;}
 // Morvane took the power of all five. Every phase he fights with another one, and at the end with all of them at once
-function skyForm(b,i){const D=b.def,Q=APEX[FORMS[i]];if(!Q){D.glow=0xff4a55;D.kit=GREAT.flatMap(k=>APEX[k].kit);D.res={};D.aux=GREAT.map(k=>APEX[k].aux);b.x2.sig='breath';}else{D.glow=Q.glow;D.kit=Q.kit;D.res={[Q.el]:.45,[Q.weak]:1.3};D.aux=[Q.aux];b.x2.sig=Q.sig;}
+function skyForm(b,i){const D=b.def,Q=APEX[FORMS[i]];if(!Q){D.glow=0xff4a55;D.kit=GREAT.flatMap(k=>APEX[k].kit);D.res={};D.aux=GREAT.map(k=>APEX[k].aux);b.x2.sig=SKYLAST;b.sigN=-1;}else{D.glow=Q.glow;D.kit=Q.kit;D.res={[Q.el]:.45,[Q.weak]:1.3};D.aux=[Q.aux];b.x2.sig=Q.sig;}
   if(i)toast(Q?`Morvane takes the power of ${shortBoss(FORMS[i])}. Weak to ${EL[Q.weak].n}`:'Morvane uses everything he has',4000);}
 const bossSafe=b=>b.immune>0||b.keep.length>0;
 // what a guardian really loses from a hit
@@ -68,7 +68,7 @@ function bossLeap(b,q,dur,r){const p=openNear(q[0],q[1],b.x,b.y),dx=p[0]-b.x,dy=
 function bossAI(b,dt){
   if(!G.bossAwake){if(!duelNow()&&Math.hypot(P.x-b.x,P.y-b.y)<World.boss.r*.95+60&&los(P.x,P.y,b.x,b.y))bossAwaken();return;}
   const dx=P.x-b.x,dy=P.y-b.y,d=Math.hypot(dx,dy)||1;b.cast=(b.cast||0)-dt;b.immune-=dt;b.dw*=Math.exp(-dt);b.sigT-=dt;const held=stepMech(b,dt);if(held&&!b.mech.some(q=>q.hold))b.immune=Math.min(b.immune,0);
-  if(b.auxT!==undefined&&!b.keep.length&&(b.auxT-=dt)<=0){b.auxT=b.rage?4.2:6.2;const c=b.cast;BOSS_ATK[b.def.aux?pick(b.def.aux):APEX[b.def.apex].aux](b);b.cast=c;}
+  if(b.auxT!==undefined&&!b.keep.length&&!held&&(b.auxT-=dt)<=0){b.auxT=b.rage?4.2:6.2;const c=b.cast;BOSS_ATK[b.def.aux?pick(b.def.aux):APEX[b.def.apex].aux](b);b.cast=c;}
   if(b.keep.length){b.keep=b.keep.filter(m=>!m.dead);b.keepT-=dt;if(b.keepT<=0)b.keep=[];if(!b.keep.length){b.immune=0;SND.shatter();FX.blast(b.x,b.y,170,'frost',true);G.trauma=.6;P.flask=Math.min(ST.flaskMax,P.flask+1);UI.banner('Its shield is broken','','#ffe08a',1.4);}}
   if(b.push){b.push.t-=dt;moveBy(P,b.push.x*dt,b.push.y*dt,P.r);if(b.push.t<=0)b.push=null;}
   if(b.pull>0){b.pull-=dt;if(d>60&&!(P.dashT>0)&&!P.leap)moveBy(P,-dx/d*105*dt,-dy/d*105*dt,P.r);}

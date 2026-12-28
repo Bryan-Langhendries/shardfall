@@ -23,7 +23,7 @@ const famList=l=>{const seen=new Set(),o=[];for(const k of l){const F=famOf(k);i
 function putEl(id,g){const F=famOf(id),el=GLYPHS[g].el,slot=Object.keys(prog.skills).find(s=>prog.skills[s]===id);if(!F||!slot)return{r:putGlyph(id,g),id};
   const rest=((prog.gl&&prog.gl[id])||[]).filter(x=>GLYPHS[x].k!=='el'),go=(to,l)=>{if(onBar(to))return{r:'dup',id,to};if(l.length>glSlots())return{r:'full',id};prog.gl=prog.gl||{};prog.gl[id]=[];prog.gl[to]=l;bindSkill(slot,to);return{r:'in',id:to};};
   let to=F.m[el];
-  if(to===id&&F.shard)return go(F.shard,rest);                      // take the shard out again
+  if(to===id&&F.shard&&F.m[el]!==F.shard)return go(F.shard,rest);                      // take the shard out again
   if(to&&to!==id){if(F.shard&&!glLv(g))return{r:'',id};return go(to,F.shard?[...rest,g]:rest);}
   if(!to&&F.shard&&id!==F.shard){if(!glLv(g))return{r:'',id};return go(F.shard,[...rest,g]);}
   if(!glLv(g)&&glKind(id,'el'))prog.gl[id]=rest;return{r:putGlyph(id,g),id};}

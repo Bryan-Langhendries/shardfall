@@ -1,0 +1,10 @@
+// ============================================================ the chains a Chain Master wears: crossed over the chest and back, wound around both forearms, and running from the wrist to the end of each weapon
+BOSSM.C9=(S,b)=>{
+  // links along a path, one flat and one on its side in turn. hang: the place whose bone carries them, or each link its own
+  const chain=(pts,s,hang)=>{let left=0,odd=0;const L=.074*s;for(let i=1;i<pts.length;i++){const a=pts[i-1],c=pts[i],q=sub3(c,a),l=Math.hypot(...q)||1e-6,d=q.map(x=>x/l);let t=left;for(;t<l;t+=L){const p=v3(a,d,t);let u=nrm(crs(d,Math.abs(d[1])>.9?[1,0,0]:[0,1,0]));if(odd++%2)u=crs(d,u);if(hang)S.on(hang);else S.on(p);const R=[];for(let k=0;k<=8;k++){const w=k/8*TAU,x=Math.cos(w),y=Math.sin(w);R.push(v3(v3(p,d,x*.030*s+Math.sign(Math.round(x*9))*.020*s),u,y*.029*s));}S.tube('Steel',R,.0098*s,4,{up:crs(d,u),open:1});}left=t-l;}};
+  const cy=b.cy-.085;for(const e of [-1,1]){const p=[];for(let i=0;i<=40;i++){const t=i/40*TAU,z=Math.sin(t)*.205;p.push([Math.cos(t)*(Math.cos(t)>0?.185:.190)-.012+e*.006,cy+e*z*1.12+Math.abs(z)*.10,z]);}chain(p,1.12);}
+  S.on([b.cx,cy,0]);S.arc('Steel',[.185,cy,0],.052,.015,0,360,[0,1,0],[0,0,1],14,6);S.arc('Dark',[.178,cy,0],.034,.010,0,360,[0,1,0],[0,0,1],12,4);
+  S.both(()=>{const x=-.068,y=b.ay,z0=b.el+.05,z1=b.wr-.015,p=[];for(let i=0;i<=44;i++){const t=i/44,a=t*TAU*3.4,r=.080-.012*t;p.push([x+Math.cos(a)*r,y+Math.sin(a)*r,lerp(z0,z1,t)]);}chain(p,.92);
+    const F=FIST.man,at=(l,k)=>[F.o[0]+F.a[0]*l+k[0],F.o[1]+k[1],F.o[2]+F.a[2]*l+k[2]],h=[F.o[0],F.o[1],F.o[2]],e=at(-.36,[0,0,0]),w=p[p.length-1],q=[];for(let i=0;i<=16;i++){const t=i/16,m=4*t*(1-t);q.push([lerp(w[0],e[0],t)-.07*m,lerp(w[1],e[1],t),lerp(w[2],e[2],t)+.21*m]);}chain(q,.95,h);
+    chain([e,v3(e,[-.015,0,.13]),v3(e,[-.01,0,.27])],.95,h);const g=v3(e,[-.01,0,.33]);S.on(h);S.gem('Dark',g,.036,[0,0,1],1.3,7);for(const d of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1]])S.tube('Steel',[v3(g,d,.022),v3(g,d,.082)],[.015,.001],5);});
+};

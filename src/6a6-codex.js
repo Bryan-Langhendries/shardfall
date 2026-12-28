@@ -1,7 +1,7 @@
 // ============================================================ the codex: a book with one page for every build. How to play it, its skills, its stats, its talents and its legendary set
 let cxHero=null,cxPage=null,cxFor="";
 // the talent plan that fits each build
-const CXPLAN={army:'Three elements',grave:'Three elements',binder:'Blood price',thunder:'Chain caster',frost:'Living shield',totem:'Three elements',burn:'Burning heart',sky:'Chain caster',dance:'Burning heart',reaver:'Blood price',warden:'Burning heart',caller:'Blood price',venom:'Poison hunter',shade:'Berserker',blinker:'Berserker',archer:'Three elements',toxic:'Poison hunter',light:'Living shield',aegis:'Living shield',spirit:'Aura master',choir:'Aura master',twin:'Berserker',bulwark:'Burning heart',quaker:'Blood price'};
+const CXPLAN={army:'Three elements',grave:'Three elements',binder:'Blood price',thunder:'Chain caster',frost:'Living shield',totem:'Three elements',burn:'Burning heart',sky:'Chain caster',dance:'Burning heart',reaver:'Blood price',warden:'Burning heart',caller:'Blood price',venom:'Poison hunter',shade:'Berserker',blinker:'Berserker',archer:'Three elements',toxic:'Poison hunter',light:'Living shield',aegis:'Living shield',spirit:'Aura master',choir:'Aura master',twin:'Berserker',bulwark:'Burning heart',quaker:'Blood price',chains:'Berserker'};
 const cxIs=r=>(prog.codex[r.name]||0)>0,cxCount=l=>`${l.filter(cxIs).length}/${l.length}`,cxSet=id=>SETS[id].p.map(setPiece);
 // the legendary items that belong to a build without being part of its set
 const cxMore=id=>RELICS.filter(r=>!r.apex&&r.b===id&&!SETS[id].p.includes(r.special));
@@ -13,7 +13,7 @@ function cxRow(r){const n=prog.codex[r.name]||0,star=STARS.includes(r),other=r.c
 function cxBuild(b){const S=SETS[b.id],pi=PLANS.findIndex(p=>p.n===CXPLAN[b.id]),pl=PLANS[pi],more=cxMore(b.id),me=b.cls===prog.look;
   return `<div class="cxg"><section><h2>${b.hid?S.n:b.n}</h2><p class="cxr">${b.role}</p><p>${b.play}</p>${b.alt?`<p><b>${b.alt[0]}:</b> ${b.alt[1]}</p>`:''}
   <h4>Skills</h4><div class="cxs">${b.k.map(k=>`<div title="${esc(SKILLS[k].d)}">${photo(k)}<span>${SKILLS[k].n}</span></div>`).join('')}</div>
-  <h4>Look for these stats</h4><div class="chips">${Object.keys(b.fitS.best).map(k=>`<span class="chip top">★ ${STATN[k]}</span>`).join('')}${chips(b.want.filter(k=>!b.fitS.best[k]).slice(0,5))}</div>
+  <h4>Look for these stats</h4><div class="chips">${Object.keys(b.fitS.best).map(k=>`<span class="chip top">★ ${STATN[forHand(k,b)]}</span>`).join('')}${chips(b.want.filter(k=>!b.fitS.best[k]).slice(0,5))}</div>
   <h4>Weapon</h4><p>${WNAME[typeOfB(b)]||({dual:'Two one-handed weapons',shield:'Weapon and shield',great:'One huge axe'})[typeOfB(b)]||''}</p>
   ${pl?`<h4>Talents</h4><p><b>${pl.n}.</b> ${pl.d}.</p>${me?`<button class="btn" data-cxplan="${pi}">Show it in the tree</button>`:''}`:''}</section>
   <section><h4>Legendary set, ${cxCount(cxSet(b.id))} found</h4>${setBox(S)}<div class="cxl">${cxSet(b.id).map(cxRow).join('')}</div>${more.length?`<h4>Also made for this build</h4><div class="cxl">${more.map(cxRow).join('')}</div>`:''}</section></div>`;}

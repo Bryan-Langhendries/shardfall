@@ -505,7 +505,7 @@ body.dragging .anv{outline:2px solid #ffc27a;outline-offset:6px;background:#ff9a
 .vcards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.vcard{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:12px;text-align:left;background:#1f1d19;box-shadow:var(--up);line-height:1.25;align-items:start}.vcard>span>*{display:block}
 .vcard small{color:var(--c);font-size:14px;font-weight:600}.vcard b{font:600 20px/1.15 var(--head);color:var(--bone)}.vcard span span{color:var(--bone);font-size:15px;margin:2px 0 4px}.vcard em{font-style:normal;color:var(--dim);font-size:15px}.vcard u{text-decoration:none;color:var(--bone)}
 .vcard:hover:not(:disabled){box-shadow:inset 0 0 0 1px var(--c)}.vcard.on{box-shadow:inset 0 0 0 2px var(--c);background:color-mix(in srgb,var(--c) 13%,#1b1916)}.vcard.on b{color:var(--c)}.vcard:disabled{opacity:.7}
-.tag.need{color:var(--bone)}.tag.need.bad,.wkind.bad{color:#ff8a70}.wkind{color:var(--bone);font-weight:600}.sk.nofit .photo{filter:grayscale(1) brightness(.45)}.sk.nofit{box-shadow:inset 0 0 0 2px #a03a28}
+.tag.need{color:var(--bone)}.tag.need.bad,.wkind.bad{color:#ff8a70}.wkind{color:var(--bone);font-weight:600}.sk.nofit .photo,.spell.nofit .photo,.tile.nofit .photo{filter:grayscale(1) brightness(.42)}.spell.nofit,.tile.nofit{--c:#8a857a!important}.spell.nofit h3,.spell.nofit p,.spell.nofit .tags,.spell.nofit .nums,.tile.nofit span{opacity:.5}.tag.kind{color:#fff;font-weight:600}
 @media(max-width:900px){.vcards{grid-template-columns:1fr}}
 
 .swapg{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;align-items:start}.swapg .pickd{position:sticky;top:0}.swapg .tiles{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}.swapg h4 small{font:400 15px var(--ui,inherit);color:var(--dim);margin-left:6px}
@@ -557,7 +557,7 @@ mark{background:#d9a441;color:#17130c;padding:1px 7px;font-weight:700;font-size:
 @media(max-width:900px){.mapcs,.diffs,.favs{grid-template-columns:1fr 1fr}.lvrow{grid-template-columns:1fr}.mapc{min-height:0}.wayh{flex-wrap:wrap}.wayh nav{order:3;margin:8px 0 0;flex-basis:100%}}
 
 /* the element of a skill, on its card */
-.elrow{display:flex;align-items:center;gap:6px;margin:8px 0 4px}.elrow span{flex:1;font-size:14px;color:var(--dim);line-height:1.15}.elrow button{width:32px;height:32px;padding:4px;background:#171512;box-shadow:inset 0 0 0 1px #4a4438;border-radius:50%}.elrow button:disabled{opacity:.28}.elrow button:hover:not(:disabled){box-shadow:inset 0 0 0 1px var(--c)}.elrow button.on{box-shadow:inset 0 0 0 2px var(--c),0 0 10px -2px var(--c)}.elrow .gly{width:24px;height:24px;display:block}
+.elrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 4px}.elrow span{flex:0 0 100%;font-size:14px;color:var(--dim);line-height:1.15}.elrow button{width:32px;height:32px;padding:4px;background:#171512;box-shadow:inset 0 0 0 1px #4a4438;border-radius:50%}.elrow button:disabled{opacity:.28}.elrow button:hover:not(:disabled){box-shadow:inset 0 0 0 1px var(--c)}.elrow button.on{box-shadow:inset 0 0 0 2px var(--c),0 0 10px -2px var(--c)}.elrow .gly{width:24px;height:24px;display:block}
 .nd.bs circle{stroke-width:2}.nd.bs.on circle{fill:var(--c)}
 
 .skins{float:right;display:flex;gap:6px;margin-top:-28px}.skins button{padding:5px 10px;font-size:14px;background:#1f1d19d9;box-shadow:var(--up)}.skins button.on{box-shadow:inset 0 0 0 2px var(--c);color:var(--c)}
@@ -725,7 +725,7 @@ body.touch{position:fixed;inset:0;overscroll-behavior:none;-webkit-touch-callout
 .touch.tall.mopen #menu{right:0;top:122px}.touch.tall.mopen #cur{right:12px;top:203px}
 .touch #track{width:210px}.touch #jobB{margin-top:6px}
 .touch.mopen #cur{z-index:2}
-.tzoom{display:none}.touch .talp{position:relative}.touch .tzoom{display:grid!important;position:absolute;left:8px;top:8px;gap:6px;z-index:2}.tzoom button{width:42px;height:42px;font-size:26px;line-height:1;font-weight:700;color:#f3dfb0;background:#1a1815e6;border-radius:8px;box-shadow:0 0 0 1px #5a4c33,0 2px 6px #0009}
+.touch .talp{position:relative}.touch .tzoom{display:grid!important;position:absolute;left:8px;top:8px;gap:6px;z-index:2}.tzoom button{width:42px;height:42px;font-size:26px;line-height:1;font-weight:700;color:#f3dfb0;background:#1a1815e6;border-radius:8px;box-shadow:0 0 0 1px #5a4c33,0 2px 6px #0009}
 .touch .tmap{display:grid;overflow:auto;place-items:center;place-content:safe center;touch-action:pan-x pan-y;scrollbar-width:none;overscroll-behavior:contain}.touch.tall .tmap{height:min(100vw,56vh)}.touch .tmap svg{max-width:none;flex:none}
 .cmp.vs2{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px 12px;align-items:center}.vs2>.lab{font-size:14px}.vs2 em{font-style:normal;color:var(--r);font-weight:700;display:block;line-height:1.15}.vs2 small{color:var(--dim);font-size:13px}.vs2 .best small{color:#ffd27a}.vs2 b{text-align:right}
 #tip.three{width:min(960px,calc(100vw - 16px))}#tip.three .pair{grid-template-columns:repeat(3,minmax(0,1fr))}#tip.three .swap{grid-template-columns:1fr;align-content:start}
@@ -805,3 +805,8 @@ body.touch{position:fixed;inset:0;overscroll-behavior:none;-webkit-touch-callout
 
 /* the talent tree has a big window of its own */
 #book[data-at=tree]{width:min(1640px,100%);height:min(1040px,100%)}#book[data-at=tree] .talp{grid-template-columns:minmax(0,1fr) 300px}.tag.one{color:#ffe08a!important;border-color:#ffe08a66!important}
+
+.talp{position:relative}.tzoom{display:grid;position:absolute;left:10px;top:10px;gap:6px;z-index:2}.tmap{position:relative;overflow:hidden}.tmap.zoomed{cursor:grab}.tmap.zoomed:active{cursor:grabbing}body:not(.touch) .tmap>svg{width:100%;height:100%;max-width:none}
+.hpp:has(>:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}.pathg:has(>:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-aspect-ratio:1/1){.hpp:has(>:nth-child(4)),.pathg:has(>:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* talent pictures: light parts and grey parts had no colour of their own and came out black */
+.tmap .nd{--hi:color-mix(in srgb,var(--c) 45%,#fff);--g:#b3aa97}.tmap .nd .ico .K{fill:#1b1712}

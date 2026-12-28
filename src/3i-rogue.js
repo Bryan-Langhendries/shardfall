@@ -50,7 +50,7 @@ Object.assign(DO,{
 });
 // the ring of Poison Blades. All blades strike together, as one hit that grows with their number
 const pblR=()=>94*ST.areaX*(up('pblades',0)===2?1.16:1);
-function stepBlades(dt){const b=P.pbl;if(!b)return;b.t-=dt;b.a+=dt*5.2;if(b.t<=0){P.pbl=null;return;}b.tick-=dt;if(b.tick>0)return;b.tick=.3/ST.castX;const D=b.dmg*b.n/10,psn=up('pblades',1)===1?1.5:1;let n=0;
+function stepBlades(dt){const b=P.pbl;if(!b)return;b.t-=dt;b.a+=dt*5.2;if(b.t<=0){P.pbl=null;return;}b.tick-=dt;if(b.tick>0)return;b.tick=.3/ST.atkX;const D=b.dmg*b.n/10,psn=up('pblades',1)===1?1.5:1;let n=0;
   withGC(b.gc,()=>query(P.x,P.y,pblR()+14,(m,d)=>{n++;hit(m,D,'poison',(m.x-P.x)/(d||1)*12,(m.y-P.y)/(d||1)*12,{psn,quietCrit:1});}));if(n){drain(n,.4);}}
 function stepRogue(dt){
   stepBlades(dt);
@@ -59,7 +59,7 @@ function stepRogue(dt){
   const f=P.fz;if(f)withGC(f.gc,()=>{P.ifr=Math.max(P.ifr,.35);f.tick-=dt;if(f.tick<=0){f.tick=.072;const see=q=>q&&los(P.x,P.y,q.x,q.y)?q:null;let m=see(nearest(P.x,P.y,460,f.hit));if(!m){f.hit.clear();m=see(nearest(P.x,P.y,460));}
       if(!m||f.n--<=0){P.fz=null;SND.frenzyEnd();FX.lastCut(P.x,P.y,f.r*1.5);rumble(.22);G.hitstop=Math.max(G.hitstop,.05);if(up('frenzy',1)===1){explode(P.x,P.y,190*ST.areaX,f.dmg*1.6,'shade',300,{big:true});SND.boom(.6);rumble(.3);}}else{f.hit.add(m);flashTo(m,f.dmg,f.r,true);P.castT=.16;if(up('frenzy',1)===2){healP(.02);spend('',3);}SND.flash(P.flN,1);rumble(.06);}}});
   if(isRogue()&&!calmTown()){
-    if(ST.sp.alone&&(P.palT=(P.palT||0)-dt)<=0){const m=nearest(P.x,P.y,280);if(m){P.palT=.6/ST.castX;const q=P.pal||P;sendShade(q.x,q.y,m,{n:2,dmg:PD('clones')*.75});}}
+    if(ST.sp.alone&&(P.palT=(P.palT||0)-dt)<=0){const m=nearest(P.x,P.y,280);if(m){P.palT=.6/ST.atkX;const q=P.pal||P;sendShade(q.x,q.y,m,{n:2,dmg:PD('clones')*.75});}}
     if(ST.sp.alone){const q=P.pal||(P.pal={x:P.x,y:P.y}),a=P.face+2.4,x=P.x+Math.cos(a)*48,y=P.y+Math.sin(a)*48,v=Math.min(1,dt*6);q.go=Math.hypot(x-q.x,y-q.y)>6;q.walk=(q.walk||0)+Math.hypot(x-q.x,y-q.y)*v/42;q.x=lerp(q.x,x,v);q.y=lerp(q.y,y,v);q.face=P.face;}
     if(ST.sp.fen&&P.moving&&(P.fenT=(P.fenT||0)-dt)<=0){P.fenT=.3;gases.push({x:P.x,y:P.y,r:62*ST.areaX,t:2.2,age:0,tick:.1,dmg:PD('gas')*.35,fen:1});}
     if(ST.sp.beak)query(P.x,P.y,270,m=>{if(m.psnT>0)m.fogT=G.t+.1;});

@@ -5,7 +5,7 @@ const PERKS={
   dmg: {n:'Heavy Hand',  d:'+5% damage',i:'slam',f:s=>s.dmgP+=5},
   crit:{n:'Sharp Eye',   d:'+4% critical chance',i:'mark',f:s=>s.crit+=4},
   cmul:{n:'Cruel Streak',d:'+20% critical damage',i:'execute',f:s=>s.cmul+=20},
-  cast:{n:'Quick Hands', d:'+6% cast speed',i:'knives',f:s=>s.cast+=6},
+  cast:{n:'Quick Hands', d:'+6% attack and cast speed',i:'knives',f:s=>s.cast+=6},
   move:{n:'Light Feet',  d:'+5% movement speed',i:'srush',f:s=>s.move+=5},
   area:{n:'Long Reach',  d:'+10% area',i:'nova',f:s=>s.area+=10},
   res: {n:'Weathered',   d:'+7% to all resistances',i:'barrier',f:s=>s.ares+=7},
@@ -52,7 +52,7 @@ const RUNES={
   pho:   {n:'Phoenix',d:'Once per map you survive a deadly hit with half your Life'},
   thrift:{n:'Thrift', d:'Your skills cost 25% less mana'},
   big:   {n:'Vastness',d:'+25% area'},
-  quick: {n:'Wind',   d:'+15% cast speed and +10% movement speed'},
+  quick: {n:'Wind',   d:'+15% attack and cast speed and +10% movement speed'},
 };
 const RUNEMIN=8,RUNEP=.06,runeName=it=>it.rune?`${it.name}`:'';
 function maybeRune(it,p=RUNEP){if(it.rarity!=='rare'||(it.ilvl||1)<RUNEMIN||Math.random()>=p)return;it.rune=pick(Object.keys(RUNES));}

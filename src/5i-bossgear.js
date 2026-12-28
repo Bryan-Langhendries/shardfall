@@ -15,7 +15,7 @@ const BOSSC={
   6:{star:'#c4b4aa',dark:'#180a10',steel:'#5a4650',trim:'#f0b860',cloth:'#5a0c18',cloth2:'#22060e',leather:'#2a1418',chain:'#6a545c',scale:'#5a4650',horn:'#f0e4da',gem:'#ff2c3c',glass:'#ff8a78',linen:'#e8d4c8'}};
 const BOSSE={gem:.8,glass:.16,trim:.03};
 // measures of the bodies in the resting pose, arms out to the side: x is forward, y up, z to the right
-const BODYM={man:{h:1.69,sy:1.535,sz:.225,ay:1.452,el:.463,wr:.70,cx:.125,cy:1.36,bx:-.17,lz:.098,k:1},woman:{h:1.655,sy:1.49,sz:.18,ay:1.41,el:.40,wr:.62,cx:.135,cy:1.31,bx:-.16,lz:.105,k:.92}};BODYM.rogue=BODYM.war=BODYM.man;
+const BODYM={man:{h:1.69,sy:1.535,sz:.225,ay:1.452,el:.463,wr:.70,cx:.125,cy:1.36,bx:-.17,lz:.098,k:1},woman:{h:1.655,sy:1.49,sz:.18,ay:1.41,el:.40,wr:.62,cx:.135,cy:1.31,bx:-.16,lz:.105,k:.92}};BODYM.rogue=BODYM.man;BODYM.war={...BODYM.man,war:1};
 const v3=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>{const l=Math.hypot(...a)||1;return a.map(x=>x/l);},dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 function gearShop(){const T=[];let bone=[0,0,0],mir=false; // a triangle is [material, a, b, c, where it hangs]
   const tri=(m,a,b,c)=>{if(mir){const f=p=>[p[0],p[1],-p[2]];T.push([m,f(a),f(c),f(b),f(bone)]);}else T.push([m,a,b,c,bone]);},quad=(m,a,b,c,d)=>{tri(m,a,b,c);tri(m,a,c,d);};
@@ -119,7 +119,7 @@ const BOSSM={
 };
 // the corners of all pieces for one set of measures. The man, the Rogue and the Warrior share theirs
 function bossShapes(B){const pos=[],nor=[],mat=[],hang=[],idx=[],names=[],on=[],nameAt=new Map(),onAt=new Map(),nr=(M,k,l)=>{let i=M.get(k);if(i===undefined)M.set(k,i=l());return i;};let v=0;const key=p=>(Math.round((p[0]+2)*4e3)*32768+Math.round((p[1]+2)*4e3))*32768+Math.round((p[2]+2)*4e3);
-  for(const part in BOSSM){const S=gearShop();BOSSM[part](S,B);const F=[],near=new Map(),seen=new Map();
+  for(const part in BOSSM){if(part==='C9'&&!B.war)continue;const S=gearShop();BOSSM[part](S,B);const F=[],near=new Map(),seen=new Map();
     for(const [m,a,b,c,o] of S.T){const n=crs(sub3(b,a),sub3(c,a)),l=Math.hypot(n[0],n[1],n[2]);if(l<1e-9)continue;const f={m,p:[a,b,c],k:[key(a),key(b),key(c)],n:[n[0]/l,n[1]/l,n[2]/l],n1:n,o};F.push(f);for(const k of f.k){const q=near.get(k);if(q)q.push(f);else near.set(k,[f]);}}
     for(const f of F){const nm=part+'|'+f.m,mi=nr(nameAt,nm,()=>names.push(nm)-1),bi=nr(onAt,f.o.join(),()=>on.push(f.o)-1),sharp=f.m==='Glass'||f.m==='Gem'?.97:.72;
       for(let i=0;i<3;i++){let x=0,y=0,z=0;for(const g of near.get(f.k[i]))if(dot3(g.n,f.n)>sharp){x+=g.n1[0];y+=g.n1[1];z+=g.n1[2];}const l=127/(Math.hypot(x,y,z)||1);x=Math.round(x*l);y=Math.round(y*l);z=Math.round(z*l);

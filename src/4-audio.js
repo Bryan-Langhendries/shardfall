@@ -111,6 +111,8 @@ const Synth={
   steel(n){if(!gate('steelC',.05))return;clip('swing',.32,{rate:rnd(1.05,1.25),pan:side(),len:.3});if(n){clip('chop',.2+.02*Math.min(6,n),{at:.02,rate:rnd(.9,1.1),pan:side()});if(gate('steelT',.12))clip('thump',.24,{at:.01,rate:1.1});}},
   greatSwing(n){if(!gate('grsw',.08))return;clip('swing',.6,{rate:rnd(.55,.65),len:.6});if(n){clip('chop',.4,{at:.05,rate:rnd(.62,.74)});clip('slamB',.62,{at:.04,rate:rnd(.98,1.1),len:.7});}},
   whirl(n){if(!gate('whirl',.11))return;clip('swing',.4,{rate:rnd(.78,.9),pan:side(),len:.42});if(n)clip('chop',.16+.02*Math.min(6,n),{at:.03,rate:rnd(.85,1.05),pan:side()});},
+  // links that run out and snap tight
+  chain(v=1,n=0){if(!gate('chain',.09))return;clip('swing',.3*v,{rate:rnd(.8,.95),len:.36});for(let i=0;i<3;i++)clip('maille',.2*v,{at:.03+i*.045,rate:rnd(1.05,1.3),pan:side()});if(n){clip('chop',.2+.02*Math.min(6,n),{at:.07,rate:rnd(.8,.95),pan:side()});clip('metal',.16*v,{at:.1,rate:rnd(.7,.85)});}},
   axes(){if(!gate('axes',.1))return;clip('swing',.42,{rate:.85,len:.4});clip('swing',.26,{at:.05,rate:1.1,pan:side(),len:.35});},
   bash(n){if(!gate('bash',.09))return;clip('swing',.3,{rate:.75,len:.3});if(n){clip('plateH',.4,{at:.03,rate:rnd(.66,.76),len:.4});clip('slamB',.6,{at:.02,rate:rnd(1.1,1.22),len:.55});}},
   shieldThrow(){clip('swing',.5,{rate:.72,len:.5});clip('leather',.3,{rate:.9});},

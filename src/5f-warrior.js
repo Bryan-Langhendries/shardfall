@@ -37,4 +37,4 @@ function drawWarFx(Rb,Gd,t){
   for(const p of projs){const x=p.x*U,z=p.y*U;if(p.axe){if(X.n<X.max)X.put(x,1.05,z,-(t*26+(p.seed||(p.seed=rnd(0,6)))),Math.min(1.9,(p.big3||1)),FA,FW);const l=Math.hypot(p.vx,p.vy)||1,q=p.vx/l,s=p.vy/l,w=.95*(p.big3||1);Rb.put({bA:[x-q*1.9,1,z-s*1.9],bB:[x,1,z],bC:[...c.map(v=>v*.5),.5],bW:[w,2]});}
     else if(p.wave2){const l=Math.hypot(p.vx,p.vy)||1,q=p.vx/l,s=p.vy/l;let a=null;for(let i=-3;i<=3;i++){const o=i*.36,k=-Math.abs(i)*Math.abs(i)*.09,b=[x+q*k-s*o,.8,z+s*k+q*o];if(a)Rb.put({bA:a,bB:b,bC:[...c,1.1-.2*Math.abs(i)*.5],bW:[.46-.07*Math.abs(i),0]});a=b;}Rb.put({bA:[x-q*1.7,.7,z-s*1.7],bB:[x,.8,z],bC:[...c.map(v=>v*.35),.5],bW:[1.8,2]});}}
   for(const q of shieldsF){if(S.n<S.max)S.put(q.x*U,1.1,q.y*U,-q.a,1,FA,FW);if(q.px!==undefined){const d=Math.hypot(q.x-q.px,q.y-q.py)||1;q.dx=(q.x-q.px)/d;q.dy=(q.y-q.py)/d;}q.px=q.x;q.py=q.y;if(q.dx!==undefined)Rb.put({bA:[(q.x-q.dx*62)*U,1.05,(q.y-q.dy*62)*U],bB:[q.x*U,1.1,q.y*U],bC:[...c.map(v=>v*.6),.7],bW:[1.1,2]});}
-  X.end();S.end();}
+  drawChains(Rb,Gd,t,X);X.end();S.end();}

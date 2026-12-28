@@ -16,7 +16,7 @@ const usesQuiver=()=>inv.equip.weapon?bowIn(inv.equip.weapon):prog.look==='hunt'
 // may this stat be on this item?
 function gearTakes(id,it){const s=it.slot,w=weightOf(it),worn=['helm','armor','gloves','boots'].includes(s);
   if(id==='block')return s==='off'&&!isQuiver(it)||bigShield(it);if(id==='move')return s==='boots';if(id==='mcost')return s==='ring';if(id==='arm')return w==='heavy';if(id==='eva')return w==='quick';
-  if(id==='es')return w==='cloth'||s==='ring'||s==='amulet';if(id==='dr')return worn||s==='off'?w==='heavy':s!=='weapon';if(isQuiver(it))return id!=='thorn'&&id!=='life';return true;}
+  if(id==='es')return w==='cloth'||s==='ring'||s==='amulet';if(id==='dr')return worn||s==='off'?w==='heavy':s!=='weapon';if(id==='cast'&&(isQuiver(it)||s==='weapon'&&!casting(it))||id==='aspd'&&s==='weapon'&&casting(it))return false;if(isQuiver(it))return id!=='thorn'&&id!=='life';return true;}
 // every piece brings some of what it is made for
 const IMPARM={helm:[14,24],armor:[26,42],gloves:[10,18],boots:[10,18],off:[16,28],weapon:[44,70]};
 // grows steadily with the item's level, about eleven times from the first to the last. Pieces made of nothing but Energy Shield hold a quarter more
@@ -32,4 +32,4 @@ function basePick(slot,il){if(slot==='off'&&usesQuiver())return pick(QUIVERS.fil
 // armour stops small blows best: against ordinary monsters it does far more than while a Guardian or great boss is awake
 const armTake=(s,boss=!!(G.boss&&G.bossAwake))=>Math.pow(1-armOf(s),boss?1:1.6);
 // how much a number is worth goes down as enemies grow, so armour has to keep up with you
-const guardK=()=>110*(1+.12*(PW(prog.level)-1)),armOf=s=>s.arm>0?Math.min(.65,s.arm/(s.arm+guardK()*1.6)):0,evaOf=s=>s.eva>0?Math.min(.5,s.eva/(s.eva+guardK()*3)):0;
+const guardK=()=>110*(1+.12*(PW(prog.level)-1)),armOf=s=>s.arm>0?Math.min(.65,s.arm/(s.arm+guardK()*1.6)):0,evaOf=s=>1-(1-(s.eva>0?Math.min(.5,s.eva/(s.eva+guardK()*3)):0))*(1-(s.dg||0)/100);

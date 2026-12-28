@@ -24,7 +24,7 @@ const FIT={
   blinker:{n:'Critical chance and damage',      best:{crit:1.3,cmul:1.5},      low:['area','dot','cln']},
 };
 for(const id in FIT){const b=BUILDS[id],f=FIT[id];b.fitS=f;b.want=[...Object.keys(f.best),...b.want.filter(k=>!f.best[k]&&!f.low.includes(k)&&k!=='dmg')];}
-const fitOf=id=>{const f=BU().fitS;return f.best[id]?2:f.low.includes(id)?-1:suits(id)?1:0;};
+const fitOf=id=>{const f=BU().fitS;if(SPD[id]){if(spdNo(id))return -1;id='cast';}return f.best[id]?2:f.low.includes(id)?-1:suits(id)?1:0;};
 // runs over the stats from gear only, before the levels are added
 function fitStats(s){const f=BU().fitS;for(const k in f.best)s[k]*=f.best[k];for(const k of f.low)s[k]*=LOW;for(const k of [...Object.keys(f.best),...f.low])s[k]=Math.round(s[k]);s.byP=f.by?Math.max(0,s[f.by[0]])/f.by[1]*f.by[2]:0;}
 const byTxt=f=>f.by?`Every ${f.by[1]}${f.by[0]==='move'||f.by[0]==='heal'?'%':''} ${STATN[f.by[0]]} on your gear gives ${f.by[2]}% more damage`:'';

@@ -24,7 +24,7 @@ Object.assign(MODS,{
   dcut:[[['Wide Cut','Area +40%'],['Outbreak','The poison jumps to 4 more enemies']],HARD],
   mark:[[['Two Marks','Marks 1 → 2, 65% damage each'],['Contract','Ready at once if the marked enemy dies']],HARD],
 });
-const isHeavy=k=>!!k&&!!SKILLS[k].wind,windOf=id=>{const w=SKILLS[id].wind;return !w||id==='assn'&&P&&P.nextOne?0:w/Math.min(2.2,ST.castX*(P&&P.buffs.haste>0?1.4:1))*(up(id,1)===2?.7:1);};
+const isHeavy=k=>!!k&&!!SKILLS[k].wind,windOf=id=>{const w=SKILLS[id].wind;return !w||id==='assn'&&P&&P.nextOne?0:w/Math.min(2.2,spX(id)*(P&&P.buffs.haste>0?1.4:1))*(up(id,1)===2?.7:1);};
 const heavyR=id=>({glacier:235,sunfall:330,doom:235,hammer:235}[id]||0)*ST.areaX*(up(id,0)===1?1.18:1),heavyAt=()=>aim(600);
 const pickMarks=(x,y,n)=>{const l=[];query(x,y,230,m=>l.push(m));if(!l.length)query(P.x,P.y,430,m=>l.push(m));return l.sort((a,b)=>b.hp-a.hp).slice(0,n);};
 // starts the wind-up, or says no when there is nothing to hit

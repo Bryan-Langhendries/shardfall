@@ -15,7 +15,7 @@ function blow(id,x,y,D){if(windOf(id)>0||SKILLS[id].wind)D*=.5;if(!isOpen(x,y))r
 // the cast you make yourself
 function gCast(id,k){if(T1('mind.t')&&id===prog.skills.r&&(P.g4=(P.g4||0)+1)>=4){P.g4=0;k={...k,dmg:k.dmg*2.3};FX.ring(P.x,P.y,54,0x9fd8ff);}
   const l=glOf(id);if(!l||!l.length)return DO[id](k);if(isTot(id))return putTotem(id);
-  const sh=glKind(id,'shape'),c={id,el:shardEl(id),sh,fx:glKind(id,'fx'),D:k.dmg,n:0,b:0,big:sh==='giant',ax:pend.ax,ay:pend.ay};
+  if(isTri(id))P.triN=(P.triN||0)+1;const sh=glKind(id,'shape'),c={id,el:shardEl(id),sh,fx:glKind(id,'fx'),D:k.dmg,n:0,b:0,big:sh==='giant',ax:pend.ax,ay:pend.ay};
   const main={...k,dmg:k.dmg*(sh==='giant'?1+.5*glX(id,'shape'):(glCopies(id)||farFlash(id))&&GLMAIN[sh]||1)};
   const r=castFrom(id,main,c,pend.ax,pend.ay);if(r===false)return false;shapeOut(id,k,c);if(farFlash(id))shadowFlash(k,c);
   if(c.fx||sh&&!glCopies(id)&&!farFlash(id))later(.55,()=>{if(c.n||P.life<=0||G.state!=='play')return;const m=nearest(c.ax,c.ay,170)||nearest(P.x,P.y,170);if(m)spot(c,m.x,m.y);});return r;}
@@ -68,9 +68,10 @@ function againAt(id,x,y,f){if(P.life<=0||G.state!=='play')return;const D=SD(id)*
 function glyphStep(dt){if((P.gP=(P.gP||0)-dt)<=0){P.gP=.3;gTrig('pulse');}}
 // ---- as loot
 const GLODDS={normal:.0011,magic:.006,rare:.045};
-function glyphPick(){const all=Object.keys(GLYPHS),els=all.filter(g=>GLYPHS[g].k==='el'),miss=els.some(g=>prog.gly[g])?all.filter(g=>!prog.gly[g]):els,open=all.filter(g=>glLv(g)<GLMAX);if(!open.length)return null;if(!els.some(g=>prog.gly[g]))return['toxic','venom'].includes(prog.build)?'poison':pick(els);return miss.length&&Math.random()<.65?pick(miss):pick(open);}
-function dropGlyph(x,y,g=glyphPick()){if(!g)return;const L={id:uid++,sx:x,sy:y,x,y,z:0,t:0,dur:.55,tier:'glyph',gly:g,name:`${GLYPHS[g].n} Shard`,landed:false,done:false,amt:1};let tx=x,ty=y;for(let i=0;i<10;i++){const a=rnd(0,TAU),d=rnd(25,95);if(isOpen(x+Math.cos(a)*d,y+Math.sin(a)*d)){tx=x+Math.cos(a)*d;ty=y+Math.sin(a)*d;break;}}L.tx=tx;L.ty=ty;SND.drop('glyph',L.dur);loot.push(L);}
-function rollGlyph(m){const none=!Object.keys(prog.gly).length;if(none&&m.champ&&G.level>1){later(1.2,()=>dropGlyph(m.x,m.y));return;}if(m.type==='boss'){if(none||Math.random()<.15)later(1.9,()=>dropGlyph(m.x,m.y));return;}if(Math.random()<(GLODDS[m.rar]||0)*(m.extra?.5:1)*LESS()*Math.sqrt(1+(ST.rar+G.mod.rar)/300))dropGlyph(m.x,m.y);}
-function gotGlyph(g){const a=glLv(g);prog.gly[g]=Math.min(GLNEED[GLMAX],(prog.gly[g]||0)+1);const b=glLv(g),n=prog.gly[g],c=GLK[GLYPHS[g].k].c;SND.rank();
+function glyphPick(){const all=Object.keys(GLYPHS).filter(g=>g!=='prism'),els=all.filter(g=>GLYPHS[g].k==='el'),miss=els.some(g=>prog.gly[g])?all.filter(g=>!prog.gly[g]):els,open=all.filter(g=>glLv(g)<GLMAX);if(!open.length)return null;if(!els.some(g=>prog.gly[g]))return['toxic','venom'].includes(prog.build)?'poison':pick(els);return miss.length&&Math.random()<.65?pick(miss):pick(open);}
+function dropGlyph(x,y,g=glyphPick()){if(!g)return;const L={id:uid++,sx:x,sy:y,x,y,z:0,t:0,dur:.55,tier:'glyph',gly:g,name:g==='prism'?'Prism Gem':`${GLYPHS[g].n} Shard`,landed:false,done:false,amt:1};let tx=x,ty=y;for(let i=0;i<10;i++){const a=rnd(0,TAU),d=rnd(25,95);if(isOpen(x+Math.cos(a)*d,y+Math.sin(a)*d)){tx=x+Math.cos(a)*d;ty=y+Math.sin(a)*d;break;}}L.tx=tx;L.ty=ty;SND.drop('glyph',L.dur);loot.push(L);}
+function rollGlyph(m){const none=!Object.keys(prog.gly).length;if(none&&m.champ&&G.level>1){later(1.2,()=>dropGlyph(m.x,m.y));return;}if(m.type==='boss'){if(none||Math.random()<.15)later(1.9,()=>dropGlyph(m.x,m.y));return;}if(m.rar==='rare'&&G.level>=60&&!prog.gly.prism&&Math.random()<.0008)later(.6,()=>dropGlyph(m.x,m.y,'prism'));if(Math.random()<(GLODDS[m.rar]||0)*(m.extra?.5:1)*LESS()*Math.sqrt(1+(ST.rar+G.mod.rar)/300))dropGlyph(m.x,m.y);}
+function gotGlyph(g){if(g==='prism'){prog.gly.prism=1;G.glSel='prism';SND.rank();pushFeed('<span style="color:#f3e6c4">Prism Gem</span>');toast(hasTal(GEMAT)?'Prism Gem: put it in one skill on the Skill Shards page':'Prism Gem: take the Gem Socket on the edge of the talent tree, then put it in one skill',7000);return;}
+  const a=glLv(g);prog.gly[g]=Math.min(GLNEED[GLMAX],(prog.gly[g]||0)+1);const b=glLv(g),n=prog.gly[g],c=GLK[GLYPHS[g].k].c;SND.rank();
   if(b>a){G.newGl=true;G.glSel=g;}pushFeed(`<span style="color:${c}">${GLYPHS[g].n} Shard${b>a?a?`, now level ${b}`:', new':`, ${GLNEED[b+1]-n} more for level ${b+1}`}</span>`);
   if(!a&&Object.keys(prog.gly).length<3)toast(`${GLYPHS[g].n} Shard: put it in your skills, as many as you like. Open ${kb('skills')}, then Skill Shards`,6000);save();}

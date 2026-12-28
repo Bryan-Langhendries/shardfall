@@ -33,12 +33,13 @@ const PWR={
   army:{raise:['P','31'],smages:['40','+']},
   grave:{cexp:['P','30'],wither:['00','01'],bshard:['40','+']},
   binder:{golem:['P','30'],pact:['00','01']},
+  chains:{clash:['00','01'],hookc:['30','P'],shackle:['31','+'],cstorm:['40','41']},
   quaker:{gcleave:['00','01'],eleap:['P','+'],fissure:['30','40'],cata:['41','31']},
 };
 const MOREP=['Raw Power','This skill hits 30% harder','+'],POW3={},PWAT={}; // PWAT: where an old choice went, by build
 const powOf=(b,r)=>r==='+'?MOREP:/^[a-z]/.test(r)?powOf(BUILDS[r.slice(0,-2)],r.slice(-2)):r==='P'?b.pow:b.t[+r[0]][+r[1]];
 for(const id in PWR)for(const k in PWR[id])POW3[k]=PWR[id][k].map((r,i)=>{if(r!=='+')PWAT[(/^[a-z]/.test(r)?r.slice(0,-2):id)+':'+r.slice(-2).replace(/^.*P$/,'P')]=[k,i+1];return powOf(BUILDS[id],r);});
-const statLine=o=>{const l=Object.entries(o[3]||{}).filter(([k])=>AFFBY[k]).map(([k,v])=>fmtAff(k,v)).join(', ');return l?`${o[1]}. ${l}`:o[1];};
+const statLine=o=>{const l=Object.entries(o[3]||{}).filter(([k])=>AFFBY[k]).map(([k,v])=>fmtAff(k==='cast'?'spd':k,v)).join(', ');return l?`${o[1]}. ${l}`:o[1];};
 function buildStats(s){const b=BU(),g=growth(b,prog.level);for(const k in g)s[k]=(s[k]||0)+g[k];
   for(const q of ['l','r','e','f']){const id=prog.skills[q],n=id&&POW3[id]?up(id,2):0,o=n&&POW3[id][n-1];if(!o||o===MOREP)continue;for(const k of [].concat(o[2]||[]))s.sp[k]=true;for(const k in o[3]||{})s[k]=(s[k]||0)+o[3][k];}}
 const rawPow=id=>POW3[id]&&POW3[id][up(id,2)-1]===MOREP?1.3:1;

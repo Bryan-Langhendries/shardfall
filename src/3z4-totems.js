@@ -7,7 +7,7 @@ function putTotem(id){const [x,y]=aim(320);while(totems.length>=totemMax())totem
 function stepTotem(t,dt){t.t-=dt;t.tick-=dt;if(t.tick>0||P.life<=0)return;const id=t.sk;if(!isTot(id)){t.t=0;return;}
   const S=new Set();let m=null;for(let i=0;i<4&&!m;i++){const q=nearest(t.x,t.y,430,S);if(!q)break;if(los(t.x,t.y,q.x,q.y)&&!(q.type==='boss'&&!G.bossAwake))m=q;else S.add(q);}if(!m){t.tick=.2;return;}
   // very quick skills come less often and hit harder, very slow ones come more often and hit softer
-  const copy=glCopies(id),want=(SKILLS[id].cd*1.15+windOf(id)*1.3)/ST.castX/(ST.sp.carver?1.3:1)/(ST.sp.overtotem?1.4:1),gap=clamp(want,.4,copy?3.5:1.5);t.tick=gap;
+  const copy=glCopies(id),want=(SKILLS[id].cd*1.15+windOf(id)*1.3)/spX(id)/(ST.sp.carver?1.3:1)/(ST.sp.overtotem?1.4:1),gap=clamp(want,.4,copy?3.5:1.5);t.tick=gap;
   const D=SD(id)*.5*glX(id,'shape')*(1+(ST.tot||0)/100)*(copy?clamp(gap/want,.25,3):windOf(id)>0?gap/want*2:clamp(gap/want,1,3)),c={id,el:shardEl(id),sh:null,fx:glKind(id,'fx'),D,n:0,b:0,ax:m.x,ay:m.y},x=m.x,y=m.y;
   if(copy){let ox=t.x,oy=t.y;if(!glShort(id)&&Math.hypot(x-ox,y-oy)<55){const a=Math.atan2(y-P.y,x-P.x);ox=x-Math.cos(a)*60;oy=y-Math.sin(a)*60;} // an enemy on top of the totem would stand behind its shots
     if(glShort(id)){const a=Math.atan2(y-oy,x-ox),d=Math.hypot(x-ox,y-oy);if(d>70){ox=x-Math.cos(a)*44;oy=y-Math.sin(a)*44;FX.ring(ox,oy,32,EL[skEl(id)].rgb);}}castFrom(id,{...SKILLS[id],dmg:D,again:true},c,x,y,ox,oy);}

@@ -1,5 +1,5 @@
 // ============================================================ prefixes and suffixes. An item holds up to three of each: the sides follow Path of Exile. Prefixes: Life, Armour, Energy Shield, Mana, damage and skill levels. Suffixes: resistances, speed, crits, more projectiles, damage over time and luck
-const SUFFIX=new Set(['cast','xproj','dot','move','crit','cmul','rar','quant','mreg','dr','lok','mcost','area','fres','nres','sres','xres','ares','heal','block','mlife','bxburn','bxdash','bxskin','bxheal','bxcost','bxall']);
+const SUFFIX=new Set(['cast','aspd','spd','xproj','dot','move','crit','cmul','rar','quant','mreg','dr','lok','mcost','area','fres','nres','sres','xres','ares','heal','block','mlife','bxburn','bxdash','bxskin','bxheal','bxcost','bxall']);
 const sideOf=id=>SUFFIX.has(id)?'S':'P',SIDEN={P:'Prefix',S:'Suffix'},SIDES=3;
 const real=a=>!a.imp&&!a.cor;
 const sideRoom=(it,s)=>{const m=it.rarity==='rare'?SIDES:it.rarity==='relic'||it.rarity==='star'?9:1;return m-it.affixes.filter(a=>real(a)&&sideOf(a.id)===s).length;};
@@ -10,7 +10,7 @@ const spent=it=>{delete it.keep;for(const a of it.affixes)delete a.lock;};
 const addOne=(it,t)=>{const n=it.affixes.length;rollAffix(it,1,t);return it.affixes.length>n?it.affixes[it.affixes.length-1]:null;};
 const isRM=it=>it.rarity==='rare'||it.rarity==='magic',canAdd=it=>sideRoom(it,'P')>0||sideRoom(it,'S')>0,say=a=>fmtAff(a.id,a.v);
 function fullReroll(it,cnt){it.affixes=it.affixes.filter(a=>stays(it,a));const n=cnt||(it.rarity==='magic'?ri(1,2):ri(4,6));
-  if(it.sure){const ks=Object.keys(BU().fitS.best).filter(k=>!useless(k)&&sideRoom(it,sideOf(k))>0&&!it.affixes.some(a=>real(a)&&a.id===k));if(ks.length)it.affixes.push(rollMod(AFFBY[pick(ks)],rollTierNum(foundLv(it)),1,it.ilvl||1));delete it.sure;}
+  if(it.sure){const ks=bestIds().filter(k=>!useless(k)&&sideRoom(it,sideOf(k))>0&&!it.affixes.some(a=>real(a)&&a.id===k));if(ks.length)it.affixes.push(rollMod(AFFBY[pick(ks)],rollTierNum(foundLv(it)),1,it.ilvl||1));delete it.sure;}
   while(modCount(it)<n&&addOne(it));spent(it);it.name=it.rarity==='magic'?`${it.base} of ${pick(MAGSUF)}`:rareName();}
 // ============================================================ crafting shards. What they do is clear, what you get is luck. The bench of the smith is where you buy certainty
 const SHARDS={

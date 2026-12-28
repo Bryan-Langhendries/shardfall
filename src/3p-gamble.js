@@ -7,7 +7,7 @@ const ODDS=[
   {k:'less',w:20,n:'Withered',d:'Every stat falls by 30%',c:'#b0705a'},
   {k:'gone',w:10,n:'Devoured',d:'The altar keeps the item. It is gone',c:'#ff4a4a'},
 ];
-const GIFTS=[['xproj',1],['dmg',34],['area',20],['lok',4],['cast',16],['crit',8],['cmul',35],['life',60],['es',45],['dr',6],['ares',12],['move',10],['rar',35]];
+const GIFTS=[['xproj',1],['dmg',34],['area',20],['lok',4],['spd',16],['crit',8],['cmul',35],['life',60],['es',45],['dr',6],['ares',12],['move',10],['rar',35]];
 const altarCost=it=>({relic:2,star:4}[it.rarity]||1);
 const altarWhy=it=>!it?'Pick an item first':it.corrupted?'The altar has already touched this item':inv.prism<altarCost(it)?`Needs ${altarCost(it)} Prism${altarCost(it)>1?'s':''}`:'';
 function giftOf(it){const [id,b]=wpick(GIFTS.filter(g=>!useless(g[0])&&rollsOn(g[0],it)).map(g=>[g,g[0]==='xproj'?.5:fitOf(g[0])>0?2:1])),v=AFFBY[id].cap||id==='xproj'?b:Math.round(b*(1+.1*(PW(it.ilvl||1)-1)));const a={id,v,lo:v,hi:v,cor:true};it.affixes.push(a);return a;}
@@ -70,7 +70,7 @@ function jobCleared(){fillBounties();bounty('clear');if(G.runTime<=210)bounty('s
 function jobDied(){G.died=1;for(const b of prog.bounties)if(b.k==='alive'&&b.have<b.n)b.have=0;}
 // the wanted monster waits far from the entrance, with guards of its own
 function placeWanted(spots){G.died=G.drank=G.pho=0;G.wanted=null;const b=prog.bounties.find(b=>b.k==='wanted'&&b.have<b.n);if(!b||!spots.length||G.level<2)return;
-  const far=s=>World.flow[ci(s[0],s[1])],l=[...spots].sort((a,b)=>far(b)-far(a)),s=pick(l.slice(0,Math.max(1,Math.floor(l.length*.45)))),pack={awake:false};
+  const far=s=>World.flow[ci(s[0],s[1])],away=q=>spots.filter(s=>events.every(e=>Math.hypot(e.x-s[0],e.y-s[1])>q)),L0=away(330),L1=L0.length?L0:away(200),l=[...(L1.length?L1:spots)].sort((a,b)=>far(b)-far(a)),s=pick(l.slice(0,Math.max(1,Math.floor(l.length*.45)))),pack={awake:false};
   const m=spawnMob(MT[b.type]?b.type:'brute',s[0],s[1],'rare',pack);m.name=b.arg;m.wanted=true;m.mods=[...b.mods];m.scale*=1.5;m.r*=1.35;m.hp=m.maxhp*=3.2;m.dmg*=1.25;if(m.mods.includes('frenzied'))m.sp*=1.3;G.wanted=m;
   for(let i=0;i<9;i++){const a=i*2.4,d=45+i*8,x=s[0]+Math.cos(a)*d,y=s[1]+Math.sin(a)*d;if(isOpen(x,y))collide(spawnMob(wpick(Object.entries(G.realm.mix)),x,y,i<3?'magic':'normal',pack),14);}}
 function wantedDown(m){G.wanted=null;const {q,r}=lootMult();G.slowT=.5;G.slowTo=.35;SND.chest();UI.banner(m.name,'will bother nobody again','#ff6a5a',2.8);

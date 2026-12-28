@@ -4,7 +4,7 @@ const AURALV=10,NEARR=230;
 const N1=x=>+x.toFixed(1);
 const AURAS={
   fury:   {n:'Fury',      c:'#ff7a5a',use:30,d:p=>`You deal ${N1(15*p)}% more damage`},
-  haste:  {n:'Haste',     c:'#ffd860',use:30,d:p=>`+${N1(12*p)}% Cast Speed, +${N1(8*p)}% Movement Speed`},
+  haste:  {n:'Haste',     c:'#ffd860',use:30,d:p=>`+${N1(12*p)}% Attack and Cast Speed, +${N1(8*p)}% Movement Speed`},
   stone:  {n:'Stone Skin',c:'#c0b8a8',use:30,d:p=>`You take ${N1(Math.min(45,12*p))}% less damage`},
   ward:   {n:'Ward',      c:'#9fd0ff',use:30,d:p=>`+${N1(20*p)}% to all Resistances`},
   renew:  {n:'Renewal',   c:'#7fe08a',use:25,d:p=>`Heals ${N1(1.5*p)}% of your Life every second`},
@@ -55,7 +55,7 @@ const PAYS=()=>prog.look==='sun'&&!ST.sp.blood,byLife=k=>PAYS()&&!!(prog.alife||
 function auraStats(s){const on=k=>auraOn(k)?AP(k):0,w=on('ward'),h=on('haste'),f=on('fortune');s.ares+=20*w;s.cast+=12*h;s.move+=8*h;s.rar+=25*f;s.quant+=12*f;
   s.mreg+=60*on('clear');s.area+=22*on('heat');s.lifeP=(s.lifeP||0)+18*on('iron');for(const k of ['iceskin','shelter'])if(on(k))s.es+=shellOf(on(k));}
 // the mana that is held back. With a Relic that pays with Life, the auras hold back Life instead
-function auraHold(s){s.held=heldPct()/100;if(s.sp.blood){s.maxLife*=1-s.held;s.manaCap=s.maxMana;}else{s.manaCap=s.maxMana*(1-s.held);s.manaReg*=1-s.held*.4;const hl=s.heldL=prog.look==='sun'?lifePct()/100:0;if(hl){if(s.ci)s.maxEs*=1-hl;else s.maxLife*=1-hl;}}s.less=auraOn('stone')?1-Math.min(.45,(inPair('stone')?.22:.12)*AP('stone')):1;}
+function auraHold(s){s.held=heldPct()/100;if(s.sp.blood){s.maxLife*=1-s.held;s.manaCap=s.maxMana;}else{s.manaCap=s.maxMana*(1-s.held);s.manaReg*=1-s.held*.4;const hl=s.heldL=prog.look==='sun'?lifePct()/100:0;if(hl){if(s.ci)s.maxEs*=1-hl;else s.maxLife*=1-hl;}}s.less=auraOn('stone')?1-Math.min(.45,(inPair('stone')?.22:.12)*AP('stone')):1;s.less*=natureTake(s);}
 const dearest=()=>Object.values(prog.skills).filter(Boolean).sort((a,b)=>manaOf(b)-manaOf(a))[0];
 // why an aura cannot be switched on right now, in one line. Empty when it can
 function auraWhy(k){if(hasPair())return 'Not for a Rogue';if(prog.level<AURALV)return `From level ${AURALV}`;if(barAuras().includes(k))return `Already on ${keyOf(Object.keys(prog.skills).find(s=>prog.skills[s]===AID(k)))}`;if(auraOn(k))return '';if(prog.auras.length>=auraMax())return `${['Four','Five','Six','Seven','Eight','Nine'][auraMax()-4]} at once is the most`;if(PAYS()&&payFor(k))return '';const h=auraSum([...prog.auras,k]);if(h>90||PAYS())return 'Not enough left';const big=dearest();return !ST.sp.blood&&big&&ST.maxMana*(1-h/100)<manaOf(big)+1?`Too little mana left for ${SKILLS[big].n}`:'';}

@@ -10,6 +10,8 @@ class ZigHits{constructor(){this.at=new Map();}has(m){return G.t-(this.at.get(m)
 function zigStep(p,dt){
   if((p.zt-=dt)<=0){p.zt=rnd(.06,.15);const m=nearest(p.x,p.y,190,p.hit);if(m)p.a0=Math.atan2(m.y-p.y,m.x-p.x);const v=Math.hypot(p.vx,p.vy),a=Math.atan2(p.vy,p.vx),back=Math.atan2(Math.sin(p.a0-a),Math.cos(p.a0-a)),n=a+rnd(-.85,.85)+back*(m?.5:.22);p.vx=Math.cos(n)*v;p.vy=Math.sin(n)*v;p.tr.push(p.x,p.y);if(p.tr.length>10)p.tr.splice(0,2);}
   const nx=p.x+p.vx*dt,ny=p.y+p.vy*dt;if(!isOpen(nx,ny)){const ox=isOpen(nx,p.y),oy=isOpen(p.x,ny);if(!ox||oy)p.vx*=-1;if(!oy||ox)p.vy*=-1;p.a0=Math.atan2(p.vy,p.vx);p.tr.push(p.x,p.y);if(!isOpen(p.x+p.vx*dt,p.y+p.vy*dt)){p.vx=p.vy=0;p.life=Math.min(p.life,.05);}}}
+// many arrows of one shot can hit the same enemy: the first 4 in full, each one after that for a fifth
+function fewX(p,m){if(!p.few)return 1;const n=(p.few.get(m)||0)+1;p.few.set(m,n);return n>4?.2:1;}
 function shoot(x,y,a,v,o){const p={x:x+Math.cos(a)*18,y:y+Math.sin(a)*18,vx:Math.cos(a)*v,vy:Math.sin(a)*v,pierce:0,hit:new Set(),...o};projs.push(p);return p;}
 // everything in reach of a swing
 function reach(R,half,cb){let n=0;query(P.x,P.y,R,(m,d)=>{const a=Math.atan2(m.y-P.y,m.x-P.x)-P.face;if(half<3&&d>26+m.r&&Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))>half)return;n++;cb(m,d||1);});return n;}
@@ -52,7 +54,7 @@ Object.assign(DO,{
 function startAura(id,dmg,t){auras=auras.filter(a=>a.id!==id);auras.push({id,dmg,t,tick:0,age:0});}
 function stepSpellbook(dt){
   stepAuras(dt);
-  for(const a of auras){a.t-=dt;a.age+=dt;a.tick-=dt;if(a.tick>0)continue;const r=auraR(a.id),f=a.id==='field';a.tick=(f?.36:.3)/ST.castX;const l=[];query(P.x,P.y,r,(m,d)=>l.push([m,d||1]));
+  for(const a of auras){a.t-=dt;a.age+=dt;a.tick-=dt;if(a.tick>0)continue;const r=auraR(a.id),f=a.id==='field';a.tick=(f?.36:.3)/spX(a.id);const l=[];query(P.x,P.y,r,(m,d)=>l.push([m,d||1]));
     l.sort((p,q)=>p[1]-q[1]).forEach(([m,d],i)=>{if(f){if(i<5)FX.bolt(P.x,P.y,24,m.x,m.y,16*m.scale);if(up('field',1)===2&&Math.random()<.12)stun(m,.8);}hit(m,a.dmg,f?'bolt':'fire',(m.x-P.x)/d*30,(m.y-P.y)/d*30);});
     if(!f&&up('inferno',1)===2)healP(.006);if(l.length)f?SND.zap():SND.burn();}
   auras=auras.filter(a=>a.t>0);

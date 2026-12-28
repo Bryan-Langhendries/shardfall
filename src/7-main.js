@@ -6,7 +6,7 @@ function fillBar(){const b=STY();SLOTORD.forEach((s,i)=>{if(prog.skills[s]||KITL
 const oldLevel=t=>1+Math.round((t-1)/PK); // tiers from before the campaign, placed on the same power curve
 function load(i){
   blank0();undo.length=0;slot=i;lastBody='';const d=read(i);if(!d)return false;hid=d.id||newId();const old=!(d.v>=4);
-  const ok=it=>it&&(SLOTS.includes(it.slot)||it.slot==='off')&&RARITY[it.rarity]&&Array.isArray(it.affixes);const fix=it=>{newName(it);newMana(it);it.affixes=it.affixes.filter(a=>AFFBY[a.id]&&isFinite(a.v));if(old)it.ilvl=oldLevel(it.ilvl||1);giveBase(it);return it;};
+  const ok=it=>it&&(SLOTS.includes(it.slot)||it.slot==='off')&&RARITY[it.rarity]&&Array.isArray(it.affixes);const fix=it=>{newName(it);newMana(it);if(!d.spd)oldSpeed(it,d.inv.equip&&d.inv.equip.weapon,(d.prog||{}).look);it.affixes=it.affixes.filter(a=>AFFBY[a.id]&&isFinite(a.v));if(old)it.ilvl=oldLevel(it.ilvl||1);giveBase(it);return it;};
   G.needLeft=!(d.inv.equip&&'off' in d.inv.equip);for(const s of WORN)inv.equip[s]=ok(d.inv.equip&&d.inv.equip[s])?fix(d.inv.equip[s]):null;for(const k of ['bag','stash'])inv[k]=(d.inv[k]||[]).filter(ok).map(fix);
   for(const k of ['glimmer','prism','mastery','attune'])inv[k]=Math.max(0,Math.floor(+d.inv[k]||0));
   for(const k in SHARDS)inv.shards[k]=Math.max(0,Math.floor(+(d.inv.shards||{})[k]||0));
@@ -32,7 +32,7 @@ function load(i){
   if(p.fs)prog.pkx=clamp(p.pkx|0,0,3);else{toFree(p);prog.fs=1;if(prog.level>=5)G.freeNote=true;}
   if(p.mig==='ember'&&!prog.perks.wild){prog.perks.wild=1;prog.pkx++;}
   if(Object.keys(prog.perks).length){G.perkNote=true;prog.oldPerks={...prog.perks};}else if(p.oldPerks)prog.oldPerks=p.oldPerks;prog.perks={};prog.offer=[];
-  for(const o of prog.shop)if(o.it){newMana(o.it);giveBase(o.it);}
+  for(const o of prog.shop)if(o.it){newMana(o.it);if(!d.spd)oldSpeed(o.it,inv.equip.weapon,prog.look);giveBase(o.it);}
   for(const it of all){renameBase(it);renewRelic(it);}
   for(const it of all)if(RK[it.rarity]>2&&!prog.codex[it.name])prog.codex[it.name]=1;
   return true;
@@ -198,7 +198,7 @@ function tick(rdt){
 }
 let booted=false;
 async function boot(){
-  let good=true,why='';try{if(typeof THREE==='undefined')throw 0;try{await loadArt();makeWar();warFlying();forgeArms();leftHands();bossGear();}catch(e){why='art';throw e;}initRender($('#gl'));if(!ren.capabilities.isWebGL2)throw 0;}catch(e){good=false;}
+  let good=true,why='';try{if(typeof THREE==='undefined')throw 0;try{await loadArt();makeWar();warFlying();chainModels();forgeArms();leftHands();bossGear();}catch(e){why='art';throw e;}initRender($('#gl'));if(!ren.capabilities.isWebGL2)throw 0;}catch(e){good=false;}
   if(!good){$('#lost').style.display='grid';if(typeof THREE==='undefined'||why)$('#lost h2').textContent='Shardfall could not load',$('#lost p').textContent='Some files did not arrive. Check your connection and reload the page.';return;}
   FX=RFX;sizeOverlay();refresh();applyQuality();Cloud.start();try{setBinds(JSON.parse(LS.get('shardfall-keys'))||{});}catch(e){setBinds({});}showTitle();
   addEventListener('resize',()=>{sizeTargets();sizeOverlay();});setInterval(()=>{if(!G.title&&!G.paused)save();if(Cloud.state==='on')Cloud.run();},15000);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(!G.title)Cloud.queue(hid,true);}});

@@ -13,6 +13,8 @@ const GLYPHS={
   frost:{k:'el',el:'frost',n:'Ice',d:l=>`The skill deals Frost Damage, slows and can freeze${gup(l)}`,s:'freezes',p:'M32 6V58M9 19 55 45M55 19 9 45M25 11 32 18 39 11M25 53 32 46 39 53'},
   bolt:{k:'el',el:'bolt',n:'Lightning',d:l=>`The skill deals Lightning Damage. Shocked enemies take 20% more damage from everything${gup(l)}`,s:'shocks',p:'M38 6 16 36H30L25 58 48 26H34Z'},
   poison:{k:'el',el:'poison',n:'Poison',d:l=>`The skill deals Poison Damage, and every hit adds more poison${gup(l)}. On a skill that is poison already, its poison is 25% stronger`,s:'poisons',p:'M32 6C38 18 50 28 50 40A18 18 0 0 1 14 40C14 28 26 18 32 6M24 40A8 8 0 0 0 32 48'},
+  steel:{k:'el',el:'steel',n:'Physical',d:l=>`The skill deals 35% more, all of it Physical, and makes enemies bleed${gup(l)}. All damage that is added to it becomes Physical too, and its critical hits deal 40% more`,s:'cuts deep',p:'M54 10 26 38M54 10V20L31 43 21 33 44 10ZM16 32 32 48M22 42 10 54M12 48 16 52'},
+  prism:{k:'el',el:'tri',mana:.3,n:'Prism Gem',d:l=>`For one skill at a time. It deals Fire, Ice and Lightning Damage at once: it burns, freezes and shocks. All your Fire, Frost and Lightning Damage counts for the whole skill${gup(l)}`,s:'burns, freezes and shocks',p:'M32 8 54 46H10ZM32 8V32M10 46 32 32 54 46'},
   split:{k:'shape',n:'Split',d:l=>`Two extra copies fly out to the sides, each for ${gpc(.4,l)} damage`,s:'splits in three',p:'M32 56V34M32 34V10M25 17 32 10 39 17M32 36 12 18M12 28V18H22M32 36 52 18M52 28V18H42'},
   wheel:{k:'shape',n:'Circle',d:l=>`Five smaller copies go off all around you, each for ${gpc(.22,l)} damage`,s:'goes off all around you',p:'M32 10A22 22 0 1 1 12 23M12 11V23H24M32 25V39M25 32H39'},
   bounce:{k:'shape',n:'Bounce',d:l=>`What it hits sends a bolt on to 3 more enemies, for ${gpc(.6,l)} damage each`,s:'bounces between enemies',p:'M8 14 22 48 34 24 46 48 56 20M46 22 56 20 58 30'},
@@ -34,26 +36,29 @@ const GLMANA={el:.1,shape:.35,fx:.2};
 const GLSELF=['pblades','leap','fjump','srush','flash','frenzy','eleap','rush','cyclone','totem','colossus','guardian','field','inferno','barrier','wrath','bburst','swall','warcry','guard','vburst','grip','wwind','smoke','swarm','serve','prey','mark','halo','dawn','assn','splitter','host','tempest','blizzard','gas','hground','raise','golem','smages','wither'];
 const GLNONE=['bless','rampage','pact'],GLHERE=['nova','knives','quake','hnova','fslam','cata','myriad','blizzard'].filter(k=>k!=='blizzard');
 const glFits=id=>!!SKILLS[id]&&!SKILLS[id].aura&&!GLNONE.includes(id);
-const glSlots=()=>GLSLOT.filter(l=>prog.level>=l).length,glLv=g=>(prog.gly&&prog.gly[g])?glLevel(prog.gly[g]):0;
+const glSlots=()=>GLSLOT.filter(l=>prog.level>=l).length,triOn=()=>!!(prog.gly&&prog.gly.prism&&hasTal(GEMAT)),GEMAT='bolt.G',glLv=g=>g==='prism'?(triOn()?Math.max(1,Math.min(...TRI.map(glLv))):0):(prog.gly&&prog.gly[g])?glLevel(prog.gly[g]):0;
 // how many you found decides the level: the 2nd copy makes it level 2, then 2, 3 and 4 more
 const GLNEED=[0,1,2,4,7,11],glLevel=n=>{let l=0;for(let i=1;i<=GLMAX;i++)if(n>=GLNEED[i])l=i;return l;};
-const glOf=id=>{const l=prog.gl&&prog.gl[id];return l&&glFits(id)?l:null;},glKind=(id,k)=>{const l=glOf(id);return l&&l.find(g=>GLYPHS[g].k===k)||null;};
+const glOf=id=>{const l=prog.gl&&prog.gl[id];return l&&glFits(id)?l.includes('prism')&&!triOn()?l.filter(g=>g!=='prism'):l:null;},glKind=(id,k)=>{const l=glOf(id);return l&&l.find(g=>GLYPHS[g].k===k)||null;};
 const glX=(id,k)=>{const g=glKind(id,k);return g?glx(glLv(g)||1):1;};
-const glMana=id=>{const l=glOf(id);return l&&l.length?1+l.reduce((s,g)=>s+GLMANA[GLYPHS[g].k],0):1;},glCd=id=>{const s=glKind(id,'shape');return s==='giant'?1.35:s==='totem'?Math.max(1,.9/SKILLS[id].cd):1;},isTot=id=>glKind(id,'shape')==='totem',totOn=()=>Object.values(prog.skills).some(id=>id&&isTot(id));
+const glMana=id=>{const l=glOf(id);return l&&l.length?1+l.reduce((s,g)=>s+(GLYPHS[g].mana||GLMANA[GLYPHS[g].k]),0):1;},glCd=id=>{const s=glKind(id,'shape');return s==='giant'?1.35:s==='totem'?Math.max(1,.9/SKILLS[id].cd):1;},isTot=id=>glKind(id,'shape')==='totem',totOn=()=>Object.values(prog.skills).some(id=>id&&isTot(id));
 // what is left for the main hit once a shape spreads it out
 const GLMAIN={split:.75,wheel:.75,march:.75,seek:.75};
 function glSay(id){const l=glOf(id);if(!l||!l.length)return'';const s=['el','shape','fx'].map(k=>glKind(id,k)).filter(Boolean).map(g=>GLYPHS[g].s);return s.length<2?s[0]:s.slice(0,-1).join(', ')+' and '+s[s.length-1];}
 // the element a skill really has: that of its shard, or its own
-const shardEl=id=>{const g=glKind(id,'el');return g?GLYPHS[g].el:null;},pEl=el=>GC&&GC.el&&EL[el]?GC.el:el,skEl=id=>shardEl(id)||SKILLS[id].el;
+// a skill with all three elements wears another one with every cast, and every hit is all three
+const TRI=['fire','frost','bolt'],isTri=id=>!!id&&glKind(id,'el')==='prism',isSteel=id=>!!id&&glKind(id,'el')==='steel',glCol=g=>GLYPHS[g].el==='tri'?'#f3e6c4':GLYPHS[g].el?EL[GLYPHS[g].el].c:GLK[GLYPHS[g].k].c;
+const shardEl=id=>{const g=glKind(id,'el');return !g?null:g==='prism'?GC&&GC.id===id&&GC.el||TRI[(P&&P.triN||0)%3]:GLYPHS[g].el;},pEl=el=>GC&&GC.el&&EL[el]?GC.el:el,skEl=id=>shardEl(id)||SKILLS[id].el;
 // a shard of the element a skill already has makes it stronger instead
 const elX=id=>{const g=glKind(id,'el');return g?1+.06*((glLv(g)||1)-1)+(GLYPHS[g].el===SKILLS[id].el?.12:0):1;};
-const elOn=e=>Object.values(prog.skills).some(id=>id&&SKILLS[id]&&!SKILLS[id].aura&&skEl(id)===e); // is there a skill on your bar with this element?
+const elOn=e=>Object.values(prog.skills).some(id=>id&&SKILLS[id]&&!SKILLS[id].aura&&(skEl(id)===e||isTri(id)&&TRI.includes(e))); // is there a skill on your bar with this element?
 // for the parts of a skill that come later or by themselves: they keep its element, and leave its other shards alone
 const passC=id=>{const e=id&&shardEl(id);return e?{id,el:e,n:9,b:9}:null;},redo=(id,k)=>withGC(passC(id),()=>DO[id](k));
 // puts a shard in a skill, or takes it out. A skill holds one of each kind
 function putGlyph(id,g){if(!glLv(g)||!glFits(id))return'';prog.gl=prog.gl||{};const cur=prog.gl[id]||[],k=GLYPHS[g].k;
   if(cur.includes(g)){prog.gl[id]=cur.filter(x=>x!==g);return'out';}
   const same=cur.filter(x=>GLYPHS[x].k!==k);if(same.length>=glSlots())return'full';
+  if(g==='prism')for(const q in prog.gl)if(q!==id)prog.gl[q]=prog.gl[q].filter(x=>x!=='prism');
   prog.gl[id]=[...same,g];return'in';}
 // older saves had triggers here. Those moved to the talent tree, and two effects became elements
 const GLOLD={burn:'fire',chill:'frost',kill:'bolt',crit:'bolt',dodge:'bolt',hurt:'poison',pulse:'poison',fourth:'poison'};
@@ -65,6 +70,6 @@ function loadGlyphs(p){prog.gly={};prog.gl={};for(const g0 in p.gly||{}){const g
     if(h[0])for(const id of Object.values(prog.skills))if(id&&glFits(id))prog.gl[id]=[h[0],...(prog.gl[id]||[]).filter(g=>GLYPHS[g].k!=='el')].slice(0,Math.max(1,glSlots()));
     for(const g of ['split','pull'])if(prog.level>=5&&!p.gly)prog.gly[g]=Math.max(1,prog.gly[g]||0);G.glNote=true;}}
 // what a skill is called once a shard gives it another element: Arrow becomes Venom Arrow, Frost Nova becomes Fire Nova
-const ELPRE={fire:'Fire',frost:'Ice',bolt:'Lightning',poison:'Venom'};
+const ELPRE={fire:'Fire',frost:'Ice',bolt:'Lightning',poison:'Venom',steel:'Steel'};
 const ELNOUN={pblades:'Blades',bshard:'Shards',raise:'Skeletons',cexp:'Corpses',golem:'Golem',smages:'Mages',wither:'Field',bspear:'Spear',spark:'Spark',sspark:'Spark',arc:'Chain',strike:'Strike',tempest:'Storm',fbolt:'Bolt',nova:'Nova',orb:'Orb',blizzard:'Hail',ball:'Ball',totem:'Totem',field:'Field',colossus:'Great Totem',flame:'Breath',wave:'Wave',combust:'Burst',cinder:'Ball',rain:'Rain',slash:'Slash',cyclone:'Blades',fjump:'Jump',cleave:'Slash',harrow:'Spikes',well:'Vortex',guard:'Shield',grip:'Grip',vblades:'Blades',lance:'Beam',fangs:'Fangs',gas:'Cloud',vburst:'Burst',sslash:'Slash',clones:'Clones',myriad:'Clone Army',flash:'Flash',srush:'Rush',earrow:'Blast Arrow',viper:'Heavy Arrow',pods:'Spores',hnova:'Nova',hground:'Ground',ray:'Ray',barrier:'Barrier',sbolt:'Bolt',guardian:'Spirit',host:'Host',hammer:'Hammer',hex:'Curse',trap:'Trap',serve:'Servants',bburst:'Blood Burst',spear:'Spear',magma:'Boulder'};
-const skName=id=>{const e=shardEl(id);return e&&e!==SKILLS[id].el?`${ELPRE[e]} ${ELNOUN[id]||SKILLS[id].n}${isTot(id)?' Totem':''}`:SKILLS[id].n+(isTot(id)?' Totem':'');};
+const skName=id=>{const e=shardEl(id);if(isTri(id))return `Elemental ${ELNOUN[id]||SKILLS[id].n}${isTot(id)?' Totem':''}`;return e&&e!==SKILLS[id].el?`${ELPRE[e]} ${ELNOUN[id]||SKILLS[id].n}${isTot(id)?' Totem':''}`:SKILLS[id].n+(isTot(id)?' Totem':'');};

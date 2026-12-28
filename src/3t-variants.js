@@ -35,7 +35,7 @@ function stepVar(dt){
   servs=servs.filter(g=>g.t>0);}
 
 // ---- weapons and skills
-function noWeapon(id){if(gate2('weapon',1800)){toast(`${skName(id)} needs ${WANT1[NEEDS[id]]}`,2600);SND.deny();}}
+function noWeapon(id){if(gate2('weapon',1800))SND.deny();}
 // what drops: half of the time the kind your build uses, otherwise any kind, so that you can mix
 let kindForce=null;// every kind of weapon there is, your own first. The two kinds of staff count as one
 const ALLK=['wand','wand1','sword','sabre','hammer','dagger','dual','shield','great','bow'],kindsOf=()=>{const o=typeOfB(BU());return[o,...ALLK.filter(t=>WNAME[t]!==WNAME[o])];};

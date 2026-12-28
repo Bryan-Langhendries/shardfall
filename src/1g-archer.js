@@ -3,7 +3,7 @@ const ARROWN={none:['Burst Arrow','Bursts where it lands.'],bolt:['Lightning Arr
 Object.assign(SKILLS,{
   arrow:  {n:'Arrow',   el:'steel',tags:['pro'],      mana:0, cd:.32,dmg:33, x:.3, d:'Shoots 2 fast arrows.'},
   earrow: {get n(){return ARROWN[arrowEl()][0];},get d(){return ARROWN[arrowEl()][1]+(arrowEl()==='none'?' An element shard changes it.':'');},el:'steel',tags:['pro','aoe'],mana:9,cd:.6,dmg:82},
-  sarrow: {n:'Splitting Arrow',get d(){return `Flies to your cursor and splits into ${splitN()} arrows. More with skill level and + Projectiles.`;},el:'steel',tags:['pro'],mana:10,cd:.55,dmg:50,px:1,x:.1},
+  sarrow: {n:'Splitting Arrow',get d(){return `Flies to your cursor and splits into ${splitN()} arrows. More with skill level and + Projectiles. One enemy takes 4 of them in full, the rest hit it softly.`;},el:'steel',tags:['pro'],mana:10,cd:.55,dmg:62,px:1,x:.1},
   multi:  {n:'Arrow Fan',    el:'steel',tags:['pro'],      mana:12,cd:1.2,dmg:52, d:'9 arrows in a wide fan.'},
   arain:  {n:'Arrow Rain',   el:'steel',tags:['pro','aoe'],mana:24,cd:8,  dmg:66, d:'45 arrows fall around your cursor.'},
 });
@@ -30,7 +30,7 @@ for(const r of ARCHREL){r.late=1;r.aff=r.aff.map(([id,v])=>[id,AFFBY[id].cap?v:M
 RELICS.push(...ARCHREL);['weaver','matriarch','colossus','regent'].forEach((g,i)=>{HOME[ARCHREL[i].name]=g;});
 SETS.archer={id:'archer',n:'The Grey Hunt',p:['longq','fwatch','fletch','gfeath'],s2:{pro:60},s3:{crit:10,dmgP:10},t4:'Arrows rain on an enemy near you every 3 seconds'};for(const p of SETS.archer.p)SETBY[p]=SETS.archer;
 // how many arrows one Splitting Arrow becomes: one more for every 4 skill levels, and one for every + Projectile you wear
-const splitN=()=>Math.min(20,4+Math.floor((prog.ranks.sarrow||0)/4)+(up('sarrow',0)===1?3:0)+(ST&&ST.xproj||0)+(ST&&ST.sp.scatter?4:0));
+const splitN=()=>Math.min(22,6+Math.floor((prog.ranks.sarrow||0)/4)+(up('sarrow',0)===1?3:0)+(ST&&ST.xproj||0)+(ST&&ST.sp.scatter?4:0));
 // bows: only an Archer finds them. The better the bow, the more arrows
 const BOWS=['Hunting Bow','Recurve Bow','Longbow','Horn Bow','Thorn Bow','War Bow','Star Bow'],BOWLV=[1,4,8,12,16,22,28],bowPool=il=>BOWS.filter((_,i)=>il>=BOWLV[i]&&!(i<2&&il>=28));
 Object.assign(IMPL,{'Hunting Bow':['xproj',1,1],'Horn Bow':['xproj',1,2],'Star Bow':['xproj',2,3],'Recurve Bow':['cast',5,9],'Longbow':['pro',10,20],'Thorn Bow':['dot',10,18],'War Bow':['cmul',14,26]});AFFBY.xproj.cap=1;

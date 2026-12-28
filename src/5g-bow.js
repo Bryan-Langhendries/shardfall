@@ -66,7 +66,7 @@ function armTo2(M,A,H,hint){const s=A.s,J=v=>V3(v[0],v[1],v[2]*s),A0=J(BP.j.a),E
 function bowPose(T,B,o,rdt){const q=o.bow,R=T.R0||(T.R0=RAW[T.L.m]);const rog=T.L.m==='rogue',FN=rog?18:20,HRB=rog?32:34,LB=HRB+FN,RR=rog?{c:29,h:32,s:1}:RARM.r;BP.fist=FIST[FISTOF[T.L.m]];BP.j=T.L.m==='woman'?RJ:ARMJ;if(!T.bfr){const g=T.F.subarray(48*T.bw*4,49*T.bw*4),h=bRead(g,HRB,new THREE.Matrix4()).invert();T.bfr=Array.from({length:FN},(_,i)=>h.clone().multiply(bRead(g,HRB+1+i,new THREE.Matrix4())));}BP.fr=T.bfr;
   const M=BP.m;for(let b=0;b<=LB;b++)bRead(B,b,M[b]||(M[b]=new THREE.Matrix4()));
   // the clock of one shot: let go, reach back to the string with a new arrow, draw, hold
-  if(o.wind)q.t=9;else if(q.wnd||o.castT>(q.ct||0)+.01)q.t=0;q.wnd=!!o.wind;q.ct=o.castT;const spd=q.show?1:clamp(ST?ST.castX:1,1,3);q.t=(q.t??9)+rdt*spd;const t=q.t,ez=x=>{x=clamp(x,0,1);return x*x*(3-2*x);},want=q.aim?1:0;q.w=q.show?want:clamp((q.w||0)+(want?rdt/.12:-rdt/.25),0,1);
+  if(o.wind)q.t=9;else if(q.wnd||o.castT>(q.ct||0)+.01)q.t=0;q.wnd=!!o.wind;q.ct=o.castT;const spd=q.show?1:clamp(ST?ST.atkX:1,1,3);q.t=(q.t??9)+rdt*spd;const t=q.t,ez=x=>{x=clamp(x,0,1);return x*x*(3-2*x);},want=q.aim?1:0;q.w=q.show?want:clamp((q.w||0)+(want?rdt/.12:-rdt/.25),0,1);
   let hand,str;if(t<.07){hand=FULLD+.13*t/.07;str=NOCK;}else if(t<.17){hand=FULLD+.13-(FULLD+.13-NOCK)*ez((t-.07)/.1);str=NOCK;}else{const full=t>1.6&&!o.wind?.36:FULLD;q.h=q.h===undefined?full:q.h+(full-q.h)*Math.min(1,rdt*6);hand=str=t<.4?NOCK+(FULLD-NOCK)*ez((t-.17)/.21):q.h;if(t<.4)q.h=FULLD;}
   q.str=str;q.nocked=t>=.17;q.kick=t<.16?Math.sin(t/.16*Math.PI):0;const w=q.w;
   if(w>0){const P0=V3(-.03,1.02,0).applyMatrix4(M[2]),tw=-.95,el=(q.up||0)*.9;

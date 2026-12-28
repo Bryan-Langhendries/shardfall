@@ -44,13 +44,13 @@ Object.assign(DO,{
     FX.riftLine(x,y,x+c*L,y+s*L,.05);FX.breakGround(x+c*L*.7,y+s*L*.7,w*1.7);smash(x+c*L*.6,y+s*L*.6,w*1.5);if(ST.sp.aftsh)slamAt(x+c*L*.7,y+s*L*.7,90,k.dmg*.25);if(up('splitter',0)===2)crackLine(x+c*L*.8,y+s*L*.8,P.face,8,k.dmg*.35);const b=extra('splitter');for(let i=0;i<b;i++)shoot(x,y,P.face+fan(i,b,.3*b),720,{life:.45,pierce:3,wide:1,wave2:1,el:'steel',dmg:k.dmg*.35});
     if(n){rageUp(5*n);healP(.015*Math.min(5,n));G.hitstop=Math.max(G.hitstop,.05);}SND.greatSwing(n);SND.heavy(.7);rumble(.3);},
 });
-function warCast(id,k){const s=ST.sp,i=BU().k.indexOf(id);P.ck={wwind:'spin',faxes:'both',rampage:'both',sbash:'bash',sthrow:'bash',swall:'cast',warcry:'both'}[id]||(id==='dstrike'?P.crossed?'both':P.swing%2?'att':'att2':NEEDS[id]||SKILLS[id].tags.includes('mel')?'att':'cast');
+function warCast(id,k){const s=ST.sp,i=BU().k.indexOf(id);P.ck={wwind:'spin',faxes:'both',rampage:'both',sbash:'bash',sthrow:'bash',swall:'cast',warcry:'both'}[id]||chainCastKind[id]||(id==='clash'?P.swing%2?'att':'att2':id==='dstrike'?P.crossed?'both':P.swing%2?'att':'att2':NEEDS[id]||SKILLS[id].tags.includes('mel')?'att':'cast');
   P.castD={gcleave:.38,splitter:.3,sbash:.3,fslam:.36,wwind:.4,eleap:.4,fissure:.36,cata:.4}[id]||.24;if(!k.again&&(s.echo&&i===1||s.twin&&i===2))after(.3,()=>{if(P.life>0&&!P.leap)redo(id,{...k,again:true});});}
-function warKill(m){rageUp(2);healP(.002);const s=ST.sp;if(P.ramp>0)P.ramp=Math.min(14,P.ramp+.3);if(s.norest)quicken('rampage',.5);
+function warKill(m){rageUp(2);chainKill(m);healP(.002);const s=ST.sp;if(P.ramp>0)P.ramp=Math.min(14,P.ramp+.3);if(s.norest)quicken('rampage',.5);
   if(s.equake&&(P.eqN=(P.eqN||0)+1)>=8){P.eqN=0;const x=P.x,y=P.y;after(.08,()=>slamAt(x,y,190,main()*1.5,{big:1,again:1}));}}
 const warOnHit=()=>{if(P.ramp>0&&up('rampage',1)===1)healP(.0012);};
 function stepWar(dt){
-  P.castD=isWar()?P.castD:0;if(P.ramp>0)P.ramp-=dt;P.rgT=(P.rgT||0)-dt;if(P.rage>0&&P.rgT<=0)P.rage=Math.max(0,P.rage-dt*12);
+  stepChain(dt);  P.castD=isWar()?P.castD:0;if(P.ramp>0)P.ramp-=dt;P.rgT=(P.rgT||0)-dt;if(P.rage>0&&P.rgT<=0)P.rage=Math.max(0,P.rage-dt*12);
   if(P.spin>0){P.spin-=dt;P.spA=(P.spA||0)+dt*21;}else P.spA=0;
   const w=P.wall;if(w){w.t-=dt;if(w.heal)healP(.03*dt);if(w.t<=0)endWall();}
   for(const q of shieldsF){q.t+=dt;q.a+=dt*19;const back=!q.m&&!q.go,T=q.m||(q.go?{x:q.tx,y:q.ty}:P);if(q.m&&q.m.dead&&q.n>0){next(q);continue;}const dx=T.x-q.x,dy=T.y-q.y,d=Math.hypot(dx,dy)||1,v=1050*dt;if(d<=v+(q.m?q.m.r:14)){q.x=T.x;q.y=T.y;
@@ -64,4 +64,5 @@ function endWall(){const w=P.wall;P.wall=null;if(!w)return;const r=190;FX.breakG
 function warSet(k){
   if(k==='twin'&&nearest(P.x,P.y,420)){P.s4C=1;const S=new Set();for(let i=0;i<2;i++){const m=nearest(P.x,P.y,420,S);if(!m)break;S.add(m);throwAxe(Math.atan2(m.y-P.y,m.x-P.x),820,{life:.6,pierce:3,dmg:main()*2});}SND.axes();}
   else if(k==='bulwark'&&nearest(P.x,P.y,230)){P.s4C=2;wave360(230,main()*1.9);SND.bash(3);}
+  else if(k==='chains')chainSet();
   else if(k==='quaker'){const m=nearest(P.x,P.y,460);if(m){P.s4C=2;slamAt(m.x,m.y,120,main()*1.4,{again:1});}}}

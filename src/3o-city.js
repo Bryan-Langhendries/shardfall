@@ -120,7 +120,7 @@ const BOONS={
   life:{n:'Spare Life',d:'One more life on every map',p:'guardian',c:'#e0605a'},
   ward:{n:'Warm Cloak',d:'+20% to all resistances',p:'guard',c:'#e09a4a'},
   luck:{n:'Bright Eyes',d:'+35% item rarity',p:'halo',c:'#e8c878'},
-  swift:{n:'Light Feet',d:'+12% move speed and +10% cast speed',p:'leap',c:'#7fc89a'},
+  swift:{n:'Light Feet',d:'+12% move speed and +10% attack and cast speed',p:'leap',c:'#7fc89a'},
 };
 const boonCost=()=>Math.round(18+G.maxLevel*1.6),huntCost=()=>Math.round(25+G.maxLevel*2);
 function boonOn(k){return !!prog.boon&&prog.boon.id===k;}
