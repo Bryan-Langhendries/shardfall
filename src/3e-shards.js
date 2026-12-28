@@ -1,7 +1,7 @@
 // ============================================================ prefixes and suffixes. An item holds up to three of each: the sides follow Path of Exile. Prefixes: Life, Armour, Energy Shield, Mana, damage and skill levels. Suffixes: resistances, speed, crits, more projectiles, damage over time and luck
 const SUFFIX=new Set(['cast','aspd','spd','xproj','dot','move','crit','cmul','rar','quant','mreg','dr','lok','mcost','area','fres','nres','sres','xres','ares','heal','block','mlife','bxburn','bxdash','bxskin','bxheal','bxcost','bxall']);
 const sideOf=id=>SUFFIX.has(id)?'S':'P',SIDEN={P:'Prefix',S:'Suffix'},SIDES=3;
-const real=a=>!a.imp&&!a.cor;
+const real=a=>!a.imp&&!a.cor&&!a.dw; // dw: the seventh stat of a Dawn Ember, see 3z97-lantern-jackpot.js
 const sideRoom=(it,s)=>{const m=it.rarity==='rare'?SIDES:it.rarity==='relic'||it.rarity==='star'?9:1;return m-it.affixes.filter(a=>real(a)&&sideOf(a.id)===s).length;};
 // a stat stays when it is held, or when the bench keeps its whole side for the next shard
 const stays=(it,a)=>!real(a)||!!a.lock||!!a.fix||it.keep===sideOf(a.id);
@@ -49,7 +49,7 @@ function judge(it,was,k,say2){rollGood=null;const w=inv.equip[spotOf(it)||bestSp
 function askFirst(k,it){if(!rollGood||rollGood.it!==it||rollGood.asked||!RISKY.includes(k))return false;rollGood.asked=true;return true;}
 function useShard(k,it,i=0){const S=SHARDS[k],no=S?shardN(k)<1?'You have none of these':shardWhy(k,it):'?';if(no){SND.deny();return{ok:false,msg:no};}if(askFirst(k,it)){SND.deny();return{ok:false,msg:'This one is better than yours. Press again to roll on'};}let q=null;if(k==='soul'&&!(q=soulPicks(it)[i]))return{ok:false,msg:''};if(k==='prism')inv.prism--;else inv.shards[k]--;let msg;const was=k==='soul'?0:worthOf(it,1);
   if(k==='soul'){inv.bag.splice(inv.bag.indexOf(q),1);it.special=q.special;it.desc=q.desc;it.soul=q.name;msg=`${it.name} now carries the power of ${q.name}`;}else{msg=S.run(it);if(it.rarity==='rare')judge(it,was,k,r=>msg+=r);}
-  refresh();SND.craft({temper:'temper',chaos:'reforge',sever:'reforge',twist:'reforge',anchor:'temper'}[k]||'exalt');if(k==='zenith'||k==='soul'||S.core&&coreId.top||k==='twin'||k==='eternal'||k==='ruin')SND.later(.55,'drop','relic');return{ok:true,msg};}
+  refresh();SND.craft({temper:'temper',chaos:'reforge',sever:'reforge',twist:'reforge',anchor:'temper'}[k]||'exalt');if(k==='zenith'||k==='soul'||S.core&&coreId.top||k==='twin'||k==='eternal'||k==='ember'||k==='ruin')SND.later(.55,'drop','relic');return{ok:true,msg};}
 const SHARD_MIN=2;
 // the general halving counts for shards only late: early on they are already cut to a third, and both together were far too much
 const shardLess=()=>clamp(1-(G.level-25)/70,.5,1);

@@ -95,12 +95,12 @@ function tierRange(a,t,mult=1,il=1){il=PW(il);if(a.id==='xproj')return t<=2?[2,2
 let luckyRoll=false; // a Void Prism lets every stat roll three times and keeps the better tier
 function rollTierNum(il){if(luckyRoll){luckyRoll=false;const t=Math.min(rollTierNum(il),rollTierNum(il),rollTierNum(il));luckyRoll=true;return t;}const b=1+.12*(PW(il)-1),bt=bestT(il);return wpick([[1,2*b],[2,6*b],[3,14*b],[4,30],[5,48]].filter(e=>e[0]>=bt));}
 function rollMod(a,t,mult,il){const [lo,hi]=tierRange(a,t,mult,il);return{id:a.id,t,lo,hi,v:ri(lo,hi)};}
-const modCount=it=>it.affixes.filter(a=>!a.imp&&!a.cor).length;
-function rollAffix(it,mult=1,forceT){const pr=sideRoom(it,'P')>0,su=sideRoom(it,'S')>0,av=AFF.filter(a=>!a.bx&&!useless(a.id)&&rollsOn(a.id,it)&&(sideOf(a.id)==='P'?pr:su)&&!it.affixes.some(x=>!x.imp&&!x.cor&&x.id===a.id));if(!av.length)return;const a=wpick(av.map(a=>[a,a.w])),il=it.ilvl||1;it.affixes.push(rollMod(a,forceT||rollTierNum(foundLv(it)),mult,il));}
+const modCount=it=>it.affixes.filter(real).length;
+function rollAffix(it,mult=1,forceT){const pr=sideRoom(it,'P')>0,su=sideRoom(it,'S')>0,av=AFF.filter(a=>!a.bx&&!useless(a.id)&&rollsOn(a.id,it)&&(sideOf(a.id)==='P'?pr:su)&&!it.affixes.some(x=>real(x)&&x.id===a.id));if(!av.length)return;const a=wpick(av.map(a=>[a,a.w])),il=it.ilvl||1;it.affixes.push(rollMod(a,forceT||rollTierNum(foundLv(it)),mult,il));}
 function addImplicit(it){const im=IMPL[it.base],own=armourImp(it);if(im&&!(own&&own.id===im[0])){const sc=AFFBY[im[0]].cap?1:1+.1*(PW(it.ilvl||1)-1),lo=Math.max(1,Math.round(im[1]*sc)),hi=Math.max(lo,Math.round(im[2]*sc));it.affixes.unshift({id:im[0],v:ri(lo,hi),lo,hi,imp:true});}if(own)it.affixes.unshift(own);if(it.slot==='off'&&!isQuiver(it)){const [l,h]=BLOCKIMP;it.affixes.unshift({id:'block',v:ri(l,h),lo:l,hi:h,imp:true});}}
 const rareName=()=>`${pick(RP)} ${pick(RS)}`;
 function rerollItem(it){
-  it.affixes=it.affixes.filter(a=>a.imp||a.lock||a.fix);const kept=it.affixes.filter(a=>a.lock||a.fix).length;for(const a of it.affixes)delete a.lock;
+  it.affixes=it.affixes.filter(a=>a.imp||a.lock||a.fix||a.dw);const kept=it.affixes.filter(a=>a.lock||a.fix).length;for(const a of it.affixes)delete a.lock;
   if(it.rarity==='common'){rollAffix(it,.45,5);it.name=it.base;}
   else if(it.rarity==='magic'){const n=ri(1,2);for(let i=kept;i<n;i++)rollAffix(it);it.name=`${it.base} of ${pick(MAGSUF)}`;}
   else{const n=ri(3,5);for(let i=kept;i<n;i++)rollAffix(it);if(!it.name||it.name===it.base)it.name=rareName();}
@@ -182,7 +182,7 @@ function genRift(L=G.level,side=null,card=null){G.flash=0;
   else{const pack={awake:false},t=wpick(Object.entries(I.realm.mix).filter(e=>!['gnasher','wisp','bloater'].includes(e[0])));const c=spawnMob(t,World.boss.x,World.boss.y,'rare',pack);c.champ=true;c.scale*=1.35;c.r*=1.3;c.hp=c.maxhp*=2.2;G.champ=c;
     for(let i=0;i<Math.round(10*early(.5))+Math.min(8,L/4);i++){const a=i*2.4,d=50+i*7,x=World.boss.x+Math.cos(a)*d,y=World.boss.y+Math.sin(a)*d;if(isOpen(x,y))collide(spawnMob(wpick(Object.entries(I.realm.mix)),x,y,i<2?'magic':'normal',pack),14);}}
   Object.assign(G,{boss:B,bossAwake:false,cleared:false,portal:null,kills:0,mapTotal:mobs.length-1,combo:0,comboT:0,runTime:0,runDrops:{},slowT:0,timeScale:1,dim:0,hitstop:0,state:'play',skyN:0});
-  placeTwist(spots);placeTrail(spots);if(!AX){placeWanted(spots);G.mapTotal=mobs.length-1;}placeBoxes();FX.newMap();UI.rift();
+  placeTwist(spots);if(!AX){placeWanted(spots);G.mapTotal=mobs.length-1;}placeBoxes();FX.newMap();UI.rift();
 }
 
 // ============================================================ spatial grid

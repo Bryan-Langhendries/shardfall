@@ -25,9 +25,9 @@ function stepTrophies(dt){
   FX.trophy(q,ACT_GLOW[q.i]);SND.trophy();const more=q.i+1<actsDown();if(!more)UI.banner('A new lantern burns',BOSSES[REALMS[q.i].boss].name,'#ffd9a0',3.4);save();
 }
 function stepFolk(dt){
-  for(const w of World.folk){const d=Math.hypot(P.x-w.x,P.y-w.y);
+  for(const w of World.folk){if(w.own)continue;const d=Math.hypot(P.x-w.x,P.y-w.y);
     if(w.go){const dx=w.go[0]-w.x,dy=w.go[1]-w.y;if(d<46&&dx*(P.x-w.x)+dy*(P.y-w.y)>0)halt(w);else{const l=Math.hypot(dx,dy),s=62*dt;if(l<=s){w.go=null;w.t=rnd(2,7);}else{w.x+=dx/l*s;w.y+=dy/l*s;w.walk+=s*U;turnTo(w,Math.atan2(dy,dx),dt);}}}
-    else if((w.t-=dt)<=0){const c=World.spots.filter(p=>Math.hypot(p[0]-w.x,p[1]-w.y)>60&&Math.hypot(p[0]-w.x,p[1]-w.y)<620&&clearWay(w.x,w.y,p[0],p[1])&&!World.folk.some(o=>o!==w&&Math.hypot((o.go||[o.x,o.y])[0]-p[0],(o.go||[o.x,o.y])[1]-p[1])<40));w.go=c.length?pick(c):null;w.t=2;}
+    else if((w.t-=dt)<=0){const c=World.spots.filter(p=>Math.hypot(p[0]-w.x,p[1]-w.y)>60&&Math.hypot(p[0]-w.x,p[1]-w.y)<620&&clearWay(w.x,w.y,p[0],p[1])&&lampClear(w.x,w.y,p[0],p[1])&&!World.folk.some(o=>o!==w&&Math.hypot((o.go||[o.x,o.y])[0]-p[0],(o.go||[o.x,o.y])[1]-p[1])<40));w.go=c.length?pick(c):null;w.t=2;}
     else if(d<90)turnTo(w,Math.atan2(P.y-w.y,P.x-w.x),dt);}
 }
 const turnTo=(w,a,dt)=>{w.face+=Math.atan2(Math.sin(a-w.face),Math.cos(a-w.face))*Math.min(1,dt*7);};

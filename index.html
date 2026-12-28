@@ -8,6 +8,68 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700&family=Cinzel:wght@600;700&display=swap">
 <style>
+/* the gear of a villager, in Hessa's window */
+.lcw{position:relative;display:flex;min-width:0}.lcw>[data-lwho]{flex:1;min-width:0;padding-right:66px}.lcrew .ogo{position:absolute;right:7px;top:50%;transform:translateY(-50%);display:grid;justify-items:center;align-content:center;gap:5px;width:54px;height:40px;padding:0;font-size:15px;line-height:1;background:#2a241a}.lcrew .ogo:hover,.lcrew .ogo.on{box-shadow:inset 0 0 0 1px #ffb040}
+.ogo i{display:flex;gap:4px}.ogo u{width:7px;height:7px;background:var(--r,#0b0a08);box-shadow:0 0 0 1px color-mix(in srgb,var(--r,#6a5838) 60%,#0b0a08);transform:rotate(45deg)}
+.outf{display:grid;grid-template-columns:430px minmax(0,1fr);gap:18px}.outf.shut{grid-template-columns:1fr}.outf .lbag h4{font:600 16px var(--head);color:#e8c080;margin:0 0 7px}.outf .cell{display:grid;place-items:center}
+.oman{display:flex;flex-direction:column;gap:12px;min-width:0}.oman .btn{flex:none}.ohd{display:flex;align-items:center;justify-content:space-between;gap:12px}.ohd h3{font-size:22px;line-height:1.1;color:#e8c080}
+.osl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.osl button{display:grid;justify-items:center;gap:3px;padding:10px 6px;background:#1c1914;box-shadow:var(--up);line-height:1.2;text-align:center;color:inherit}.osl button:hover{box-shadow:inset 0 0 0 1px #ffb040}.osl button.on{box-shadow:inset 0 0 0 2px #ffb040;background:#2e2413}.osl .cell{width:72px;height:72px;margin-bottom:4px}.osl small{color:var(--dim);font-size:14px;font-weight:500}.osl [data-item] small{color:#8fe0a0}
+.osum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:10px 14px;background:#0b0a08cc;box-shadow:inset 0 0 0 1px #3a2d18;line-height:1.3}.osum b{color:#e8c080}.osum span,.olist span{font-weight:700}.osum .perk,.olist .perk{color:#ffb060}
+.ocard{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;min-height:98px;background:#1b160e;box-shadow:inset 0 0 0 1px #7a5c2c}.ocard.none{display:grid;grid-template-columns:1fr;text-align:center;box-shadow:inset 0 0 0 1px #3a2d18;color:var(--dim)}.ocard p{margin:0}.ocard .cell{width:72px;height:72px}.ocard h4{font:600 18px var(--head);line-height:1.15;color:var(--r);margin:0 0 3px}.olist{display:grid;gap:1px;line-height:1.25}.ocard .lab{margin-top:4px;line-height:1.25}.ocard .btn{padding:10px 18px}.orule{margin:0;line-height:1.35}
+.lsend .ofree{display:block;color:#ffb060;font-size:14px;font-weight:600;margin-top:3px}
+.land .lcw>[data-lwho]{padding-right:52px}.land .lcrew .ogo{width:44px;height:36px;right:4px;font-size:13px;gap:4px}.land .ogo i{gap:3px}.land .ogo u{width:6px;height:6px}
+.land .outf{grid-template-columns:250px minmax(0,1fr);gap:10px}.land .outf.shut{grid-template-columns:1fr}.land .oman{gap:6px}.land .ohd h3{font-size:18px}.land .ohd .btn{padding:7px 12px;font-size:14px}.land .osl{gap:5px}.land .osl button{grid-template-columns:40px minmax(0,1fr);justify-items:start;text-align:left;gap:0 7px;padding:4px 6px;align-content:center}.land .osl .cell{width:40px;height:40px;margin:0;grid-row:1/3}.land .osl b{align-self:end;font-size:14px}.land .osl small{font-size:12px;align-self:start;line-height:1.1}
+.land .osum{padding:5px 10px;font-size:14px;gap:1px 12px}.land .ocard{grid-template-columns:50px minmax(0,1fr) auto;gap:10px;padding:6px 10px;min-height:62px}.land .ocard.none{grid-template-columns:1fr}.land .ocard .cell{width:50px;height:50px}.land .ocard h4{font-size:15px}.land .olist,.land .ocard p{font-size:14px;line-height:1.2}.land .ocard .btn{padding:9px 14px}.land .orule{font-size:13px;line-height:1.25}
+@media(max-width:800px){body:not(.land) .outf{grid-template-columns:1fr}}
+
+/* the Lantern Expedition: the cart, and what goes on it. This file comes before style.css, so each rule names the window */
+#npc .lamp{grid-template-columns:470px minmax(0,1fr)}#npc .lbag>*{flex:none}
+#npc #lcart{position:sticky;top:-12px;z-index:3;margin:-12px -12px 8px;background:#0e0a06;box-shadow:inset 0 -1px #5a4420,0 6px 10px #0009}
+#npc #lcart svg{display:block;width:100%;overflow:hidden}#npc #lcart h4{position:absolute;left:12px;top:8px;margin:0;font-size:18px}#npc .lcv{position:absolute;right:12px;top:8px;margin:0;font-weight:600;font-size:15px;color:#cdbb98}#npc .lcv b{font:700 20px var(--head);color:#ffe2ac}#npc .lcv.bad,#npc .lcv.bad b{color:#ff8a70}
+#npc .lcm{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);margin:0;padding:4px 12px;background:#0b0a08e6;box-shadow:inset 0 0 0 1px #ffb040;color:#ffd890;font-weight:700;font-size:15px;white-space:nowrap}
+#npc .lcb{transform-origin:215px 130px}#npc #lcart .bump .lcb{animation:lcbump .42s .12s ease-out}#npc #lcart .new{animation:lcland .34s cubic-bezier(.4,0,.8,1) backwards}
+@keyframes lcland{0%{transform:translateY(-64px) rotate(-14deg);opacity:0}70%{transform:translateY(2px);opacity:1}85%{transform:translateY(-3px)}}
+@keyframes lcbump{0%,100%{transform:none}25%{transform:translateY(2px) scaleY(.965) rotate(-.7deg)}55%{transform:translateY(-1px) scaleY(1.012) rotate(.5deg)}80%{transform:rotate(-.2deg)}}
+@media(prefers-reduced-motion:reduce){#npc #lcart .bump .lcb,#npc #lcart .new{animation:none}}
+#npc .lcup{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 6px 5px 10px;margin-bottom:8px;background:#1c1409;box-shadow:inset 0 0 0 1px #5a4420;font-size:15px;line-height:1.2}#npc .lcup b{color:#ffe2ac}#npc .lcup small{display:block;color:var(--dim);font-size:14px}#npc .lbag .lcup .btn{margin:0;padding:6px 10px;font-size:14px;white-space:nowrap}#npc .lcup .btn:disabled{opacity:.65}
+#npc .lbag .lfill{box-shadow:inset 0 0 0 1px #ffb040;color:#ffd890}#npc .lbag .lcn{font-size:13.5px;line-height:1.25;margin:0 0 9px}
+#npc .lgl{grid-template-columns:1fr auto auto}#npc .lgl>span:first-child{display:flex;align-items:center;gap:8px}#npc .lgl .pic{width:26px;height:26px}#npc .lgl input{grid-column:1/3;grid-row:2}#npc #lgb{grid-column:3;grid-row:1/3;padding-right:5px}
+#npc .lshs>div{gap:5px}#npc .lshs span{font-size:14.5px}#npc .lshs .lall,#npc .lgl .lall{width:40px;height:32px;display:grid;place-items:center;padding:0;font-size:14px;font-weight:700;color:#ffd890;background:#33260f;box-shadow:inset 0 0 0 1px #8a6426}#npc .lgl .lall{height:40px}#npc .lshs .off,#npc .lgl .off{color:#cdbb98;background:#1c1914;box-shadow:inset 0 0 0 1px #4a4030}
+#npc .lplan>span>span{display:block}#npc .lplan small,#npc .lsend small{display:block;font-size:13.5px;font-weight:500;color:var(--dim);line-height:1.2}#npc .lsumt .lab{margin:9px 0 0;font-size:14px}#npc .lplan .pic,#npc .lplan .q{flex:none}
+.land #npc .lamp{grid-template-columns:266px minmax(0,1fr)}.land #npc #lcart{top:-8px;margin:-8px -8px 6px}.land #npc #lcart svg{height:86px}.land #npc #lcart h4{font-size:15px;left:9px;top:4px}.land #npc .lcv{font-size:13px;right:9px;top:4px}.land #npc .lcv b{font-size:17px}.land #npc .lcm{font-size:13.5px}
+.land #npc .lcup{font-size:14px;padding:3px 4px 3px 8px;margin-bottom:6px}.land #npc .lcup small{font-size:12.5px}.land #npc .lbag .lcup .btn{padding:4px 7px;font-size:12.5px}.land #npc .lbag .lcn{font-size:12.5px;margin-bottom:6px}.land #npc .lbtn{margin-bottom:6px}
+.land #npc .lshs .lall,.land #npc .lgl .lall{width:42px;height:38px}.land #npc .lplan small,.land #npc .lsend small{font-size:12.5px}.land #npc .lsumt .lab{margin:4px 0 0}
+.land #npc .l3 button{padding:3px 7px}.land #npc .lsumt .lab{display:none}.land #npc .lshs>div{gap:4px;padding:3px 4px}.land #npc .lshs .lall,.land #npc .lgl .lall{width:40px}.land #npc .lcv{letter-spacing:-.01em}.land #npc .lsend p{line-height:1.05}
+@media(max-width:800px){body:not(.land) #npc .lamp{grid-template-columns:1fr}}
+.land .lcn{order:9;margin-top:6px}
+/* the Dawn Ember: its picture, and the mark on the stat it gives */
+.pic.emb{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23ffd36a' stop-opacity='.95'/%3E%3Cstop offset='.45' stop-color='%23ff8a1e' stop-opacity='.5'/%3E%3Cstop offset='1' stop-color='%23ff5a00' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fffbe6'/%3E%3Cstop offset='.5' stop-color='%23ffc648'/%3E%3Cstop offset='1' stop-color='%23f0630c'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffd76a'/%3E%3Cstop offset='.6' stop-color='%23e8590c'/%3E%3Cstop offset='1' stop-color='%237a1a06'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='48' cy='50' r='46' fill='url(%23g)'/%3E%3Cg fill='%23fff0bd'%3E%3Cpath d='M48 0l2.500 40h-5zM48 96l2.500-40h-5zM0 50l40-2.500v5zM96 50l-40-2.500v5z' opacity='.9'/%3E%3Cpath d='M16 18l24 22-3 3zM80 18L56 40l3 3zM16 82l24-22-3-3zM80 82L56 60l3-3z' opacity='.6'/%3E%3C/g%3E%3Cpath d='M48 14C58 27 72 38 72 55c0 15-11 26-24 26S24 70 24 55c0-17 14-28 24-41z' fill='url(%23b)' stroke='%234a1204' stroke-width='2.500'/%3E%3Cpath d='M48 14C41 27 24 38 24 55l16 6 8-21z' fill='%23ffb52e'/%3E%3Cpath d='M48 14c10 13 24 24 24 41l-16 6-8-21z' fill='%23f47c14'/%3E%3Cpath d='M48 40l-8 21 8 20 8-20z' fill='url(%23a)'/%3E%3Cpath d='M24 55l16 6 8 20C35 81 24 70 24 55z' fill='%23d8480a'/%3E%3Cpath d='M72 55l-16 6-8 20c13 0 24-11 24-26z' fill='%238e2206'/%3E%3Cpath d='M46 21c-6 10-15 17-18 27l9-8z' fill='%23fff6d2' opacity='.85'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.dawn{color:#ffb347;font-size:13px}.it .dwn,.fx.dwn{background:linear-gradient(90deg,#ffb34730,transparent 85%);box-shadow:inset 3px 0 #ffb347;padding-left:9px}.it .dwn>span,.fx.dwn>span{color:#ffdf9a}.fcard .fx.dwn{margin-top:7px;padding-block:5px;padding-right:8px}
+/* the chance on the way out */
+.jline{display:flex;align-items:center;gap:9px;margin-top:9px;padding:4px 10px 4px 5px;background:linear-gradient(90deg,#ffb34726,transparent);line-height:1.15;font-size:15px}.jline .pic{width:32px;height:32px}.jline b{color:#ffc766}.jline small{display:block;color:var(--dim);font-size:13px}.land .jline{margin-top:4px;padding-block:1px;font-size:13.5px}.land .jline .pic{width:24px;height:24px}.land .jline small{display:inline;margin-left:7px;font-size:12.5px}
+/* the pack on the table */
+.up{gap:14px;position:relative}.up .lloot>div,.upc{transition:opacity .2s}.up .shut{opacity:0;pointer-events:none;transform:none}.up .lloot .fine{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--r,#ffc766) 55%,transparent)}.up .new{animation:upin .22s ease-out}@keyframes upin{0%{transform:translateY(-14px) scale(1.12);filter:brightness(2.2)}100%{transform:none}}
+.up.hush .lloot,.up.hush .upc:not(.shut),.up.hush .ltop{opacity:.35;transition:opacity .4s}.up .lloot,.up .ltop{transition:opacity .25s}
+.upcs{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:100%}.upc{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:14px;flex:0 1 350px;min-width:0;padding:12px 16px 12px 12px;text-align:left;color:var(--bone);background:#120d09;box-shadow:inset 0 0 0 1px var(--r),0 0 30px color-mix(in srgb,var(--r) 30%,transparent)}.upc>span:last-child{flex:1;min-width:0}.upc b{display:block;font:600 20px/1.1 var(--head);color:var(--r)}.upc small{display:block;margin-top:4px;font-size:14.5px;line-height:1.25;color:#dccfb8}
+.upc>.cell{width:72px;height:72px;flex:none}.upc>.pic,.upc>.jbx{width:76px;height:76px;flex:none}.upc>u{position:absolute;z-index:-1;left:48px;top:50%;width:560px;height:560px;margin:-280px;background:repeating-conic-gradient(color-mix(in srgb,var(--r) 24%,transparent) 0 7deg,transparent 7deg 18deg);-webkit-mask:radial-gradient(circle,#000 8%,transparent 60%);mask:radial-gradient(circle,#000 8%,transparent 60%);animation:aturn 40s linear infinite}
+.upc.new{animation:upbig .5s cubic-bezier(.2,1.4,.4,1)}@keyframes upbig{0%{transform:scale(1.35);filter:brightness(5);box-shadow:0 0 120px 30px var(--r)}100%{transform:none}}
+.upb{position:sticky;bottom:0;z-index:2;width:100%;padding:8px 0 6px;background:linear-gradient(transparent,#0e0d0c 35%);display:flex;justify-content:center;min-height:46px}.upb .btn{min-width:190px;font-size:19px;padding:10px 26px}
+.cell .jbx{position:absolute;inset:8%;width:84%;height:84%}.jbx{overflow:visible}.jbx .jgl{filter:blur(12px);opacity:.75}.jbx .jsm{filter:drop-shadow(0 0 5px #ffb030)}
+/* the sealed box */
+#jack{position:fixed;inset:0;z-index:6;display:grid;place-items:center;overflow:hidden;text-align:center;background:radial-gradient(circle at 50% 46%,#2c1804f5 0,#0a0705f7 46%,#050403fa 100%);animation:jdim .9s ease-out}@keyframes jdim{0%{background-color:#ffb34722;opacity:0}100%{opacity:1}}
+#vNpc:not(:has(#npc[data-at=lamp])) #jack{display:none}
+.jopen{position:absolute;inset:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,1.6vh,14px);color:#ffe2ac;background:none;outline:none}.jopen .jbx{width:min(46vh,340px);height:auto;animation:jset .7s cubic-bezier(.3,1.3,.5,1)}.jopen>:not(u){position:relative}.jopen span{font:600 clamp(22px,3.4vw,34px)/1.1 var(--head);margin-top:8px}.jopen em{font-style:normal;font-size:17px;color:#e8c080}.jopen:focus-visible em{text-decoration:underline}
+@keyframes jset{0%{transform:translateY(-70px);opacity:0}60%{transform:translateY(6px);opacity:1}100%{transform:none}}.jopen .jgl{animation:jbreath 2s ease-in-out infinite;transform-origin:110px 88px}@keyframes jbreath{50%{opacity:1;transform:scale(1.18,1.7)}}
+#jack>u,.jopen>u{position:absolute;left:50%;top:44%;width:150vmax;height:150vmax;margin:-75vmax;background:repeating-conic-gradient(color-mix(in srgb,var(--r) 24%,transparent) 0 5deg,transparent 5deg 13deg);-webkit-mask:radial-gradient(circle,#000 4%,transparent 55%);mask:radial-gradient(circle,#000 4%,transparent 55%);animation:aturn 60s linear infinite;pointer-events:none}.jopen>u{opacity:.22}
+.shake .jbx{animation:jshake 1.25s ease-in forwards}.shake .jgl{animation:jpress 1.25s ease-in forwards}.shake .jopen>u{opacity:.7;transition:opacity 1.2s ease-in}.shake .jopen :is(span,em){opacity:0;transition:opacity .25s}.shake .jld{animation:jlid 1.25s ease-in forwards;transform-origin:18px 82px}.shake .jse{animation:jseal 1.25s ease-in forwards;transform-origin:110px 86px}
+@keyframes jshake{0%,12%{transform:none}25%{transform:translate(-2px,1px) rotate(-.6deg)}40%{transform:translate(3px,-1px) rotate(1deg)}55%{transform:translate(-4px,1px) rotate(-1.6deg) scale(1.03)}70%{transform:translate(5px,-2px) rotate(2deg) scale(1.06)}84%{transform:translate(-6px,2px) rotate(-2.4deg) scale(1.1)}100%{transform:scale(1.2);filter:brightness(2.6)}}
+@keyframes jpress{to{opacity:1;transform:scale(1.5,3.4);fill:#fff2c8}}@keyframes jlid{60%{transform:none}100%{transform:translateY(-22px) rotate(-7deg)}}@keyframes jseal{55%{transform:none;opacity:1}100%{transform:scale(1.7);opacity:0}}
+.jcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(5px,1.3vh,12px);max-width:min(720px,92vw);padding:10px}.jcard .pic{width:min(27vh,210px);height:min(27vh,210px);filter:drop-shadow(0 0 34px var(--r));animation:jcome .7s cubic-bezier(.2,1.5,.4,1)}.jcard h2{font-size:clamp(42px,7vw,88px);line-height:1;color:#fff3d6;text-shadow:0 0 34px var(--r),0 3px 8px #000;animation:jcome .55s .08s cubic-bezier(.2,1.3,.4,1) backwards}.jcard p{margin:0;font-size:18px;line-height:1.35;max-width:58ch;text-shadow:0 1px 4px #000,0 0 14px #000}.jcard .jodd{color:var(--r);font-weight:700}.jcard .rowx{justify-content:center;margin-top:8px}.jcard .btn{font-size:18px;padding:10px 24px}
+@keyframes jcome{0%{transform:scale(2.4);opacity:0;filter:brightness(6)}100%{opacity:1}}.jfl{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,#fff8e0,var(--r) 45%,transparent 90%);animation:jflash .9s ease-out forwards;pointer-events:none;z-index:1}@keyframes jflash{to{opacity:0}}
+.jsp{position:absolute;left:50%;top:44%;width:6px;height:6px;border-radius:50%;background:#fff3d0;box-shadow:0 0 12px 4px var(--r);opacity:0;animation:afly var(--t) ease-out;pointer-events:none}
+.land .up{gap:7px;padding:0}.land .up .ltop{gap:12px}.land .up .crw.big{width:34px;height:34px;font-size:18px}.land .up .ltop h3{font-size:19px}.land .up .ltop p{font-size:14px}.land .up .lloot{gap:5px}.land .up .lloot>div{padding:2px 9px 2px 2px;font-size:13.5px;gap:6px}.land .up .lloot .cell{width:36px;height:36px}.land .up .lloot .cell .pic{width:34px;height:34px}.land .upcs{gap:7px}.land .upc{flex-basis:250px;padding:7px 10px 7px 7px;gap:10px}.land .upc b{font-size:16px}.land .upc small{font-size:12.5px;line-height:1.2;margin-top:2px}.land .upc>.cell{width:52px;height:52px}.land .upc>.pic,.land .upc>.jbx{width:52px;height:52px}.land .upb{padding:4px 0 6px}.land .upb .btn{font-size:16px;padding:8px 22px}
+.land .jcard p{font-size:15px;line-height:1.25}.land .jcard h2{font-size:42px}.land .jcard .btn{font-size:16px;padding:8px 20px}.land .jopen em{font-size:15px}
+@media(prefers-reduced-motion:reduce){.up .new,.upc.new,.upc>u,#jack,#jack>u,.jopen>u,.jopen .jbx,.jopen .jgl,.jcard .pic,.jcard h2{animation:none!important}.jfl,.jsp{display:none}}
 :root{--ink:#0d0c0a;--panel:#1c1b18;--well:#0f0e0c;--line:#3b3832;--line2:#5c564a;--bone:#ebe5d8;--dim:#aca595;--brass:#cfa253;--life:#c3303a;--mana:#2f63c9;--good:#8fe07a;--bad:#ff8574;
   --head:"Cinzel",serif;--body:"Alegreya Sans",sans-serif}
 *{box-sizing:border-box;margin:0}
@@ -836,7 +898,7 @@ body.touch{position:fixed;inset:0;overscroll-behavior:none;-webkit-touch-callout
 
 /* the Lantern Expedition */
 #npc[data-at=lamp]{width:min(1180px,calc(100vw - 24px));background:radial-gradient(ellipse 50% 55% at 50% 40%,#3a2609 0,#14110c 55%,#0c0d0f 100%);box-shadow:inset 0 0 0 1px #5a4420,0 20px 70px #000}
-.lamp{display:grid;grid-template-columns:430px minmax(0,1fr);gap:18px}.lamp h4,.lair h4,.lh4{font:600 16px var(--head);color:#e8c080;margin:0 0 7px}.lgo h4:not(:first-child){margin-top:12px}
+.lamp{display:grid;grid-template-columns:430px minmax(0,1fr);gap:18px}.lamp h4,.lh4{font:600 16px var(--head);color:#e8c080;margin:0 0 7px}.lgo h4:not(:first-child){margin-top:12px}
 .lbag{background:#0b0a08cc;box-shadow:inset 0 0 0 1px #3a2d18;padding:12px;display:flex;flex-direction:column;min-height:0}.lbag .btn{margin-bottom:9px;font-size:15px}.lbag{max-height:min(560px,calc(100dvh - 250px));overflow:auto;scrollbar-width:thin;scrollbar-color:#5a4420 transparent}.lbag .fbag{flex:none;overflow:visible;max-height:none}.cell.fed{box-shadow:inset 0 0 0 2px #ffb040,0 0 12px #ff9a3088}.cell.fed .pic{filter:brightness(1.5) sepia(.6)}
 .lsvg{width:84px;height:110px;flex:none;overflow:visible}.lsvg .lg{opacity:calc(.12 + .88*var(--k));transform-origin:80px 122px;transform:scale(calc(.6 + .85*var(--k)));transition:transform .3s,opacity .3s}.lsvg .lf{transform-origin:80px 160px;transform:scale(calc(.25 + .8*var(--k)));transition:transform .3s}
 .lbar{position:relative;width:100%;height:9px;background:#0b0a08;box-shadow:inset 0 0 0 1px #5a4420}.lbar i{position:absolute;inset:1px;background:linear-gradient(90deg,#c86a14,#ffcf70);transform-origin:left;transition:transform .3s}
@@ -847,19 +909,20 @@ body.touch{position:fixed;inset:0;overscroll-behavior:none;-webkit-touch-callout
 .lsteps{display:flex;gap:12px}.lsteps i{width:22px;height:22px;transform:rotate(45deg);background:#14110c;box-shadow:inset 0 0 0 2px #7a5c2c}.lsteps i.on{background:#ffb040;box-shadow:0 0 14px #ff9a30}
 .lloot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.lloot>div{display:flex;align-items:center;gap:9px;padding:4px 12px 4px 4px;background:#0f0e0cd9;color:var(--r,#eadfc8);font-weight:700;font-size:15px;line-height:1.15;text-align:left;max-width:290px;transition:opacity .25s,transform .25s}.lloot .cell{width:44px;height:44px;flex:none;display:grid;place-items:center}.lloot .cell .pic{width:40px;height:40px}.lloot .shut{opacity:.12;transform:scale(.9)}.lloot .shut .cell>*{visibility:hidden}
 .ltwo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}.ltwo article{display:flex;flex-direction:column;gap:9px;padding:14px 16px;background:#121512e6;box-shadow:inset 0 0 0 1px #41604a}.ltwo .risk{background:#1c1008e6;box-shadow:inset 0 0 0 1px #a8641c}.ltwo h3{font-size:21px;color:#a8dcb4}.ltwo .risk h3{color:#ffb860}.ltwo p{margin:0}.ltwo ul{margin:0 0 4px;padding-left:18px;color:#dccfb8;line-height:1.35}.ltwo .btn{margin-top:auto;align-self:flex-start}.ltwo .lloot{justify-content:flex-start}.lh4{margin:14px 0 8px;text-align:center}
-.lair{display:grid;grid-template-columns:1fr 1fr;gap:26px}.lair h3{font-size:30px;color:#ffb860;margin:2px 0 8px}.lair .lloot{justify-content:flex-start}.lair .lonely b{color:#ff9a70;font-size:19px}.lair .bad{color:#ff8a70}
-@media(max-width:800px){body:not(.land) .lamp,body:not(.land) .ltwo,body:not(.land) .lair{grid-template-columns:1fr}}
+.lonely b,.ltwo .bad{color:#ff9a70}.lonly{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.land .lonly{gap:6px}.land .ltwo{margin-top:8px;gap:8px}.land .ltwo article{padding:9px 12px;gap:6px}.land .ltwo .lloot .cell{width:32px;height:32px}.land .ltwo .lloot .cell .pic{width:30px;height:30px}.land .ltwo .lloot>div{font-size:13px;gap:5px;padding:2px 7px 2px 2px}.land .ltop h3{font-size:20px}.land .crw.big{width:42px;height:42px;font-size:22px}
+@media(max-width:800px){body:not(.land) .lamp,body:not(.land) .ltwo,body:not(.land) .lonly{grid-template-columns:1fr}}
 .lcrew{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px}.lcrew button{display:flex;align-items:center;gap:12px;text-align:left;padding:8px 11px;background:#1c1914;box-shadow:var(--up);line-height:1.2}.lcrew small{display:block;color:var(--dim);font-size:14px;font-weight:500}.lcrew .on{box-shadow:inset 0 0 0 2px #ffb040;background:#2e2413}.lcrew .s-home small{color:#8fe0a0}.lcrew .s-lost small,.lcrew .s-ready small{color:#ff9a70}.lcrew .s-away{opacity:.75}.lcrew>p{position:absolute;right:26px;margin:0;display:none}
 .lbtn{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.lbtn .btn{flex:1 1 auto;padding:7px 10px;margin:0}.lgl{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;font-weight:700;margin-bottom:9px}.lgl b{color:#ffe2ac;font-size:20px}.lgl input{grid-column:1/-1;width:100%;height:26px;accent-color:#ffb040;margin:0;touch-action:pan-y}
 .lshs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:10px}.lshs>div{display:flex;align-items:center;gap:8px;padding:3px 5px;background:#15120d}.lshs .on{box-shadow:inset 0 0 0 1px #ffb040;background:#2a2012}.lshs .pic{width:30px;height:30px;flex:none}.lshs span{flex:1;font-weight:700;font-size:15px;line-height:1.1;min-width:0}.lshs small{display:block;color:var(--dim);font-size:13px;font-weight:500}.lshs button{display:grid;place-items:center;width:32px;height:32px;padding:0;font-size:20px;line-height:1;background:#2a241a;box-shadow:var(--up);flex:none}.lshs button:disabled{opacity:.3}
 .lgo small.ask{color:#ffcf70}.lgo small.ask.ok{color:#8fe0a0}.lgo h4 em{font:600 14px var(--body);color:#8fe0a0;margin-left:6px}#lsum{margin-top:14px;padding:12px 14px;background:#0b0a08cc;box-shadow:inset 0 0 0 1px #3a2d18}.lsumt{display:flex;gap:18px;align-items:center}.lsumt>div{flex:1;min-width:0}.lsumt .lab{margin:5px 0 8px}.lsumt h4:not(:first-child){margin-top:0}.lbar i.bad{background:#e0503a}
 .lplan{display:flex;flex-wrap:wrap;gap:6px 16px}.lplan span{display:flex;align-items:center;gap:7px;font-weight:700;font-size:16px}.lplan .pic{width:28px;height:28px}.lplan .q{width:26px;height:26px;display:grid;place-items:center;font:700 17px var(--head);background:#1c1914;color:inherit}
 .land .lcrew{gap:5px;margin-bottom:7px}.land .lcrew button{padding:4px 8px;gap:9px}.land .lcrew small{font-size:12px}.land .lamp{grid-template-columns:250px minmax(0,1fr);gap:10px}.land .lbag{padding:8px;max-height:calc(100dvh - 128px);touch-action:pan-y}.land .lbag .fbag{grid-template-columns:repeat(4,1fr)}.land .lamp h4{font-size:14px;margin-bottom:2px}.land .lgo>h4{display:none}.land .l3{gap:5px;margin-bottom:5px}.land .l3 button{padding:3px 9px;gap:0;justify-content:center}.land .lgo small{font-size:12.5px}.land .crw:not(.big){width:28px;height:28px;font-size:15px}.land #lsum{margin-top:0;padding:7px 10px}.land .lsumt{gap:12px}.land .lsumt .lsvg{width:50px;height:66px}.land .lsumt .lab{margin:3px 0;font-size:13px;line-height:1.2}.land .lplan{gap:2px 12px}.land .lplan span{font-size:14px}.land .lplan .pic,.land .lplan .q{width:22px;height:22px;font-size:14px}.land .lsend{margin-top:4px}.land .lsend .btn{padding:7px 16px}.land .lsend .num{font-size:24px}.land .lwait .lsvg{width:70px;height:92px}.land .lwait{gap:9px;padding:4px 0 10px}.land .lshs{grid-template-columns:1fr}.land .lbtn .btn{font-size:13.5px;padding:6px 8px}.land .lshs button{width:38px;height:38px}
+.land .ltwo h3{order:-3}.land .ltwo .lonely,.land .ltwo .bad{order:-2;font-size:14px;line-height:1.25}.land .ltwo .btn{order:-1;margin:0}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas><div id="dark" hidden></div><canvas id="ov"></canvas>
-<div id="fade" aria-hidden="true"></div><div id="ver">v125, 28 Dec</div><button id="snd" class="btn" data-unmute="1" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Sound is off</button>
+<div id="fade" aria-hidden="true"></div><div id="ver">v127, 28 Dec</div><button id="snd" class="btn" data-unmute="1" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Sound is off</button>
 <div id="hud" class="off">
   <div id="rift"><h2 id="rName"></h2><div class="t" id="rInfo"></div><div id="lives" class="lives" title="Lives left on this map"></div><div id="hoardH" hidden></div><div id="buffs"></div><button id="jobB" data-hud="jobs" aria-label="Bounties" title="Bounties" hidden><svg viewBox="0 0 48 48"><path class="f" d="M12 7h24v34l-4-3-4 3-4-3-4 3-4-3-4 3z"/><path d="M18 16h12M18 23h12M18 30h7"/></svg><mark hidden></mark></button><div id="track" hidden></div></div>
   <div id="boss" hidden><h3></h3><div><s></s><i></i></div></div>
@@ -2319,17 +2382,17 @@ function oldSpeed(it,w,cls){const c=w?KINDOF[w.base]?CASTKINDS.has(KINDOF[w.base
 
 // ============================================================ the Lantern Expedition: who goes, where to, and what waits in the dark. The rules are in 3z95-lantern.js, the window in 6e2-lantern-ui.js
 const CREW={ // the four who dare. b: what each is good at
-  tobin:{n:'Tobin',m:'v_a',c:'#d08a50',b:'Brings back 10% more'},
+  tobin:{n:'Tobin',m:'v_a',c:'#d08a50',b:'Finds 10% more'},
   marga:{n:'Marga',m:'v_b',c:'#5fb0b8',b:'Careful, 8% safer'},
-  wenna:{n:'Wenna',m:'v_d',c:'#e0705a',b:'Fast, deep trips take 1 map'},
+  wenna:{n:'Wenna',m:'v_d',c:'#e0705a',b:'Deep trips take 1 map'},
   osk:  {n:'Osk',  m:'v_c',c:'#9ab05a',b:'14% safer in the deep'}};
 const CREWRANK=['New','Walker','Pathfinder','Guide','Veteran','Old hand'],RANKAT=[0,1,3,6,10,15];
 const ROADS={mine:{n:'The Sunken Mine',d:'Crafting shards'},field:{n:'The Old Battlefield',d:'Weapons and armor'},shrine:{n:'The Broken Shrine',get d(){return keyDeep()?'Pieces of boss keys':'Prisms and legendaries';}}};
-// how far. safe: with an empty basket and somebody new. drop: how much of that a full basket costs. cap: what the basket holds in Glimmer at the first levels. base: what they find with little cargo, mul: what the cargo turns into
-const FARS=[{n:'Near',safe:95,drop:25,cap:150,base:30,mul:1.25,maps:1,hp:1.7,hard:1.2,steps:1,g:35,p:1},{n:'Far',safe:82,drop:30,cap:350,base:55,mul:1.4,maps:1,hp:2.2,hard:1.4,steps:2,g:80,p:3},{n:'Deep',safe:66,drop:35,cap:800,base:95,mul:1.65,maps:2,hp:2.8,hard:1.6,steps:2,g:140,p:6}],LAMPFROM=11;
+// how far. safe: with an empty basket and somebody new. drop: how much of that a full basket costs. cap: what the basket holds in Glimmer at the first levels. base: what they find with little cargo, mul: what the cargo turns into, with a little on the cart and with a full one
+const FARS=[{n:'Near',safe:95,drop:25,cap:150,base:30,mul:[1.2,1.34],maps:1,hp:1.7,hard:1.2,g:35,p:1},{n:'Far',safe:82,drop:30,cap:350,base:55,mul:[1.24,1.57],maps:1,hp:2.2,hard:1.4,g:80,p:3},{n:'Deep',safe:66,drop:35,cap:800,base:95,mul:[1.36,1.93],maps:2,hp:2.8,hard:1.6,g:140,p:6}],LAMPFROM=11;
 // ---- the one who takes them. He stands among the great bosses in the code, but out of every list of them: no key, no seal, no talent point
 Object.defineProperty(APEX,'snuffer',{enumerable:false,value:{n:'The Snuffer',at:'Where No Light Reaches',c:'#ffb24a',el:'void',weak:'fire',r:0,model:'snuffer',name:'Morrow, the Snuffer',glow:0xffb24a,aux:'lines',hard:1.4,
-  kit:[['cross',4],['fork',4],['spiral',3],['pounce',2]],marks:[.75,.5,.25],turn:['which','flame','which'],sig:'flame'}});
+  kit:[['cross',4],['fork',4],['spiral',3],['pounce',2]],marks:[.75,.5,.25],turn:['lit','flame','lit'],sig:'flame'}});
 BOSSES.snuffer={model:'snuffer',name:APEX.snuffer.name,glow:0xffb24a,scale:1.5,hp:2.2,kit:APEX.snuffer.kit,res:{void:.55,fire:1.35},apex:'snuffer'};HITEL[0xffb24a]='dark';
 const LAMPREL=[
   {name:'Hands of the Snuffer',slot:'gloves',base:'Linen Wraps',aff:[['cast',14],['dmg',40],['life',45]],special:'lnsnuff',desc:'Every 2 seconds your next hit lands 5 times as hard'},
@@ -2574,12 +2637,12 @@ function tierRange(a,t,mult=1,il=1){il=PW(il);if(a.id==='xproj')return t<=2?[2,2
 let luckyRoll=false; // a Void Prism lets every stat roll three times and keeps the better tier
 function rollTierNum(il){if(luckyRoll){luckyRoll=false;const t=Math.min(rollTierNum(il),rollTierNum(il),rollTierNum(il));luckyRoll=true;return t;}const b=1+.12*(PW(il)-1),bt=bestT(il);return wpick([[1,2*b],[2,6*b],[3,14*b],[4,30],[5,48]].filter(e=>e[0]>=bt));}
 function rollMod(a,t,mult,il){const [lo,hi]=tierRange(a,t,mult,il);return{id:a.id,t,lo,hi,v:ri(lo,hi)};}
-const modCount=it=>it.affixes.filter(a=>!a.imp&&!a.cor).length;
-function rollAffix(it,mult=1,forceT){const pr=sideRoom(it,'P')>0,su=sideRoom(it,'S')>0,av=AFF.filter(a=>!a.bx&&!useless(a.id)&&rollsOn(a.id,it)&&(sideOf(a.id)==='P'?pr:su)&&!it.affixes.some(x=>!x.imp&&!x.cor&&x.id===a.id));if(!av.length)return;const a=wpick(av.map(a=>[a,a.w])),il=it.ilvl||1;it.affixes.push(rollMod(a,forceT||rollTierNum(foundLv(it)),mult,il));}
+const modCount=it=>it.affixes.filter(real).length;
+function rollAffix(it,mult=1,forceT){const pr=sideRoom(it,'P')>0,su=sideRoom(it,'S')>0,av=AFF.filter(a=>!a.bx&&!useless(a.id)&&rollsOn(a.id,it)&&(sideOf(a.id)==='P'?pr:su)&&!it.affixes.some(x=>real(x)&&x.id===a.id));if(!av.length)return;const a=wpick(av.map(a=>[a,a.w])),il=it.ilvl||1;it.affixes.push(rollMod(a,forceT||rollTierNum(foundLv(it)),mult,il));}
 function addImplicit(it){const im=IMPL[it.base],own=armourImp(it);if(im&&!(own&&own.id===im[0])){const sc=AFFBY[im[0]].cap?1:1+.1*(PW(it.ilvl||1)-1),lo=Math.max(1,Math.round(im[1]*sc)),hi=Math.max(lo,Math.round(im[2]*sc));it.affixes.unshift({id:im[0],v:ri(lo,hi),lo,hi,imp:true});}if(own)it.affixes.unshift(own);if(it.slot==='off'&&!isQuiver(it)){const [l,h]=BLOCKIMP;it.affixes.unshift({id:'block',v:ri(l,h),lo:l,hi:h,imp:true});}}
 const rareName=()=>`${pick(RP)} ${pick(RS)}`;
 function rerollItem(it){
-  it.affixes=it.affixes.filter(a=>a.imp||a.lock||a.fix);const kept=it.affixes.filter(a=>a.lock||a.fix).length;for(const a of it.affixes)delete a.lock;
+  it.affixes=it.affixes.filter(a=>a.imp||a.lock||a.fix||a.dw);const kept=it.affixes.filter(a=>a.lock||a.fix).length;for(const a of it.affixes)delete a.lock;
   if(it.rarity==='common'){rollAffix(it,.45,5);it.name=it.base;}
   else if(it.rarity==='magic'){const n=ri(1,2);for(let i=kept;i<n;i++)rollAffix(it);it.name=`${it.base} of ${pick(MAGSUF)}`;}
   else{const n=ri(3,5);for(let i=kept;i<n;i++)rollAffix(it);if(!it.name||it.name===it.base)it.name=rareName();}
@@ -2661,7 +2724,7 @@ function genRift(L=G.level,side=null,card=null){G.flash=0;
   else{const pack={awake:false},t=wpick(Object.entries(I.realm.mix).filter(e=>!['gnasher','wisp','bloater'].includes(e[0])));const c=spawnMob(t,World.boss.x,World.boss.y,'rare',pack);c.champ=true;c.scale*=1.35;c.r*=1.3;c.hp=c.maxhp*=2.2;G.champ=c;
     for(let i=0;i<Math.round(10*early(.5))+Math.min(8,L/4);i++){const a=i*2.4,d=50+i*7,x=World.boss.x+Math.cos(a)*d,y=World.boss.y+Math.sin(a)*d;if(isOpen(x,y))collide(spawnMob(wpick(Object.entries(I.realm.mix)),x,y,i<2?'magic':'normal',pack),14);}}
   Object.assign(G,{boss:B,bossAwake:false,cleared:false,portal:null,kills:0,mapTotal:mobs.length-1,combo:0,comboT:0,runTime:0,runDrops:{},slowT:0,timeScale:1,dim:0,hitstop:0,state:'play',skyN:0});
-  placeTwist(spots);placeTrail(spots);if(!AX){placeWanted(spots);G.mapTotal=mobs.length-1;}placeBoxes();FX.newMap();UI.rift();
+  placeTwist(spots);if(!AX){placeWanted(spots);G.mapTotal=mobs.length-1;}placeBoxes();FX.newMap();UI.rift();
 }
 
 // ============================================================ spatial grid
@@ -3111,9 +3174,9 @@ function stepTrophies(dt){
   FX.trophy(q,ACT_GLOW[q.i]);SND.trophy();const more=q.i+1<actsDown();if(!more)UI.banner('A new lantern burns',BOSSES[REALMS[q.i].boss].name,'#ffd9a0',3.4);save();
 }
 function stepFolk(dt){
-  for(const w of World.folk){const d=Math.hypot(P.x-w.x,P.y-w.y);
+  for(const w of World.folk){if(w.own)continue;const d=Math.hypot(P.x-w.x,P.y-w.y);
     if(w.go){const dx=w.go[0]-w.x,dy=w.go[1]-w.y;if(d<46&&dx*(P.x-w.x)+dy*(P.y-w.y)>0)halt(w);else{const l=Math.hypot(dx,dy),s=62*dt;if(l<=s){w.go=null;w.t=rnd(2,7);}else{w.x+=dx/l*s;w.y+=dy/l*s;w.walk+=s*U;turnTo(w,Math.atan2(dy,dx),dt);}}}
-    else if((w.t-=dt)<=0){const c=World.spots.filter(p=>Math.hypot(p[0]-w.x,p[1]-w.y)>60&&Math.hypot(p[0]-w.x,p[1]-w.y)<620&&clearWay(w.x,w.y,p[0],p[1])&&!World.folk.some(o=>o!==w&&Math.hypot((o.go||[o.x,o.y])[0]-p[0],(o.go||[o.x,o.y])[1]-p[1])<40));w.go=c.length?pick(c):null;w.t=2;}
+    else if((w.t-=dt)<=0){const c=World.spots.filter(p=>Math.hypot(p[0]-w.x,p[1]-w.y)>60&&Math.hypot(p[0]-w.x,p[1]-w.y)<620&&clearWay(w.x,w.y,p[0],p[1])&&lampClear(w.x,w.y,p[0],p[1])&&!World.folk.some(o=>o!==w&&Math.hypot((o.go||[o.x,o.y])[0]-p[0],(o.go||[o.x,o.y])[1]-p[1])<40));w.go=c.length?pick(c):null;w.t=2;}
     else if(d<90)turnTo(w,Math.atan2(P.y-w.y,P.x-w.x),dt);}
 }
 const turnTo=(w,a,dt)=>{w.face+=Math.atan2(Math.sin(a-w.face),Math.cos(a-w.face))*Math.min(1,dt*7);};
@@ -3243,7 +3306,7 @@ function castAt(){if(!boxes.length)return;smash(P.x+Math.cos(P.face)*55,P.y+Math
 // ============================================================ prefixes and suffixes. An item holds up to three of each: the sides follow Path of Exile. Prefixes: Life, Armour, Energy Shield, Mana, damage and skill levels. Suffixes: resistances, speed, crits, more projectiles, damage over time and luck
 const SUFFIX=new Set(['cast','aspd','spd','xproj','dot','move','crit','cmul','rar','quant','mreg','dr','lok','mcost','area','fres','nres','sres','xres','ares','heal','block','mlife','bxburn','bxdash','bxskin','bxheal','bxcost','bxall']);
 const sideOf=id=>SUFFIX.has(id)?'S':'P',SIDEN={P:'Prefix',S:'Suffix'},SIDES=3;
-const real=a=>!a.imp&&!a.cor;
+const real=a=>!a.imp&&!a.cor&&!a.dw; // dw: the seventh stat of a Dawn Ember, see 3z97-lantern-jackpot.js
 const sideRoom=(it,s)=>{const m=it.rarity==='rare'?SIDES:it.rarity==='relic'||it.rarity==='star'?9:1;return m-it.affixes.filter(a=>real(a)&&sideOf(a.id)===s).length;};
 // a stat stays when it is held, or when the bench keeps its whole side for the next shard
 const stays=(it,a)=>!real(a)||!!a.lock||!!a.fix||it.keep===sideOf(a.id);
@@ -3291,7 +3354,7 @@ function judge(it,was,k,say2){rollGood=null;const w=inv.equip[spotOf(it)||bestSp
 function askFirst(k,it){if(!rollGood||rollGood.it!==it||rollGood.asked||!RISKY.includes(k))return false;rollGood.asked=true;return true;}
 function useShard(k,it,i=0){const S=SHARDS[k],no=S?shardN(k)<1?'You have none of these':shardWhy(k,it):'?';if(no){SND.deny();return{ok:false,msg:no};}if(askFirst(k,it)){SND.deny();return{ok:false,msg:'This one is better than yours. Press again to roll on'};}let q=null;if(k==='soul'&&!(q=soulPicks(it)[i]))return{ok:false,msg:''};if(k==='prism')inv.prism--;else inv.shards[k]--;let msg;const was=k==='soul'?0:worthOf(it,1);
   if(k==='soul'){inv.bag.splice(inv.bag.indexOf(q),1);it.special=q.special;it.desc=q.desc;it.soul=q.name;msg=`${it.name} now carries the power of ${q.name}`;}else{msg=S.run(it);if(it.rarity==='rare')judge(it,was,k,r=>msg+=r);}
-  refresh();SND.craft({temper:'temper',chaos:'reforge',sever:'reforge',twist:'reforge',anchor:'temper'}[k]||'exalt');if(k==='zenith'||k==='soul'||S.core&&coreId.top||k==='twin'||k==='eternal'||k==='ruin')SND.later(.55,'drop','relic');return{ok:true,msg};}
+  refresh();SND.craft({temper:'temper',chaos:'reforge',sever:'reforge',twist:'reforge',anchor:'temper'}[k]||'exalt');if(k==='zenith'||k==='soul'||S.core&&coreId.top||k==='twin'||k==='eternal'||k==='ember'||k==='ruin')SND.later(.55,'drop','relic');return{ok:true,msg};}
 const SHARD_MIN=2;
 // the general halving counts for shards only late: early on they are already cut to a third, and both together were far too much
 const shardLess=()=>clamp(1-(G.level-25)/70,.5,1);
@@ -3323,7 +3386,7 @@ function ruin(it,force){const o=force||wpick(RUIN);it.corrupted=true;delete it.k
   if(o==='gift'){const a=giftOf(it);return `It gained ${fmtAff(a.id,a.v)}`;}
   if(o==='two'){const a=giftOf(it),b=giftOf(it);return `Twice blessed: ${fmtAff(a.id,a.v)} and ${fmtAff(b.id,b.v)}`;}
   if(o==='wild'){let up=0;for(const a of it.affixes)if(a.id!=='xproj'&&!a.fix){const k=rnd(.7,1.4);a.v=Math.max(1,Math.round(a.v*k));a.lo=Math.min(a.lo??a.v,a.v);a.hi=Math.max(a.hi??a.v,a.v);up+=k>1.05?1:0;}return `Every number went wild. ${up} of ${it.affixes.length} grew`;}
-  if(o==='new'){const was=it.name;if(fixedIt(it)){it.rarity='rare';delete it.special;delete it.desc;delete it.rel;it.affixes=it.affixes.filter(a=>a.imp);}else if(it.rarity!=='rare')it.rarity='rare';it.affixes=it.affixes.filter(a=>a.imp||a.fix);while(modCount(it)<6&&addOne(it));it.name=rareName();return `${was} became something else: ${it.name}`;}
+  if(o==='new'){const was=it.name;if(fixedIt(it)){it.rarity='rare';delete it.special;delete it.desc;delete it.rel;it.affixes=it.affixes.filter(a=>a.imp);}else if(it.rarity!=='rare')it.rarity='rare';it.affixes=it.affixes.filter(a=>a.imp||a.fix||a.dw);while(modCount(it)<6&&addOne(it));it.name=rareName();return `${was} became something else: ${it.name}`;}
   return 'Nothing happened, but nothing can change it now';}
 SHARDS.crown.d='Turns a common or magic item into a rare one. It keeps its stats and gets more';SHARDS.crown.s='Make it rare';SHARDS.crown.no=it=>it.rarity==='magic'||it.rarity==='common'?'':'Only for common and magic items';
 inv.shards=noShards();
@@ -5472,9 +5535,9 @@ function drawEnc(e,t,gput){const c=H3(parseInt((ENC[e.type]||{c:'#ffffff'}).c.sl
   else if(e.type==='duel'){gput(e.x,e.y,on?e.r:58,on?e.r:58,7,0,c,on?1.1:.6,0,.1);}
   else if(e.type==='circle'){gput(e.x,e.y,58,58,7,0,[1.7,.25,.15],.8,0,.1);gput(e.x,e.y,50,50,0,0,[.9,.05,.03],.8,0,.05);}
   else if(e.type==='pact')for(let i=0;i<2;i++){if((e.took||[]).includes(i))continue;const [x,y]=pactAt(e,i);gput(x,y,50,50,7,0,[1.6,.3,.5],.9,0,.1);}
-  else if(e.type==='seal')gput(e.x,e.y,56,56,7,0,[1.7,.2,.1],.9,0,.1);else if(e.type==='brazier'||e.type==='trail')gput(e.x,e.y,52,52,7,0,[1.6,.9,.3],.9,0,.1);}
+  else if(e.type==='seal')gput(e.x,e.y,56,56,7,0,[1.7,.2,.1],.9,0,.1);else if(e.type==='brazier')gput(e.x,e.y,52,52,7,0,[1.6,.9,.3],.9,0,.1);}
 function encModels(e,t,vis){if(e.state==='done'||!vis(e.x,e.y))return;if(e.type==='pact')for(let i=0;i<2;i++){const [x,y]=pactAt(e,i);R3.shr.put(x*U,0,y*U,.4,.85,null,[1.5,.2,.4,1.1]);}
-  else if(e.type==='duel'&&e.state==='idle')R3.shr.put(e.x*U,0,e.y*U,.4,1.15,null,[.9,.85,.75,.7]);else if(e.type==='seal')R3.shr.put(e.x*U,0,e.y*U,.4,.9,null,[1.7,.15,.08,1.2]);else if(e.type==='brazier'||e.type==='trail')R3.shr.put(e.x*U,0,e.y*U,.4,.8,null,[1.6,.9,.3,.8]);}
+  else if(e.type==='duel'&&e.state==='idle')R3.shr.put(e.x*U,0,e.y*U,.4,1.15,null,[.9,.85,.75,.7]);else if(e.type==='seal')R3.shr.put(e.x*U,0,e.y*U,.4,.9,null,[1.7,.15,.08,1.2]);else if(e.type==='brazier')R3.shr.put(e.x*U,0,e.y*U,.4,.8,null,[1.6,.9,.3,.8]);}
 function encGems(e,t,vis){if(e.state==='done'||!vis(e.x,e.y))return;if(e.type==='lights'){R3.gem.put(e.x*U,1.1+Math.sin(t*3)*.15,e.y*U,t*2,3,null,[.5,1.4,2.2,1.6]);}
   else if(e.type==='circle'&&e.state==='idle')for(let i=0;i<4;i++){const a=i*TAU/4+t*.5;R3.gem.put((e.x+Math.cos(a)*44)*U,.5,(e.y+Math.sin(a)*44)*U,a,1.7,null,[1.8,.2,.12,1.3]);}
   else if(e.type==='runner')for(let i=0;i<3;i++){const a=i*TAU/3+t*3;R3.gem.put((e.x+Math.cos(a)*16)*U,1.7,(e.y+Math.sin(a)*16)*U,a,1.1,null,[1.9,1.25,.3,1.3]);}}
@@ -5598,85 +5661,93 @@ function bdPick(k){const B=bdOf(),n=bdSlots();if(B.on.includes(k))B.on=B.on.filt
 function bdNever(k){const B=bdOf();B.no=B.no===k?null:k;B.on=B.on.filter(o=>o!==B.no);}
 
 // ============================================================ the Lantern Expedition: you load a basket, a villager trades it out there for something better, and you decide what a lost one is worth
-// prog.exp.trips: one for each villager out there. st away, home, lost, trail, ready or fight. What they find is fixed when they leave, so what you see is what you fight for
+// prog.exp.trips: one for each villager out there. st away, home, lost, ready (paid, the door is open) or fight. What they find is fixed when they leave, so what you see is what you fight for
 SUFFIX.add('bxbrave');
-const newExp=()=>({trips:[],asks:{},last:null,crew:{},n:0,won:0}),crewXp=k=>prog.exp.crew[k]|0,crewRank=k=>{const x=crewXp(k);let r=0;while(r<5&&x>=RANKAT[r+1])r++;return r;},lampOpen=()=>G.maxLevel>=LAMPFROM||G.riftMax>0;
-const tripOf=k=>prog.exp.trips.find(t=>t.who===k),huntTrip=()=>prog.exp.trips.find(t=>['trail','ready','fight'].includes(t.st)),endTrip=t=>{prog.exp.trips=prog.exp.trips.filter(q=>q!==t);},lampSlots=()=>G.maxLevel>=40?3:2;
+const newExp=()=>({trips:[],cart:0,gear:{},asks:{},last:null,crew:{},n:0,won:0}),crewXp=k=>prog.exp.crew[k]|0,crewRank=k=>{const x=crewXp(k);let r=0;while(r<5&&x>=RANKAT[r+1])r++;return r;},lampOpen=()=>G.maxLevel>=LAMPFROM||G.riftMax>0;
+const tripOf=k=>prog.exp.trips.find(t=>t.who===k),huntTrip=()=>prog.exp.trips.find(t=>t.st==='fight'),endTrip=t=>{prog.exp.trips=prog.exp.trips.filter(q=>q!==t);},lampSlots=()=>G.maxLevel>=40?3:2;
 // ---- what things are worth in Glimmer, close to what Pell asks for them. No Eternal Lock and no Twin Mirror goes on the road
 const SHC=['chaos','temper','sever','seed','twist'],SHG=['crown','whet','anchor'],SHT=['zenith','soul'],lampS=()=>1+G.maxLevel/30;
 const worthG=id=>{const L=G.maxLevel;return id==='glim'?1:id==='prism'?20+L:id==='chaos'?3+L/10:SHC.includes(id)?3.7+L*.12:SHG.includes(id)?17+L/2:150+5*L;};
 const gearG=it=>it.rarity==='star'?4*(40+G.maxLevel):it.rarity==='relic'?40+G.maxLevel:Math.max(1,Math.round(salvageValue(it).g*1.5));
 // ---- a load: {glim, sh:{id:n}, items:[ids]}. Prisms ride along with the shards
 const loadItems=l=>l.items.map(id=>inv.bag.find(i=>i.id===id)).filter(Boolean),loadVal=l=>Math.round((l.glim||0)+Object.entries(l.sh).reduce((s,[id,n])=>s+n*worthG(id),0)+loadItems(l).reduce((s,i)=>s+gearG(i),0));
-const roadCap=(who,far)=>Math.round(FARS[far].cap*lampS()*(1+.2*crewRank(who))/10)*10,roadMin=(who,far)=>Math.round(FARS[far].cap*lampS()*.1/5)*5;
-const roadSafe=(who,far,v)=>{const F=FARS[far];return clamp(Math.round(F.safe-F.drop*Math.min(1,v/roadCap(who,far))+3*crewRank(who)+(who==='marga'?8:0)+(who==='osk'&&far===2?14:0)),5,95);},roadMaps=(who,far)=>Math.max(1,FARS[far].maps-(who==='wenna'?1:0));
+const cartCap=(k=cartLv())=>CARTS[k].x; // the cart grows with prog.exp.cart
+const roadCap=(who,far,k)=>Math.round(FARS[far].cap*lampS()*(1+.2*crewRank(who))*cartCap(k)*crewMods(who).cap/10)*10,roadMin=(who,far)=>Math.round(FARS[far].cap*lampS()*.1/5)*5;
+const roadSafe=(who,far,v)=>{const F=FARS[far];return clamp(Math.round(F.safe-F.drop*Math.min(1,v/roadCap(who,far))+3*crewRank(who)+(who==='marga'?8:0)+(who==='osk'&&far===2?14:0)+crewMods(who).safe),5,95);},roadMaps=(who,far)=>Math.max(1,FARS[far].maps-(who==='wenna'?1:0)-crewMods(who).deep);
 // ---- a place can ask for something. Bring all of it and everything they find there is a third more
 const ASKUP=1.3,askN={chaos:12,temper:6,sever:6,seed:6,twist:6,crown:2,whet:2,anchor:2,prism:3};
 function askFor(){if(Math.random()<.5)return{k:'slot',id:pick(SLOTS.filter(s=>s!=='weapon'&&s!=='amulet')),n:2,t:5};const id=pick(['chaos','temper','sever','seed','twist','crown','whet','anchor','prism']);return{k:'sh',id,n:askN[id],t:5};}
 function lampAsks(){const A=prog.exp.asks;if(!Object.keys(A).length){const l=Object.keys(ROADS).sort(()=>Math.random()-.5);A[l[0]]=askFor();A[l[1]]=askFor();A[l[2]]={k:'',t:2};}return A;}
 const askHave=(a,l)=>a.k==='slot'?loadItems(l).filter(i=>i.slot===a.id).length:a.k==='sh'?l.sh[a.id]||0:0,askMet=(place,l)=>{const a=lampAsks()[place];return !!a&&!!a.k&&askHave(a,l)>=a.n;};
 // ---- what comes back. One list for both: the window shows it as a forecast, and the pack is rolled from it
-const packVal=(who,far,v,met)=>(FARS[far].base*lampS()*(G.maxLevel<30?.5:1)+Math.min(v,roadCap(who,far))*FARS[far].mul)*(who==='tobin'?1.1:1)*(met?ASKUP:1);
-function lampPlan(place,V){const L=G.maxLevel,relW=800+28*L,rich=clamp(2.4-(L-15)*.02,1.6,2.4),o=[]; // rich: what a shard costs out there against what it is worth, more at the start, where shards should stay scarce
- 
-  if(place==='mine')o.push(['glim',.1*V],['common',.3*V/((3.5+L*.11)*rich)],['good',.35*V/(worthG('crown')*rich)],['top',.25*V/(worthG('soul')*rich)]);
-  else if(place==='field'){const q=.5*V/(60+L);o.push(['glim',.15*V],['rare',Math.min(6,Math.max(1,q))],['relic',Math.min(3,(.35*V+Math.max(0,q-6)*(60+L))/relW)]);}
-  else if(keyDeep())o.push(['glim',.15*V],['key',.5*V/600],['bx',Math.min(2,.3*V/1500)]);
-  else o.push(['glim',.15*V],['prism',.5*V/(worthG('prism')*1.2)],['relic',Math.min(2,.35*V/relW)]);
-  if(L>=60)o.push(['eternal',Math.min(.02,V/3e5)]);return o;}
+const packVal=(who,far,v,met)=>{const F=FARS[far],cap=roadCap(who,far),c=Math.min(v,cap);return (F.base*lampS()*(G.maxLevel<30?.5:1)+c*lerp(F.mul[0],F.mul[1],c/cap))*(who==='tobin'?1.1:1)*crewMods(who).back*(met?ASKUP:1);};
+// a big load brings better things, not more of them. x: how many plain ones the money buys. Gives how many come, and how good each is: worth so many plain ones
+function fewGood(x,most,best){const n=Math.min(most,x<=2?x:2+(x-2)*.3);return[n,n?clamp(x/n,1,best):1];}
+// the names for that. rare: 0 plain, 1 good, 2 excellent with two top stats, 3 masterwork with three. relic: how well its numbers rolled
+const lampGrade=(k,p)=>(k==='relic'?[1.5,2.2]:[2,5,12]).filter(q=>p>=q).length;
+// each entry: what, how many, how good. What finds no place in the pack comes back as Glimmer
+function lampPlan(place,V){const L=G.maxLevel,relW=800+28*L,rich=clamp(2.4-(L-15)*.026,1.25,2.4),o=[];let left=V; // rich: what a shard costs out there against what it is worth, more at the start, where shards should stay scarce
+  const some=(k,part,price,most)=>{const n=Math.min(most,part/price);left-=n*price;o.push([k,n]);},fine=(k,part,price,most,best)=>{const [n,p]=fewGood(part/price,most,best);left-=n*p*price;o.push([k,n,p]);};
+  if(place==='mine'){some('common',.3*V,(3.5+L*.11)*rich,10+.6*L);some('good',.35*V,worthG('crown')*rich,3+.35*L);some('top',Math.max(.25*V,left-.35*V),worthG('soul')*rich,Math.max(1,.42*L-5));}
+  else if(place==='field'){fine('rare',.5*V,60+L,6,20);fine('relic',left-.15*V,relW,3,2.5);}
+  else if(keyDeep()){some('key',.45*V,600,6);fine('bx',left-.15*V,1500,3,5);}
+  else{some('prism',.5*V,worthG('prism')*1.2,10+1.5*L);fine('relic',Math.min(left-.15*V,.6*V),relW,3,2.5);}
+  // a load too big for what the place has: they trade the rest for fine rares and the best shards, and only then for Glimmer
+  if(V>4000&&left>.35*V&&!o.some(q=>q[0]==='rare'||q[0]==='bx'))fine('rare',left-.3*V,60+L,4,20);if(V>4000&&left>.35*V&&!o.some(q=>q[0]==='top'))some('top',left-.3*V,worthG('soul')*rich,8);
+  o.unshift(['glim',left]);return o;}
+// a rare worth p plain ones: the best of several for your build, and from excellent on with top stats. bx: a boss stat goes on first
+function lampRare(p,bx){const n=Math.min(16,1+Math.floor((p-1)*1.5)),g=lampGrade('rare',p),it=n<2?makeItem('rare',rewardIl()):bestRare(pick(dropKinds()),n);if(bx)putBx(it,bx);if(g<2)return it;
+  while(modCount(it)<5&&addOne(it));const t=topTier(it);for(const a of it.affixes.filter(a=>real(a)&&a.t).sort(()=>Math.random()-.5).slice(0,g))if(a.t>t)Object.assign(a,rollMod(AFFBY[a.id],t,1,it.ilvl||1));return it;}
+function lampRelic(p){const it=makeItem('relic',rewardIl()),k=[0,.45,.8][lampGrade('relic',p)];if(k)for(const a of it.affixes)if(a.hi>a.lo)a.v=Math.max(a.v,Math.round(a.lo+(a.hi-a.lo)*k));return it;}
 const roll=x=>Math.floor(x)+(Math.random()<x%1?1:0);
-function lampLoot(place,V){const l=[],add=(id,n)=>{if(n>0){const h=l.find(q=>q.k==='shard'&&q.id===id);if(h)h.n+=n;else l.push({k:'shard',id,n});}},item=t=>{const it=makeItem(t,rewardIl());l.push({k:'item',it});return it;};
-  for(const [k,x] of lampPlan(place,V)){const n=roll(x<1?x:x*rnd(.85,1.15));if(!n)continue;
+function lampLoot(place,V,who,far){const l=[],add=(id,n)=>{if(n>0){const h=l.find(q=>q.k==='shard'&&q.id===id);if(h)h.n+=n;else l.push({k:'shard',id,n});}};
+  for(const [k,x,p=1] of lampPlan(place,V)){const thing=k==='rare'||k==='relic'||k==='bx',n=roll(x<3||thing?x:x*rnd(.85,1.15));if(!n)continue;
     if(k==='glim')l.push({k:'glim',n});else if(k==='prism')l.push({k:'prism',n});else if(k==='eternal')add('eternal',1);else if(k==='key')l.push({k:'key',id:keyRw(1).id,n});
     else if(k==='common'){const c=[...SHC].sort(()=>Math.random()-.5),a=Math.ceil(n*rnd(.5,.75));add(c[0],a);add(c[1],n-a);}
     else if(k==='good'||k==='top'){const c=k==='good'?SHG:SHT;for(let i=0;i<n;i++)add(pick(c),1);}
-    else for(let i=0;i<n;i++){const it=item(k==='relic'?'relic':'rare');if(k==='bx')putBx(it,pick(GREAT));}}
+    else if(thing)for(let i=0;i<n;i++)l.push({k:'item',it:k==='relic'?lampRelic(p):lampRare(p,k==='bx'?pick(GREAT):0)});}
+  const J=jackRoll(who,place,far,V);if(J)l.push(J);
   if(!l.length)l.push({k:'glim',n:Math.max(1,Math.round(V*.2))});return l;}
 // what a villager saves when they drop the rest and run: about a third, and never the best pieces
-const lampPart=l=>{const o=[],R=l.filter(q=>q.k==='item'&&q.it.rarity==='rare'&&!q.it.affixes.some(a=>a.bx));o.push(...R.slice(0,Math.ceil(R.length*.35)));for(const q of l)if(q.k!=='item'&&q.id!=='eternal'){const n=Math.round(q.n*.35);if(n)o.unshift({...q,n});}return o;};
+const lampPart=(l,f=.35)=>{const o=[],R=l.filter(q=>q.k==='item'&&q.it.rarity==='rare'&&!q.it.affixes.some(a=>a.bx));o.push(...R.slice(0,Math.ceil(R.length*f)));for(const q of l)if(q.k!=='item'&&q.id!=='eternal'){const n=Math.round(q.n*f);if(n)o.unshift({...q,n});}return o;};
 const lampG=t=>Math.round(Math.max(FARS[t.far].g*(1+topL()/40),(t.val||0)*.2)/5)*5,lampP=t=>FARS[t.far].p;
 function lampSend(who,place,far,l){const e=prog.exp,v=loadVal(l),items=loadItems(l);if(tripOf(who)||e.trips.length>=lampSlots()||!lampOpen()||v<roadMin(who,far)||v>roadCap(who,far)||l.glim>inv.glimmer||Object.entries(l.sh).some(([id,n])=>n>shardN(id)))return false;
-  const met=askMet(place,l),val=packVal(who,far,v,met),safe=roadSafe(who,far,v);inv.glimmer-=l.glim;for(const id in l.sh)if(id==='prism')inv.prism-=l.sh[id];else inv.shards[id]-=l.sh[id];inv.bag=inv.bag.filter(i=>!items.includes(i));
-  e.trips.push({st:'away',who,place,far,safe,val:Math.round(val),L:Math.max(LAMPFROM,topL()),left:roadMaps(who,far),ok:Math.random()*100<safe,loot:lampLoot(place,val),step:0,esc:0,full:0,part:0,met:0});
+  const met=askMet(place,l),val=packVal(who,far,v,met),safe=roadSafe(who,far,v),ok=Math.random()*100<safe,free=ok?0:outfitFree(who);inv.glimmer-=l.glim;for(const id in l.sh)if(id==='prism')inv.prism-=l.sh[id];else inv.shards[id]-=l.sh[id];inv.bag=inv.bag.filter(i=>!items.includes(i));
+  e.trips.push({st:'away',who,place,far,safe,val:Math.round(val),L:Math.max(LAMPFROM,topL()),left:roadMaps(who,far),ok:ok||!!free,free,loot:lampLoot(place,val,who,far),esc:0,full:0,part:0,met:0});
   if(met)e.asks[place]={k:'',t:3};e.last={place,far,glim:l.glim,sh:{...l.sh}};e.n++;save();return true;}
 // a map counts when it is not far below what you can do
 function lampCleared(){const e=prog.exp;if(G.info.apex==='snuffer'||G.level<topL()-14)return;const A=lampAsks();for(const k in A)if(--A[k].t<=0)A[k]=askFor();
-  const back=[],gone=[];for(const t of e.trips)if(t.st==='away'&&--t.left<=0){t.st=t.ok?'home':'lost';t.met=0;(t.ok?back:gone).push(`<b>${CREW[t.who].n}</b>`);}
-  if(back.length)after(3.5,()=>toast(`${back.join(' and ')} ${back.length>1?'are':'is'} back in Lanternrest, with a full pack`,6000));if(gone.length)after(back.length?7:3.5,()=>{SND.descend();toast(`The great lantern flickers. ${gone.join(' and ')} did not come home`,7000);});}
+  const back=[],gone=[],free=e.trips.filter(t=>t.st==='away'&&t.left<=1&&t.free&&t.ok).map(t=>CREW[t.who].n);for(const t of e.trips)if(t.st==='away'&&--t.left<=0){t.st=t.ok?'home':'lost';t.met=0;(t.ok?back:gone).push(`<b>${CREW[t.who].n}</b>`);}
+  if(back.length)after(3.5,()=>toast(`${back.join(' and ')} ${back.length>1?'are':'is'} back in Lanternrest, with a full pack${free.length?`. ${free.join(' and ')} fought free from ${shortBoss('snuffer')}!`:''}`,6000));if(gone.length)after(back.length?7:3.5,()=>{SND.descend();toast(`The great lantern flickers. ${gone.join(' and ')} did not come home. Hessa knows where to look`,7000);});}
 const lampXp=(k,n)=>{const r=crewRank(k);prog.exp.crew[k]=crewXp(k)+n;return crewRank(k)>r;};
 // bring them home: a part of the loot, and what they learned
-function lampGiveUp(t){if(!t||!['lost','trail','ready'].includes(t.st))return;t.loot=lampPart(t.loot);t.st='home';t.full=0;t.met=0;t.part=1;}
-function lampPay(t){const g=lampG(t),p=lampP(t);if(t.st!=='lost'||huntTrip()||inv.glimmer<g||inv.prism<p)return false;inv.glimmer-=g;inv.prism-=p;t.st='trail';t.step=0;save();return true;}
-function lampLose(){const t=huntTrip();if(!t||t.st!=='fight')return;const r=crewRank(t.who);prog.exp.crew[t.who]=RANKAT[Math.max(0,r-1)];endTrip(t);G.lairLost=t.who;}
+function lampGiveUp(t){if(!t||!['lost','ready'].includes(t.st))return;t.loot=lampPart(t.loot,outfitPart(t.who));t.st='home';t.full=0;t.met=0;t.part=1;}
+function lampPay(t){const g=lampG(t),p=lampP(t);if(t.st!=='lost'||inv.glimmer<g||inv.prism<p)return false;inv.glimmer-=g;inv.prism-=p;t.st='ready';startLair(t);return true;}
+function lampLose(){const t=huntTrip();if(!t||t.st!=='fight')return;const r=crewRank(t.who);prog.exp.crew[t.who]=RANKAT[Math.max(0,r-1)];outfitLost(t);endTrip(t);G.lairLost=t.who;}
 // one villager's pack into yours. What does not fit stays with them
 function lampTake(t){if(!t||t.st!=='home')return true;const keep=[];for(const q of t.loot){if(q.k==='glim')inv.glimmer+=q.n;else if(q.k==='prism')inv.prism+=q.n;else if(q.k==='shard')inv.shards[q.id]=(inv.shards[q.id]||0)+q.n;else if(q.k==='key'){prog.keys=prog.keys||{};prog.keys[q.id]=keyN(q.id)+q.n;}
     else if(inv.bag.length<BAG){q.it.id=uid++;inv.bag.push(q.it);G.newBag++;if(q.it.rarity==='relic'){G.relicsFound++;prog.codex[q.it.name]=(prog.codex[q.it.name]||0)+1;}}else keep.push(q);}
   t.loot=keep;if(keep.length){save();return false;}const up=lampXp(t.who,t.full?3:1);endTrip(t);G.lampUp=up?t.who:null;refresh();save();return true;}
 function loadTrip(x,d){if(!x||!['away','home','lost','trail','ready','fight'].includes(x.st)||!CREW[x.who]||!ROADS[x.place]||!FARS[x.far]||!Array.isArray(x.loot))return null;
-  return{st:x.st,who:x.who,place:x.place,far:x.far,safe:x.safe|0,val:Math.max(0,x.val|0),L:clamp(x.L|0,LAMPFROM,999),left:clamp(x.left|0,1,FARS[x.far].maps),ok:!!x.ok,step:x.step|0,esc:x.esc|0,full:x.full?1:0,part:x.part?1:0,met:0,
+  return{st:x.st==='trail'?'ready':x.st, // up to version 125 there were signs to find first
+    who:x.who,place:x.place,far:x.far,safe:x.safe|0,val:Math.max(0,x.val|0),L:clamp(x.L|0,LAMPFROM,999),left:clamp(x.left|0,1,FARS[x.far].maps),ok:!!x.ok,free:x.free?1:0,esc:x.esc|0,full:x.full?1:0,part:x.part?1:0,met:0,
     loot:x.loot.filter(q=>q&&(q.k==='item'?okItem(q.it):q.n>0&&(q.k==='shard'?SHARDS[q.id]:q.k==='key'?APEX[q.id]:['glim','prism'].includes(q.k)))).map(q=>q.k==='item'?{k:'item',it:fixItem(q.it,d)}:q)};}
 function loadExp(p,d){const e=newExp(),x=p.exp;if(x&&typeof x==='object'){for(const k in CREW)if(x.crew&&x.crew[k]>0)e.crew[k]=Math.min(99,x.crew[k]|0);e.n=x.n|0;e.won=x.won|0;
     for(const q of Array.isArray(x.trips)?x.trips:[x]){const t=loadTrip(q,d);if(t&&!e.trips.some(o=>o.who===t.who))e.trips.push(t);} // up to version 124 there was one trip, and it was the whole record
     for(const k in ROADS){const a=x.asks&&x.asks[k];if(a&&a.t>0&&(a.k===''||a.k==='slot'&&SLOTS.includes(a.id)||a.k==='sh'&&askN[a.id]))e.asks[k]={k:a.k,id:a.id,n:a.k==='slot'?2:askN[a.id],t:a.t|0};}if(Object.keys(e.asks).length<3)e.asks={};
     const l=x.last;if(l&&ROADS[l.place]&&FARS[l.far]){e.last={place:l.place,far:l.far,glim:Math.max(0,l.glim|0),sh:{}};for(const id in l.sh||{})if(askN[id]||SHT.includes(id))e.last.sh[id]=Math.max(0,l.sh[id]|0);}}
-  prog.exp=e;const f=e.trips.find(t=>t.st==='fight');if(f){if(f.esc<1){f.esc++;f.st='ready';}else lampLose();}} // the page closed during the fight: once the door is still open, the second time it counts as lost
-// ---- the trail: the burnt out lantern of the one who is missing lies somewhere in your next map
-const TRAIL=[N=>[`The lantern of ${N}`,'It is not broken. Something drank the light out of it'],N=>[`Drag marks, and a boot of ${N}`,'Whoever took them hums while he walks. He collects lights']];
-function placeTrail(spots){const e=prog.exp&&huntTrip();if(!e||e.st!=='trail'||G.info.apex||G.level<topL()-14)return;const far=spots.filter(s=>events.every(q=>Math.hypot(q.x-s[0],q.y-s[1])>330)&&isOpen(s[0]+40,s[1])&&isOpen(s[0]-40,s[1])),s=far.length?pick(far):pick(spots);if(!s)return;events.push({type:'trail',x:s[0],y:s[1],state:'idle',t:0,r:0,kills:0,wave:0,mobs:[]});after(2.4,()=>toast(`You are on the trail of <b>${CREW[e.who].n}</b>. The amber mark on your map`,6000));}
-XEV.trail=(e,dt,d)=>{if(e.state!=='idle'||d>54)return;const x=huntTrip();e.state='done';if(!x||x.st!=='trail')return;const [a,b]=TRAIL[Math.min(x.step,TRAIL.length-1)](CREW[x.who].n);x.step++;const end=x.step>=FARS[x.far].steps;if(end)x.st='ready';save();UI.banner(a,b,'#ffcf80',5);SND.descend();FX.pillar(e.x,e.y,70);G.trauma=Math.max(G.trauma,.4);
-  // his shades come for the light
-  for(let i=0;i<10;i++)after(1+i*.07,()=>{const q=i*TAU/10,p=openNear(e.x+Math.cos(q)*230,e.y+Math.sin(q)*230,e.x,e.y),m=spawnMob(i%3?'wisp':'husk',p[0],p[1],i<1?'rare':i<3?'magic':'normal');m.awake=true;m.extra=true;collide(m,m.r);FX.ring(m.x,m.y,30,0xffb24a);});
-  after(5.5,()=>toast(end?`The trail ends at a stair without light. <b>Hessa</b> in town knows the way down`:'One more sign and you know where he sleeps',7000));};
+  loadOutfit(e,x,d);e.cart=clamp((x&&x.cart)|0,0,9);
+  prog.exp=e;const f=e.trips.find(t=>t.st==='fight');if(f){if(f.esc<1){f.esc++;f.st='ready';}else{lampLose();G.lairLost=null;}}} // the page closed during the fight: once the door is still open, the second time it counts as lost
 // ---- the lair: one life, no way back, and whoever is in the cage watches
 const inLair=()=>G.mode==='level'&&G.info&&G.info.apex==='snuffer',LAIRSEE=430;
-function startLair(){const e=huntTrip();if(!e||e.st!=='ready')return;e.st='fight';save();const F=FARS[e.far];BOSSES.snuffer.hp=F.hp;APEX.snuffer.hard=F.hard;APEX.snuffer.marks=e.far?[.75,.5,.25]:[.66,.33];G.modIds=[];computeMod();forgetLevel();closeAll(true);G.portalLatch=false;genRift(e.L,'snuffer');G.lives=1;G.tw={see:LAIRSEE};
+function startLair(e){if(!e||e.st!=='ready'||huntTrip())return;e.st='fight';save();const F=FARS[e.far];BOSSES.snuffer.hp=F.hp;APEX.snuffer.hard=F.hard;APEX.snuffer.marks=e.far?[.75,.5,.25]:[.66,.33];G.modIds=[];computeMod();forgetLevel();closeAll(true);G.portalLatch=false;genRift(e.L,'snuffer');G.lives=1;G.tw={see:LAIRSEE};
   const [cx,cy,R]=arena(),q=openNear(cx-R*.55,cy-R*.55,cx,cy);G.cage={m:CREW[e.who].m,x:q[0],y:q[1],face:Math.PI/4,s:.3,walk:0,go:null};SND.portal();after(1.5,()=>toast(`${CREW[e.who].n} is in the cage. You have <b>one life</b>, and there is no way back`,6000));}
 function lairWon(b){const e=huntTrip(),X=prog.exp,N=CREW[e.who].n,I=LAMPREL,odds=[40,22,7].map(v=>v*[.8,1,1.6][e.far]);G.boss=null;G.slowT=1.8;G.slowTo=.15;G.trauma=1;G.flash=.9;G.flashC=[1,.8,.4];SND.bossDie();shots=[];teles=[];G.tw={};for(const m of mobs)if(!m.dead&&m.extra)after(rnd(.05,.5),()=>rawDmg(m,1e12,'void'));
   if(G.cage){G.cage.open=1;FX.pillar(G.cage.x,G.cage.y,90);}hoard(b,10,[['rare',40],['glimmer',30],['prism',14],['magic',10]]);
   const first=!X.won;X.won++;let any=false;after(2.1,()=>{I.forEach((q,i)=>{if(Math.random()*100<odds[i]||first&&i===0||i===1&&!any&&X.won%4===0){any=true;after(.35*i,()=>dropThe(b,q));}});if(Math.random()<[.35,.6,1][e.far])after(1.2,()=>dropBx(b,'snuffer'));if(Math.random()<[0,.01,.03][e.far])after(1.6,()=>dropShardOf(b,'eternal'));});
   e.st='home';e.full=1;e.met=0;after(1.2,()=>UI.banner(`${N} is free`,'And walks home with everything','#ffd890',4));areaDone(b,1.1);save();}
 const FLAMEC=[2.6,1.4,.35];
-Object.assign(BSAY,{flame:['Carry the flame to the cage','#ffcf80'],which:['Keep your eye on the lantern','#ffcf80']});
+Object.assign(BSAY,{flame:['Carry the flame to the cage','#ffcf80'],lit:['Stay in the light','#ffcf80']});
 Object.assign(BOSS_ATK,{
   // he drinks the light of the hall. The last flame lies on the far side, and only the cage can hold it
   flame(b){const [cx,cy,R]=arena(),C=G.cage||{x:cx,y:cy},a=Math.atan2(cy-C.y,cx-C.x)+rnd(-.5,.5),f=openNear(cx+Math.cos(a)*R*.62,cy+Math.sin(a)*R*.62,cx,cy),T=b.rage?8:9.5;let has=0,next=1.3;goMid(b);SND.windup('void',2);
@@ -5684,19 +5755,18 @@ Object.assign(BOSS_ATK,{
     mech(b,{step(){const t=this.t;if(G.tw)G.tw.see=lerp(LAIRSEE,has?190:135,Math.min(1,t/(T*.75)));if(!has&&Math.hypot(P.x-f[0],P.y-f[1])<50){has=1;SND.shrine();FX.ring(P.x,P.y,70,0xffc060);}
         if(t>=next&&t<T-.7){next=t+(b.rage?.72:.95);const q=lead(.5);tele({k:'c',x:q[0],y:q[1],r:70,dur:.85,dmg:b.dmg*1.2,c:b.def.glow});}
         if(has&&Math.hypot(P.x-C.x,P.y-C.y)<78){over();FX.pillar(C.x,C.y,150);G.flash=.5;G.flashC=[1,.8,.4];daze(b,3.4,'The light burns his eyes');return false;}
-        if(t<T)return;over();G.flash=.4;G.flashC=[.3,.2,.5];SND.boom(1);G.trauma=.9;FX.blast(P.x,P.y,170,'void',true);hurt(b.dmg*2.6,'dark');return false;},
+        if(t<T)return;over();G.flash=.4;G.flashC=[.3,.2,.5];SND.boom(1);G.trauma=.9;FX.blast(P.x,P.y,170,'void',true);hurt(b.dmg*1.6,'dark');return false;},
       draw(put,ground,t){const x=(has?P.x:f[0])*U,z=(has?P.y:f[1])*U,y=has?3.1:1.1,w=Math.sin(t*13)*.1;put({bA:[x,y-.5,z],bB:[x+w,y+.8,z],bC:[...FLAMEC,2],bW:[.9,1]});if(!has){ground(f[0],f[1],50,50,7,0,FLAMEC,1.6);put({bA:[x,0,z],bB:[x,9,z],bC:[1.5,.8,.2,.7],bW:[1.1,1]});}
         ground(C.x,C.y,78,78,7,0,has?SAFEC:[.8,.6,.3],has?1.8:.7);if(has)put({bA:[C.x*U,0,C.y*U],bB:[C.x*U,9,C.y*U],bC:[.3,1.5,.8,.8],bW:[1.2,1]});const k=this.t/T;ground(cx,cy,R*1.2*(1-k)+40,R*1.2*(1-k)+40,7,0,[1.2,.5,.1],.6);}});b.cast=.6;},
-  // he hides among his shades. One of them holds the lantern: follow it while they trade places, then stand with it
-  which(b){const [cx,cy,R]=arena(),n=5,rounds=b.rage?3:2,sw=b.rage?.36:.46,d=R*.52,a0=rnd(0,TAU),spot=i=>[cx+Math.cos(a0+i*TAU/n)*d,cy+Math.sin(a0+i*TAU/n)*d];let round=0,at=.7,st=0,place=[0,1,2,3,4],real=0,s=null,left=0,bad=0;b.hide=true;FX.vanish(b);SND.shade(1);if(G.tw)G.tw.see=900;
-    const pos=i=>{const p=spot(place[i]);if(!s||i!==s.i&&i!==s.j)return p;const q=spot(i===s.i?s.b:s.a),k=Math.min(1,s.t/sw),e=k*k*(3-2*k),side=i===s.i?1:-1,dx=q[0]-p[0],dy=q[1]-p[1];return[p[0]+dx*e-dy*Math.sin(Math.PI*e)*.16*side,p[1]+dy*e+dx*Math.sin(Math.PI*e)*.16*side];};
-    mech(b,{hold:1,which:1,pos,real:()=>real,get st(){return st;},step(dt){b.immune=Math.max(b.immune,.15);const t=this.t;
-        if(st===0&&t>=at){if(round>=rounds){if(G.tw)G.tw.see=LAIRSEE;const q=openNear(...pos(real),cx,cy);b.x=q[0];b.y=q[1];b.hide=false;b.immune=0;if(!bad)daze(b,3.2,'You never lost sight of him');return false;}round++;real=ri(0,n-1);st=1;at=t+1.15;left=(b.rage?4:3)+round;SND.descend();}
-        else if(st===1&&t>=at){st=2;s=null;}
-        else if(st===2){if(s){s.t+=dt;if(s.t>=sw){place[s.i]=s.b;place[s.j]=s.a;s=null;}}if(!s){if(left-->0){const i=Math.random()<.62?real:ri(0,n-1);let j=ri(0,n-2);if(j>=i)j++;s={i,j,a:place[i],b:place[j],t:0};SND.shot(.5);}else{st=3;const w=b.rage?1.35:1.6;at=t+w;const q=pos(real);tele({k:'n',x:cx,y:cy,r:900,dur:w,dmg:b.dmg*1.7,safe:[q],sr:88,c:b.def.glow,big:true,mem:1});SND.warn();after(w-.02,()=>{if(Math.hypot(P.x-q[0],P.y-q[1])>96)bad++;});}}}
-        else if(st===3&&t>=at){st=0;at=t+.55;FX.pillar(...pos(real),80);}},
-      draw(put,ground,t){const lit=st===1;for(let i=0;i<n;i++){const [x,y]=pos(i),X=x*U,Z=y*U,on=lit&&i===real,h=3.3,w=Math.sin(t*7+i*2)*.08;ground(x,y,44,44,0,0,[.02,.02,.03],1);put({bA:[X,0,Z],bB:[X+w,h,Z],bC:[.34,.3,.42,1.5],bW:[1.5,2]});put({bA:[X-.3,h-.5,Z+.2],bB:[X+.3,h-.5,Z+.2],bC:[1.6,1.5,1.7,1.6],bW:[.16,2]});
-          if(on){put({bA:[X+.7,.9,Z+.3],bB:[X+.7,2.1,Z+.3],bC:[...FLAMEC,2.4],bW:[1.1,1]});ground(x,y,88,88,7,0,FLAMEC,1.7);}else if(st===3)ground(x,y,88,88,7,0,[.7,.55,.4],.8);}}});},
+  // he puts out every light but one, and that one wanders. It starts where you stand. Outside it the dark bites, a little at a time
+  lit(b){const [cx,cy,R]=arena(),T=b.rage?9:8,r=b.rage?112:132,sp=b.rage?135:112;let x=P.x,y=P.y,to=null,out=0,bite=0,wait=1.3;b.hide=true;teles=[];shots=[];FX.vanish(b);SND.shade(1);if(G.tw)G.tw.see=620;
+    const next=()=>{const a=Math.atan2(y-cy,x-cx)+Math.PI+rnd(-1.1,1.1),d=R*rnd(.2,.6);to=openNear(cx+Math.cos(a)*d,cy+Math.sin(a)*d,cx,cy);};
+    mech(b,{hold:1,lit:1,pos:()=>[x,y],step(dt){const t=this.t;if(t<1.6&&teles.length)teles=teles.filter(q=>q.k==='p'); // nothing he started before this may land in the light
+        b.immune=Math.max(b.immune,.15);
+        if((wait-=dt)<=0){if(!to)next();const dx=to[0]-x,dy=to[1]-y,l=Math.hypot(dx,dy);if(l<6){to=null;wait=.45;}else{const s=Math.min(l,sp*dt);x+=dx/l*s;y+=dy/l*s;}}
+        if(t>1.3&&Math.hypot(P.x-x,P.y-y)>r+8){out+=dt;if((bite-=dt)<=0){bite=.6;hurt(b.dmg*.22,'dark');FX.ring(P.x,P.y,46,0x9a50ff);}}
+        if(t<T)return;if(G.tw)G.tw.see=LAIRSEE;const q=openNear(x+60,y,cx,cy);b.x=q[0];b.y=q[1];b.hide=false;b.immune=0;FX.pillar(x,y,90);if(out<1.2)daze(b,3.2,'The light finds him');return false;},
+      draw(put,ground,t){const k=1+.02*Math.sin(t*5),X=x*U,Z=y*U;ground(x,y,r,r,0,0,[1,.62,.2],.34);ground(x,y,r*k,r*k,7,0,FLAMEC,2.2);put({bA:[X,0,Z],bB:[X,10,Z],bC:[1.5,.85,.25,.55],bW:[1.6,1.2]});if(to){const d=Math.hypot(to[0]-x,to[1]-y);for(let i=1;i<4;i++){const f=Math.min(1,(r+26*i)/(d||1));if(d>r+26*i)ground(x+(to[0]-x)*f,y+(to[1]-y)*f,9,9,0,0,FLAMEC,.9-.2*i);}}}});b.cast=.6;},
 });
 function drawCage(put,ground,t){const c=G.cage;if(c.open||!inLair())return;const x=c.x*U,z=c.y*U,w=1.5;for(let i=0;i<8;i++){const a=i*TAU/8,X=x+Math.cos(a)*w,Z=z+Math.sin(a)*w;put({bA:[X,0,Z],bB:[X,3.9,Z],bC:[.62,.5,.36,1.6],bW:[.16,2]});const A=a+TAU/8;for(const h of [.15,3.9])put({bA:[X,h,Z],bB:[x+Math.cos(A)*w,h,z+Math.sin(A)*w],bC:[.62,.5,.36,1.6],bW:[.18,2]});put({bA:[X,3.9,Z],bB:[x,5,z],bC:[.5,.4,.3,1.4],bW:[.14,2]});}}
 // ---- what his things do
@@ -5708,13 +5778,109 @@ function lampStep(dt){if((ST.sp.lnlight)&&(P.lnT=(P.lnT||0)-dt)<=0){P.lnT=.3;P.l
 const lampTakeX=()=>(ST.sp.lnlight&&nearFoe()?.85:1)*(1-(ST.bxbrave||0)/100);
 // ---- town: whoever comes home walks up to the great lantern, and Hessa calls you when there is something to say
 const npcCalls=n=>n.id==='capt'?prog.bounties.some(b=>b.have>=b.n):n.id==='lamp'&&lampOpen()&&(prog.exp.trips.some(t=>['home','lost','ready'].includes(t.st))||!prog.seen.lamp);
-let homers=[];
-function lampTown(){homers=homers.filter(h=>World.folk.includes(h));const at=(u,v)=>{const [x,y]=seen2(u,v);return[(42+x+.5)*CELL,(42+y+.5)*CELL];};
-  for(const e of prog.exp.trips)if(e.st==='home'&&!homers.some(h=>h.trip===e)){const i=[0,1,2,3].find(i=>!homers.some(h=>h.spot===i))||0,way=[[-.3,-5],[-2,-2.5],[-3,.1],[-1.45-1.1*i,2+.75*i]].map(p=>at(...p)),p=e.met?way[3]:at(0,-7.6),h={m:CREW[e.who].m,x:p[0],y:p[1],face:DOWN,t:1e9,s:.4,walk:0,go:null,way:e.met?[]:way,wait:homers.length*1.7,home:1,trip:e,spot:i};homers.push(h);World.folk.push(h);if(e.met)lampPack(h);}}
-const lampPack=h=>{if(!h.pack){h.pack={k:'pack',x:h.x+34,y:h.y+6,r:1.2,s:1,h:0};World.props.push(h.pack);R3.propX=1e9;}};
-function stepLamp(dt){for(const w of World.folk)if(w.road){w.t=1e9;if(!w.go||Math.hypot(w.go[0]-w.x,w.go[1]-w.y)<8)w.go=w.road.shift()||null;if(!w.go){FX.ring(w.x,w.y,90,0x80b0ff);SND.portal();World.folk.splice(World.folk.indexOf(w),1);break;}}if(G.mode!=='town')return;
-  for(const h of homers.slice()){h.t=1e9;const e=h.trip;if(!prog.exp.trips.includes(e)||e.st!=='home'){h.t=1;World.props=World.props.filter(p=>p!==h.pack);R3.propX=1e9;homers.splice(homers.indexOf(h),1);continue;}
-    if((h.wait-=dt)>0)continue;if(!h.go&&h.way.length)h.go=h.way[0];if(h.go&&Math.hypot(h.go[0]-h.x,h.go[1]-h.y)<8){h.way.shift();h.go=h.way[0]||null;if(!h.go&&!e.met){e.met=1;lampPack(h);FX.ring(h.x,h.y,90,0xffc060);SND.trophy();UI.banner(`${CREW[e.who].n} is home`,e.full?'Safe, and with everything':'Talk to Hessa at the great lantern','#ffd890',3);}}}}
+
+// ============================================================ the gear villagers wear, and what it does on the road
+// prog.exp.gear: {tobin:{weapon,armor,boots,trinket}}, each a whole item, exactly as you gave it. Any item of any class will do: they are not picky
+const OUTKIND=it=>it.slot==='weapon'||isQuiver(it)?'weapon':it.slot==='boots'?'boots':it.slot==='ring'||it.slot==='amulet'?'trinket':'armor';
+const OUTS={weapon:{n:'Weapon',i:'weapon'},armor:{n:'Armor',i:'armor',d:'body armor, helm, gloves or shield'},boots:{n:'Boots',i:'boots'},trinket:{n:'Trinket',i:'ring',d:'ring or amulet'}};
+const outfitOf=k=>prog.exp.gear[k]||{},crewWorn=()=>Object.values(prog.exp.gear).flatMap(g=>Object.values(g)).filter(Boolean);
+// ---- how good a piece is on the road: 1 is a great rare from deep down. Its level, its rarity, and how many good stats it has
+const OUTT=[.5,1,.95,.8,.55,.35];
+function outPower(it){const q=Math.min(1,it.affixes.filter(real).reduce((s,a)=>s+(OUTT[a.t|0]||.5),0)/6),R={common:.2,magic:.25+.55*q,rare:.45+.55*q,relic:1.1,star:1.35}[it.rarity]||.2;return R*(.4+.6*Math.min(1,(it.ilvl||1)/80));}
+// ---- what a piece does for this villager. perk: what only legendaries bring, by slot. free: chance to fight their way home when caught, part: how much of the pack they save when you give it up
+function outMods(it,k){const w=OUTKIND(it),p=outPower(it),L=RK[it.rarity]-2,o={safe:0,cap:0,back:0,luck:0,deep:0,free:0,part:0};
+  if(w==='weapon'){o.safe=Math.max(1,Math.round(7*p));if(L>0)o.free=[0,35,50][L];}
+  else if(w==='armor'){o.safe=Math.max(1,Math.round(8*p));if(L>0)o.part=[0,50,65][L];}
+  else if(w==='boots'){o.cap=Math.max(1,Math.round(40*p));if(L>0){if(k==='wenna')o.back=[0,10,15][L];else o.deep=1;}} // Wenna is that fast already, so hers do something else
+  else{o.back=Math.max(1,Math.round(15*p));o.luck=L>0?[0,100,150][L]:Math.max(1,Math.round(50*p));}
+  return o;}
+function outAll(k){const s={safe:0,cap:0,back:0,luck:0,deep:0,free:0,part:0};for(const it of Object.values(outfitOf(k)))if(it){const m=outMods(it,k);for(const i in s)s[i]+=m[i];}return s;}
+// safe: points of safety. cap: times the cart holds. back: times the loot. luck: times the chance of the best finds. deep: maps less on a deep trip
+const crewMods=k=>{const m=outAll(k);return{safe:m.safe,cap:1+m.cap/100,back:1+m.back/100,luck:1+m.luck/100,deep:m.deep};};
+// rolled when they leave, so closing the page changes nothing
+const outfitFree=k=>Math.random()*100<outAll(k).free?1:0,outfitPart=k=>(outAll(k).part||35)/100;
+// ---- giving and taking back. In town only: at home with an unpacked lantern, or with a pack you still have to take
+const outfitCan=k=>{const t=tripOf(k);return !t||t.st==='home';};
+function outfitGive(k,it){const i=inv.bag.indexOf(it);if(i<0||!CREW[k]||!outfitCan(k))return false;const g=prog.exp.gear[k]=prog.exp.gear[k]||{},s=OUTKIND(it),old=g[s];if(old)inv.bag.splice(i,1,old);else inv.bag.splice(i,1);delete it.sid;g[s]=it;save();return true;}
+function outfitTake(k,s){const g=outfitOf(k),it=g[s];if(!it||!outfitCan(k)||inv.bag.length>=BAG)return false;delete g[s];inv.bag.push(it);save();return true;}
+// a fight for this trip was lost: one piece stays down there
+function outfitLost(t){const g=outfitOf(t.who),l=Object.keys(g).filter(s=>g[s]);G.lairGear=null;if(!l.length)return;const s=pick(l);G.lairGear={n:g[s].name,r:g[s].rarity};delete g[s];}
+// e: the new record, x: the saved one. What does not belong where it lies goes to your bag, never away
+function loadOutfit(e,x,d){const src=x&&x.gear;if(!src||typeof src!=='object')return;const ids=new Set([...inv.bag,...Object.values(inv.equip),...e.trips.flatMap(t=>t.loot).map(q=>q.it)].filter(Boolean).map(i=>i.id));
+  for(const k in src)for(const s in src[k]||{}){let it=src[k][s];if(!okItem(it))continue;it=fixItem(it,d);it.id=it.id|0;uid=Math.max(uid,it.id+1);if(!it.id||ids.has(it.id))it.id=uid++;ids.add(it.id);
+    const w=OUTKIND(it),g=CREW[k]&&(e.gear[k]=e.gear[k]||{});if(g&&w===s&&!g[w])g[w]=it;else inv.bag.push(it);}}
+
+// ============================================================ the jackpot: what only the road can bring, once in a very long while
+// The Dawn Ember is worth more than anything else out there, because nothing else goes above three prefixes and three suffixes. The stat it gives carries a.dw.
+// It counts as built in (see real() in 3e-shards.js): no shard, no bench and no altar can cut, swap or roll it, and it takes no place from the others
+const EMBERPIC=240; // the sheet with the painted pictures ends at 239: this one is drawn in style-c.css
+SHARDS.ember={n:'Dawn Ember',c:'#ffb347',w:0,s:'A seventh stat',d:"Gives a rare item a seventh stat, above its limit. It always suits your build, at the best tier the item can hold, and nothing can take it away. Once per item. Only Hessa's villagers find them",
+  no:it=>it.rarity!=='rare'?'Only for rare items':it.affixes.some(a=>a.dw)?'This item already has a seventh stat':'',
+  run(it){return `The seventh stat: ${say(giveDawn(it))}`;}};
+DEEPONLY.push('ember');inv.shards=noShards();
+// one your build lives off counts three times. Two rolls, and the better one stays: this must never be a letdown
+function giveDawn(it){const all=AFF.filter(a=>!a.bx&&a.w>0&&!useless(a.id)&&rollsOn(a.id,it)),fresh=all.filter(a=>!it.affixes.some(x=>!x.imp&&x.id===a.id)),l=[fresh.filter(a=>fitOf(a.id)>0),fresh,all].find(q=>q.length)||[AFFBY.life],A=wpick(l.map(a=>[a,fitOf(a.id)>1?3:1]));
+  const a=rollMod(A,topTier(it),1,it.ilvl||1);a.v=Math.max(a.v,ri(a.lo,a.hi));a.dw=true;it.affixes.push(a);return a;}
+// ---- how rare. V is what the pack is worth: 0.1% for the smallest, 1% at 5000, 4% at the very top. All real, and shown before you send
+const JACKFROM=20,JACKS=[['ember',82],['eternal',17],['twin',1]];
+const jackOdds=(who,place,far,V)=>G.maxLevel<JACKFROM||!(V>0)?0:Math.min(.25,Math.min(.04,.01*Math.pow(V/5000,.54))*crewMods(who).luck); // chance from 0 to 1
+const jackPool=()=>G.maxLevel<60?JACKS.slice(0,1):JACKS; // the other two exist only from level 60 on, everywhere
+// a loot entry or null. o: how likely exactly this one was, so the window can tell
+function jackRoll(who,place,far,V){const p=jackOdds(who,place,far,V);if(Math.random()>=p)return null;const l=jackPool(),id=wpick(l);return{k:'shard',id,n:1,o:p*l.find(q=>q[0]===id)[1]/l.reduce((s,q)=>s+q[1],0)};}
+// it comes home in a sealed box, and stays in it until you open it. open: you have seen what is inside
+const isJack=q=>q.k==='shard'&&DEEPONLY.includes(q.id),sealed=q=>isJack(q)&&!q.open;
+
+// ============================================================ the expedition in town. Beside Hessa stands its cart, with one lantern for each trip you can have out: it burns when somebody is home,
+// is dark while they are away, and flickers red when they did not come back. You see them leave through the Waygate with a light, and come home and set down what they found. Drawn in 5l-lantern-town.js
+const sqAt=(u,v)=>{const [x,y]=seen2(u,v);return[(42+x+.5)*CELL,(42+y+.5)*CELL];}; // cells from the great lantern, the way you see them
+const YARDAT=[-4.95,1.05],SPOTAT=[[-3.3,.5],[-2.75,-.75],[-2.95,1.5],[-3.7,-1.5]],PILEAT=[[-.5,.28],[-.58,-.12],[.55,.25],[-.6,-.1]]; // the cart, where people stand, and where their pile lies beside them
+const lampPole=i=>sqAt(-5.15+.55*i,-.25); // the lanterns stand in a row behind the cart
+// what stands there for every step of the cart: model, place from the middle, size, height, turn
+const YARDS=[
+  [['crate',-.1,0,.62,0,.3],['bags',.38,-.08,.5,0,1]],
+  [['cart',0,0,1.05,0,0],['crate',.02,.55,.5,0,.5]],
+  [['cart',0,0,1.15,0,0],['crate',.05,.6,.55,0,.4],['bags',.55,.5,.5,0,1.2],['pack',-.06,-.02,.7,.86,.5]],
+  [['cart',0,0,1.28,0,0],['crate',-.05,.66,.6,0,.4],['bags',.5,.6,.55,0,1.2],['barrel',-.55,.5,.72,0,0],['pack',-.2,0,.72,.95,.4],['crate',.14,0,.42,.95,.2]],
+  [['cart',0,0,1.4,0,0],['crate',-.05,.7,.66,0,.4],['crate',-.03,.7,.42,1.13,.9],['bags',.52,.64,.6,0,1.2],['barrel',-.6,.55,.78,0,0],['pack',-.22,0,.78,1.04,.4],['crate',.12,.02,.46,1.04,.2]],
+  [['cart',0,0,1.42,0,0],['crate',-.05,.74,.7,0,.4],['crate',-.03,.74,.46,1.2,.9],['bags',.54,.68,.66,0,1.2],['barrel',-.6,.58,.8,0,0],['barrel',-.86,.3,.72,0,1],['pack',-.26,0,.82,1.06,.4],['crate',.06,.02,.5,1.06,.2],['chest',.3,.03,.4,1.06,.2]]];
+// what they set down, by what it is worth
+const HAULS=[[0,[['pack',0,0,.8,0,.6]]],[300,[['pack',0,0,.85,0,.6],['bags',-.22,.2,.42,0,.2]]],[1500,[['crate',0,0,.55,0,.4],['pack',.1,.32,.8,0,.9],['bags',-.3,.24,.45,0,.2]]],
+  [6000,[['crate',0,0,.62,0,.4],['crate',.02,0,.4,1.06,.9],['pack',.12,.36,.85,0,.9],['bags',-.34,.28,.5,0,.2]]],[20000,[['crate',0,0,.68,0,.4],['chest',0,.02,.62,1.16,0],['barrel',-.38,.08,.68,0,0],['pack',.14,.4,.9,0,.9],['bags',-.3,.42,.55,0,.2]]]];
+let homers=[],lampYd=null,lampHook=[]; // lampHook: which trip each lantern stands for
+const lampPut=(u,v,L)=>{const l=L.map(([k,a,b,s,h,r])=>{const p=sqAt(u+a,v+b);return{k,x:p[0],y:p[1],r:(k==='cart'?look(1,.12):DOWN+r),s,h};});World.props.push(...l);R3.propX=1e9;return l;};
+const lampDrop=l=>{if(l&&l.length){World.props=World.props.filter(p=>!l.includes(p));R3.propX=1e9;}};
+// the villagers of the town walk around this place, and not through it
+const lampClear=(x,y,X,Y)=>{if(!lampYd)return true;const [a,b]=sqAt(-3.3,.3),R=1.9*CELL;if(Math.hypot(x-a,y-b)<R)return true;const dx=X-x,dy=Y-y,k=clamp(((a-x)*dx+(b-y)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(x+dx*k-a,y+dy*k-b)>R;};
+function lampYard(){const n=clamp(prog.exp.cart|0,0,YARDS.length-1);if(lampYd&&lampYd.n===n&&World.props.includes(lampYd.l[0]))return;const grew=lampYd&&World.props.includes(lampYd.l[0]);if(grew)lampDrop(lampYd.l);else lampNow.length=0;
+  lampYd={n,l:lampPut(...YARDAT,YARDS[n])};const w=n?.75:.5,h=n?.5:.4; // nobody walks through it
+  for(let y=-8;y<=8;y++)for(let x=-8;x<=8;x++){const u=(x-y)*Math.SQRT1_2,v=(x+y)*Math.SQRT1_2,i=(42+y)*GN+42+x;if(World.cells[i]===1&&Math.abs(u-YARDAT[0])<=w&&Math.abs(v-YARDAT[1])<=h)World.cells[i]=2;}
+  for(let y=34;y<51;y++)for(let x=34;x<51;x++){const C=World.cells,i=y*GN+x;if(C[i]===1&&[1,-1,GN,-GN].every(d=>C[i+d]!==1))C[i]=2;} // and no pocket is left behind it
+  if(grew){const p=sqAt(...YARDAT);FX.ring(p[0],p[1],110,0xffc060);}}
+function lampTown(){homers=homers.filter(h=>World.folk.includes(h));if(!lampOpen()&&!prog.exp.trips.length){lampYd=null;return;}lampYard();lampHooks();
+  for(const e of prog.exp.trips)if(e.st==='home'&&!homers.some(h=>h.trip===e)){const old=homers.find(h=>h.who===e.who);if(old)lampGone(old);
+    const spot=[0,1,2,3].find(i=>!homers.some(h=>h.spot===i))||0,n=homers.filter(h=>h.road.length).length,to=SPOTAT[spot],p=sqAt(...e.met?to:[0,-7.4-1.3*n]); // one behind the other, never inside each other
+    const h={m:CREW[e.who].m,who:e.who,own:1,x:p[0],y:p[1],face:DOWN,t:1e9,s:.4+.2*spot,walk:0,go:null,trip:e,spot,light:e.met?0:1,road:e.met?[]:[[-.3,-5],[-2,-2.5],[-2.6,-1.3],to].map(q=>sqAt(...q))};homers.push(h);World.folk.push(h);if(e.met)lampPack(h);}}
+const lampGone=h=>{lampDrop(h.pile);homers=homers.filter(q=>q!==h);World.folk=World.folk.filter(w=>w!==h);};
+// a legendary or anything rarer shines through the cloth
+function haulGlow(l){let g=null;for(const q of l){const r=q.k==='item'&&q.it?q.it.rarity:'';if(q.k==='shard'?DEEPONLY.includes(q.id):r==='star'||!['item','glim','prism','shard','key'].includes(q.k))return[1.7,.16,.14];if(r==='relic'||q.it&&q.it.affixes&&q.it.affixes.some(a=>a.bx))g=[1.6,.42,.06];}return g;}
+function lampPack(h){if(h.pile)lampDrop(h.pile);const e=h.trip,v=(e.val||0)*(e.part?.35:1),[a,b]=SPOTAT[h.spot],[c,d]=PILEAT[h.spot];h.loot=e.loot;h.pile=lampPut(a+c,b+d,HAULS.filter(q=>v>=q[0]).pop()[1]);h.pack=h.pile[0];h.glow=haulGlow(e.loot);}
+// every trip keeps its own lantern until it is over
+function lampHooks(){const T=prog.exp.trips;for(let i=0;i<lampHook.length;i++)if(lampHook[i]&&!T.includes(lampHook[i]))lampHook[i]=null;for(const t of T)if(!lampHook.includes(t)){const i=[0,1,2,3].find(i=>!lampHook[i]);if(i!==undefined)lampHook[i]=t;}}
+const lampBurn=t=>!t?1:t.st==='away'?0:t.st==='home'?t.met||!homers.some(h=>h.trip===t)?1:0:2; // 0 dark, 1 burning, 2 something is wrong
+// one step along the road. They go around you, so you can never hold them up
+function lampWalk(w,dt){while(w.road.length&&Math.hypot(w.road[0][0]-w.x,w.road[0][1]-w.y)<8)w.road.shift();const g=w.go=w.road[0]||null;if(!g)return true;let dx=g[0]-w.x,dy=g[1]-w.y,l=Math.hypot(dx,dy);dx/=l;dy/=l;const px=P.x-w.x,py=P.y-w.y,d=Math.hypot(px,py);
+  if(d<60&&dx*px+dy*py>0){if(l<60)w.road.shift();else{const s=dx*py-dy*px>0?1:-1,k=1.6*(1-d/60)+.5;[dx,dy]=[dx+dy*s*k,dy-dx*s*k];const n=Math.hypot(dx,dy);dx/=n;dy/=n;}}
+  const s=Math.min(62*dt,l);w.x+=dx*s;w.y+=dy*s;w.walk+=s*U;turnTo(w,Math.atan2(dy,dx),dt);return false;}
+function stepLamp(dt){if(G.mode!=='town'||!lampYd)return;lampYard();lampHooks();
+  for(const w of World.folk.slice())if(w.own&&!homers.includes(w)&&lampWalk(w,dt)){FX.ring(w.x,w.y,90,0x80b0ff);SND.portal();World.folk=World.folk.filter(q=>q!==w);}
+  for(const h of homers){const e=h.trip;
+    if(e&&(!prog.exp.trips.includes(e)||e.st!=='home')){lampDrop(h.pile);h.pile=h.pack=h.glow=h.trip=null;h.road=[];h.go=null;h.light=0;continue;} // unpacked. They stay by the cart until they are sent again
+    if(e&&h.pile&&h.loot!==e.loot)lampPack(h);
+    if(lampWalk(h,dt)){if(e&&!e.met){e.met=1;h.light=0;lampPack(h);FX.ring(h.x,h.y,90,0xffc060);SND.trophy();UI.banner(`${CREW[e.who].n} is home`,e.full?'Safe, and with everything':'Talk to Hessa at the great lantern','#ffd890',3);}
+      turnTo(h,Math.hypot(P.x-h.x,P.y-h.y)<110?Math.atan2(P.y-h.y,P.x-h.x):DOWN-.2,dt*.6);}}}
+// you see them go: they take the light and walk out through the Waygate
+function lampLeave(k){const old=homers.find(h=>h.who===k),i=old?old.spot:[0,1,2,3].find(i=>!homers.some(h=>h.spot===i))||0,p=old?[old.x,old.y]:sqAt(...SPOTAT[i]);if(old)lampGone(old);
+  const w={m:CREW[k].m,who:k,own:1,light:1,x:p[0],y:p[1],face:DOWN,t:1e9,s:.4,walk:0,go:null,road:[[-2.6,-1.3],[-2,-2.5],[-.3,-5],[0,-14.2]].map(q=>sqAt(...q))};World.folk.push(w);lampHooks();after(.1,()=>FX.ring(w.x,w.y,60,0xffc060));}
 
 // ============================================================ sound: recordings, not synthesis. One file holds every clip, music streams from its own files
 const Au={ctx:null,buf:null,last:{},prev:{},live:0,mood:0,off:0,tracks:{},cur:null,war:0,duckT:0,duckK:1};
@@ -6477,6 +6643,7 @@ function draw(rdt){if(R3.su)R3.su.uT.value=(R3.su.uT.value+rdt)%1000;
   for(const L of loot)if(L.landed&&!L.done&&(L.tier==='glimmer'||asShards(L))&&vis(L.x,L.y))gput(L.x,L.y,30,30,0,0,[1.2,.85,.3],.75+.2*Math.sin(t*4+L.id));
   for(const b of boxes)if(b.k==='chest'&&!b.done&&vis(b.x,b.y))gput(b.x,b.y,52,52,7,0,[1.3,.8,.2],.7);
   if(G.portal&&G.portal.t<0){const p=G.portal,k=1+p.t/OPENING;gput(p.x,p.y,62*k,62*k,7,0,[.3,.8,1.6],.4+k);gput(p.x,p.y,130*(1.15-k),130*(1.15-k),5,0,[.2,.6,1.3],k*.9);}
+  drawLampTown(o=>Rb0.put(o),gput,t,rdt);
   if(G.mode==='town')for(const [x,y,r,c,a] of World.pools)gput(x,y,r,r,0,0,c,a*(.93+.07*Math.sin(t*5+x)));
   if(G.portal){const p=G.portal,k=clamp(p.t,0,1);gput(p.x,p.y,62*k,62*k,7,0,[.3,.8,1.6],G.nearPortal?1.6:.8);gput(p.x,p.y,110*k,110*k,0,0,[.12,.4,.8],1);}
   R3.gate.visible=!!G.portal;if(G.portal){const p=G.portal,k=p.town?clamp(1+p.t/OPENING,0,1):Math.min(1,p.t*1.6),e=p.town?k*k*k*.98+.02:1-Math.pow(1-k,3);R3.gate.position.set(p.x*U,2.35*e,p.y*U);R3.gate.rotation.y=Math.atan2(cam.position.x-p.x*U,cam.position.z-p.y*U);R3.gate.scale.set(1.75*e,2.3*e,1);R3.gate.material.uniforms.uT.value=t;R3.gate.material.uniforms.near.value=G.nearPortal?1:0;}
@@ -7495,6 +7662,18 @@ BOSSM.C9=(S,b)=>{
     chain([e,v3(e,[-.015,0,.13]),v3(e,[-.01,0,.27])],.95,h);const g=v3(e,[-.01,0,.33]);S.on(h);S.gem('Dark',g,.036,[0,0,1],1.3,7);for(const d of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1]])S.tube('Steel',[v3(g,d,.022),v3(g,d,.082)],[.015,.001],5);});
 };
 
+// ============================================================ the lanterns of the expedition: one small model for all of them, drawn in one go. No real light: each has a glow of its own and a warm patch on the ground
+MODELS.crook=()=>{const o=blank(),i='#4a3b30',m='#3a332e';limb(o,[0,0,0],[0,2.95,0],.05,.04,i);part(o,CYL,'#5f5850',{p:[0,.06,0],s:[.2,.12,.2]});limb(o,[0,2.9,0],[.32,3.08,0],.035,.03,m);limb(o,[.32,3.08,0],[.56,2.98,0],.03,.025,m);limb(o,[.56,2.98,0],[.56,2.72,0],.014,.014,m);
+  part(o,CONE4,m,{p:[.56,2.66,0],s:[.23,.2,.23],r:[0,.785,0]});part(o,BOX,'#ffffff',{p:[.56,2.36,0],s:[.23,.4,.23],e:1});part(o,BOX,m,{p:[.56,2.14,0],s:[.31,.06,.31]});for(const x of [-1,1])for(const z of [-1,1])part(o,BOX,m,{p:[.56+x*.125,2.36,z*.125],s:[.04,.42,.04]});return o;};
+const LGLOW=[2.9,1.75,.62],LRED=[2.7,.5,.1],LDARK=[.035,.04,.06],lampNow=[]; // lampNow: what each lantern shows, and how far it has come
+function drawLampTown(put,ground,t,dt){const C=R3.crook||(R3.crook=new Crowd('crook',12,{tint:true,shadow:false}));C.begin();if(G.mode==='town'&&lampYd&&G.state!=='title'){const near=(x,y)=>Math.hypot(x-camTarget.x,y-camTarget.y)<760;
+    for(let i=0,n=Math.min(4,lampSlots());i<n;i++){const [x,y]=lampPole(i);if(!near(x,y))continue;const b=lampBurn(lampHook[i]),q=lampNow[i]||(lampNow[i]={b,k:1});if(q.b!==b){q.b=b;q.k=0;}q.k=Math.min(1,q.k+dt*1.6); // it lights up and goes out slowly
+      const f=b===2?.55+.3*Math.sin(t*9+i*2)+.22*Math.sin(t*23.7+i):1+.05*Math.sin(t*6+i*2),c=(b===2?LRED:b?LGLOW:LDARK).map((v,j)=>v*(b?q.k*f:1)+(b?0:LGLOW[j]*(1-q.k)));C.put(x*U,0,y*U,look(.55,.85),1.12,null,[...c,1]);
+      const a=b?q.k*f:1-q.k;if(a>.02)ground(x+14,y+22,b===2?84:92,b===2?84:92,0,0,b===2?[1.3,.2,.04]:[1,.55,.2],(b===2?.75:.4)*a);}
+    for(const w of World.folk){if(!w.light||!near(w.x,w.y))continue;const s=Math.sin(w.face),c=Math.cos(w.face),x=w.x+c*7-s*13,y=w.y+s*7+c*13,f=1+.07*Math.sin(t*7+w.s*9);C.put(x*U,.12+.05*Math.sin(w.walk*3),y*U,w.face,.98,null,[...LGLOW.map(v=>v*f),1]);ground(x+c*12,y+s*12,120,120,0,0,[1.1,.62,.22],.42*f);ground(x+c*12,y+s*12,46,46,0,0,[1.3,.8,.35],.18*f);}
+    for(const h of homers)if(h.glow&&h.pack&&near(h.x,h.y)){const p=.75+.25*Math.sin(t*2.2+h.spot);const X=h.pack.x*U,Z=h.pack.y*U;ground(h.pack.x+4,h.pack.y+8,135,135,0,0,h.glow,1.5*p,0,.07);put({bA:[X,.2,Z],bB:[X,6,Z],bC:[...h.glow,.85*p],bW:[1.7,1]});if(Math.random()<dt*7)spark(h.pack.x*U+rnd(-.6,.6),rnd(.2,1),h.pack.y*U+rnd(-.6,.6),0,rnd(.5,1.2),0,rnd(.8,1.5),rnd(.14,.26),h.glow,0,.3,0,1.6);}}
+  C.end();}
+
 // ============================================================ interface
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const svg=(b,extra='')=>`<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" ${extra}>${b}</svg>`;
@@ -7536,7 +7715,7 @@ const icon=(k,x)=>svg(ICON[k],x);
 const PICN={};[...SLOTS.flatMap(k=>BASES[k].filter(b=>!RESITEMS.includes(b)&&!NEWBASE.includes(b))),...RELICS.filter(r=>!['rogue','hunt'].includes(r.cls)&&!r.late).map(r=>r.name),...STARS.map(r=>r.name),'glimmer','prism','flask',...NEWBASES,'sever','anchor','whet','zenith','soul','starsword',...CLASSES.rogue.weapons,...RELICS.filter(r=>r.cls==='rogue'&&!r.late).map(r=>r.name),'stardagger',...NEWLEG.map(r=>r.name),'temper','chaos','seed','twist','crown',...RESITEMS,...ARCHREL.map(r=>r.name),...CLASSES.sun.weapons,...SUNREL.map(r=>r.name),'Hunting Bow','Horn Bow','Star Bow',...BOWREL.map(r=>r.name),...WEAPONS2,...VREL.map(r=>r.name),...WARWEAP,...WARREL.map(r=>r.name),'starwar',...APREL.filter(r=>r.apex!=='sky'&&r.apex!=='snuffer').map(r=>r.name),...TOXREL.map(r=>r.name),'ruin','twin',...Object.keys(APEX).map(coreId).filter(k=>SHARDS[k])].forEach((n,i)=>PICN[n]=i);
 NEWPICS.forEach((n,i)=>PICN[n]=208+i);PICN.eternal=239;for(const r of CHAINREL)PICN[r.name]=PICN[r.base];PICN['Mantle of the Last Dawn']=110;PICN['Band of the Broken Sky']=54;PICN['The First Shard']=29;PICN['Hands of the Snuffer']=PICN['Hands of the Pyre'];PICN["Wick's End"]=PICN['Eye of the Gale'];PICN['The Caged Flame']=PICN['Heart of the Throne'];PICN['Buckler']=PICN['Round Shield'];PICN['Moon Buckler']=PICN['Knight Shield'];PICN['Spiked Buckler']=PICN['Tower Shield'];PICN['Phantom Dagger']=PICN.Coldlight;PICN['Moon Katana']=PICN['Silent Tide'];PICN['War Glaive']=PICN.Moonrakes;PICN['Storm Sword']=PICN['The Last Thunder'];
 const picOf=it=>it.base==='Starforged Rod'&&prog.look==='war'?PICN.starwar:it.base==='Starforged Rod'&&['rogue','hunt'].includes(prog.look)?PICN.stardagger:it.base==='Starforged Rod'&&prog.look==='void'?PICN.starsword:PICN[it.name]??PICN[it.base]??PICN[BASES[it.slot][0]],PICS=new Image();PICS.src='assets/items5.webp?v=aa4d92ab';
-const paint=i=>`<i class="pic" style="background-position:${i%8/7*100}% ${Math.floor(i/8)/(PICROWS-1)*100}%"></i>`;
+const paint=i=>i===EMBERPIC?'<i class="pic emb"></i>':`<i class="pic" style="background-position:${i%8/7*100}% ${Math.floor(i/8)/(PICROWS-1)*100}%"></i>`;
 const hexs=n=>'#'+n.toString(16).padStart(6,'0'), pct=v=>(v>=0?'+':'−')+Math.abs(v*100).toFixed(Math.abs(v)<.0995?1:0)+'%';
 const cost=(n,c)=>`<span class="cost ${c==='glimmer'?'g':'p'}">${n} ${c==='glimmer'?'Glimmer':n===1?'Prism':'Prisms'}</span>`;
 
@@ -7553,11 +7732,11 @@ const tierTxt=it=>{const t=topTier(it),f=foundLv(it);return `${it.fl&&it.fl<it.i
 const KINDN={wand:'staff',staff:'staff',wand1:'wand',sabre:'sabre',sword:'sword',hammer:'hammer',dagger:'dagger',bow:'bow',shield:'weapon and shield',great:'axe',dual:'axe',any:'weapon'},BASEN={'Soldier Blade':'sword','Moon Katana':'katana','War Glaive':'glaive','Storm Sword':'sword','Serpent Blade':'dagger'};
 function typeTxt(it){if(it.slot==='weapon')return `${twoH(it)?'Two-handed':'One-handed'} ${it.rarity!=='relic'&&BASEN[it.base]||KINDN[kindOf(it)]||'weapon'}`;if(it.slot==='off')return isQuiver(it)?'Quiver, goes with a bow':'Small shield, left hand';const w=WEIGHTN[weightOf(it)];return SLOTN[it.slot]+(w?', '+w.toLowerCase():'');}
 function itemHtml(it,cmp=true){
-  const line=a=>{const rng=a.lo!==undefined&&a.lo!==a.hi?`${a.lo}–${a.hi}`:'';if(a.bd)return `<div class="af base"><span>${AFFN[a.id]} <b>${num(a.v)}</b></span><i>${rng}</i></div>`;return `<div class="af ${a.imp?'imp':a.cor?'corr':''} ${['poor','','suit','suit top'][fitOf(a.id)+1]}"><span>${fmtAff(a.id,a.v)}${a.id==='mcost'?`<small>At most −${MCOSTMAX} from all your gear</small>`:''}${a.bx?` <b style="color:${APEX[a.bx].c}">${shortBoss(a.bx)}</b>`:a.mk?` <b style="color:${APEX[a.mk].c}">Core</b>`:a.fix?' <b class="fixd">locked for good</b>':a.ben?' <b class="ben">bench</b>':a.lock?' <b class="held">held</b>':a.z?' <b class="zen">perfect</b>':''}${helps(a.id)}${spdNote(a.id)}</span><i>${rng}${a.t?` <b class="t${a.t}">T${a.t}</b>`:''}</i></div>`;};
+  const line=a=>{const rng=a.lo!==undefined&&a.lo!==a.hi?`${a.lo}–${a.hi}`:'';if(a.bd)return `<div class="af base"><span>${AFFN[a.id]} <b>${num(a.v)}</b></span><i>${rng}</i></div>`;return `<div class="af ${a.imp?'imp':a.cor?'corr':a.dw?'dwn':''} ${['poor','','suit','suit top'][fitOf(a.id)+1]}"><span>${fmtAff(a.id,a.v)}${a.id==='mcost'?`<small>At most −${MCOSTMAX} from all your gear</small>`:''}${a.bx?` <b style="color:${APEX[a.bx].c}">${shortBoss(a.bx)}</b>`:a.mk?` <b style="color:${APEX[a.mk].c}">Core</b>`:a.dw?' <b class="dawn">seventh stat</b>':a.fix?' <b class="fixd">locked for good</b>':a.ben?' <b class="ben">bench</b>':a.lock?' <b class="held">held</b>':a.z?' <b class="zen">perfect</b>':''}${helps(a.id)}${spdNote(a.id)}</span><i>${rng}${a.t?` <b class="t${a.t}">T${a.t}</b>`:''}</i></div>`;};
   // the order of the card: name, what it is, what it is made of, a line, what level it has and which tiers it can hold, a line, and then everything it rolled
   const cr=it.rarity==='magic'||it.rarity==='rare',bad=it.slot==='weapon'&&BU().k.some(k=>!canUse(k,it)),t=topTier(it),more=comparing||touchOn;
   const info=[`Item level <b>${it.ilvl||1}</b>${it.fl&&it.fl<it.ilvl?`, found at ${foundLv(it)}`:''}`,cr?`Stats up to <b class="t${t}">T${t}</b>`:'',cr&&more?t>1?`<b class="t${t-1}">T${t-1}</b> from item level <b>${TIERLV[t-1]}</b>`:'The best tier there is':'',twoH(it)?'Stats count twice':'',it.copy?'Copied, cannot be changed':it.corrupted?'Corrupted, cannot be changed':''].filter(Boolean);
-  let h=`<div class="it r-${it.rarity}">${paint(picOf(it))}<h3>${esc(it.name)}</h3><div class="sub kind ${bad?'bad':''}">${typeTxt(it)}</div>${it.affixes.filter(a=>a.imp).map(line).join('')}${bigShield(it)?`<div class="af imp"><span>+${BIGBLOCK}% Chance to Block</span></div>`:''}<div class="iinf">${info.map(x=>`<span>${x}</span>`).join('')}${canWear(it)?'':`<div class="needs">${forMe(it)?`You can wear this at level ${needLv(it)}`:notMine(it)}</div>`}${bad?`<div class="needs">Some of your skills cannot use this weapon</div>`:''}</div>${cr?['P','S'].map(q=>{const l=it.affixes.filter(a=>real(a)&&sideOf(a.id)===q);return l.length?`<div class="sdn">${SIDEN[q]}${l.length>1?'es':''}${it.keep===q?', kept':''}</div>${l.map(line).join('')}`:'';}).join('')+it.affixes.filter(a=>a.cor).map(line).join(''):it.affixes.filter(a=>!a.imp).map(line).join('')}`;
+  let h=`<div class="it r-${it.rarity}">${paint(picOf(it))}<h3>${esc(it.name)}</h3><div class="sub kind ${bad?'bad':''}">${typeTxt(it)}</div>${it.affixes.filter(a=>a.imp).map(line).join('')}${bigShield(it)?`<div class="af imp"><span>+${BIGBLOCK}% Chance to Block</span></div>`:''}<div class="iinf">${info.map(x=>`<span>${x}</span>`).join('')}${canWear(it)?'':`<div class="needs">${forMe(it)?`You can wear this at level ${needLv(it)}`:notMine(it)}</div>`}${bad?`<div class="needs">Some of your skills cannot use this weapon</div>`:''}</div>${cr?['P','S'].map(q=>{const l=it.affixes.filter(a=>real(a)&&sideOf(a.id)===q);return l.length?`<div class="sdn">${SIDEN[q]}${l.length>1?'es':''}${it.keep===q?', kept':''}</div>${l.map(line).join('')}`:'';}).join('')+it.affixes.filter(a=>a.dw).map(line).join('')+it.affixes.filter(a=>a.cor).map(line).join(''):it.affixes.filter(a=>!a.imp).map(line).join('')}`;
   for(const m of it.marks||[])h+=`<div class="spec" style="color:${APEX[m].c}"><b>${APEX[m].core[0]}</b><br>${APEX[m].core[1]}</div>`;if(isFine(it))h+='<div class="spec finel">Flawless base: its built-in stat is half again as strong, and it can hold the best tier</div>';if(it.rune)h+=`<div class="spec rn"><b>Rune of ${RUNES[it.rune].n}</b>${RUNES[it.rune].d}. It stays, whatever you craft</div>`;
   if(it.special){const R0=RELICS.find(r=>r.special===it.special);h+=`<div class="spec">${esc(descOf(it))}</div>${it.soul?`<div class="lab">The power of ${esc(it.soul)}</div>`:''}${SETBY[it.special]?setBox(SETBY[it.special],it):R0&&R0.b?`<div class="lab">Made for ${BUILDS[R0.b].n}</div>`:''}`;}if(forMe(it)){const F=it.affixes.map(a=>fitOf(a.id));if(F.includes(2))h+=`<div class="lab suitn"><i class="star"></i>Best for ${BU().n}, counts extra</div>`;else if(F.includes(1))h+=`<div class="lab suitn"><i></i>Suits ${BU().n}</div>`;if(F.includes(-1))h+=`<div class="lab poorn">Grey stats hardly help ${BU().n}</div>`;}
   if(cmp){const w=spotOf(it);if(w)h+=`<div class="cmp lab">You are wearing this</div>`;else if(!forMe(it));else if(!bestSpot(it))h+=`<div class="cmp lab">Your weapon needs both hands. You can wear this with a one-handed one</div>`;else if(rivals(it).length>1){const l=rivals(it),b=bestSpot(it);h+=`<div class="cmp vs2"><span class="lab">Compared with</span><span class="lab">Damage</span><span class="lab">Toughness</span>${l.map(s=>{const c=compare(it,s),v=x=>`<b class="${x>.0005?'good':x<-.0005?'badc':''}">${pct(x)}</b>`;return `<span class="r-${c.cur.rarity} ${s===b?'best':''}"><em>${esc(c.cur.name)}</em><small>${SPOTN(s)}${s===b?', best to replace':''}</small></span>${v(c.off)}${v(c.def)}`;}).join('')}</div>`;}
@@ -7715,8 +7894,8 @@ function drawMini(dt){miniT-=dt;if(miniT>0||!P)return;miniT=.1;
   // currencies, never items: small gold for Glimmer, a gem for Prisms and shards
   for(const l of loot)if(l.landed&&!l.item){if(l.tier==='glimmer')dot(l.x,l.y,4.5,'#ecd2a0');else gem(l.x,l.y,'#'+lootK(l).beam.toString(16).padStart(6,'0'),13);}
   if(G.tw&&G.tw.hunter&&!G.tw.hunter.dead)dot(G.tw.hunter.x,G.tw.hunter.y,13,'#ff3020');
-  for(const e of events)if(e.state!=='done'&&(e.type==='hoard'||e.type==='seal'||e.type==='brazier'||e.type==='trail'||e.type==='lights'&&e.state==='open'||seen(e.x,e.y))){const [a,b]=at(e.x,e.y),p=e.state==='open'?1.15+.2*Math.sin(G.t*6):1;c.save();c.translate(a,b);c.scale(p,p);c.lineWidth=3;c.strokeStyle='#000';
-    if(ENC[e.type]&&XEV[e.type]||e.type==='seal'||e.type==='brazier'||e.type==='trail'){c.restore();gem(e.x,e.y,e.type==='seal'?'#ff4030':e.type==='brazier'||e.type==='trail'?'#ffb040':ENC[e.type].c,e.type==='trail'?19+3*Math.sin(G.t*4):e.state==='open'?19:15);continue;}
+  for(const e of events)if(e.state!=='done'&&(e.type==='hoard'||e.type==='seal'||e.type==='brazier'||e.type==='lights'&&e.state==='open'||seen(e.x,e.y))){const [a,b]=at(e.x,e.y),p=e.state==='open'?1.15+.2*Math.sin(G.t*6):1;c.save();c.translate(a,b);c.scale(p,p);c.lineWidth=3;c.strokeStyle='#000';
+    if(ENC[e.type]&&XEV[e.type]||e.type==='seal'||e.type==='brazier'){c.restore();gem(e.x,e.y,e.type==='seal'?'#ff4030':e.type==='brazier'?'#ffb040':ENC[e.type].c,e.state==='open'?19:15);continue;}
     if(e.type==='fissure'){c.fillStyle='#5a1080';c.beginPath();c.arc(0,0,17,0,TAU);c.fill();c.strokeStyle='#e08aff';c.stroke();c.fillStyle='#ffe0ff';c.beginPath();c.moveTo(4,-14);c.lineTo(6,-3);c.lineTo(1,0);c.lineTo(5,5);c.lineTo(-3,14);c.lineTo(-5,3);c.lineTo(0,0);c.lineTo(-5,-5);c.closePath();c.fill();} // a tear
     else if(e.type==='shrine'){c.fillStyle=hexs(SHRINES[e.kind].c);c.beginPath();c.moveTo(0,-17);c.lineTo(12,-4);c.lineTo(8,14);c.lineTo(-8,14);c.lineTo(-12,-4);c.closePath();c.fill();c.stroke();} // a standing stone
     else{c.fillStyle=e.type==='hoard'?'#ffd040':'#ff8a5a';c.fillRect(-15,-11,30,23);c.strokeRect(-15,-11,30,23);c.fillStyle='#3a1208';c.fillRect(-15,-2,30,3);c.fillRect(-4,-5,8,9);} // a chest
@@ -7835,13 +8014,13 @@ function renderSet(){
   $('#set').innerHTML=`<h2 style="font-size:28px">Paused</h2><p class="lab where">${esc($('#rName').textContent)}. ${esc($('#rInfo').textContent)}</p><div class="set"><span>Sound ${kb('mute')}</span>${seg('mute',[[false,'On'],[true,'Off']])}${rng('sfx','Combat volume')}${rng('loot','Loot and crafting volume')}${rng('music','Music volume')}${rng('shake','Screen shake')}${touchOn?`<label for="o-zoom">Camera distance</label><input id="o-zoom" type="range" min="${ZOOM_IN}" max="1" step=".05" value="${opt.zoom||1}" data-range="zoom"><span>Button size</span>${seg('btn',[[0,'Small'],[1,'Normal'],[2,'Big']])}`:''}${PHONE?`<span>Battery saver</span>${seg('saver',[[false,'Off'],[true,'On']])}<span>Movement</span>${seg('fast',[[false,'Cooler phone'],[true,'Smoother']])}`:''}<span>Graphics</span>${seg('quality',[['auto',opt.quality==='auto'?'Auto: '+{high:'High',medium:'Mid',low:'Low',tiny:'Lowest',phone:'High'}[R3.qn]:'Auto'],['low','Low'],['medium','Mid'],['high','High']])}<span>Damage numbers</span>${seg('numbers',[[true,'On'],[false,'Off']])}<span>Loot filter ${kb('filter')}</span>${seg('filter',[[0,'All'],[1,'Magic+'],[2,'Rare+']])}</div>
   <p class="lab" style="margin:-8px 0 18px">Filtered items show up as the Glimmer they are worth. Shards are never hidden.</p><div class="rowx"><button class="btn pri" data-close>Resume</button>${G.mode==='level'&&!G.bossAwake?`<button class="btn" data-leave>Open a portal to town</button>`:''}<button class="btn" data-keys>Controls</button><button class="btn" data-log>Play log</button><button class="btn" data-title>Change hero</button></div><details class="lab" style="margin-top:16px"><summary style="cursor:pointer">Credits</summary><p style="margin-top:6px">Characters, monsters, their animations, scenery and item paintings from the game <a href="https://github.com/flareteam/flare-game">Flare</a> by Clint Bellanger, Justin Jacobs, Justin Nichol, Brandon Morris, Jessica Cox, Sarah Benalene, Stefan Beller and others, used under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, converted, recoloured and relit for this game. Heroes and townspeople built on the character sets and movements by Quaternius, stone giant and werewolf by Grab3D, village and dungeon pieces by Quaternius and KayKit, stone and ground photographs from ambientCG and Poly Haven (all CC0).</p><p style="margin-top:6px">Music and creature, spell and voice recordings from the game Flare: composers Brandon Morris and remaxim, sound Brandon Morris, Justin Jacobs and rubberduck, voices Brandon Morris and Holly Daniel. Used under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, trimmed and balanced for this game. Impact, metal and cloth recordings by <a href="https://kenney.nl">Kenney</a> (CC0). Drums and low hits from SFX Kit by Wyzowl (CC0). Campfire and owls in town from the open source app <a href="https://github.com/remvze/moodist">Moodist</a> (Pixabay licence or CC0).</p></details>`;
 }
-function openDead(){openVeil('#vDead');if(G.lairLost){const N=CREW[G.lairLost].n;G.lairLost=null;$('#dead').innerHTML=`<h2 style="font-size:34px;color:#ffb24a">The light went out</h2><p style="margin:10px 0 6px">The Snuffer keeps the pack and what you paid. ${N} got away while he was busy with you, and is home, shaken, one rank lower.</p><p class="lab" style="margin-bottom:22px">You keep all your items and experience.</p><div class="rowx"><button class="btn pri" data-town>Wake up in town</button></div>`;return;}const I=G.info,n=G.lives,hit=P.hitBy?`<p style="margin:0 0 6px">${resDot(P.hitBy)} damage finished you. You resist <b class="num">${resOf(P.hitBy)}%</b> of it.</p>`:'';
+function openDead(){openVeil('#vDead');if(G.lairLost){const N=CREW[G.lairLost].n,g=G.lairGear;G.lairLost=G.lairGear=null;$('#dead').innerHTML=`<h2 style="font-size:34px;color:#ffb24a">The light went out</h2><p style="margin:10px 0 6px">The Snuffer keeps the pack and what you paid. ${N} got away while he was busy with you, and is home, shaken, one rank lower.${g?` <b class="r-${g.r}" style="color:var(--r)">${esc(g.n)}</b> is lost with the pack.`:''}</p><p class="lab" style="margin-bottom:22px">You keep all your items and experience.</p><div class="rowx"><button class="btn pri" data-town>Wake up in town</button></div>`;return;}const I=G.info,n=G.lives,hit=P.hitBy?`<p style="margin:0 0 6px">${resDot(P.hitBy)} damage finished you. You resist <b class="num">${resOf(P.hitBy)}%</b> of it.</p>`:'';
   $('#dead').innerHTML=n>0?`<h2 style="font-size:34px;color:#ffb08a">You fell</h2><div class="lives big">${livesHtml(n)}</div><p style="margin:6px 0">${n===1?'One life left':`${n} lives left`} on this map. The map stays as it is, and you stand up where you fell.</p>${hit}<div class="rowx" style="margin-top:18px"><button class="btn pri" data-rise>Stand up</button><button class="btn" data-open="items">Bag</button><button class="btn" data-town>Give up, back to town</button></div>`
    :`<h2 style="font-size:34px;color:#ff8a7a">You died</h2><p style="margin:10px 0 6px">${I.rift?I.name:`Level ${I.L}, ${I.name}`}. ${G.kills} monsters slain in ${mmss(Math.round(G.runTime))}. That was your last life here.</p>${hit}<p class="lab" style="margin-bottom:22px">You keep your items and experience. Loot left on the floor is gone.${onFloor().length?' What you dropped yourself goes to your stash.':''}</p><div class="rowx"><button class="btn pri" data-again>Try again</button><button class="btn" data-town>Wake up in town</button><button class="btn" data-open="items">Bag</button></div>`;}
 const livesHtml=n=>Array.from({length:Math.max(LIVES+(boonOn('life')?1:0),n)},(_,i)=>`<i class="${i<n?'on':''}">${svg('<path fill="currentColor" stroke="none" d="M16 28C6 20 4 14 6 9c2-4 8-4 10 1 2-5 8-5 10-1 2 5 0 11-10 19z"/>')}</i>`).join('');
 
 // ============================================================ clicks inside windows
-const findItem=id=>[...inv.bag,...inv.stash,...Object.values(inv.equip),...(who&&who.id==='lamp'?prog.exp.trips.flatMap(t=>t.loot):[]).map(q=>q.it)].find(i=>i&&i.id===+id);
+const findItem=id=>[...inv.bag,...inv.stash,...Object.values(inv.equip),...(who&&who.id==='lamp'?[...prog.exp.trips.flatMap(t=>t.loot).map(q=>q.it),...crewWorn()]:[])].find(i=>i&&i.id===+id);
 let backTo=null;
 function closeTop(){ // closing the bag over the death screen goes back there
   if($('#vBook').classList.contains('on')&&backTo){const b=backTo;backTo=null;if(b==='dead')openDead();return;}
@@ -8463,7 +8642,7 @@ function forgePage(){const it=sel,bag=[...inv[fSrc]].sort((a,b)=>RK[b.rarity]-RK
   const right=!touchOn||askSoul?right0:tabs+(fTab==='H'?tray:right0);
   return `<div class="forge"><section class="fgear"><h4>Wearing</h4><div class="fworn">${WORN.map(s=>small(inv.equip[s],s)).join('')}</div><div class="fsrc">${[['bag','Bag'],['stash','Stash']].map(([k,n])=>`<button data-fsrc="${k}" class="${fSrc===k?'on':''}">${n} <small>${inv[k].length}</small></button>`).join('')}</div><div class="fbag">${bag.map(i=>small(i)).join('')||'<p class="lab">Empty</p>'}</div>${forgeStats(it)}</section>
   <section class="fmid"><div class="anv ${it?'r-'+it.rarity:''} ${hit?'hit':''}" id="anv">${it?`<div class="onanv">${paint(picOf(it))}</div>`:`<div class="onanv none"><span>${touchOn?'Pick an item':'Drop an item here'}</span></div>`}${hit?Array.from({length:16},(_,i)=>`<i style="--a:${(i*157)%180-180}deg;--d:${60+i*37%90}px"></i>`).join(''):''}</div>
-   ${it?`<div class="fcard r-${it.rarity}"><h3>${esc(it.name)}</h3><div class="sub">${it.corrupted?'Corrupted. ':''}${typeTxt(it)}. Item level ${it.ilvl||1}${it.affixes.filter(a=>!real(a)).map(a=>`. ${fmtAff(a.id,a.v)}`).join('')}</div>${fixedIt(it)?'':`<div class="tl">${tierTxt(it)}</div>`}${canWear(it)?'':`<div class="needs">${forMe(it)?`You can wear this at level ${needLv(it)}`:notMine(it)}</div>`}<div class="sides">${side('P')}${side('S')}</div>${it.special?`<div class="spec">${esc(descOf(it))}</div>`:''}${it.rune?`<div class="spec rn"><b>Rune of ${RUNES[it.rune].n}</b>${RUNES[it.rune].d}</div>`:''}</div>`:''}<div class="fmsg" role="status">${esc(msg)}</div>
+   ${it?`<div class="fcard r-${it.rarity}"><h3>${esc(it.name)}</h3><div class="sub">${it.corrupted?'Corrupted. ':''}${typeTxt(it)}. Item level ${it.ilvl||1}${it.affixes.filter(a=>!real(a)&&!a.dw).map(a=>`. ${fmtAff(a.id,a.v)}`).join('')}</div>${fixedIt(it)?'':`<div class="tl">${tierTxt(it)}</div>`}${canWear(it)?'':`<div class="needs">${forMe(it)?`You can wear this at level ${needLv(it)}`:notMine(it)}</div>`}${it.affixes.filter(a=>a.dw).map(a=>`<div class="fx dwn"><span>${fmtAff(a.id,a.v)} <b class="dawn">seventh stat</b></span><i><b class="t${a.t}">T${a.t}</b></i></div>`).join('')}<div class="sides">${side('P')}${side('S')}</div>${it.special?`<div class="spec">${esc(descOf(it))}</div>`:''}${it.rune?`<div class="spec rn"><b>Rune of ${RUNES[it.rune].n}</b>${RUNES[it.rune].d}</div>`:''}</div>`:''}<div class="fmsg" role="status">${esc(msg)}</div>
    ${touchOn?'':tray}</section>
   <section class="fdo">${right}</section></div>`;}
 // what you are now, and what the item on the anvil would make of you
@@ -8529,64 +8708,210 @@ function gambleClick(d){
 
 // ============================================================ Hessa's window: load a basket, send somebody, unpack what they bring, and decide about the ones who do not come back
 LINES.lamp=['Light goes out, light comes back. Most nights.','I only keep it burning. They do the walking.','Send them out with nothing, and they come back with nothing.'];
-let lampLoad={glim:0,sh:{},items:[]},lampWho='tobin',lampPlace='mine',lampFar=0,lampShown=99,lampSure=false,lampTimer=0;
+let lampLoad={glim:0,sh:{},items:[]},lampWho='tobin',lampPlace='mine',lampFar=0,lampShown=99,lampSure=false,lampTimer=0,lampView='';
 const lampPick=()=>{const T=prog.exp.trips,o=['home','lost','ready'].map(s=>T.find(t=>t.st===s)).find(Boolean);return o?o.who:!tripOf(lampWho)?lampWho:Object.keys(CREW).find(k=>!tripOf(k))||lampWho;};
 const lampSvg=k=>`<svg class="lsvg" viewBox="0 0 160 210" style="--k:${(k/100).toFixed(2)}" aria-hidden="true"><defs><radialGradient id="lgl"><stop offset="0" stop-color="#ffd98a"/><stop offset=".45" stop-color="#ff9a30" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a20" stop-opacity="0"/></radialGradient></defs><circle class="lg" cx="80" cy="122" r="78" fill="url(#lgl)"/><path d="M58 40a22 22 0 0 1 44 0" fill="none" stroke="#9a7a42" stroke-width="6"/><path d="M50 64l12-22h36l12 22z" fill="#6d5428" stroke="#b8924e" stroke-width="3"/><path d="M50 66h60l8 100H42z" fill="#1a130b" stroke="#b8924e" stroke-width="4"/><path class="lf" d="M80 86c16 22 25 34 25 48a25 25 0 0 1-50 0c0-14 9-26 25-48z" fill="#ff9a30"/><path class="lf" d="M80 112c8 11 13 17 13 25a13 13 0 0 1-26 0c0-8 5-14 13-25z" fill="#ffe9b0"/><path d="M68 66l-4 100M92 66l4 100" stroke="#b8924e" stroke-width="3"/><path d="M36 166h88l6 16H30z" fill="#6d5428" stroke="#b8924e" stroke-width="3"/></svg>`;
 const face=(k,big)=>{const C=CREW[k],r=crewRank(k);return `<i class="crw ${big?'big':''}" style="--c:${C.c}">${C.n[0]}<u>${r}</u></i>`;};
-const lootTxt=q=>q.k==='item'?esc(q.it.name):rwText(q),lootPic=q=>q.k==='item'?`<button class="cell r-${q.it.rarity}" data-item="${q.it.id}">${paint(picOf(q.it))}</button>`:`<span class="cell">${rwPic(q)}</span>`;
+const lootTxt=q=>sealed(q)?'A sealed box, glowing':q.k==='item'?esc(q.it.name):rwText(q),lootPic=q=>sealed(q)?`<span class="cell">${boxSvg}</span>`:q.k==='item'?`<button class="cell r-${q.it.rarity}" data-item="${q.it.id}">${paint(picOf(q.it))}</button>`:`<span class="cell">${rwPic(q)}</span>`;
 const lootRow=(l,n=99)=>`<div class="lloot">${l.map((q,i)=>`<div class="${i<n?'':'shut'} ${q.k==='item'?'r-'+q.it.rarity:''}">${lootPic(q)}<span>${i<n?lootTxt(q):''}</span></div>`).join('')}</div>`;
-// ---- the basket
-const GLN=n=>`<span class="cost g">${n}</span>`,shName=id=>id==='prism'?'Void Prism':SHARDS[id].n,shShort=id=>id==='prism'?'Prism':SHARDS[id].n.replace(' Shard',''),askTxt=a=>a.k==='slot'?`${a.n} ${{ring:'rings',helm:'helms',armor:'body armors'}[a.id]||SLOTN[a.id].toLowerCase()}`:`${a.n} ${shName(a.id)}s`;
-const shStep=id=>SHC.includes(id)?5:1,shList=()=>['prism',...SHC,...SHG,...SHT].filter(id=>shardN(id)>0||lampLoad.sh[id]);
-function lampShelf(){const J=inv.bag.filter(i=>(i.rarity==='common'||i.rarity==='magic')&&!lampLoad.items.includes(i.id)),cap=roadCap(lampWho,lampFar),mx=Math.min(inv.glimmer,Math.max(cap,lampLoad.glim)),last=prog.exp.last;
-  return `<section class="lbag"><h4>Fill the basket</h4><div class="lbtn">${last?'<button class="btn" data-llast>Same as last</button>':''}${loadVal(lampLoad)?'<button class="btn" data-lempty>Empty it</button>':''}${J.length?`<button class="btn" data-ljunk>Add ${J.length} plain and magic item${J.length>1?'s':''}</button>`:''}</div>
-  <label class="lgl"><span>Glimmer</span><b class="num" id="lgl">${lampLoad.glim}</b><input type="range" min="0" max="${mx}" step="1" value="${lampLoad.glim}" data-lglim aria-label="Glimmer in the basket"></label>
-  <div class="lshs">${shList().map(id=>{const n=lampLoad.sh[id]||0;return `<div class="${n?'on':''}">${paint(PICN[id])}<span>${shShort(id)}<small>${n} of ${shardN(id)}</small></span><button data-lless="${id}" ${n?'':'disabled'} aria-label="One step less">\u2212</button><button data-lmore="${id}" ${n<shardN(id)?'':'disabled'} aria-label="One step more">+</button></div>`;}).join('')}</div>
-  <div class="fbag">${itemBag().map(i=>small(i).replace('class="cell',`class="cell ${lampLoad.items.includes(i.id)?'fed':''}`)).join('')||'<p class="lab">Your bag is empty</p>'}</div></section>`;}
 // ---- what it brings, before you send it
-const PLANN={glim:['glimmer','Glimmer'],common:['chaos','crafting shards'],good:['crown','rare shards'],top:['soul','Zenith or Soul Shard'],rare:['','rares'],relic:['','Legendary'],prism:['prism','Prisms'],key:['','boss key pieces'],bx:['','Rare with a boss stat'],eternal:['eternal','Eternal Lock']};
-function planTxt([k,x]){const [p,n]=PLANN[k],c={rare:'#ffe95e',relic:'#ff8a3c',bx:'#ffe95e'}[k]||'',pic=p?paint(PICN[p]):`<i class="q">${k==='key'?'\u2726':'?'}</i>`,a=Math.floor(x*.85),b=Math.ceil(x*1.15);if(x<.002)return '';
-  return `<span style="${c?`color:${c}`:''}">${pic}${x<1?`${x<.1?(x*100).toFixed(1).replace('.0',''):Math.round(x*100)}% ${k==='rare'?'rare':k==='good'?'rare shard':k==='common'?'crafting shard':k==='prism'?'Prism':k==='key'?'boss key piece':n}`:x<3?`${Math.floor(x)}${x%1>.05?` or ${Math.floor(x)+1}`:''} ${n}`:`${a} to ${b} ${n}`}</span>`;}
-function lampSum(){const v=loadVal(lampLoad),cap=roadCap(lampWho,lampFar),mn=roadMin(lampWho,lampFar),s=roadSafe(lampWho,lampFar,v),met=askMet(lampPlace,lampLoad),V=packVal(lampWho,lampFar,v,met),N=CREW[lampWho].n,full=prog.exp.trips.length>=lampSlots(),F=FARS[lampFar].n.toLowerCase(),no=full?`All ${lampSlots()} lanterns are out`:v>cap?`Too heavy. ${N} carries ${cap} this way`:v<mn?`Put in at least ${mn}`:'';
-  return `<div class="lsumt">${lampSvg(s)}<div><div class="lbar"><i class="${v>cap?'bad':''}" style="transform:scaleX(${Math.min(1,v/cap)})"></i></div><p class="lab">Basket worth ${GLN(v)} of ${GLN(cap)}. More in it brings more back, and more trouble.</p><h4>Brings back${met?' <em>30% more, they asked for this</em>':''}</h4><div class="lplan">${lampPlan(lampPlace,V).map(planTxt).join('')}</div></div></div>
-   <div class="lsend"><p><b class="num ${s>=75?'ok':s>=50?'mid':'bad'}">${s}%</b> to come home safe</p><button class="btn pri" data-lsend ${no?'disabled':''}>${no||`Send ${N} ${F==='deep'?'deep':F}`}</button></div>`;}
+const PLANN={glim:['glimmer','Glimmer'],common:['chaos','crafting shards','crafting shard'],good:['crown','rare shards','rare shard'],top:['soul','Zenith or Soul Shards','Zenith or Soul Shard'],rare:['','rares','rare'],relic:['','Legendaries','Legendary'],prism:['prism','Prisms','Prism'],key:['','boss key pieces','boss key piece'],bx:['','rares with a boss stat','rare with a boss stat'],eternal:['eternal','Eternal Locks','Eternal Lock']};
+const PLANG={rare:['','good ','excellent ','masterwork '],relic:['','strong ','superb ']};PLANG.bx=PLANG.rare;
+// one line of the forecast. Things come in a whole number or the next, the rest between two numbers. An entry it does not know is left to whoever put it there
+function planTxt([k,x,p=1]){if(!PLANN[k]||x<.002)return '';const [q,many,one]=PLANN[k],c={rare:'#ffe95e',relic:'#ff8a3c',bx:'#ffe95e'}[k]||'',g=PLANG[k]?lampGrade(k,p):0,pic=q?paint(PICN[q]):`<i class="q">${k==='key'?'\u2726':'?'}</i>`,f=Math.floor(x+.05),two=x-f>.05,num=x<1?`${x<.1?(x*100).toFixed(1).replace('.0',''):Math.round(x*100)}%`:c||x<3?`${f}${two?` or ${f+1}`:''}`:`${Math.floor(x*.85)} to ${Math.ceil(x*1.15)}`;
+  return `<span style="${c?`color:${c}`:''}">${pic}<span>${num} ${PLANG[k]?PLANG[k][g]:''}${x<1||f===1&&!two?one:many}${g>1&&k!=='relic'?`<small>${g} top stats on each</small>`:''}</span></span>`;}
+function lampSum(){const v=loadVal(lampLoad),cap=roadCap(lampWho,lampFar),mn=roadMin(lampWho,lampFar),s=roadSafe(lampWho,lampFar,v),less=roadSafe(lampWho,lampFar,0)-s,met=askMet(lampPlace,lampLoad),V=packVal(lampWho,lampFar,v,met),N=CREW[lampWho].n,full=prog.exp.trips.length>=lampSlots(),F=FARS[lampFar].n.toLowerCase(),no=full?`All ${lampSlots()} lanterns are out`:v>cap?`Too heavy. ${N} carries ${cap} this way`:v<mn?`Put in at least ${mn}`:'';
+  return `<div class="lsumt">${lampSvg(s)}<div><h4>Brings back${met?' <em>30% more, they asked for this</em>':''}</h4><div class="lplan">${lampPlan(lampPlace,V).map(planTxt).join('')}</div>${jackLine(lampWho,lampPlace,lampFar,V)}<p class="lab">A fuller cart trades better, but is easier to spot.</p></div></div>
+   <div class="lsend"><p><b class="num ${s>=75?'ok':s>=50?'mid':'bad'}">${s}%</b> to come home safe${outfitNote(lampWho)}${less>=10?`<small>The heavy load costs ${less}%</small>`:''}</p><button class="btn pri" data-lsend ${no?'disabled':''}>${no||`Send ${N} ${F==='deep'?'deep':F}`}</button></div>`;}
 function lampHome(){const A=lampAsks(),opt=(k,on,v,h)=>`<button data-l${k}="${v}" class="${on?'on':''}">${h}</button>`;
   return `<div class="lamp">${lampShelf()}<section class="lgo"><h4>Where to?</h4><div class="l3">${Object.entries(ROADS).map(([k,R])=>{const a=A[k],ok=a.k&&askMet(k,lampLoad);return opt('place',lampPlace===k,k,`<b>${R.n}</b><small>${R.d}</small>${a.k?`<small class="ask ${ok?'ok':''}">Asks for ${askTxt(a)}${ok?', done':`: +30%`}</small>`:''}`);}).join('')}</div>
    <h4>How far?</h4><div class="l3">${FARS.map((F,i)=>{const m=roadMaps(lampWho,i);return opt('far',lampFar===i,i,`<b>${F.n}</b><small>${['Safest','Better trade','Best trade, most danger'][i]}, ${m} map${m>1?'s':''}</small>`);}).join('')}</div><div id="lsum">${lampSum()}</div></section></div>`;}
 // ---- the four of them, always on top
-function lampCrew(){const T=prog.exp.trips;return `<div class="lcrew">${Object.entries(CREW).map(([k,C])=>{const t=tripOf(k),s=!t?C.b:{away:`Out, back after ${t.left} map${t.left>1?'s':''}`,home:'Is home!',lost:'Did not come home',trail:'You are on the trail',ready:'In the cage',fight:'In the cage'}[t.st];return `<button data-lwho="${k}" class="${lampWho===k?'on':''} ${t?'s-'+t.st:''}">${face(k)}<span><b>${C.n}</b><small>${s}</small></span></button>`;}).join('')}<p class="lab">${T.length} of ${lampSlots()} lanterns out</p></div>`;}
+function lampCrew(){const T=prog.exp.trips;return `<div class="lcrew">${Object.entries(CREW).map(([k,C])=>{const t=tripOf(k),s=!t?C.b:{away:`Out, back after ${t.left} map${t.left>1?'s':''}`,home:'Is home!',lost:'Did not come home',ready:'In the cage',fight:'In the cage'}[t.st];return `<div class="lcw"><button data-lwho="${k}" class="${lampWho===k?'on':''} ${t?'s-'+t.st:''}">${face(k)}<span><b>${C.n}</b><small>${s}</small></span></button>${outfitBtn(k)}</div>`;}).join('')}<p class="lab">${T.length} of ${lampSlots()} lanterns out</p></div>`;}
 const lampHead=(e,t,p)=>`<div class="ltop">${face(e.who,true)}<div><h3>${t}</h3><p>${p}</p></div></div>`,roadTxt=e=>`${ROADS[e.place].n}, ${FARS[e.far].n.toLowerCase()}`;
 const backBtn=e=>`<button class="btn" data-lhome>${lampSure?`Yes, bring ${CREW[e.who].n} home`:`Bring ${CREW[e.who].n} home`}</button>`;
-function lampPage(){if(!lampOpen())return `<div class="lwait">${lampSvg(12)}<p>Hessa sends villagers out with a lantern, and they bring back loot. The roads are still too dark: finish the first act.</p></div>`;prog.seen.lamp=1;const t=tripOf(lampWho);return lampCrew()+(t?tripPage(t):lampHome());}
-function tripPage(e){const N=CREW[e.who].n,F=FARS[e.far];
+function lampPage(){if(!lampOpen())return `<div class="lwait">${lampSvg(12)}<p>Hessa sends villagers out with a lantern, and they bring back loot. The roads are still too dark: finish the first act.</p></div>`;prog.seen.lamp=1;const t=tripOf(lampWho);return lampCrew()+(lampView==='outfit'?outfitPage(lampWho):t?tripPage(t):lampHome());}
+function tripPage(e){const N=CREW[e.who].n;
   if(e.st==='away')return `<div class="lwait">${lampSvg(e.safe)}${lampHead(e,`${N} is out there`,`${roadTxt(e)}. ${e.safe}% chance to walk back alone.`)}<div class="lsteps">${Array.from({length:roadMaps(e.who,e.far)},(_,i)=>`<i class="${i<roadMaps(e.who,e.far)-e.left?'on':''}"></i>`).join('')}</div><p class="lab">Back after ${e.left} more map${e.left>1?'s':''} or level${e.left>1?'s':''} that you clear. Only ones near your highest count.</p></div>`;
-  if(e.st==='home')return `<div class="lwait">${lampHead(e,`${N} is home`,e.full?'You came for them. Nothing was left behind.':e.part?'Safe, and wiser. Most of the pack stayed in the dark.':`Back from ${ROADS[e.place].n.replace('The','the')}, tired and proud.`)}${lootRow(e.loot,lampShown)}<div class="rowx" style="justify-content:center"><button class="btn pri" data-ltake ${lampShown<e.loot.length?'disabled':''}>Take it all</button></div></div>`;
-  if(e.st==='lost'){const g=lampG(e),p=lampP(e),busy=huntTrip(),ok=!busy&&inv.glimmer>=g&&inv.prism>=p;return `${lampHead(e,`${N} did not come home`,`The light went out on the way back from ${ROADS[e.place].n.replace('The','the')}. Something out there puts out lanterns, and keeps whoever carries them.`)}<h4 class="lh4">In the pack</h4>${lootRow(e.loot)}
-   <div class="ltwo"><article><h3>Bring them home</h3><p>Hessa rings the bell. ${N} drops the pack, slips away and walks home.</p>${lootRow(lampPart(e.loot))}<ul><li>${N} is safe, and learns from it</li><li>The lantern is free for the next one right away</li></ul>${backBtn(e)}</article>
-   <article class="risk"><h3>Follow the trail</h3><p>Find ${F.steps===1?'a sign':F.steps+' signs'} in your next maps, then face what holds ${N}.</p><ul><li>Win: everything in the pack, and things only he drops</li><li>One life. If you fall, the pack and your payment are gone, and ${N} loses a rank</li></ul><button class="btn pri" data-lpay ${ok?'':'disabled'}>${busy?`First find ${CREW[busy.who].n}`:`Pay ${cost(g,'glimmer')} ${cost(p,'prism')}`}</button></article></div>`;}
-  if(e.st==='trail')return `<div class="lwait">${lampHead(e,`On the trail of ${N}`,e.step?'You found a sign. There is one more out there.':'Hessa lit a small lantern for you. Look for the amber mark on the map of your next level.')}<div class="lsteps">${Array.from({length:F.steps},(_,i)=>`<i class="${i<e.step?'on':''}"></i>`).join('')}</div><div class="rowx" style="justify-content:center">${backBtn(e)}</div><p class="lab">${lampSure?'Your payment is not coming back.':'You can still give up. Then you keep a part of the pack.'}</p></div>`;
-  const od=[40,22,7].map(v=>Math.round(v*[.8,1,1.6][e.far]));return `<div class="lair"><div><div class="lab">${APEX.snuffer.at}, map level ${mapNo(e.L)}</div><h3>${BOSSES.snuffer.name}</h3><p>He was the lantern keeper before Hessa. One night he looked too long into the flame, and it looked back. Now he puts out every light he finds, and keeps the people who carry them.</p><p>He takes half damage from <b>Void</b>, and a third more from <b>Fire</b>.</p>${e.esc?'<p class="bad">You left the fight once. If you leave again, it is lost.</p>':''}<p class="lonely"><b>One life. No way back.</b></p><div class="rowx"><button class="btn pri" data-lfight>Go down</button>${backBtn(e)}</div>${lampSure?'<p class="lab">You keep a part of the pack. Your payment is not coming back.</p>':''}</div>
-   <div><h4>Win back</h4>${lootRow(e.loot)}<h4 style="margin-top:14px">Only from him</h4>${LAMPREL.map((r,i)=>`<div class="mini">${paint(PICN[r.name])}<span><b>${r.name}</b>${r.desc}. <i>${od[i]}% chance</i></span></div>`).join('')}<p class="lab">Also ${['sometimes','often','always'][e.far]} a rare with a stat only he gives: ${BX.snuffer.map(b=>fmtAff(b,BXR[b].join(' to ')).replace('You take','you take')).join(', or ')}.</p></div></div>`;}
-// the pack is unpacked in front of you, one thing after the other
-function lampOpenNow(){lampLoad={glim:0,sh:{},items:[]};lampWho=lampPick();const l=prog.exp.last;if(l){lampPlace=l.place;lampFar=l.far;}lampUnpack();}
-function lampUnpack(){lampSure=false;clearTimeout(lampTimer);const e=tripOf(lampWho);lampShown=99;if(!e||e.st!=='home')return;lampShown=0;const next=()=>{if(!who||who.id!=='lamp'||!$('#vNpc').classList.contains('on')||e.st!=='home'||lampWho!==e.who){lampShown=99;return;}const q=e.loot[lampShown++];if(!q)return;if(q.k==='item'){SND.drop(q.it.rarity);if(q.it.rarity==='relic')UI.got(q.it.name,'relic');}else if(q.k==='glim')SND.coin();else SND.drop('shard');renderNpc();if(lampShown<e.loot.length)lampTimer=setTimeout(next,q.k==='item'?520:300);};lampTimer=setTimeout(next,350);}
-function lampFeed(it){if(tripOf(lampWho)||!it||!inv.bag.includes(it))return;const i=lampLoad.items.indexOf(it.id);if(i>=0)lampLoad.items.splice(i,1);else lampLoad.items.push(it.id);SND.ember?SND.ember():SND.ui();renderLamp();}
+  if(e.st==='home')return unpackPage(e);
+  // lost: one page for the whole choice. When it is paid already, and the page closed during the fight, the same page with the door open
+  const g=lampG(e),p=lampP(e),paid=e.st==='ready',ok=paid||inv.glimmer>=g&&inv.prism>=p,od=[40,22,7].map(v=>Math.round(v*[.8,1,1.6][e.far]));
+  return `${lampHead(e,`${N} did not come home`,`${BOSSES.snuffer.name} puts out every light he finds, and keeps whoever carries it. ${N} sits in his cage.`)}
+   <div class="ltwo"><article><h3>Give up the pack</h3><p>Hessa rings the bell. ${N} drops the pack, slips away and walks home. You keep:</p>${lootRow(lampPart(e.loot,outfitPart(e.who)))}${backBtn(e)}</article>
+   <article class="risk"><h3>Fight for it</h3><p>Go down now and beat ${shortBoss('snuffer')}, map level ${mapNo(e.L)}. He fears <b>Fire</b>. You win:</p>${lootRow(e.loot)}<p class="lonely"><b>One life.</b> If you fall, the pack${paid?'':', your payment'}${Object.keys(outfitOf(e.who)).length?`, one piece of the gear ${N} wears`:''} and one rank of ${N} are gone.</p>${e.esc?'<p class="bad">You left the fight once. If you leave again, it is lost.</p>':''}<button class="btn pri" ${paid?'data-lfight':'data-lpay'} ${ok?'':'disabled'}>${paid?'Go down':`Go down for ${cost(g,'glimmer')} ${cost(p,'prism')}`}</button></article></div>
+   <h4 class="lh4">Only he drops these</h4><div class="lonly">${LAMPREL.map((r,i)=>`<div class="mini">${paint(PICN[r.name])}<span><b>${r.name}</b>${r.desc}. <i>${od[i]}% chance</i></span></div>`).join('')}</div>`;}
+function lampOpenNow(){lampLoad={glim:0,sh:{},items:[]};lampWho=lampPick();lampView='';const l=prog.exp.last;if(l){lampPlace=l.place;lampFar=l.far;}lampUnpack();}
 function renderLamp(){const y=($('#npc .lbag')||{}).scrollTop||0,Y=$('#npc').scrollTop;renderNpc();const b=$('#npc .lbag');if(b)b.scrollTop=y;$('#npc').scrollTop=Y;}
-document.addEventListener('input',e=>{if(!('lglim' in e.target.dataset))return;lampLoad.glim=+e.target.value;$('#lgl').textContent=lampLoad.glim;$('#lsum').innerHTML=lampSum();});
 function lampClick(d){const e=prog.exp,t=tripOf(lampWho);
-  if(d.lwho){if(d.lwho!==lampWho){lampWho=d.lwho;SND.ui();note='';lampUnpack();renderNpc();}}else if(d.lplace){lampPlace=d.lplace;SND.ui();renderLamp();}else if(d.lfar){lampFar=+d.lfar;SND.ui();renderLamp();}
-  else if('ljunk' in d){for(const i of inv.bag)if((i.rarity==='common'||i.rarity==='magic')&&!lampLoad.items.includes(i.id))lampLoad.items.push(i.id);SND.ui();renderLamp();}
-  else if(d.lmore||d.lless){const id=d.lmore||d.lless,n=lampLoad.sh[id]||0,s=shStep(id);lampLoad.sh[id]=d.lmore?Math.min(shardN(id),n+s):Math.max(0,n-s);if(!lampLoad.sh[id])delete lampLoad.sh[id];SND.ui();renderLamp();}
-  else if('lempty' in d){lampLoad={glim:0,sh:{},items:[]};SND.ui();renderLamp();}
-  else if('llast' in d){const l=e.last,sh={};for(const id in l.sh){const n=Math.min(shardN(id),l.sh[id]);if(n>0)sh[id]=n;}lampPlace=l.place;lampFar=l.far;lampLoad={glim:Math.min(inv.glimmer,l.glim),sh,items:lampLoad.items};SND.ui();renderLamp();}
+  if(d.lwho){if(d.lwho===lampWho){if(lampView){lampView='';SND.ui();renderNpc();}}else{outfitTurn(d.lwho);lampWho=d.lwho;SND.ui();note='';lampUnpack();renderNpc();}}else if(d.lplace){lampPlace=d.lplace;SND.ui();renderLamp();}else if(d.lfar){lampFar=+d.lfar;SND.ui();renderLamp();}
+  else if(cargoClick(d));else if(outfitClick(d));else if(unpackClick(d));
   else if('lsend' in d){if(lampSend(lampWho,lampPlace,lampFar,lampLoad)){const N=CREW[lampWho].n;lampLoad={glim:0,sh:{},items:[]};SND.shrine();lampLeave(lampWho);if(e.trips.length<lampSlots()){lampWho=lampPick();note=`${N} is on the way. You can send one more`;renderNpc();note='';}else{closeAll(true);toast(`<b>${N}</b> takes the lantern and walks to the Waygate`,5000);}}else SND.deny();}
-  else if('ltake' in d){if(!t||lampShown<t.loot.length)return true;const ok=lampTake(t);SND.coin();if(ok){note='';if(G.lampUp){SND.rank();note=`${CREW[G.lampUp].n} is now a ${CREWRANK[crewRank(G.lampUp)].toLowerCase()}: safer, and with a bigger basket`;G.lampUp=null;}const o=e.trips.find(q=>q.st==='home');if(o){lampWho=o.who;lampUnpack();}}else{note='Your bag is full. The rest stays here until you have room';SND.deny();}renderNpc();}
+  else if('ltake' in d){if(!t||lampShown<t.loot.length||upHold(t))return true;const ok=lampTake(t);SND.coin();if(ok){note='';if(G.lampUp){SND.rank();note=`${CREW[G.lampUp].n} is now a ${CREWRANK[crewRank(G.lampUp)].toLowerCase()}: safer, and carries more`;G.lampUp=null;}const o=e.trips.find(q=>q.st==='home');if(o){lampWho=o.who;lampUnpack();}}else{note='Your bag is full. The rest stays here until you have room';SND.deny();}renderNpc();}
   else if('lhome' in d){if(!lampSure){lampSure=true;SND.ui();}else{lampGiveUp(t);lampSure=false;SND.shrine();save();lampTown();lampUnpack();}renderLamp();}
-  else if('lpay' in d){if(lampPay(t)){SND.buy();lampSure=false;}else SND.deny();renderNpc();}
-  else if('lfight' in d)startLair();
+  else if('lpay' in d){lampSure=false;if(!lampPay(t)){SND.deny();renderNpc();}}
+  else if('lfight' in d)startLair(t);
   else return false;return true;}
-// you see them go
-function lampLeave(k){const at=(u,v)=>{const [x,y]=seen2(u,v);return[(42+x+.5)*CELL,(42+y+.5)*CELL];},p=at(-1.45,2);const w={m:CREW[k].m,x:p[0],y:p[1],face:DOWN,t:1e9,s:.4,walk:0,go:null,road:[[-3,.1],[-2,-2.5],[-.3,-5],[0,-14.2]].map(q=>at(...q))};World.folk.push(w);after(.1,()=>FX.ring(w.x,w.y,60,0xffc060));}
+
+// ============================================================ Hessa's window, left side: the cart, and what goes on it
+const GLN=n=>`<span class="cost g">${n}</span>`,shName=id=>id==='prism'?'Void Prism':SHARDS[id].n,shShort=id=>id==='prism'?'Prism':SHARDS[id].n.replace(' Shard',''),askTxt=a=>a.k==='slot'?`${a.n} ${{ring:'rings',helm:'helms',armor:'body armors'}[a.id]||SLOTN[a.id].toLowerCase()}`:`${a.n} ${shName(a.id)}s`;
+// ---- the cart. x: times what the hand basket holds, g and p: what the step costs. All of them share it. rows: how the pile lies on it, w: how wide it is, at: where the middle of each part stands
+const CARTS=[{n:'Hand basket',x:1,rows:[3,2,1],w:78,at:[215]},{n:'Sled',x:1.5,g:300,p:3,rows:[5,3,1],w:134,at:[215]},{n:'Wheelbarrow',x:2.3,g:1200,p:10,rows:[5,4,3],w:126,at:[215]},
+  {n:'Handcart',x:3.5,g:3500,p:25,rows:[7,5,3],w:178,at:[215]},{n:'Great wagon',x:5.3,g:8000,p:50,rows:[9,7,5],w:226,at:[215]},{n:'Lantern caravan',x:8,g:16000,p:80,rows:[7,6,3],w:178,at:[113,317]}];
+const cartLv=()=>Math.min(CARTS.length-1,prog.exp.cart|0),cartNow=()=>CARTS[cartLv()],cartNext=()=>CARTS[cartLv()+1];
+let cartSeen=0,cartWas=0,cartMsg='';
+const WOOD=(d,o='')=>`<path d="${d}" fill="url(#lcw)" stroke="#2a1809" stroke-width="2" stroke-linejoin="round" ${o}/>`,WHEEL=(x,y,r)=>`<g transform="translate(${x} ${y})"><circle r="${r}" fill="#120b05" stroke="#8a5a2a" stroke-width="5"/><circle r="${r}" fill="none" stroke="#c89050" stroke-width="1.2"/><path d="M${-r} 0H${r}M0 ${-r}V${r}M${-r*.7} ${-r*.7}L${r*.7} ${r*.7}M${r*.7} ${-r*.7}L${-r*.7} ${r*.7}" stroke="#8a5a2a" stroke-width="2.6"/><circle r="4" fill="#d8a050"/></g>`;
+const LAMPY=(x,y)=>`<circle cx="${x}" cy="${y+8}" r="34" fill="url(#lcg)"/><path d="M${x-5} ${y+2}h10l2 12h-14z" fill="#ffcf70" stroke="#4a2c10" stroke-width="2"/><path d="M${x-7} ${y+2}l3-5h8l3 5z" fill="#8a5a2a"/>`;
+// what lies on it: gear goes in crates, Glimmer in sacks, and shards lie open and glow. Drawn from the middle of its foot
+const CARGOPIC={gear:i=>`<path d="M-12-20h24v20h-24z" fill="url(#lcc)" stroke="#2a1809" stroke-width="1.6"/><path d="M-12-13.500h24M-12-6.500h24" stroke="#4a2c12" stroke-width="1.4"/><path d="M-9-20v20M9-20v20" stroke="#dba765" stroke-width="2.2" opacity=".55"/>${i%4===1?'<path d="M2-20l5-15 2.500 1-4 15z" fill="#cfd6da" stroke="#30343a"/><path d="M-1-22l9 2.500" stroke="#c89040" stroke-width="2.400"/>':''}`,
+  glim:i=>`<path d="M-11-2c-3-8 1-13 6-16l-2-5h14l-2 5c5 3 9 8 6 16-1 3-21 3-22 0z" fill="url(#lcs)" stroke="#33200d" stroke-width="1.6"/><path d="M-6-18h12" stroke="#7a3f14" stroke-width="2.600"/><path d="M0-13l3.500 4-3.500 4-3.500-4z" fill="#fff3cf" stroke="#ffb040" stroke-width=".8"/>`,
+  shard:i=>{const [a,b]=[['#4fc3ff','#d6f3ff'],['#ffc040','#fff0c0'],['#46d67c','#d2ffe0'],['#ff6a6a','#ffdcd4']][i%4];return `<circle cy="-10" r="17" fill="${a}" opacity=".2"/><path d="M-10 0l-2-11 4-5 5 6 1 10zM0 0l-3-16 5-8 5 8-2 16zM6 0l1-9 4-4 2 5-2 8z" fill="${a}" stroke="#0d1418" stroke-width="1.2"/><path d="M-8-14l1 13M2-22l-1 21M10-11l-2 10" stroke="${b}" stroke-width="1.700"/>`;}};
+function cartBody(k,c,w){const l=c-w/2,r=c+w/2; // [behind the pile, in front of it]
+  if(k===0)return[`<path d="M${l+3} 98C${l+4} 30 ${r-4} 30 ${r-3} 98" fill="none" stroke="#7a4c20" stroke-width="6"/>`,`${WOOD(`M${l} 94h${w}l-10 36h${20-w}z`)}<path d="M${l+3} 104h${w-6}M${l+6} 113h${w-12}M${l+8} 122h${w-16}" stroke="#4a2c12" stroke-width="2"/><path d="${Array.from({length:6},(_,i)=>`M${l+11+i*11.2} 95l${(2.5-i)*2} 34`).join('')}" stroke="#d09a58" stroke-width="2" opacity=".5"/>`];
+  if(k===1)return['',`${WOOD(`M${l} 96h${w}v11h${-w}z`)}<path d="M${l+16} 107v14M${r-16} 107v14" stroke="#8a5a2a" stroke-width="6"/><path d="M${l-14} 108q4 18 22 18H${r+6}" fill="none" stroke="#a06a34" stroke-width="6" stroke-linecap="round"/>`];
+  if(k===2)return['',`${WOOD(`M${l} 90h${w}l-16 26h${34-w}z`)}<path d="M${l+4} 98L${l-46} 86M${l+30} 116l-8 14" stroke="#8a5a2a" stroke-width="6" stroke-linecap="round"/>${WHEEL(r-12,117,14)}`];
+  const planks=`<path d="M${l} 101h${w}" stroke="#4a2c12" stroke-width="2"/><path d="M${l+w*.2} 92v19M${l+w*.5} 92v19M${l+w*.8} 92v19" stroke="#d09a58" stroke-width="3" opacity=".45"/>`,pole=(x,s,y)=>`<path d="M${x} 104V${y}q0-8 ${s*13}-8" fill="none" stroke="#7a4c20" stroke-width="5" stroke-linecap="round"/>`;
+  if(k===3)return['',`<path d="M${l+6} 104L${l-52} 92" stroke="#8a5a2a" stroke-width="6" stroke-linecap="round"/>${WOOD(`M${l} 91h${w}v21h${-w}z`)}${planks}${WHEEL(c+12,112,18)}`];
+  const y=k===5?50:40;return[pole(r-3,1,y+4),`${WOOD(`M${l} 91h${w}v21h${-w}z`)}${planks}${WHEEL(l+34,115,16)}${WHEEL(r-34,115,16)}${LAMPY(r+10,y)}`];}
+function cartLook(){const k=cartLv(),C=cartNow(),cap=roadCap(lampWho,lampFar),v=loadVal(lampLoad),f=Math.min(1,v/cap),its=loadItems(lampLoad),g=its.reduce((s,i)=>s+gearG(i),0),slots=[];
+  for(let r=0;r<C.rows.length;r++)for(const c of C.at)for(let i=0;i<C.rows[r];i++)slots.push([c+(i-(C.rows[r]-1)/2)*23.5+Math.sin(i*5+r*3+c)*2,98-r*19,Math.sin(i*7+r*11+c)*5]);
+  const n=v?Math.max(1,Math.round(slots.length*f)):0,part=(q,least)=>q>0?Math.max(least,Math.round(n*q/v)):0,ng=part(g,Math.min(Math.ceil(its.length/2),n>>2)),ns=part(v-g-lampLoad.glim,1),kind=i=>i<ng?'gear':i>=n-ns||!lampLoad.glim&&ns?'shard':'glim'; // plain gear is worth little, but you put it there, so you see it
+ 
+  return{k,C,cap,v,f,n,html:(from,more)=>`<svg viewBox="0 0 430 138" class="${more?'bump':''}" aria-hidden="true"><defs><linearGradient id="lcw" x2="0" y2="1"><stop stop-color="#b87c40"/><stop offset="1" stop-color="#6a401c"/></linearGradient><linearGradient id="lcc" x2=".6" y2="1"><stop stop-color="#c08a4c"/><stop offset="1" stop-color="#74481f"/></linearGradient><linearGradient id="lcs" x2=".7" y2="1"><stop stop-color="#e2c088"/><stop offset="1" stop-color="#94683a"/></linearGradient><radialGradient id="lcg"><stop stop-color="#ffc860" stop-opacity=".75"/><stop offset="1" stop-color="#ff9020" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="215" cy="84" rx="${140+C.w*.4}" ry="80" fill="url(#lcg)" opacity="${(.18+.5*f).toFixed(2)}"/><ellipse cx="215" cy="130" rx="${C.at.length>1?205:C.w*.5+44}" ry="7" fill="#000" opacity=".6"/>
+    <g class="lcb">${C.at.length>1?'<path d="M200 106h30" stroke="#8a5a2a" stroke-width="6"/>':''}${C.at.map(c=>cartBody(k,c,C.w)[0]).join('')}${slots.slice(0,n).map(([x,y,a],i)=>`<g transform="translate(${x.toFixed(1)} ${y}) rotate(${a.toFixed(1)})"><g class="${i>=from?'new':''}" style="animation-delay:${Math.min(i-from,12)*35}ms">${CARGOPIC[kind(i)](i)}</g></g>`).join('')}${C.at.map(c=>cartBody(k,c,C.w)[1]).join('')}</g></svg>
+    <h4>${C.n}</h4><p class="lcv ${v>cap?'bad':''}"><b>${v}</b> of ${cap}</p>${cartMsg||v>cap?`<p class="lcm">${cartMsg||'Too heavy'}</p>`:''}`};}
+function cartScene(){const L=cartLook(),more=L.v>cartWas,from=more?cartSeen:L.n;cartSeen=L.n;cartWas=L.v;const h=L.html(from,more);cartMsg='';return h;}
+const cartFull=()=>{cartMsg='No room for that';SND.deny();};
+// ---- what may go along when you press one button for many. Whatever you may still want stays in the bag, and you can load it by hand
+const goodSeen=new WeakMap(),isGood=i=>{const s=goodSeen.get(i);if(s&&s.g===G.gear)return s.v;const v=canWear(i)?isUpgrade(i):i.rarity==='rare'&&forMe(i);goodSeen.set(i,{g:G.gear,v});return v;}; // better than what you wear, or a rare you grow into
+const spareGear=i=>!i.special&&!i.rune&&!i.copy&&!i.keep&&!(i.marks||[]).length&&!isFine(i)&&!hasBx(i)&&!i.affixes.some(a=>a.lock||a.fix)&&!isGood(i);
+const GEARSETS={junk:['Plain and magic',i=>(i.rarity==='common'||i.rarity==='magic')&&spareGear(i)],rare:['Spare rares',i=>i.rarity==='rare'&&spareGear(i)]},setOf=k=>inv.bag.filter(i=>GEARSETS[k][1](i)||lampLoad.items.includes(i.id)&&(k==='rare'?i.rarity==='rare':RK[i.rarity]<RK.rare));
+const cartRoom=()=>Math.max(0,roadCap(lampWho,lampFar)-loadVal(lampLoad));
+function putShard(id,n){const have=lampLoad.sh[id]||0,k=Math.min(n,shardN(id)-have,Math.floor(cartRoom()/worthG(id)+1e-6));if(k>0)lampLoad.sh[id]=have+k;return Math.max(0,k);}
+const putGear=l=>{let n=0;for(const i of l.filter(i=>!lampLoad.items.includes(i.id)).sort((a,b)=>gearG(a)-gearG(b)))if(gearG(i)<=cartRoom()){lampLoad.items.push(i.id);n++;}return n;};
+const putGlim=n=>{const k=Math.max(0,Math.min(n,inv.glimmer)-lampLoad.glim),m=Math.min(k,cartRoom());lampLoad.glim+=m;return m;};
+// the leftovers, in this order: what the place asks for, plain and magic gear, common shards, Glimmer. Ten of each shard and a fifth of the Glimmer stay, so there is something to craft with and to pay Morrow
+const FILLKEEP=10;
+function cartFill(){const a=lampAsks()[lampPlace],v=loadVal(lampLoad);if(v>roadCap(lampWho,lampFar)){ // too much on it: this takes the easy things off again
+    const over=()=>loadVal(lampLoad)-roadCap(lampWho,lampFar);lampLoad.glim-=Math.min(lampLoad.glim,Math.max(0,over()));for(const id of [...SHC,...SHG,'prism',...SHT]){const n=Math.min(lampLoad.sh[id]||0,Math.ceil(Math.max(0,over())/worthG(id)));if(n){lampLoad.sh[id]-=n;if(!lampLoad.sh[id])delete lampLoad.sh[id];}}
+    for(const i of loadItems(lampLoad).sort((a,b)=>gearG(a)-gearG(b)))if(over()>0)lampLoad.items.splice(lampLoad.items.indexOf(i.id),1);return true;}
+  if(a&&a.k==='sh'&&SHC.includes(a.id)&&shardN(a.id)>=a.n)putShard(a.id,a.n-(lampLoad.sh[a.id]||0));
+  putGear(inv.bag.filter(GEARSETS.junk[1]));for(const id of SHC)putShard(id,Math.max(0,shardN(id)-FILLKEEP-(lampLoad.sh[id]||0)));putGlim(Math.floor(inv.glimmer*.8));return loadVal(lampLoad)>v;}
+function cartBuy(){const N=cartNext();if(!N||inv.glimmer<N.g||inv.prism<N.p)return false;inv.glimmer-=N.g;inv.prism-=N.p;prog.exp.cart=cartLv()+1;lampLoad.glim=Math.min(lampLoad.glim,inv.glimmer);if(lampLoad.sh.prism>inv.prism)lampLoad.sh.prism=inv.prism;if(!lampLoad.sh.prism)delete lampLoad.sh.prism;cartSeen=0;cartWas=-1;cartMsg='Room for much more now';save();return true;}
+// ---- the shelf
+const shStep=id=>SHC.includes(id)?5:1,shList=()=>['prism',...SHC,...SHG,...SHT].filter(id=>shardN(id)>0||lampLoad.sh[id]);
+const allBtn=(k,id,on)=>`<button class="lall ${on?'off':''}" data-l${on?'none':'all'}="${id}" aria-label="${on?'Take off':'Load'} all ${k}">${on?'Off':'All'}</button>`;
+function lampShelf(){const cap=roadCap(lampWho,lampFar),v=loadVal(lampLoad),mx=Math.max(lampLoad.glim,Math.min(inv.glimmer,lampLoad.glim+cartRoom())),last=prog.exp.last,N=cartNext();
+  return `<section class="lbag"><div id="lcart">${cartScene()}</div>
+  ${N?`<div class="lcup"><span>Next: <b>${N.n}</b><small>Holds ${roadCap(lampWho,lampFar,cartLv()+1)}</small></span><button class="btn" data-lcart ${inv.glimmer>=N.g&&inv.prism>=N.p?'':'disabled'}>${cost(N.g,'glimmer')} ${cost(N.p,'prism')}</button></div>`:''}
+  <div class="lbtn"><button class="btn lfill" data-lfill>${v>cap?'Make it fit':'Fill it up'}</button>${last?'<button class="btn" data-llast>Same as last</button>':''}${v?'<button class="btn" data-lempty>Empty it</button>':''}</div>
+  <p class="lab lcn">Fill it up takes plain gear, common shards and Glimmer. It leaves ${FILLKEEP} of each shard and a fifth of your Glimmer.</p>
+  <label class="lgl"><span>${paint(PICN.glimmer)}Glimmer</span><b class="num" id="lgl">${lampLoad.glim}</b><input type="range" min="0" max="${mx}" step="1" value="${lampLoad.glim}" data-lglim aria-label="Glimmer on the cart"><span id="lgb">${allBtn('Glimmer','glim',lampLoad.glim>0)}</span></label>
+  <div class="lshs">${Object.keys(GEARSETS).map(k=>{const l=setOf(k),n=l.filter(i=>lampLoad.items.includes(i.id)).length;return l.length?`<div class="${n?'on':''}">${paint(picOf(l[0]))}<span>${GEARSETS[k][0]}<small>${n} of ${l.length}</small></span>${allBtn(GEARSETS[k][0],k,n>0)}</div>`:'';}).join('')}
+  ${shList().map(id=>{const n=lampLoad.sh[id]||0;return `<div class="${n?'on':''}">${paint(PICN[id])}<span>${shShort(id)}<small>${n} of ${shardN(id)}</small></span><button data-lless="${id}" ${n?'':'disabled'} aria-label="One step less">\u2212</button><button data-lmore="${id}" ${n<shardN(id)?'':'disabled'} aria-label="One step more">+</button>${allBtn(shName(id)+'s',id,n>0)}</div>`;}).join('')}</div>
+  <h4>Your bag</h4><div class="fbag">${itemBag().map(i=>small(i).replace('class="cell',`class="cell ${lampLoad.items.includes(i.id)?'fed':''}`)).join('')||'<p class="lab">Your bag is empty</p>'}</div></section>`;}
+const cartLand=ok=>{if(ok)SND.thud();else cartFull();renderLamp();};
+function lampFeed(it){if(lampView==='outfit')return outfitPick(it);if(tripOf(lampWho)||!it||!inv.bag.includes(it))return;const i=lampLoad.items.indexOf(it.id);if(i>=0){lampLoad.items.splice(i,1);SND.ui();renderLamp();}else cartLand(putGear([it])>0);}
+document.addEventListener('input',e=>{if(!('lglim' in e.target.dataset))return;lampLoad.glim=+e.target.value;$('#lgl').textContent=lampLoad.glim;$('#lgb').innerHTML=allBtn('Glimmer','glim',lampLoad.glim>0);$('#lsum').innerHTML=lampSum();
+  const L=cartLook();if(L.n!==cartSeen){if(L.n>cartSeen)SND.thud();$('#lcart').innerHTML=cartScene();}else{cartWas=L.v;$('#lcart .lcv b').textContent=L.v;}}); // the drawing only changes when a piece lands, so it does not flicker under your finger
+// returns true when it handled one
+function cargoClick(d){
+  if(d.lall){const k=d.lall;cartLand(k==='glim'?putGlim(inv.glimmer)>0:GEARSETS[k]?putGear(setOf(k))>0:putShard(k,shardN(k))>0);}
+  else if(d.lnone){const k=d.lnone;if(k==='glim')lampLoad.glim=0;else if(GEARSETS[k]){const l=setOf(k).map(i=>i.id);lampLoad.items=lampLoad.items.filter(id=>!l.includes(id));}else delete lampLoad.sh[k];SND.ui();renderLamp();}
+  else if(d.lmore)cartLand(putShard(d.lmore,shStep(d.lmore))>0);
+  else if(d.lless){const id=d.lless,n=(lampLoad.sh[id]||0)-shStep(id);if(n>0)lampLoad.sh[id]=n;else delete lampLoad.sh[id];SND.ui();renderLamp();}
+  else if('lfill' in d){const ok=cartFill();if(!ok&&cartRoom()>0){cartMsg='No leftovers to add';SND.deny();renderLamp();}else cartLand(ok);}
+  else if('lcart' in d){if(cartBuy())SND.buy();else SND.deny();renderLamp();}
+  else if('lempty' in d){lampLoad={glim:0,sh:{},items:[]};SND.ui();renderLamp();}
+  else if('llast' in d){const l=prog.exp.last;lampPlace=l.place;lampFar=l.far;lampLoad={glim:0,sh:{},items:lampLoad.items};for(const id in l.sh)putShard(id,l.sh[id]);putGlim(l.glim);cartLand(true);}
+  else return false;return true;}
+
+// ============================================================ Hessa's window: what a villager wears. Tap a thing in your bag, see what it does for them, give it
+let outPick=0,outOnly=''; // the item you look at, and the one kind of gear the bag shows
+const outLines=(m,k)=>[m.safe&&`${m.safe}% safer`,m.cap&&`Carries ${m.cap}% more`,m.back&&`Brings back ${m.back}% more`,m.luck&&m.luck<100&&`${m.luck}% better chance of the best finds`].filter(Boolean);
+const outPerks=(m,k)=>[m.luck>=100&&(m.luck===100?'Twice the chance of the best finds':`${1+m.luck/100} times the chance of the best finds`),m.deep&&'Deep trips take 1 map less',m.free&&`If caught, ${m.free}% chance to fight free with everything`,m.part&&`Saves ${m.part}% of a pack you give up, not a third`].filter(Boolean);
+const outList=(m,k)=>[...outLines(m,k).map(s=>`<span>${s}</span>`),...outPerks(m,k).map(s=>`<span class="perk">${s}</span>`)].join('');
+// the button on every villager: four marks, one for each piece, in the color of what they wear
+const outfitBtn=k=>{const g=outfitOf(k);return `<button class="ogo ${lampView==='outfit'&&lampWho===k?'on':''}" data-ogear="${k}" aria-label="Gear of ${CREW[k].n}">Gear<i>${Object.keys(OUTS).map(s=>`<u class="${g[s]?'r-'+g[s].rarity:''}"></u>`).join('')}</i></button>`;};
+const outfitNote=k=>{const f=outAll(k).free;return f?`<small class="ofree">If caught, ${f}% chance to fight free</small>`:'';};
+function outfitPage(k){const g=outfitOf(k),N=CREW[k].n,can=outfitCan(k),m=outAll(k),all=outList(m,k),it=[...inv.bag,...Object.values(g)].find(i=>i&&i.id===outPick)||null,worn=it&&!inv.bag.includes(it),on=it?OUTKIND(it):outOnly;
+  const B=can?itemBag().filter(i=>!outOnly||OUTKIND(i)===outOnly):[];if(outOnly)B.sort((a,b)=>outPower(b)-outPower(a));
+  const cellOf=i=>{const w=g[OUTKIND(i)];return small(i).replace('class="cell',`class="cell ${i===it?'fed':''}`).replace('</button>',`${w&&outPower(i)>outPower(w)+.01?'<i class="up"></i>':''}</button>`);};
+  return `<div class="outf ${can?'':'shut'}">${can?`<section class="lbag"><h4>${outOnly?`${OUTS[outOnly].n} in your bag`:'Your bag'}</h4>${outOnly?'<div class="lbtn"><button class="btn" data-oslot="">Show everything</button></div>':''}<div class="fbag">${B.map(cellOf).join('')||`<p class="lab">${outOnly?'Nothing of this kind':'Your bag is empty'}</p>`}</div></section>`:''}
+  <section class="oman"><div class="ohd"><h3>What ${N} wears</h3><button class="btn" data-oback>Back to the trip</button></div>
+  <div class="osl">${Object.entries(OUTS).map(([s,O])=>{const w=g[s];return `<button data-oslot="${s}" ${w?`data-item="${w.id}"`:''} class="${on===s?'on':''} ${w?'r-'+w.rarity:''}"><span class="cell">${w?paint(picOf(w)):icon(O.i,'opacity=".5"')}</span><b>${O.n}</b><small>${w?outLines(outMods(w,k),k)[0]:'Empty'}</small></button>`;}).join('')}</div>
+  ${outCard(k,it,worn,can)}
+  <div class="osum"><b>All together</b>${all||'<span class="lab">Nothing yet. Good gear makes them safer, lets them carry more and find better things.</span>'}</div>
+  <p class="lab orule">${can?`${N} keeps it until you take it back.`:`You can change this when ${N} is back in town.`} Only if you fight for ${N} and fall, one piece is lost for good.</p></section></div>`;}
+// what you look at now, and the one button for it
+function outCard(k,it,worn,can){const N=CREW[k].n;if(!it)return !can?'':`<div class="ocard none"><p>${outOnly?`${OUTS[outOnly].n}${OUTS[outOnly].d?`: ${OUTS[outOnly].d}`:''}. `:''}Click something in your bag to see what it does for ${N}.</p></div>`;
+  const s=OUTKIND(it),old=outfitOf(k)[s],m=outMods(it,k),full=worn&&inv.bag.length>=BAG;
+  return `<div class="ocard r-${it.rarity}"><span class="cell" data-item="${it.id}">${paint(picOf(it))}</span><div><h4>${esc(it.name)}</h4><div class="olist">${outList(m,k)}</div>${!worn&&old?`<p class="lab">Now: ${[...outLines(outMods(old,k),k),...outPerks(outMods(old,k),k)].join(', ')}. ${esc(old.name)} goes back to your bag.</p>`:touchOn?'<p class="lab">Click it once more to read all its stats.</p>':''}</div>
+  ${can?`<button class="btn ${worn?'':'pri'}" ${worn?'data-otake':'data-ogive'} ${full?'disabled':''}>${full?'Your bag is full':worn?'Take it back':old?'Swap':`Give to ${N}`}</button>`:''}</div>`;}
+// a click on any item while this page is open. The second one on a phone shows its card, there is no pointer to hover with
+function outfitPick(it){if(!it)return;if(it.id===outPick&&touchOn){tapTip('o'+it.id,()=>showItem(it,0,0),innerWidth);return;}const w=!inv.bag.includes(it);outPick=it.id===outPick?0:it.id;if(w&&outfitCan(lampWho))outOnly=OUTKIND(it);SND.ui();renderLamp();}
+// another villager is chosen at the top: their gear if they are in town, or else their trip
+const outfitTurn=k=>{outPick=0;if(tripOf(k))lampView='';};
+function outfitClick(d){
+  if(d.ogear){const same=lampView==='outfit'&&lampWho===d.ogear;lampSure=false;clearTimeout(lampTimer);lampShown=99;outPick=0;outOnly='';note='';lampWho=d.ogear;lampView=same?'':'outfit';SND.ui();renderLamp();$('#npc').scrollTop=0;}
+  else if('oback' in d){lampView='';outPick=0;SND.ui();renderLamp();}
+  else if(d.oslot!==undefined){outOnly=outOnly===d.oslot?'':d.oslot;outPick=0;SND.ui();renderLamp();}
+  else if('ogive' in d){const it=inv.bag.find(i=>i.id===outPick);if(outfitGive(lampWho,it)){lampLoad.items=lampLoad.items.filter(id=>id!==it.id);outPick=0;SND.equip(it.slot);}else SND.deny();renderLamp();}
+  else if('otake' in d){const it=Object.values(outfitOf(lampWho)).find(i=>i&&i.id===outPick);if(it&&outfitTake(lampWho,OUTKIND(it))){outPick=0;SND.equip(it.slot);}else SND.deny();renderLamp();}
+  else return false;return true;}
+
+// ============================================================ Hessa's window: the pack is unpacked in front of you. Small things tick in, better ones wait for a breath, and once in a very long while there is a sealed box
+PICN.ember=EMBERPIC;LOOTK['shard-ember']={...LOOTK.star,bg:'#fff3d6',fg:'#8a3a00',edge:'#ffb347',beam:0xffb347};
+// lampShown: how many pieces lie on the table. 99: all of them, without any show
+let upSeen=new WeakSet(),upAt=0,upBusy=null;
+const CALM=matchMedia('(prefers-reduced-motion: reduce)');
+const upRank=q=>q.k==='item'?q.it.rarity==='star'?8:q.it.rarity==='relic'?7:hasBx(q.it)?5:q.it.rarity==='rare'?4:3.5:isJack(q)?9:q.k==='glim'?0:q.k==='prism'?1:q.k==='key'?3:SHT.includes(q.id)?5:SHG.includes(q.id)?2:1.5;
+const upBig=q=>upRank(q)>=7,boxSvg=`<svg class="jbx" viewBox="0 0 220 190" aria-hidden="true"><defs><linearGradient id="jw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4526"/><stop offset="1" stop-color="#2a180c"/></linearGradient><linearGradient id="jm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d0a55c"/><stop offset="1" stop-color="#6d5024"/></linearGradient></defs>
+<ellipse class="jgl" cx="110" cy="88" rx="96" ry="26" fill="#ffc45a"/><g><path d="M22 84h176v78q0 12-12 12H34q-12 0-12-12z" fill="url(#jw)" stroke="#120a05" stroke-width="3"/><path d="M24 112h172M24 142h172" stroke="#180d06" stroke-width="3" opacity=".7"/><path d="M42 84h20v90H42zM158 84h20v90h-20z" fill="url(#jm)" stroke="#1c1208" stroke-width="2"/><path d="M22 84h176v10H22z" fill="url(#jm)" stroke="#1c1208" stroke-width="2"/></g>
+<g class="jld"><path d="M18 82V60q0-42 46-42h92q46 0 46 42v22z" fill="url(#jw)" stroke="#120a05" stroke-width="3"/><path d="M22 52h176" stroke="#180d06" stroke-width="3" opacity=".7"/><path d="M42 82V44q0-22 20-26v64zM178 82V44q0-22-20-26v64z" fill="url(#jm)" stroke="#1c1208" stroke-width="2"/><path d="M18 72h184v10H18z" fill="url(#jm)" stroke="#1c1208" stroke-width="2"/></g>
+<path class="jsm" d="M28 83h164" stroke="#fff0c0" stroke-width="4" stroke-linecap="round"/><g class="jse"><circle cx="110" cy="86" r="27" fill="#8e1f16" stroke="#4a0c08" stroke-width="3"/><circle cx="110" cy="86" r="20" fill="none" stroke="#c8523c" stroke-width="2"/><path d="M110 71c8 9 12 14 12 21a12 12 0 0 1-24 0c0-7 4-12 12-21z" fill="#ffb347"/><path d="M110 83c4 5 6 7 6 11a6 6 0 0 1-12 0c0-4 2-6 6-11z" fill="#fff0c0"/></g></svg>`;
+const upWas=q=>q.o>0&&q.o<=1?`About 1 in ${num(Math.round(1/q.o))} packs like this one holds it`:'';
+// a legendary or a jackpot gets a card of its own, everything else a small place
+function upCard(q,i,on){const J=isJack(q),S=J?SHARDS[q.id]:null,s=J&&sealed(q)&&lampShown<99,n=J?s?'A sealed box':S.n:q.it.name,d=J?s?'Something in there glows':S.s+'. Orsa the Smith can put it on an item':descOf(q.it)||typeTxt(q.it);
+  return `<${s?'button data-lbox':'div'} class="upc ${on?'':'shut'} ${J?'jk':'r-'+q.it.rarity}" data-up="${i}" ${J?`style="--r:${S.c}"`:''}><u></u>${s?boxSvg:J?paint(PICN[q.id]):`<${on?'button':'span'} class="cell r-${q.it.rarity}" data-item="${q.it.id}" aria-label="${esc(n)}">${paint(picOf(q.it))}</${on?'button':'span'}>`}<span><b>${esc(n)}</b><small>${esc(d)}</small></span></${s?'button':'div'}>`;}
+const upBtn=e=>lampShown<e.loot.length?'<button class="btn" data-lshow>Show it all</button>':lampShown<99&&e.loot.some(sealed)?'<button class="btn pri" data-lbox>Open the box</button>':'<button class="btn pri" data-ltake>Take it all</button>';
+function unpackPage(e){const N=CREW[e.who].n,L=e.loot.map((q,i)=>[q,i]),on=i=>i<lampShown,small1=L.filter(([q])=>!upBig(q)),big=L.filter(([q])=>upBig(q));
+  return `<div class="lwait up">${lampHead(e,`${N} is home`,e.full?'You came for them. Nothing was left behind.':e.free?`Morrow had them. ${N} fought free and carried everything home.`:e.part?'Safe, and wiser. Most of the pack stayed in the dark.':`Back from ${ROADS[e.place].n.replace('The','the')}, tired and proud.`)}
+   <div class="lloot">${small1.map(([q,i])=>`<div data-up="${i}" class="${on(i)?'':'shut'} ${q.k==='item'?'r-'+q.it.rarity:''} ${upRank(q)>=5?'fine':''}">${lootPic(q)}<span>${lootTxt(q)}</span></div>`).join('')}</div>${big.length?`<div class="upcs">${big.map(([q,i])=>upCard(q,i,on(i))).join('')}</div>`:''}<div class="upb">${upBtn(e)}</div></div>`;}
+// ---- one piece after the other. Only the piece that lands is touched, so nothing on the page blinks or starts over
+const upHere=e=>!!who&&who.id==='lamp'&&$('#vNpc').classList.contains('on')&&lampWho===e.who&&e.st==='home'&&prog.exp.trips.includes(e)&&lampShown<99;
+const upEl=i=>$(`#npc [data-up="${i}"]`),upHush=on=>{const w=$('#npc .up');if(w)w.classList.toggle('hush',on);};
+function upDone(e){upSeen.add(e);upAt=performance.now();upBusy=null;const w=$('#npc .upb');if(w)w.innerHTML=upBtn(e);}
+function lampUnpack(){lampSure=false;clearTimeout(lampTimer);jackShut();const e=upBusy=tripOf(lampWho);lampShown=99;if(!e||e.st!=='home'){upBusy=null;return;}
+  if(upSeen.has(e)){lampShown=e.loot.length;upBusy=null;return;} // seen before, and not taken: it lies there as you left it
+  e.loot.sort((a,b)=>upRank(a)-upRank(b));lampShown=0;const few=e.loot.filter(q=>upRank(q)<4).length,step=Math.min(130,1300/Math.max(1,few)),rares=e.loot.filter(q=>upRank(q)>=4&&!upBig(q)).length,wait=q=>{const r=upRank(q);return r<4?step:Math.min(r<5?230:340,1600/rares);};let bigs=0;
+  const go=()=>{if(!upHere(e)){if(upBusy===e)upBusy=null;return;}const q=e.loot[lampShown];if(!q)return upDone(e);
+    if(sealed(q)){lampTimer=setTimeout(()=>{if(!upHere(e))return;while(e.loot[lampShown])land(e,lampShown++);upDone(e);jackShow(e);},450);return;}
+    // the breath: the sound rises, everything else steps back, and the blow falls when the piece lands
+    if(upBig(q)&&!isJack(q)){const star=q.it.rarity==='star',ms=star?1250:bigs++>2?300:620;upHush(true);if(star)SND.starSwell();else SND.drop(wanted(q.it)?'relicSet':'relic',ms/1000);lampTimer=setTimeout(()=>{if(!upHere(e))return;upHush(false);land(e,lampShown++);lampTimer=setTimeout(go,380);},ms);return;}
+    if(q.k==='glim')SND.coin();else{const r=upRank(q);if(r>=5)SND.drop(q.k==='item'?'fine':'shardTop');else if(r>=4)SND.drop('rare');else SND.coin(1);}
+    land(e,lampShown++);lampTimer=setTimeout(go,e.loot[lampShown]?wait(e.loot[lampShown]):60);};
+  lampTimer=setTimeout(go,350);}
+function land(e,i){const q=e.loot[i],el=upEl(i);if(!el||!q)return;if(q.k==='item'&&upBig(q))el.outerHTML=upCard(q,i,true);const n=upEl(i);n.classList.remove('shut');n.classList.add('new');if(upBig(q)&&n.scrollIntoView)n.scrollIntoView({block:'nearest'});}
+// everything at once: one press, and the box springs open too
+function upAll(e){clearTimeout(lampTimer);upHush(false);const J=e.loot.find(sealed);let best=0;for(let i=lampShown;i<e.loot.length;i++){land(e,i);best=Math.max(best,upRank(e.loot[i]));}lampShown=e.loot.length;upDone(e);if(J){jackShow(e);jackBurst(e,J);}else if(best>=7)SND.drop('relic');else SND.coin(1);}
+// ---- the sealed box, a scene of its own over the whole window. It holds nothing itself: what is in it already lies in the pack, so closing the window at any moment loses nothing
+let jackT=0;
+const jackEl=()=>$('#jack');function jackShut(){clearTimeout(jackT);const j=jackEl();if(j)j.remove();}
+function jackShow(e){const q=e.loot.find(sealed);jackShut();if(!q)return;const j=document.createElement('div');j.id='jack';j.style.setProperty('--r',SHARDS[q.id].c);j.innerHTML=`<button class="jopen" data-jopen aria-label="Open the sealed box"><u></u>${boxSvg}<span>${CREW[e.who].n} found a sealed box</span><em>${touchOn?'Tap':'Click'} to open it</em></button>`;$('#vNpc').append(j);SND.lid();const b=j.querySelector('button');if(!touchOn)b.focus({preventScroll:true});}
+// the seal breaks: a held breath, then the light. A second press goes straight to the light
+function jackOpen(e){const j=jackEl(),q=e.loot.find(sealed);if(!j||!q)return;if(j.classList.contains('shake')||CALM.matches){jackBurst(e,q);return;}j.classList.add('shake');SND.starSwell();jackT=setTimeout(()=>{if(jackEl()===j&&upHere(e))jackBurst(e,q);},1250);}
+function jackBurst(e,q){clearTimeout(jackT);const j=jackEl();if(!j)return;SND.starLand();q.open=1;save();const S=SHARDS[q.id],more=e.loot.length>1;j.className='lit';
+  j.innerHTML=`<i class="jfl"></i><u></u>${Array.from({length:26},(_,i)=>`<i class="jsp" style="--a:${i*151%360}deg;--d:${22+i*37%34}vmax;--t:${.9+i%6*.16}s"></i>`).join('')}<div class="jcard">${paint(PICN[q.id])}<h2>${S.n}</h2><p>${esc(S.d)}.</p><p class="jodd">${upWas(q)}</p><div class="rowx"><button class="btn pri" data-ltake>Take it all</button>${more?'<button class="btn" data-jback>See the whole pack</button>':''}</div></div>`;upAt=performance.now();
+  const i=e.loot.indexOf(q),el=upEl(i);if(el){el.outerHTML=upCard(q,i,true);}const w=$('#npc .upb');if(w)w.innerHTML=upBtn(e);}
+// a press on Take that was meant for the button before it does nothing, and a box is opened before it is taken
+function upHold(e){if(lampShown>=99)return false;if(performance.now()-upAt<350)return true;const b=e.loot.some(sealed);if(b)jackShow(e);else jackShut();return b;}
+function unpackClick(d){const e=tripOf(lampWho);if(!('lshow' in d||'lbox' in d||'jopen' in d||'jback' in d))return false;if(!e||e.st!=='home'){jackShut();return true;}
+  if('lshow' in d){if(lampShown<e.loot.length)upAll(e);}else if('lbox' in d){if(lampShown>=e.loot.length)jackShow(e);}else if('jopen' in d)jackOpen(e);else{SND.ui();jackShut();if(e.loot.some(sealed))jackShow(e);}return true;}
+// on a phone a tap on a piece tells what it is, as the mouse does on a computer
+document.addEventListener('click',ev=>{if(!touchOn||!ev.target.closest)return;const t=ev.target.closest('#npc .up [data-item],#npc .ltwo [data-item]'),it=t&&findItem(t.dataset.item);if(!it)return;ev.stopPropagation();ev.preventDefault();if(!tapTip('i'+it.id,()=>showItem(it,ev.clientX,ev.clientY),ev.clientX))hideTip();},true);
+// the chance, on the page where you load the basket
+function jackLine(who,place,far,V){const p=jackOdds(who,place,far,V)*100;return p?`<div class="jline">${paint(PICN.ember)}<span><b>${p<.095?p.toFixed(2):p.toFixed(1)}%</b> for a <b>Dawn Ember</b>${G.maxLevel<60?'':' or better'}<small>Gives a rare item a seventh stat</small></span></div>`:'';}
 
 // ============================================================ phones and tablets. The first touch turns this on, a real mouse or key turns it off again
 // The left half of the screen is a stick that starts where your thumb lands. The buttons on the right are the same ones as on a computer, and they aim by themselves
@@ -8871,7 +9196,7 @@ function load(i){
   prog.level=clamp(p.level|0,1,MAXLV);if(old){prog.level=clamp(Math.max(prog.level,Math.round(G.maxLevel*.9)),1,MAXLV);G.migrated=G.maxLevel>1||prog.level>1;}else prog.xp=+p.xp||0;
   if(!(p.wear>=2))for(const s of WORN)if(inv.equip[s])inv.equip[s].old=1; // worn before the best stats asked for a higher level: it stays wearable
   {const m=p.maps&&typeof p.maps==='object'?p.maps:{},n=placesOpen(topL());prog.maps={fav:Number.isInteger(m.fav)&&m.fav>=0&&m.fav<n?m.fav:null};if(Array.isArray(m.l)&&m.l.length===3&&m.l.every(c=>c&&Number.isInteger(c.r)&&c.r>=0&&c.r<n&&c.n>=0&&c.n<10&&c.b>=0&&c.b<3&&(c.tw==null||TWISTS.includes(c.tw))))Object.assign(prog.maps,{l:m.l.map(c=>({r:c.r,n:c.n|0,b:c.b|0,tw:c.tw||null,...(Array.isArray(c.ev)&&c.ev.length&&c.ev.every(k=>ENC[k])?{ev:c.ev.slice(0,3)}:{})})),at:m.at|0});}
-  prog.board=p.board||{};bdOf();loadExp(p,d);
+  prog.board=p.board||{};bdOf();loadExp(p,d);all.push(...crewWorn()); // what the villagers wear is kept up to date like your own
   loadTals(p);loadLog(p.log);if(CLASSES[p.look])prog.look=p.look;prog.skin=p.skin==='ember'?'ember':null;prog.asc=ASC[p.asc]&&ASC[p.asc].cls===prog.look?p.asc:p.auto&&prog.look==='sun'?'auto':null;prog.alife={};for(const k in p.alife||{})if(AURAS[k]&&p.alife[k])prog.alife[k]=true;if(!prog.asc)G.ascNote=true;prog.name=cleanName(p.name);prog.build=buildsOf(prog.look)[0].id;Object.assign(prog.skills,CL().start);
   if(d.v>=6){if(BUILDS[p.build]&&BUILDS[p.build].cls===prog.look)prog.build=p.build;if(SKILLS[p.borrow]&&!CL().skills.includes(p.borrow))prog.borrow=p.borrow;}
   if(d.v>=5&&p.skills)for(const s of SKILL_SLOTS){const k=p.skills[s.id];prog.skills[s.id]=SKILLS[k]&&((SKILLS[k].aura?auraOk(SKILLS[k].aura):CL().skills.includes(k)||prog.look==='storm'&&['totem','colossus'].includes(k))||k===prog.borrow)?k:null;} // what stood on a button stays there

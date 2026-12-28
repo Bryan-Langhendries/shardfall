@@ -510,6 +510,7 @@ function draw(rdt){if(R3.su)R3.su.uT.value=(R3.su.uT.value+rdt)%1000;
   for(const L of loot)if(L.landed&&!L.done&&(L.tier==='glimmer'||asShards(L))&&vis(L.x,L.y))gput(L.x,L.y,30,30,0,0,[1.2,.85,.3],.75+.2*Math.sin(t*4+L.id));
   for(const b of boxes)if(b.k==='chest'&&!b.done&&vis(b.x,b.y))gput(b.x,b.y,52,52,7,0,[1.3,.8,.2],.7);
   if(G.portal&&G.portal.t<0){const p=G.portal,k=1+p.t/OPENING;gput(p.x,p.y,62*k,62*k,7,0,[.3,.8,1.6],.4+k);gput(p.x,p.y,130*(1.15-k),130*(1.15-k),5,0,[.2,.6,1.3],k*.9);}
+  drawLampTown(o=>Rb0.put(o),gput,t,rdt);
   if(G.mode==='town')for(const [x,y,r,c,a] of World.pools)gput(x,y,r,r,0,0,c,a*(.93+.07*Math.sin(t*5+x)));
   if(G.portal){const p=G.portal,k=clamp(p.t,0,1);gput(p.x,p.y,62*k,62*k,7,0,[.3,.8,1.6],G.nearPortal?1.6:.8);gput(p.x,p.y,110*k,110*k,0,0,[.12,.4,.8],1);}
   R3.gate.visible=!!G.portal;if(G.portal){const p=G.portal,k=p.town?clamp(1+p.t/OPENING,0,1):Math.min(1,p.t*1.6),e=p.town?k*k*k*.98+.02:1-Math.pow(1-k,3);R3.gate.position.set(p.x*U,2.35*e,p.y*U);R3.gate.rotation.y=Math.atan2(cam.position.x-p.x*U,cam.position.z-p.y*U);R3.gate.scale.set(1.75*e,2.3*e,1);R3.gate.material.uniforms.uT.value=t;R3.gate.material.uniforms.near.value=G.nearPortal?1:0;}
