@@ -344,7 +344,7 @@ function openDead(){openVeil('#vDead');if(G.lairLost){const N=CREW[G.lairLost].n
 const livesHtml=n=>Array.from({length:Math.max(LIVES+(boonOn('life')?1:0),n)},(_,i)=>`<i class="${i<n?'on':''}">${svg('<path fill="currentColor" stroke="none" d="M16 28C6 20 4 14 6 9c2-4 8-4 10 1 2-5 8-5 10-1 2 5 0 11-10 19z"/>')}</i>`).join('');
 
 // ============================================================ clicks inside windows
-const findItem=id=>[...inv.bag,...inv.stash,...Object.values(inv.equip),...(who&&who.id==='lamp'?prog.exp.loot||[]:[]).map(q=>q.it)].find(i=>i&&i.id===+id);
+const findItem=id=>[...inv.bag,...inv.stash,...Object.values(inv.equip),...(who&&who.id==='lamp'?prog.exp.trips.flatMap(t=>t.loot):[]).map(q=>q.it)].find(i=>i&&i.id===+id);
 let backTo=null;
 function closeTop(){ // closing the bag over the death screen goes back there
   if($('#vBook').classList.contains('on')&&backTo){const b=backTo;backTo=null;if(b==='dead')openDead();return;}

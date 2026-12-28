@@ -1,13 +1,13 @@
 // ============================================================ the Lantern Expedition: who goes, where to, and what waits in the dark. The rules are in 3z95-lantern.js, the window in 6e2-lantern-ui.js
 const CREW={ // the four who dare. b: what each is good at
-  tobin:{n:'Tobin',m:'v_a',c:'#d08a50',b:'Carries a quarter more'},
+  tobin:{n:'Tobin',m:'v_a',c:'#d08a50',b:'Brings back 10% more'},
   marga:{n:'Marga',m:'v_b',c:'#5fb0b8',b:'Careful, 8% safer'},
-  wenna:{n:'Wenna',m:'v_d',c:'#e0705a',b:'Fast, back one map sooner'},
-  osk:  {n:'Osk',  m:'v_c',c:'#9ab05a',b:'Knows the deep, 14% safer there'}};
+  wenna:{n:'Wenna',m:'v_d',c:'#e0705a',b:'Fast, deep trips take 1 map'},
+  osk:  {n:'Osk',  m:'v_c',c:'#9ab05a',b:'14% safer in the deep'}};
 const CREWRANK=['New','Walker','Pathfinder','Guide','Veteran','Old hand'],RANKAT=[0,1,3,6,10,15];
 const ROADS={mine:{n:'The Sunken Mine',d:'Crafting shards'},field:{n:'The Old Battlefield',d:'Weapons and armor'},shrine:{n:'The Broken Shrine',get d(){return keyDeep()?'Pieces of boss keys':'Prisms and legendaries';}}};
-// how far. safe: with an empty lantern and somebody new. maps: how many you clear before they are back
-const FARS=[{n:'Near',safe:62,maps:2,hp:1.7,hard:1.2,steps:1,g:35,p:1},{n:'Far',safe:40,maps:3,hp:2.2,hard:1.4,steps:2,g:80,p:3},{n:'Deep',safe:18,maps:3,hp:2.8,hard:1.6,steps:2,g:140,p:6}],LAMPFROM=11,LAMPMIN=15;
+// how far. safe: with an empty basket and somebody new. drop: how much of that a full basket costs. cap: what the basket holds in Glimmer at the first levels. base: what they find with little cargo, mul: what the cargo turns into
+const FARS=[{n:'Near',safe:95,drop:25,cap:150,base:30,mul:1.25,maps:1,hp:1.7,hard:1.2,steps:1,g:35,p:1},{n:'Far',safe:82,drop:30,cap:350,base:55,mul:1.4,maps:1,hp:2.2,hard:1.4,steps:2,g:80,p:3},{n:'Deep',safe:66,drop:35,cap:800,base:95,mul:1.65,maps:2,hp:2.8,hard:1.6,steps:2,g:140,p:6}],LAMPFROM=11;
 // ---- the one who takes them. He stands among the great bosses in the code, but out of every list of them: no key, no seal, no talent point
 Object.defineProperty(APEX,'snuffer',{enumerable:false,value:{n:'The Snuffer',at:'Where No Light Reaches',c:'#ffb24a',el:'void',weak:'fire',r:0,model:'snuffer',name:'Morrow, the Snuffer',glow:0xffb24a,aux:'lines',hard:1.4,
   kit:[['cross',4],['fork',4],['spiral',3],['pounce',2]],marks:[.75,.5,.25],turn:['which','flame','which'],sig:'flame'}});
