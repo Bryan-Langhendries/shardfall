@@ -11,7 +11,7 @@ function dropBx(b,k){dropBx.k=k;try{drop(b.x,b.y,'rare');}finally{dropBx.k=null;
 function startApex(k){const A=APEX[k];if(!A||!apAwake())return;if(!apReady(k)){toast(A.last?'He only comes when you hold a Seal of each great boss':`${A.n} opens with ${KEYNEED} key pieces. Guardians drop them from map level ${mapNo(BOSSLV)}`,3500);SND.deny();return;}
   if(A.last)for(const q of GREAT)prog.seals[q]--;else{prog.keys=prog.keys||{};prog.keys[k]=keyN(k)-KEYNEED;}G.modIds=[];computeMod();forgetLevel();closeAll(true);G.portalLatch=false;genRift(apLevel(k),k);SND.portal();}
 const dropThe=(b,r)=>{relicForce=r;drop(b.x,b.y,'relic');relicForce=null;},dropShardOf=(b,k)=>{shardForce=k;drop(b.x,b.y,'shard');shardForce=null;const L=loot[loot.length-1];L.amt=1;L.name=SHARDS[k].n;};
-function apexDeath(b){const k=b.def.apex,A=APEX[k],odds=apOdds(k),I=apItems(k),first=!prog.apex[k],{r}=lootMult();
+function apexDeath(b){if(b.def.apex==='snuffer'){lairWon(b);return;}const k=b.def.apex,A=APEX[k],odds=apOdds(k),I=apItems(k),first=!prog.apex[k],{r}=lootMult();
   G.boss=null;G.slowT=1.8;G.slowTo=.15;G.trauma=1;G.flash=.9;G.flashC=H3(b.def.glow);SND.bossDie();shots=[];teles=[];for(const m of mobs)if(!m.dead&&m.extra)after(rnd(.05,.5),()=>rawDmg(m,1e12,'void'));
   hoard(b,12,[['rare',40],['glimmer',30],['prism',14],['magic',10]]);after(.9,()=>{for(let i=0;i<4;i++)after(.12*i,()=>dropShard(b.x,b.y));});
   // the first time it always gives one of its two common items, so that nobody goes home with nothing
@@ -21,8 +21,8 @@ function apexDeath(b){const k=b.def.apex,A=APEX[k],odds=apOdds(k),I=apItems(k),f
   areaDone(b,1.1);save();}
 // ---- what their items and Cores do
 const mkOn=k=>ST.sp['mk_'+k];
-function apexMore(m){const s=ST.sp;let k=1;if(s.lvopen&&m.hp>=m.maxhp)k*=1.5;if(s.lvrage&&P.life<ST.maxLife*.5)k*=1.3;const big=m.rar==='rare'||m.type==='boss';if(mkOn('nameless')&&big)k*=1.25;if(mkOn('rime')&&(m.chill>0||m.frz>0))k*=1.2;if(s.axcrown&&big)k*=1.15;if(s.axpierce)k*=1.3;if(ST.bxrule&&big)k*=1+ST.bxrule/100;if(ST.bxburn&&m.ign>0)k*=1+ST.bxburn/100;if(ST.bxcold&&(m.chill>0||m.frz>0))k*=1+ST.bxcold/100;if(s.axthrone)k*=1+Math.max(.07*Math.min(10,P.axN||0),(G.boss&&G.bossAwake)?.45:0);if(s.axstill)k*=1+Math.min(.9,(P.es||0)/2500);return k;}
-function apexHit(m,d,crit,el){const s=ST.sp;if(apexHit.on||m.dead)return;
+function apexMore(m){const s=ST.sp;let k=1;if(s.lvopen&&m.hp>=m.maxhp)k*=1.5;if(s.lvrage&&P.life<ST.maxLife*.5)k*=1.3;const big=m.rar==='rare'||m.type==='boss';if(mkOn('nameless')&&big)k*=1.25;if(mkOn('rime')&&(m.chill>0||m.frz>0))k*=1.2;if(s.axcrown&&big)k*=1.15;if(s.axpierce)k*=1.3;if(ST.bxrule&&big)k*=1+ST.bxrule/100;if(ST.bxburn&&m.ign>0)k*=1+ST.bxburn/100;if(ST.bxcold&&(m.chill>0||m.frz>0))k*=1+ST.bxcold/100;if(s.axthrone)k*=1+Math.max(.07*Math.min(10,P.axN||0),(G.boss&&G.bossAwake)?.45:0);if(s.axstill)k*=1+Math.min(.9,(P.es||0)/2500);return k*lampMore(m);}
+function apexHit(m,d,crit,el){const s=ST.sp;if(apexHit.on||m.dead)return;lampHit(m,d);
   if((s.axven||mkOn('brood'))&&el!=='poison')envenom(m,d*.6);else if(ST.bxven&&el!=='poison')envenom(m,d*ST.bxven/100);
   if(s.axfist&&(P.axF=(P.axF||0)+1)>=8){P.axF=0;const x=m.x,y=m.y;after(.02,()=>{apexHit.on=true;query(x,y,105*ST.areaX,q=>rawDmg(q,d*3*(q.type==='boss'?.6:1),pEl('fire')));apexHit.on=false;FX.blast(x,y,105*ST.areaX,pEl('fire'),true);SND.pop();});}
   if(s.axvoice&&crit&&!(P.axV>G.t)){P.axV=G.t+.2;FX.bolt(m.x+20,m.y-20,260,m.x,m.y,16);rawDmg(m,d*.5,'bolt');SND.zap();}}
@@ -31,7 +31,7 @@ function apexKill(m){const s=ST.sp;const f=(s.axboom?.15:0)+(mkOn('cinder')?.1:0
   if(s.axbrood&&projs.length<140){const S=new Set([m]);for(let i=0;i<2;i++){const t=nearest(m.x,m.y,360,S);if(!t)break;S.add(t);shoot(m.x,m.y,Math.atan2(t.y-m.y,t.x-m.x),720,{life:.7,seek:1,knife:1,dmg:main()*1.1,el:'poison'});}}}
 const TWICENO=['leap','fjump','srush','flash','frenzy','eleap','rush'];
 function apexCast(id,k){const c=(ST.sp.axtwice?.2:0)+(mkOn('tempest')?.15:0)+(ST.sp.axfirst?.3:0)+(ST.bxtwice||0)/100;if(!c||apexCast.on||SKILLS[id].aura||TWICENO.includes(id)||Math.random()>c)return;after(.13,()=>{if(P.life<=0||G.state!=='play')return;apexCast.on=true;try{redo(id,k);}finally{apexCast.on=false;}FX.ring(P.x,P.y,44,0x9fd8ff);});}
-function apexStep(dt){const s=ST.sp;if(G.mode!=='level')return;
+function apexStep(dt){const s=ST.sp;if(G.mode!=='level')return;lampStep(dt);
   if((P.axT=(P.axT||0)-dt)<=0){P.axT=.4;if(s.axthrone){P.axN=0;query(P.x,P.y,300,()=>P.axN++);}if(mkOn('rime'))query(P.x,P.y,230,m=>{m.chill=Math.max(m.chill,.7);});if(s.axweb)query(P.x,P.y,105,m=>{if(m.type!=='boss'&&!(m.webT>G.t)){m.webT=G.t+4;stun(m,1);FX.ring(m.x,m.y,30,0xd8f0b0);}});}
   if(s.axcrown&&(P.axC=(P.axC||0)-dt)<=0){P.axC=2.2;let n=0;query(P.x,P.y,215,m=>{m.chill=2;if(m.type!=='boss'&&m.rar!=='rare'){m.frz=Math.max(m.frz,1.1);n++;}});if(n)FX.ring(P.x,P.y,215,0x9fe8ff);}
   if(s.axrobe&&!ST.ci&&P.life<ST.maxLife*.35&&!(P.axR>G.t)){P.axR=G.t+25;P.ifr=Math.max(P.ifr,3);FX.ring(P.x,P.y,120,0xc890ff);UI.banner('Empty Hall','Nothing can hurt you for 3 seconds','#c890ff',1.6);SND.shrine();}}

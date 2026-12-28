@@ -18,7 +18,7 @@ const bossSafe=b=>b.immune>0||b.keep.length>0;
 function bossTake(b,d){
   if(!G.bossAwake){if(!duelNow())bossAwaken();return 0;}
   if(bossSafe(b))return 0;
-  const cap=b.maxhp*(b.x2.marks.length>1?.8:1)*(b.def.apex==='sky'?.42:b.def.apex?.75:1)*BOSSCAP*(opened(b)?b.def.apex?1.35:1.8:1)*(b.dizzy>0?1.7:1);if(b.dizzy>0)d*=1.5;if(b.flag&&Math.hypot(b.x-b.flag.x,b.y-b.flag.y)<b.flag.r)d*=.2;if(b.dw>cap)d*=(cap/b.dw)**2;d=Math.min(d,b.maxhp*(b.def.apex==='sky'?.007:b.def.apex?.012:.02));b.dw+=d;
+  const cap=b.maxhp*(b.x2.marks.length>1?.8:1)*(b.def.apex==='sky'?.42:b.def.apex==='snuffer'?1.15:b.def.apex?.75:1)*BOSSCAP*(opened(b)?b.def.apex?1.35:1.8:1)*(b.dizzy>0?1.7:1);if(b.dizzy>0)d*=1.5;if(b.flag&&Math.hypot(b.x-b.flag.x,b.y-b.flag.y)<b.flag.r)d*=.2;if(b.dw>cap)d*=(cap/b.dw)**2;d=Math.min(d,b.maxhp*(b.def.apex==='sky'?.007:b.def.apex?.012:.02));b.dw+=d;
   const mark=b.x2.marks[b.phase];if(mark&&b.hp-d<=b.maxhp*mark){d=Math.max(.01,b.hp-b.maxhp*mark);nextPhase(b);}
   return d;}
 function nextPhase(b){const k=b.x2.turn[b.phase++];b.immune=2;b.rage=b.phase>=b.x2.marks.length;if(b.def.apex==='sky')skyForm(b,b.phase);b.dash=null;b.pull=0;b.ign=0;mechOff(b);b.rocks=null;shots=[];teles=teles.filter(t=>t.k==='p');

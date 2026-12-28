@@ -10,6 +10,7 @@ const NPCS=[
   {id:'stash',at:[3.0,2.3],   name:'Stash',       role:'Store your items',prop:'chest'},
   {id:'altar',at:[0,14.6],    name:'The Altar',   role:'Risk an item',    prop:'valtar'},
   {id:'light',at:[-5.2,11.1], name:'Sister Avenna',role:'Blessings',      model:'n_sister'},
+  {id:'lamp', at:[-2.05,.75],name:'Hessa',       role:'Lantern keeper',  model:'n_keeper',turn:-.3},
   {id:'inn',  at:[5.4,11.0],  name:'Bram',        role:'Innkeeper',       model:'n_host'},
 ];
 let away=null; // the level left behind while you are in town
@@ -34,7 +35,7 @@ const halt=w=>{w.go=null;w.t=rnd(1,2.5);};
 // free for someone with shoulders, not only for a thin line
 const clearWay=(x,y,X,Y)=>{const l=Math.hypot(X-x,Y-y)||1,a=-(Y-y)/l*23,b=(X-x)/l*23;return los(x+a,y+b,X+a,Y+b)&&los(x-a,y-b,X-a,Y-b);};
 function enterTown(){G.blood=null;
-  G.mode='town';G.realm=TOWN;G.info={name:TOWN.name};clearLists();genTown();G.modIds=[];computeMod();refresh();P=newPlayer();P.flask=ST.flaskMax;P.x=World.start.x;P.y=World.start.y;P.face=-Math.PI/2;
+  G.mode='town';G.realm=TOWN;G.info={name:TOWN.name};clearLists();genTown();lampTown();G.modIds=[];computeMod();refresh();P=newPlayer();P.flask=ST.flaskMax;P.x=World.start.x;P.y=World.start.y;P.face=-Math.PI/2;
   Object.assign(G,{boss:null,champ:null,bossAwake:false,cleared:false,portal:null,combo:0,comboT:0,slowT:0,timeScale:1,dim:0,hitstop:0,state:'play'});
   if(away)G.portal={x:World.back[0],y:World.back[1],t:0,back:true},G.portalLatch=false;FX.newMap();UI.town();
 }
@@ -49,12 +50,12 @@ function resumeLevel(){
 function usePortal(){const p=G.portal;if(!p||p.t<0)return;P.goal=null;if(p.back)UI.travel(resumeLevel);else if(p.town)UI.travel(()=>{leaveLevel();save();});else UI.enterPortal();}
 // T tears open a way home beside you. It needs a moment to form, and nothing happens until you step in
 const OPENING=1.6;
-function openTown(){if(G.state!=='play'||G.mode!=='level')return;if(G.blood){toast('No portal opens on this side',1800);return;}const o=G.portal;if(o&&o.town){if(o.t<0)return;if(Math.hypot(P.x-o.x,P.y-o.y)<260){toast(`Step into the portal, or press ${kb('use')} beside it`,2000);return;}}
+function openTown(){if(G.state!=='play'||G.mode!=='level')return;if(G.blood||inLair()&&!G.cleared){toast(G.blood?'No portal opens on this side':'There is no way back from here',1800);return;}const o=G.portal;if(o&&o.town){if(o.t<0)return;if(Math.hypot(P.x-o.x,P.y-o.y)<260){toast(`Step into the portal, or press ${kb('use')} beside it`,2000);return;}}
   let q=null;for(let i=0;i<16&&!q;i++){const a=P.face+(i%2?1:-1)*Math.ceil(i/2)*.4,x=P.x+Math.cos(a)*115,y=P.y+Math.sin(a)*115;if([[0,0],[30,0],[-30,0],[0,30],[0,-30]].every(([u,v])=>isOpen(x+u,y+v))&&los(P.x,P.y,x,y))q=[x,y];}q=q||[P.x,P.y];
   G.portal={x:q[0],y:q[1],t:-OPENING,town:true,prev:o?(o.town?o.prev:o):null};G.portalLatch=q[0]===P.x;SND.portal();}
 function stepPortal(dt){const p=G.portal;G.nearPortal=false;if(!p||G.blood)return;p.t+=dt;if(p.t<0){if(p.town&&Math.hypot(P.x-p.x,P.y-p.y)<62)G.portalLatch=true;return;}const d=Math.hypot(P.x-p.x,P.y-p.y);G.nearPortal=p.t>(p.town?0:.3)&&d<150;p.inT=d<62?(p.inT||0)+dt:0;
   if(p.enter||(p.t>.6&&p.inT>(p.back?0:.2)&&!G.portalLatch)){p.enter=false;usePortal();}}
 function stepTown(dt){
   let b=null,bd=92;for(const n of npcs){n.t+=dt;const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<bd){bd=d;b=n;}}G.nearNpc=b;
-  stepPortal(dt);stepFolk(dt);stepYard(dt);stepTrophies(dt);
+  stepPortal(dt);stepLamp(dt);stepFolk(dt);stepYard(dt);stepTrophies(dt);
 }

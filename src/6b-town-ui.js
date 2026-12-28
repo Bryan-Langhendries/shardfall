@@ -15,8 +15,8 @@ function openNpc(n){who=n;note='';revealed=altIt=altRes=altRun=null;altArm=false
   if(n.id==='smith'){atSmith=true;if(touchOn)fTab='H';msg='';openBook('items');
     sel=null;cutting=askSoul=false;renderBook();if(!prog.seen.orsa2)toast('Orsa: Put it on the anvil. Shards are luck, my bench is not',6000);prog.seen.orsa2=1;prog.seen.orsa=1;save();return;}
   if(n.id==='capt'){fillBounties();const a=clamp(Math.floor((G.maxLevel-1)/10),0,5);if(prog.told!==a){prog.told=a;line=REALMS[a].story;}}
-  openVeil('#vNpc');renderNpc();}
-function renderNpc(){hideTip();$('#npc').dataset.at=who.id;$('#npc').innerHTML=head(who,line)+({trade:tradePage,sage:sagePage,capt:captPage,stash:stashPage,light:lightPage,inn:innPage,altar:altarPage}[revealed?'x':who.id]||revealPage)()+(note&&!revealed?`<div class="msg" role="status">${esc(note)}</div>`:'');}
+  if(n.id==='lamp')lampOpenNow();openVeil('#vNpc');renderNpc();}
+function renderNpc(){hideTip();$('#npc').dataset.at=who.id;$('#npc').innerHTML=head(who,line)+({trade:tradePage,sage:sagePage,capt:captPage,stash:stashPage,light:lightPage,inn:innPage,altar:altarPage,lamp:lampPage}[revealed?'x':who.id]||revealPage)()+(note&&!revealed?`<div class="msg" role="status">${esc(note)}</div>`:'');}
 
 // ---- trader: stock changes with every level you clear
 function offerBtn(o,i){const c=`${o.was?`<s>${o.was}</s> `:''}${cost(o.p,'glimmer')}`,off=inv.glimmer>=o.p?'':'disabled';
@@ -79,6 +79,7 @@ function toTown(){forgetLevel();closeAll(true);enterTown();save();if((prog.seen.
 // clicks in these windows; returns true when it handled one
 function townClick(d,t){
   if(gambleClick(d));
+  else if(lampClick(d));
   else if(d.buy){const o=prog.shop[d.buy];if(!o||inv.glimmer<o.p)return true;if(o.it&&inv.bag.length>=BAG){note='Your bag is full';SND.deny();}else{inv.glimmer-=o.p;prog.shop.splice(d.buy,1);SND.buy();if(o.it){inv.bag.push(o.it);G.newBag++;note=`Bought ${o.it.name}`;if(RK[o.it.rarity]>2)UI.got(o.it.name,o.it.rarity);}else{inv.shards[o.id]+=o.n;note=`Bought ${o.n} ${SHARDS[o.id].n}${o.n>1?'s':''}`;}}renderNpc();}
   else if(d.t==='restock'){if(inv.glimmer>=restock()){inv.glimmer-=restock();newStock();SND.lid();note='';}renderNpc();}
   else if(d.t==='prism'){if(inv.glimmer>=60){inv.glimmer-=60;inv.prism++;SND.buy();note='Bought a Void Prism';}renderNpc();}

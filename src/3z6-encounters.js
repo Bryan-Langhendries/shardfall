@@ -97,9 +97,9 @@ function drawEnc(e,t,gput){const c=H3(parseInt((ENC[e.type]||{c:'#ffffff'}).c.sl
   else if(e.type==='duel'){gput(e.x,e.y,on?e.r:58,on?e.r:58,7,0,c,on?1.1:.6,0,.1);}
   else if(e.type==='circle'){gput(e.x,e.y,58,58,7,0,[1.7,.25,.15],.8,0,.1);gput(e.x,e.y,50,50,0,0,[.9,.05,.03],.8,0,.05);}
   else if(e.type==='pact')for(let i=0;i<2;i++){if((e.took||[]).includes(i))continue;const [x,y]=pactAt(e,i);gput(x,y,50,50,7,0,[1.6,.3,.5],.9,0,.1);}
-  else if(e.type==='seal')gput(e.x,e.y,56,56,7,0,[1.7,.2,.1],.9,0,.1);else if(e.type==='brazier')gput(e.x,e.y,52,52,7,0,[1.6,.9,.3],.9,0,.1);}
+  else if(e.type==='seal')gput(e.x,e.y,56,56,7,0,[1.7,.2,.1],.9,0,.1);else if(e.type==='brazier'||e.type==='trail')gput(e.x,e.y,52,52,7,0,[1.6,.9,.3],.9,0,.1);}
 function encModels(e,t,vis){if(e.state==='done'||!vis(e.x,e.y))return;if(e.type==='pact')for(let i=0;i<2;i++){const [x,y]=pactAt(e,i);R3.shr.put(x*U,0,y*U,.4,.85,null,[1.5,.2,.4,1.1]);}
-  else if(e.type==='duel'&&e.state==='idle')R3.shr.put(e.x*U,0,e.y*U,.4,1.15,null,[.9,.85,.75,.7]);else if(e.type==='seal')R3.shr.put(e.x*U,0,e.y*U,.4,.9,null,[1.7,.15,.08,1.2]);else if(e.type==='brazier')R3.shr.put(e.x*U,0,e.y*U,.4,.8,null,[1.6,.9,.3,.8]);}
+  else if(e.type==='duel'&&e.state==='idle')R3.shr.put(e.x*U,0,e.y*U,.4,1.15,null,[.9,.85,.75,.7]);else if(e.type==='seal')R3.shr.put(e.x*U,0,e.y*U,.4,.9,null,[1.7,.15,.08,1.2]);else if(e.type==='brazier'||e.type==='trail')R3.shr.put(e.x*U,0,e.y*U,.4,.8,null,[1.6,.9,.3,.8]);}
 function encGems(e,t,vis){if(e.state==='done'||!vis(e.x,e.y))return;if(e.type==='lights'){R3.gem.put(e.x*U,1.1+Math.sin(t*3)*.15,e.y*U,t*2,3,null,[.5,1.4,2.2,1.6]);}
   else if(e.type==='circle'&&e.state==='idle')for(let i=0;i<4;i++){const a=i*TAU/4+t*.5;R3.gem.put((e.x+Math.cos(a)*44)*U,.5,(e.y+Math.sin(a)*44)*U,a,1.7,null,[1.8,.2,.12,1.3]);}
   else if(e.type==='runner')for(let i=0;i<3;i++){const a=i*TAU/3+t*3;R3.gem.put((e.x+Math.cos(a)*16)*U,1.7,(e.y+Math.sin(a)*16)*U,a,1.1,null,[1.9,1.25,.3,1.3]);}}

@@ -11,6 +11,8 @@ function zigStep(p,dt){
   if((p.zt-=dt)<=0){p.zt=rnd(.06,.15);const m=nearest(p.x,p.y,190,p.hit);if(m)p.a0=Math.atan2(m.y-p.y,m.x-p.x);const v=Math.hypot(p.vx,p.vy),a=Math.atan2(p.vy,p.vx),back=Math.atan2(Math.sin(p.a0-a),Math.cos(p.a0-a)),n=a+rnd(-.85,.85)+back*(m?.5:.22);p.vx=Math.cos(n)*v;p.vy=Math.sin(n)*v;p.tr.push(p.x,p.y);if(p.tr.length>10)p.tr.splice(0,2);}
   const nx=p.x+p.vx*dt,ny=p.y+p.vy*dt;if(!isOpen(nx,ny)){const ox=isOpen(nx,p.y),oy=isOpen(p.x,ny);if(!ox||oy)p.vx*=-1;if(!oy||ox)p.vy*=-1;p.a0=Math.atan2(p.vy,p.vx);p.tr.push(p.x,p.y);if(!isOpen(p.x+p.vx*dt,p.y+p.vy*dt)){p.vx=p.vy=0;p.life=Math.min(p.life,.05);}}}
 // many arrows of one shot can hit the same enemy: the first 4 in full, each one after that for a fifth
+// arrows push softly, and only the first one of a volley pushes the same enemy
+const pushOf=(p,m)=>!p.arrow?.16:p.few&&p.few.get(m)>1?0:p.big2?.1:.05;
 function fewX(p,m){if(!p.few)return 1;const n=(p.few.get(m)||0)+1;p.few.set(m,n);return n>4?.2:1;}
 function shoot(x,y,a,v,o){const p={x:x+Math.cos(a)*18,y:y+Math.sin(a)*18,vx:Math.cos(a)*v,vy:Math.sin(a)*v,pierce:0,hit:new Set(),...o};projs.push(p);return p;}
 // everything in reach of a swing

@@ -17,11 +17,11 @@ const CORNERS={
 };
 const SMALLB={},NODES={},SPOTS_E={k:[150,0],a:[222,-10],b:[222,10],c:[296,-13],g:[296,0],d:[296,13],e:[368,-9],f:[368,9],z:[442,-7.5],y:[442,7.5]},SPOTS_C={s:[138,0],u:[206,-10],v:[206,10],n:[286,-9],m:[286,9],t:[346,0],K:[378,-9.5],L:[378,9.5]};
 const LINKS_E=['ka','kb','ac','ag','bg','bd','ce','ge','gf','df','ez','fy'],LINKS_C=['su','sv','un','vm','nm','nK','mL','nt','mt'];
-const addNode=(area,k,o,spots)=>{const [r,d]=spots[k],a=(o.a+d)*Math.PI/180,id=area+'.'+k;NODES[id]={id,area,k,x:Math.cos(a)*r,y:Math.sin(a)*r,i:o.t[k][0],n:o.t[k][1],d:o.t[k][2],st:o.t[k][3],to:[],big:'zyKL'.includes(k)?2:'kcgdnmt'.includes(k)?1:0};};
+const addNode=(area,k,o,spots)=>{const id=area+'.'+k;NODES[id]={id,area,k,...treeSpot(k,o.a),i:o.t[k][0],n:o.t[k][1],d:o.t[k][2],st:o.t[k][3],to:[],big:'zyKL'.includes(k)?2:'kcgdnmt'.includes(k)?1:0};};
 for(const e in AREAS)for(const k in SPOTS_E)addNode(e,k,AREAS[e],SPOTS_E);
 for(const e in CORNERS)for(const k in SPOTS_C)addNode(e,k,CORNERS[e],SPOTS_C);
 // the socket on the outer edge, between the two bridges that touch Lightning. It holds one legendary gem
-{const a=54*Math.PI/180;NODES['bolt.G']={id:'bolt.G',area:'bolt',k:'G',x:Math.cos(a)*545,y:Math.sin(a)*545,i:'orb',n:'Gem Socket',get d(){return prog.gly&&prog.gly.prism?'Wakes your Prism Gem: one skill of your choice deals Fire, Ice and Lightning at once':'Holds a Prism Gem, which gives one skill Fire, Ice and Lightning at once. Great bosses drop it, and strong monsters in maps from level 60 on, very rarely';},st:null,to:[],big:2};}
+{NODES['bolt.G']={id:'bolt.G',area:'bolt',k:'G',...treeSpot('G',54),i:'orb',n:'Gem Socket',get d(){return prog.gly&&prog.gly.prism?'Wakes your Prism Gem: one skill of your choice deals Fire, Ice and Lightning at once':'Holds a Prism Gem, which gives one skill Fire, Ice and Lightning at once. Great bosses drop it, and strong monsters in maps from level 60 on, very rarely';},st:null,to:[],big:2};}
 const TLINKS=[],tie=(a,b)=>{NODES[a].to.push(b);NODES[b].to.push(a);TLINKS.push([a,b]);};
 for(const e in AREAS)for(const l of LINKS_E)tie(e+'.'+l[0],e+'.'+l[1]);
 for(const e in CORNERS)for(const l of LINKS_C)tie(e+'.'+l[0],e+'.'+l[1]);
@@ -36,7 +36,7 @@ const BRIDGES={forge:{e:['steel','fire'],n:'Steel and Flame'},plasma:{e:['fire',
    p:[SK[y]&&AREAS[y].t.k[0],`Touch of ${AREAS[y].n}`,`Your hits deal 8% of their damage again as ${N(y)}`,{[ASK[y]]:8}],q:[AREAS[x].t.k[0],`Touch of ${AREAS[x].n}`,`Your hits deal 8% of their damage again as ${N(x)}`,{[ASK[x]]:8}],
    m:['orb','Alloy','Elemental damage that is added to your hits counts 40% more',{addm:40}],X:[AREAS[x].t.e[0],'Weak to Both',`Enemies take 20% more damage while ${say[x]} and ${say[y].replace(/^they /,'')}`],D:T[b]};
   t.h[0]=AREAS[x].t.a[0];t.j[0]=AREAS[y].t.a[0];
-  for(const [k,r,d,big] of [['h',232,-14.5,0],['j',232,14.5,0],['p',462,-13.5,0],['q',462,13.5,0],['X',500,0,1],['m',440,0,0],['D',574,0,2]]){const a=(B.a+d)*Math.PI/180,id=b+'.'+k;NODES[id]={id,area:b,k,x:Math.cos(a)*r,y:Math.sin(a)*r,i:t[k][0],n:t[k][1],d:t[k][2],st:t[k][3],to:[],big};}
+  for(const [k,r,d,big] of [['h',232,-14.5,0],['j',232,14.5,0],['p',462,-13.5,0],['q',462,13.5,0],['X',500,0,1],['m',440,0,0],['D',574,0,2]]){const id=b+'.'+k;NODES[id]={id,area:b,k,...treeSpot(k==='m'?'M':k,B.a),i:t[k][0],n:t[k][1],d:t[k][2],st:t[k][3],to:[],big};}
   SMALLB[b]=[[`+5% ${N(x)} and ${N(y)} Damage`,{[SK[x]]:5,[SK[y]]:5}],['+3% damage',{dmgP:3}],[`+5% ${N(x)} and ${N(y)} Damage`,{[SK[x]]:5,[SK[y]]:5}]];
   tie(b+'.h',x+'.b');tie(b+'.h',c+'.u');tie(b+'.j',y+'.a');tie(b+'.j',c+'.v');
   tie(b+'.p',x+'.f');tie(b+'.p',x+'.y');tie(b+'.q',y+'.e');tie(b+'.q',y+'.z');tie(b+'.X',b+'.p');tie(b+'.X',b+'.q');tie(b+'.X',b+'.D');tie(b+'.X',b+'.m');}}
@@ -52,9 +52,9 @@ const SMALL={steel:[['+3% damage',{dmgP:3}],['+2% Life',{lifeP:2}],['+8% Critica
 {const n={};for(let i=0,L=TLINKS.length;i<L;i++){const [a,b]=TLINKS[i];if(/\.t$/.test(b))continue;const A=NODES[a],B=NODES[b],e=A.area,S=SMALL[e],[d,st]=S[(n[e]=(n[e]??-1)+1)%S.length],id=a+'~'+b;
   NODES[id]={id,area:e,k:'~',x:(A.x+B.x)/2,y:(A.y+B.y)/2,n:'On the way',d,st,to:[a,b],big:-1};A.to[A.to.indexOf(b)]=id;B.to[B.to.indexOf(a)]=id;TLINKS.push([id,b]);TLINKS[i]=[a,id];}}
 // three around the middle, for everyone: what keeps your mana coming
-for(const [k,a,i,n,d] of [['a',-72,'halo','Mana Leech','Enemies you hit give back mana, up to 6% of all your mana every second'],['b',-108,'well','Deep Leech','They give back up to 5% more every second'],['c',-36,'bless','Light Hand','All your skills cost 12% less mana']])NODES['mana.'+k]={id:'mana.'+k,area:'mana',k,x:Math.cos(a*Math.PI/180)*88,y:Math.sin(a*Math.PI/180)*88,i,n,d,to:k==='a'?['mana.b','mana.c']:['mana.a'],big:0};
-TLINKS.push(['mana.a','mana.b'],['mana.a','mana.c']);
-const FIRST=id=>/\.(k|s)$/.test(id)||id==='mana.a',areaC=a=>a==='mana'?MANAC:BRIDGES[a]?BRIDGES[a].c:CORNERS[a]?CORNERS[a].c:EL[a].c,areaN=a=>a==='mana'?'Mana':(BRIDGES[a]||AREAS[a]||CORNERS[a]).n;
+for(const [k,a,i,n,d] of [['a',-72,'halo','Mana Leech','Enemies you hit give back mana, up to 6% of all your mana every second'],['b',-108,'well','Deep Leech','They give back up to 5% more every second'],['c',-36,'bless','Light Hand','All your skills cost 12% less mana']])NODES['mana.'+k]={id:'mana.'+k,area:'mana',k,x:Math.cos(a*Math.PI/180)*MANAR*TREEW,y:Math.sin(a*Math.PI/180)*MANAR,i,n,d,to:k==='a'?['mana.b','mana.c']:['mana.a'],big:0};
+for(const e in TPIC)for(const k in TPIC[e])NODES[e+'.'+k].i=TPIC[e][k];
+const FIRST=id=>/\.(k|s)$/.test(id)||id==='mana.a',areaC=a=>TCOL[a]?TCOL[a]:a==='mana'?MANAC:BRIDGES[a]?BRIDGES[a].c:CORNERS[a]?CORNERS[a].c:EL[a].c,areaN=a=>a==='mana'?'Mana':(BRIDGES[a]||AREAS[a]||CORNERS[a]).n;
 const TALEV=3,talPts=(lv=prog.level)=>Math.floor(lv/TALEV)+Object.keys(prog.apex||{}).length,talUsed=()=>(prog.tree||[]).length,talFree=()=>Math.max(0,talPts()-talUsed()),hasTal=id=>(prog.tree||[]).includes(id);
 const talOpen=(id,T=prog.tree)=>FIRST(id)||NODES[id].to.some(n=>T.includes(n));
 const talWhy=id=>hasTal(id)?'':!talOpen(id)?'Take one next to it first':talFree()?'':talPts()?'No points left':`Your first point comes at level ${TALEV}`;
@@ -169,7 +169,7 @@ function arrowEnd(x,y,D,r){const c=arrowEl();
   else if(c==='steel'){explode(x,y,r*.6,D*.4,'steel',120);SND.pop();}
   else{explode(x,y,r,D*.65,'steel',120);SND.pop();}}
 Object.assign(DO,{
-  arrow(k){const n=2+(up('arrow',0)===1?1:0)+extra('arrow')+2*SPN('fletch'),p=(up('arrow',0)===2?4:1)+(ST.sp.steady?1:0),few=new Map(),sp=ST.sp.splitar;P.swing=(P.swing||0)+1;for(let i=0;i<n;i++)shot(P.face+fan(i,n,Math.min(1,.1*n)),1150,{life:.62,pierce:p-1,few,split:!!sp,seek:up('arrow',1)===1,dmg:k.dmg*bowX('arrow')});
+  arrow(k){const own=2+(up('arrow',0)===1?1:0),n=own+extra('arrow')+2*SPN('fletch'),mid=(n-own)/2,p=(up('arrow',0)===2?4:1)+(ST.sp.steady?1:0),few=new Map(),sp=ST.sp.splitar;P.swing=(P.swing||0)+1;for(let i=0;i<n;i++)shot(P.face+fan(i,n,Math.min(1,.1*n)),1150,{life:.62,pierce:p-1,few,split:!!sp,seek:up('arrow',1)===1,dmg:k.dmg*bowX('arrow')*(i>=Math.floor(mid)&&i<Math.floor(mid)+own?1:.35)});
     if(ST.sp.gfeath){P.gf=Math.min(25,(P.gfT>G.t?P.gf||0:0)+2);P.gfT=G.t+2;}SND.bow();if(ST.sp.stormar&&P.swing%5===0)DO.multi({...SKILLS.multi,dmg:PD('multi')});},
   earrow(k){const two=up('earrow',0)===1,st=arrowEl()==='steel',n=(two?2:1)*(st?3:1),D=k.dmg*bowX('earrow')*(two?.65:1)*(st?.8:1),r=112*ST.areaX*(up('earrow',0)===2?1.18:1);
     const go=f=>{const L=Math.min(620,Math.max(140,Math.hypot(pend.ax-P.x,pend.ay-P.y)));for(let i=0;i<n;i++)shot(P.face+fan(i,n,st?.16*n:.2),1050,{big2:1,life:st?.65:L/1050,pierce:st||ST.sp.steady?st?99:1:0,dmg:D*f*(st?1.35:.8),end:st?null:p=>arrowEnd(p.x-p.vx*.01,p.y-p.vy*.01,D*f,r)});};

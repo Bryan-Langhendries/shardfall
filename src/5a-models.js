@@ -44,6 +44,7 @@ const LOOK={
   king:{m:'man',s:3.05,st:5.7,fit:'T0 L0 A0 c5 G0 g4 B0 b3 h2 x1 k4 p2 w8',c:{cloth:'#2a2038',cloth2:'#17111f',trim:'#d8b868',star:'#b9b2c6',steel:'#a29bb0',chain:'#6c6878',leather:'#221a2a',linen:'#3a3046',gem:'#d49bff',eye:'#e0b8ff',dark:'#050308',horn:'#d8d0c0',skin:'#0a080e',hair:'#0a080e'}}, // a suit of royal plate with nobody inside
   h_storm:{m:'man',s:1.36,st:5.7,gear:1},h_ember:{m:'woman',s:1.38,st:5.6,gear:1},h_void:{m:'man',s:1.42,st:5.7,gear:1,melee:1,fist:[50,48,46,56]},h_hunt:{m:'woman',s:1.36,st:5.8,gear:1},h_rogue:{m:'rogue',s:1.36,st:6.6,gear:1,melee:1,lean0:.12},h_sun:{m:'woman',s:1.36,st:5.6,gear:1},h_necro:{m:'woman',s:1.36,st:5.6,gear:1},h_war:{m:'war',s:1.5,st:5.7,gear:1,melee:1,fist:[48,46,44,56]}, // coloured by what they wear, see 5b-gear.js
   ghost:{m:'rogue',s:1.36,st:6.6,fit:'f0 h1 d1 T0 L0 A0 c7 G0 g2 B0 w2 Ow2',ghost:'#0a4438',cells:62,c:{cloth:'#0c1614',cloth2:'#080e0d',linen:'#101a18',leather:'#0a1210',steel:'#3f6a60',trim:'#1c332e',skin:'#0c1816',hair:'#080c0c',gem:'#40e0b8',eye:'#7affd8',dark:'#050808'}}, // a clone made of smoke
+  snuffer:{m:'stealth',s:3.3,st:3,fly:.2,ghost:'#ff9a30',c:{ShadowStealth:'#1a1410'}},
   // people who live in town: the same bodies in other clothes. fit names the parts, c their colours
   v_a:{m:'man',s:1.3,st:2.6,fit:'f0 r0 c6 P0 g0 b1',c:{cloth:'#5c4634',cloth2:'#4a3426',linen:'#b0a080',leather:'#5a3c26',skin:'#c08a68',hair:'#3a2616'}},
   v_b:{m:'woman',s:1.3,st:2.5,fit:'f0 r1 c6 P0 g0 b1',c:{cloth:'#35606a',cloth2:'#35505c',linen:'#c8bc9c',leather:'#6a4428',skin:'#d0a080',hair:'#6a3418'}},
@@ -53,6 +54,7 @@ const LOOK={
   n_trader:{m:'man',s:1.36,st:2.6,fit:'f0 r0 d0 c1 P0 g0 b1 h3',c:{cloth:'#2c6a48',cloth2:'#5a2c50',trim:'#d8b45a',leather:'#4a3020',skin:'#c08a66',hair:'#c8c0b0',gem:'#50d890'}},
   n_sage:{m:'woman',s:1.36,st:2.6,fit:'f0 r0 c1 P0 G0 g3 b1 h3 k1',c:{cloth:'#6a58a8',cloth2:'#2e2850',trim:'#c8c0e0',leather:'#4a4060',skin:'#9a6a50',hair:'#d8d4e0',gem:'#b898ff',eye:'#b898ff'}},
   n_sister:{m:'woman',s:1.36,st:2.6,fit:'f0 r0 c1 P0 G0 g3 b1 h3 k1',c:{cloth:'#9c8e74',cloth2:'#7a4e2c',trim:'#e0b85a',leather:'#6a4a30',skin:'#c89478',hair:'#7a4a28',gem:'#ffd070',eye:'#ffd890'}},
+  n_keeper:{m:'woman',s:1.36,st:2.6,fit:'f0 r1 c1 P0 G0 g3 b1',c:{cloth:'#8a5a20',cloth2:'#2f3a48',trim:'#e8b860',linen:'#c8bc9c',leather:'#4a3828',skin:'#a87050',hair:'#d8d2c8',gem:'#ffc060',eye:'#ffd890'}},
   n_host:{m:'man',s:1.42,st:2.6,fit:'f0 r1 d0 c6 P0 g1 b1',c:{cloth:'#6a3a2c',cloth2:'#5c4a34',linen:'#7a6448',leather:'#5a3a24',skin:'#b87c5c',hair:'#8a4a24'}},
   n_captain:{m:'man',s:1.42,st:2.6,fit:'f0 r1 d0 c3 L0 A0 G0 g4 B0 b2 k1 w5',c:{cloth:'#9a2824',cloth2:'#3a2c30',trim:'#c89c4c',steel:'#8e939e',leather:'#4a3222',skin:'#b88464',hair:'#3a2818',gem:'#ff6a50'}},
 };

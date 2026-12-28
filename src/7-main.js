@@ -1,5 +1,5 @@
 // ============================================================ loading a hero
-function blank0(){shBase={};for(const s of WORN)inv.equip[s]=null;Object.assign(inv,{bag:[],stash:[],glimmer:0,prism:0,mastery:0,attune:0,shards:noShards()});Object.assign(prog,{level:1,xp:0,build:'thunder',picks:{},borrow:null,pair:0,skills:{...CLASSES.storm.start,f:null},auras:[],ranks:{},mods:{},tree:[],tv:2,fs:1,pkx:0,totg:1,skin:null,asc:null,alife:{},gly:{},gl:{},apex:{},keys:{},seals:{},codex:{},best:{},seen:{},bounties:[],shop:[],boon:null,hunt:null,stamps:0,dry:0,perks:{},offer:[],vars:{},luck:{},look:'storm',maps:{},board:{},wear:2,name:'',log:{}});mapDiff=0;selL=0;Object.assign(G,{maxLevel:1,riftMax:0,totalKills:0,relicsFound:0,starsFound:0,comboBest:0,migrated:false,newBag:0});uid=1;}
+function blank0(){shBase={};for(const s of WORN)inv.equip[s]=null;Object.assign(inv,{bag:[],stash:[],glimmer:0,prism:0,mastery:0,attune:0,shards:noShards()});Object.assign(prog,{level:1,xp:0,build:'thunder',picks:{},borrow:null,pair:0,skills:{...CLASSES.storm.start,f:null},auras:[],ranks:{},mods:{},tree:[],tv:2,fs:1,pkx:0,totg:1,skin:null,asc:null,alife:{},gly:{},gl:{},apex:{},keys:{},seals:{},codex:{},best:{},seen:{},bounties:[],shop:[],boon:null,hunt:null,stamps:0,dry:0,perks:{},offer:[],vars:{},luck:{},look:'storm',maps:{},board:{},exp:{st:'idle',crew:{},lit:0,n:0,won:0},wear:2,name:'',log:{}});mapDiff=0;selL=0;Object.assign(G,{maxLevel:1,riftMax:0,totalKills:0,relicsFound:0,starsFound:0,comboBest:0,migrated:false,newBag:0});uid=1;}
 blank0();
 // a button that is open but has nothing on it gets the skill of your build back
 function fillBar(){const b=STY();SLOTORD.forEach((s,i)=>{if(prog.skills[s]||KITLV[i]>prog.level||i===2&&prog.look==='rogue')return;const F=famOf(b.k[i]),id=F&&F.shard||b.k[i];if(id&&!onBar(id))prog.skills[s]=id;else prog.skills[s]=b.k.find(k=>!onBar(k)&&!(famOf(k)&&famOf(k).shard&&onBar(famOf(k).shard)))||CL().skills.find(k=>!onBar(k))||null;});}
@@ -16,7 +16,7 @@ function load(i){
   prog.level=clamp(p.level|0,1,MAXLV);if(old){prog.level=clamp(Math.max(prog.level,Math.round(G.maxLevel*.9)),1,MAXLV);G.migrated=G.maxLevel>1||prog.level>1;}else prog.xp=+p.xp||0;
   if(!(p.wear>=2))for(const s of WORN)if(inv.equip[s])inv.equip[s].old=1; // worn before the best stats asked for a higher level: it stays wearable
   {const m=p.maps&&typeof p.maps==='object'?p.maps:{},n=placesOpen(topL());prog.maps={fav:Number.isInteger(m.fav)&&m.fav>=0&&m.fav<n?m.fav:null};if(Array.isArray(m.l)&&m.l.length===3&&m.l.every(c=>c&&Number.isInteger(c.r)&&c.r>=0&&c.r<n&&c.n>=0&&c.n<10&&c.b>=0&&c.b<3&&(c.tw==null||TWISTS.includes(c.tw))))Object.assign(prog.maps,{l:m.l.map(c=>({r:c.r,n:c.n|0,b:c.b|0,tw:c.tw||null,...(Array.isArray(c.ev)&&c.ev.length&&c.ev.every(k=>ENC[k])?{ev:c.ev.slice(0,3)}:{})})),at:m.at|0});}
-  prog.board=p.board||{};bdOf();
+  prog.board=p.board||{};bdOf();loadExp(p,d);
   loadTals(p);loadLog(p.log);if(CLASSES[p.look])prog.look=p.look;prog.skin=p.skin==='ember'?'ember':null;prog.asc=ASC[p.asc]&&ASC[p.asc].cls===prog.look?p.asc:p.auto&&prog.look==='sun'?'auto':null;prog.alife={};for(const k in p.alife||{})if(AURAS[k]&&p.alife[k])prog.alife[k]=true;if(!prog.asc)G.ascNote=true;prog.name=cleanName(p.name);prog.build=buildsOf(prog.look)[0].id;Object.assign(prog.skills,CL().start);
   if(d.v>=6){if(BUILDS[p.build]&&BUILDS[p.build].cls===prog.look)prog.build=p.build;if(SKILLS[p.borrow]&&!CL().skills.includes(p.borrow))prog.borrow=p.borrow;}
   if(d.v>=5&&p.skills)for(const s of SKILL_SLOTS){const k=p.skills[s.id];prog.skills[s.id]=SKILLS[k]&&((SKILLS[k].aura?auraOk(SKILLS[k].aura):CL().skills.includes(k)||prog.look==='storm'&&['totem','colossus'].includes(k))||k===prog.borrow)?k:null;} // what stood on a button stays there
@@ -154,21 +154,21 @@ function readInput(){
 let perfN=[],perfT=0,autoQ='high',calm=0;
 const STEPS=PHONE?['phone','low','tiny']:['high','medium','low','tiny'],QKEY=PHONE?'shardfall-auto-phone':'shardfall-auto',LASTQ=STEPS.length-1;
 function applyQuality(){const w=LS.get(QKEY);autoQ=STEPS.includes(w)?w:STEPS[0];perfN=[],perfT=0;calm=2;setQuality(opt.quality==='auto'?(opt.saver&&PHONE&&autoQ==='phone'?'low':autoQ):opt.quality);}
-// how often the picture is drawn. A computer draws as fast as its screen, a phone 60 times a second, and 30 with the battery saver or while nothing moves. Behind the pause menu the picture stands still
+// how often the picture is drawn. A computer draws as fast as its screen, a phone 40 times where the screen can do that and 30 where it cannot, because every picture makes it warmer. 60 is a setting, and the battery saver keeps it at 30. Behind the pause menu the picture stands still
 let stillT=0;
-function drawRate(){if(G.paused&&G.state!=='dead'&&G.state!=='title')return 10;if(!PHONE)return 0;if(opt.saver||G.state==='title'||anyOpen())return 30;return stillT>1?30:60;}
+function drawRate(){if(G.paused&&G.state!=='dead'&&G.state!=='title')return 10;if(!PHONE)return 0;if(opt.saver||G.state==='title'||anyOpen())return 30;return stillT>1?30:opt.fast?60:40;}
 // on Auto: slow for two looks in a row (about 4 seconds) means one step down. One hiccup means nothing
 // it also goes back up: on the way into a new map it tries one step better, and if that turns out too slow it waits longer before the next try
 // some screens and browsers never draw more than 30 pictures a second. If less detail did not help at all, the detail was not the problem, and it goes back to where it was
-const Auto={bad:0,ok:0,from:null,wait:PHONE?600:60,tryT:-1,at:'',stuck:false};
+const Auto={bad:0,ok:0,from:null,wait:PHONE?1800:60,tryT:-1,at:'',stuck:false};
 const saveAuto=q=>{autoQ=q;setQuality(q);LS.set(QKEY,q);perfN=[];perfT=0;calm=2.5;Auto.bad=0;};
-function resetAuto(){Object.assign(Auto,{bad:0,ok:0,from:null,wait:PHONE?600:60,tryT:-1,stuck:false});}
+function resetAuto(){Object.assign(Auto,{bad:0,ok:0,from:null,wait:PHONE?1800:60,tryT:-1,stuck:false});}
 function watchPerf(rdt){
   if(opt.quality!=='auto'||drawRate()===10||G.state!=='play'||G.paused||document.hidden||rdt>1.5){perfN=[],perfT=0;return;}
   const at=G.mode+G.run,i=STEPS.indexOf(autoQ);
   if(at!==Auto.at){Auto.at=at;Auto.bad=0;perfN=[];perfT=0;calm=3;if(!Auto.stuck&&i>0&&Auto.ok>=Auto.wait&&!(PHONE&&opt.saver)){Auto.tryT=20;Auto.ok=0;Auto.from=null;saveAuto(STEPS[i-1]);calm=3;}return;}
   if(calm>0){calm-=rdt;return;}perfN.push(rdt);perfT+=rdt;if(perfT<2||perfN.length<3)return;const f=perfN.sort((a,b)=>a-b)[perfN.length>>1],T=perfT;perfN=[],perfT=0;
-  if(f<=(PHONE?drawRate()===30?.042:.0255:.0235)){Auto.bad=0;Auto.ok+=T;if(Auto.ok>30)Auto.from=null;if(Auto.tryT>0)Auto.tryT-=T;return;}
+  if(f<=(PHONE?drawRate()<60?.042:.0255:.0235)){Auto.bad=0;Auto.ok+=T;if(Auto.ok>30)Auto.from=null;if(Auto.tryT>0)Auto.tryT-=T;return;}
   if(Auto.stuck||++Auto.bad<2)return;
   if(Auto.tryT>0){Auto.tryT=-1;Auto.wait=Math.min(3600,Auto.wait*4);} // the better picture was too much, so the next try comes later
   Auto.ok=0;if(!Auto.from)Auto.from={i,f};
