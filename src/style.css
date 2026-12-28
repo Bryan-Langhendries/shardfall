@@ -886,6 +886,15 @@ body.touch{position:fixed;inset:0;overscroll-behavior:none;-webkit-touch-callout
 .tmap .nd.on :is(circle,rect){fill:color-mix(in srgb,var(--c) 58%,#1a1712);stroke:#fff6dc;stroke-width:4}.tmap .nd.on{--hi:#fff;--g:#efe6d2}.tmap .nd.bs.on circle{fill:var(--c);stroke-width:2}
 .tmap .nd:hover :is(circle,rect):not(.in){stroke:#fff}
 
+/* talents without a point are gray, so the only colour in the tree is where your points are. What you can take now has a light edge */
+.tmap .nd:not(.on){--c:#8b867b!important;--g:#8b867b;--hi:#aaa598!important}.tmap .grd{fill:color-mix(in srgb,var(--c) 5%,transparent)}
+.tmap .nd:not(.on):not(.plan) :is(circle,rect){fill:#191816!important;stroke:#4b4841!important}.tmap .nd:not(.on) .ico{opacity:.5!important}
+.tmap .nd.can:not(.on):not(.plan) :is(circle,rect){stroke:#a8a190!important;stroke-width:2.5!important}.tmap .nd.can .ico,.tmap .nd.plan .ico{opacity:.95!important}
+.tmap .nd.can:not(.on){--hi:#f2ecdd!important;--c:#a19b8c!important}
+.tmap line,.tmap line.half{stroke:#3b3934}.tmap line.on{stroke:var(--c);stroke-width:9}
+.tmap .nd.on :is(circle,rect):not(.in){fill:color-mix(in srgb,var(--c) 55%,#1a1712);stroke:#fff6dc;stroke-width:5}.tmap .nd.bs.on circle{fill:var(--c);stroke-width:3}body:not(.touch) .tmap .nd.on{filter:drop-shadow(0 0 7px var(--c))}
+.tmap .nd:not(.on):hover :is(circle,rect):not(.in){stroke:#fff!important}
+
 /* the Lantern Expedition */
 #npc[data-at=lamp]{width:min(1180px,calc(100vw - 24px));background:radial-gradient(ellipse 50% 55% at 50% 40%,#3a2609 0,#14110c 55%,#0c0d0f 100%);box-shadow:inset 0 0 0 1px #5a4420,0 20px 70px #000}
 .lamp{display:grid;grid-template-columns:430px minmax(0,1fr);gap:18px}.lamp h4,.lh4{font:600 16px var(--head);color:#e8c080;margin:0 0 7px}.lgo h4:not(:first-child){margin-top:12px}

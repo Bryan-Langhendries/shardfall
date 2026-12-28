@@ -3,7 +3,7 @@ let glSkill=null,glWant=null;   // glWant: the shard that waits for a full skill
 const glPic=(g,s='')=>`<svg class="gly ${s}" viewBox="0 0 64 64" style="--c:${glCol(g)}" aria-hidden="true"><path d="${GLYPHS[g].p}"/></svg>`;
 const glBar=()=>SLOTORD.map(s=>prog.skills[s]).filter(id=>id&&glFits(id));
 // the three places of a skill, one for each kind: filled, open, or closed until a level
-const glSock=id=>{const have=Object.keys(GLK).filter(k=>glKind(id,k)).length,left=glSlots()-have;let i=Math.max(have,glSlots());return Object.keys(GLK).map(k=>{const g=glKind(id,k);return g?{k,g}:left>0?{k,left}:{k,lv:GLSLOT[Math.min(i++,2)]};});};
+const glHeld=(id,k)=>(glRaw(id)||[]).find(g=>GLYPHS[g].k===k)||null,glSock=id=>{const have=Object.keys(GLK).filter(k=>glHeld(id,k)).length,left=glSlots()-have;let i=Math.max(have,glSlots());return Object.keys(GLK).map(k=>{const g=glHeld(id,k);return g?{k,g}:left>0?{k,left}:{k,lv:GLSLOT[Math.min(i++,2)]};});};
 // takes shard x out for shard g. When g cannot go in, x goes back
 function swapGl(id,x,g){const put=(i,s)=>GLYPHS[s].k==='el'?putEl(i,s):{r:putGlyph(i,s),id:i},a=put(id,x);if(a.r==='dup')return a;const b=put(a.id,g);if(b.r!=='in'){const c=put(b.id,x);return{...b,id:c.id};}return b;}
 // what a click on shard g does while the skill is full: the one shard in it makes room by itself, with more you choose

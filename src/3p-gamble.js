@@ -33,7 +33,7 @@ const PLUR={gnasher:'Gnashers',husk:'Husks',spitter:'Spitters',brute:'Brutes',bl
 const WANTED=[['Grask','the Flayer'],['Old Mother','Tallow'],['Vorrin','Two-Graves'],['The Bellringer','of Ash'],['Skarn','Lantern-Eater'],['Ulda','the Patient'],['Red Hobb','of the Pits'],['The Tax','Collector'],['Mirrel','Nine-Teeth'],['Dagmar','the Unburied'],['Quiet','Osric'],['The Gilded','Butcher']];
 const STAMPS=12; // full card: the captain's chest
 const realmNow=()=>REALMS[clamp(Math.floor((G.maxLevel-1)/10),0,REALMS.length-1)];
-const rewardIl=()=>Math.min(G.maxLevel+1,prog.level+3);
+const rewardIl=()=>Math.min(topL()+1,prog.level+3);
 // three rewards, and you take one. They are fixed when the job goes on the board, so you know what you fight for
 // once the great bosses are within reach, the two big jobs always offer pieces of a key
 const keyDeep=()=>G.riftMax>0&&topL()>=BOSSLV,keyRw=t=>{const l=[...GREAT].sort(()=>Math.random()-.5).sort((a,b)=>Math.min(KEYNEED,keyN(a))-Math.min(KEYNEED,keyN(b)));return{k:'key',id:Math.random()<.6?l[0]:pick(l),n:t-1};};

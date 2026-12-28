@@ -16,7 +16,7 @@ function blow(id,x,y,D){if(windOf(id)>0||SKILLS[id].wind)D*=.5;if(!isOpen(x,y))r
 function gCast(id,k){if(T1('mind.t')&&id===prog.skills.r&&(P.g4=(P.g4||0)+1)>=4){P.g4=0;k={...k,dmg:k.dmg*2.3};FX.ring(P.x,P.y,54,0x9fd8ff);}
   const l=glOf(id);if(!l||!l.length)return DO[id](k);if(isTot(id))return putTotem(id);
   if(isTri(id))P.triN=(P.triN||0)+1;const sh=glKind(id,'shape'),c={id,el:shardEl(id),sh,fx:glKind(id,'fx'),D:k.dmg,n:0,b:0,big:sh==='giant',ax:pend.ax,ay:pend.ay};
-  const main={...k,dmg:k.dmg*(sh==='giant'?1+.5*glX(id,'shape'):(glCopies(id)||farFlash(id))&&GLMAIN[sh]||1)};
+  const main={...k,dmg:k.dmg*(sh==='giant'?1+.5*glX(id,'shape'):(glCopies(id)||farFlash(id))&&glMain(id,sh)||1)};
   const r=castFrom(id,main,c,pend.ax,pend.ay);if(r===false)return false;shapeOut(id,k,c);if(farFlash(id))shadowFlash(k,c);
   if(c.fx||sh&&!glCopies(id)&&!farFlash(id))later(.55,()=>{if(c.n||P.life<=0||G.state!=='play')return;const m=nearest(c.ax,c.ay,170)||nearest(P.x,P.y,170);if(m)spot(c,m.x,m.y);});return r;}
 // where the copies of a shape go: [delay, x, y, strength]
@@ -62,7 +62,7 @@ function gTrig(ev,m){const t0=TRIG[ev];if(!P||!T1(t0[0])||G.mode!=='level'||G.st
 function againAt(id,x,y,f){if(P.life<=0||G.state!=='play')return;const D=SD(id)*f*(windOf(id)>0?.6:1),sh=glKind(id,'shape'),c={id,el:shardEl(id),sh,fx:glKind(id,'fx'),D,n:0,b:0,big:sh==='giant',ax:x,ay:y};
   FX.ring(P.x,P.y,38,0xffa090);
   if(!glCopies(id)){const q=D*glBeat(id);blow(id,x,y,q);spot(c,x,y);return;}
-  const k={...SKILLS[id],dmg:D,again:true},m={...k,dmg:D*(sh==='giant'?1+.5*glX(id,'shape'):GLMAIN[sh]||1)},o=[pend.ax,pend.ay];
+  const k={...SKILLS[id],dmg:D,again:true},m={...k,dmg:D*(sh==='giant'?1+.5*glX(id,'shape'):glMain(id,sh))},o=[pend.ax,pend.ay];
   let ox=P.x,oy=P.y;if(glShort(id)){const a=Math.atan2(y-P.y,x-P.x),d=Math.hypot(x-P.x,y-P.y);if(d>70){ox=x-Math.cos(a)*44;oy=y-Math.sin(a)*44;FX.ring(ox,oy,32,EL[skEl(id)].rgb);}}
   castFrom(id,m,c,x,y,ox,oy);pend.ax=x;pend.ay=y;try{shapeOut(id,k,c);}finally{[pend.ax,pend.ay]=o;}}
 function glyphStep(dt){if((P.gP=(P.gP||0)-dt)<=0){P.gP=.3;gTrig('pulse');}}

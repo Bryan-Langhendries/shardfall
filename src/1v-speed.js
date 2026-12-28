@@ -8,7 +8,7 @@ const isAtk=id=>!!SKILLS[id]&&!SKILLS[id].aura&&!NOATK.has(id)&&(!!NEEDS[id]||AT
 const casting=(w=inv.equip.weapon)=>CASTKINDS.has(w?handKind(w):typeOfB(BU())),usedSk=()=>Object.values(prog.skills||{}).filter(k=>k&&SKILLS[k]&&!SKILLS[k].aura),mainAtk=b=>isAtk(b.k[0]),mySpd=b=>{if(b)return mainAtk(b)?'aspd':'cast';const l=usedSk(),n=l.filter(isAtk).length;return n*2===l.length?mySpd(BU()):n*2>l.length?'aspd':'cast';};
 // the name a stat has on gear for the hero as they stand now. Builds only know "cast"
 const forHand=(k,b)=>k==='cast'?mySpd(b):k,bestIds=(b=BU())=>Object.keys(b.fitS.best).map(k=>forHand(k,b));
-const spdNo=id=>id!=='spd'&&!usedSk().some(k=>isAtk(k)===(id==='aspd')),spdNote=id=>!spdNo(id)?'':id==='aspd'?'<small>None of your skills is an attack</small>':'<small>None of your skills is a spell</small>';
+const spdNo=id=>(id==='aspd'||id==='cast')&&!usedSk().some(k=>isAtk(k)===(id==='aspd')),spdNote=id=>!spdNo(id)?'':id==='aspd'?'<small>None of your skills is an attack</small>':'<small>None of your skills is a spell</small>';
 function gearSpeed(s){s.castG=s.cast;s.cast=s.spd||0;} // from here on s.cast is what counts for both
 const speedX=s=>{const k=s.big1?.65:1;s.castP=s.cast+s.castG;s.atkP=s.cast+s.aspd;s.castX=(1+s.castP/100)*k;s.atkX=(1+s.atkP/100)*k;};
 // what the bases are made with

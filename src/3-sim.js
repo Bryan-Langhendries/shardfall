@@ -121,7 +121,7 @@ function makeItem(rarity,il=ILVL()){
 // ---- crafting: each returns {ok,msg}
 const mastCost=()=>Math.round(30*Math.pow(1.3,Math.min(inv.mastery,12))*Math.pow(1.07,Math.max(0,inv.mastery-12))), attCost=()=>Math.round(2*Math.pow(1.45,inv.attune));
 // what Orsa does that nobody else can: bring an item you like up to your own level. Every stat keeps its tier and how well it rolled, so nothing here is luck
-const raiseTo=()=>Math.max(1,Math.min(prog.level,G.maxLevel));
+const raiseTo=()=>Math.max(1,Math.min(prog.level,topL()));
 const raiseCost=it=>Math.max(3,Math.ceil(1.6*(raiseTo()-(it.ilvl||1))*(1+raiseTo()/15)*({common:.4,magic:.6,rare:1,relic:1.8,star:3}[it.rarity]||1)));
 function raised(it){const from=it.ilvl||1,to=raiseTo(),plain=(id,il,k)=>AFFBY[id].cap?1:1+k*(PW(il)-1);
   return it.affixes.map(a=>{const b={...a},A=AFFBY[a.id];if(!A||to<=from)return b;const at=a.lo!==undefined&&a.hi>a.lo?clamp((a.v-a.lo)/(a.hi-a.lo),0,1):1;
@@ -311,7 +311,7 @@ const GEARUP=1.4;
 // everything drops half as often as it used to. The first levels stay kinder, so that a new hero finds something to wear
 const LESS=()=>clamp(1-(G.level-5)*.05,.5,1),few=n=>{n*=LESS();return Math.floor(n)+(Math.random()<n%1?1:0);};
 function lootMult(){return{q:(1+(ST.quant+G.mod.quant)/100)*(P.buffs.greed>0?2:1),r:1+(ST.rar+G.mod.rar)/100};}
-function rollRarity(r,b=1){return wpick([['common',20],['magic',43],['rare',12*r*b],['glimmer',13],['prism',.6*r*b],['relic',.05*r*b*G.mod.relic]]);}
+function rollRarity(r,b=1){return wpick([['common',20],['magic',43],['rare',12*r*b*rareEarly()],['glimmer',13],['prism',.6*r*b],['relic',.05*r*b*G.mod.relic]]);}
 function rollLoot(m){
   if(m.type==='boss')return;const {q,r}=lootMult();let n=(m.rar==='normal'?.045:m.rar==='magic'?.25:1.6)*GEARUP*q*(m.extra?.5:1)*LESS();if(m.rar==='rare'&&ST.sp.hunger)n+=2;
   n=Math.floor(n)+(Math.random()<n%1?1:0);for(let i=0;i<n;i++)drop(m.x,m.y,rollRarity(r,m.rar==='rare'?2.5:1));
@@ -376,7 +376,7 @@ const luckOf=boss=>Math.min(1,.04*(1+((prog.luck||{})[boss]||0)));
 function guardLuck(b){const id=G.info.boss,L=relicPool().filter(r=>HOME[r.name]===id&&relFits(r,G.level)&&!prog.codex[r.name]);if(!id||!L.length)return;prog.luck=prog.luck||{};if(Math.random()>=luckOf(id)){prog.luck[id]=(prog.luck[id]||0)+1;return;}prog.luck[id]=0;
   relicForce=L.find(r=>r.slot==='weapon'&&canUse(BU().k[0],{...r,rarity:'relic'}))||pick(L);drop(b.x,b.y,'relic');relicForce=null;}
 const dropOf=(b,t)=>{relicHint=G.info.boss||null;drop(b.x,b.y,t);relicHint=null;};
-function hoard(b,n,w){n=Math.max(1,few(n));for(let i=0;i<n;i++)after(.35+i*.09,()=>dropOf(b,wpick(w)));}
+function hoard(b,n,w){n=Math.max(1,few(n));w=w.map(q=>q[0]==='rare'?['rare',q[1]*rareEarly()]:q);for(let i=0;i<n;i++)after(.35+i*.09,()=>dropOf(b,wpick(w)));}
 function areaDone(b,t){ // the way onward opens
   if(!G.info.side&&prog.maps)prog.maps.l=null;
   G.cleared=true;G.runEnd=G.runTime;logAdd('done');logAdd('time',G.runTime);const L=G.level,top0=topL();
@@ -392,7 +392,7 @@ function bossDeath(b){
   for(const m of mobs)if(!m.dead&&m.extra)after(rnd(.05,.5),()=>rawDmg(m,1e12,'void'));
   const {q,r}=lootMult(),done=Math.min(1,(G.kills-1)/Math.max(1,G.mapTotal)); // the hoard grows with how much of the level you cleared
   hoard(b,Math.round((5+7*done)*Math.sqrt(q)),[['magic',38],['rare',26*r],['glimmer',24],['prism',6*r],['relic',.45*r*G.mod.relic]]);
-  after(1.4,()=>{drop(b.x,b.y,'rare');for(let i=0;i<few(2+done);i++)after(.12*i,()=>dropShard(b.x,b.y));if(Math.random()<(.03+.08*done)*G.mod.relic*LESS())dropOf(b,'relic');guardLuck(b);if(Math.random()<.002*r*G.mod.star*LESS())drop(b.x,b.y,'star');});
+  after(1.4,()=>{drop(b.x,b.y,'rare');for(let i=0;i<few(2+done);i++)after(.12*i,()=>dropShard(b.x,b.y));if(Math.random()<(.03+.08*done)*G.mod.relic*LESS())dropOf(b,'relic');guardLuck(b);if(TOOTH.once===G.info.boss&&G.level<20&&!prog.codex[TOOTH.name])dropThe(b,TOOTH);if(Math.random()<.002*r*G.mod.star*LESS())drop(b.x,b.y,'star');});
   areaDone(b,1.1);
 }
 function champDeath(b){G.champ=null;huntPay(b);G.slowT=.5;G.slowTo=.35;SND.chest();const {q,r}=lootMult(),done=Math.min(1,(G.kills-1)/Math.max(1,G.mapTotal));

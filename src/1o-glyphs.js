@@ -39,11 +39,11 @@ const glFits=id=>!!SKILLS[id]&&!SKILLS[id].aura&&!GLNONE.includes(id);
 const glSlots=()=>GLSLOT.filter(l=>prog.level>=l).length,triOn=()=>!!(prog.gly&&prog.gly.prism&&hasTal(GEMAT)),GEMAT='bolt.G',glLv=g=>g==='prism'?(triOn()?Math.max(1,Math.min(...TRI.map(glLv))):0):(prog.gly&&prog.gly[g])?glLevel(prog.gly[g]):0;
 // how many you found decides the level: the 2nd copy makes it level 2, then 2, 3 and 4 more
 const GLNEED=[0,1,2,4,7,11],glLevel=n=>{let l=0;for(let i=1;i<=GLMAX;i++)if(n>=GLNEED[i])l=i;return l;};
-const glOf=id=>{const l=prog.gl&&prog.gl[id];return l&&glFits(id)?l.includes('prism')&&!triOn()?l.filter(g=>g!=='prism'):l:null;},glKind=(id,k)=>{const l=glOf(id);return l&&l.find(g=>GLYPHS[g].k===k)||null;};
+const glRaw=id=>{const l=prog.gl&&prog.gl[id];return l&&glFits(id)?l.includes('prism')&&!triOn()?l.filter(g=>g!=='prism'):l:null;},glOf=id=>{const l=glRaw(id);return toothOn(id)?[...(l||[]),'split']:l;},glKind=(id,k)=>{const l=glOf(id);return l&&l.find(g=>GLYPHS[g].k===k)||null;};
 const glX=(id,k)=>{const g=glKind(id,k);return g?glx(glLv(g)||1):1;};
-const glMana=id=>{const l=glOf(id);return l&&l.length?1+l.reduce((s,g)=>s+(GLYPHS[g].mana||GLMANA[GLYPHS[g].k]),0):1;},glCd=id=>{const s=glKind(id,'shape');return s==='giant'?1.35:s==='totem'?Math.max(1,.9/SKILLS[id].cd):1;},isTot=id=>glKind(id,'shape')==='totem',totOn=()=>Object.values(prog.skills).some(id=>id&&isTot(id));
+const glMana=id=>{const l=glRaw(id);return l&&l.length?1+l.reduce((s,g)=>s+(GLYPHS[g].mana||GLMANA[GLYPHS[g].k]),0):1;},glCd=id=>{const s=glKind(id,'shape');return s==='giant'?1.35:s==='totem'?Math.max(1,.9/SKILLS[id].cd):1;},isTot=id=>glKind(id,'shape')==='totem',totOn=()=>Object.values(prog.skills).some(id=>id&&isTot(id));
 // what is left for the main hit once a shape spreads it out
-const GLMAIN={split:.75,wheel:.75,march:.75,seek:.75};
+const GLMAIN={split:.75,wheel:.75,march:.75,seek:.75},glMain=(id,sh)=>toothOn(id)?1:GLMAIN[sh]||1;
 function glSay(id){const l=glOf(id);if(!l||!l.length)return'';const s=['el','shape','fx'].map(k=>glKind(id,k)).filter(Boolean).map(g=>GLYPHS[g].s);return s.length<2?s[0]:s.slice(0,-1).join(', ')+' and '+s[s.length-1];}
 // the element a skill really has: that of its shard, or its own
 // a skill with all three elements wears another one with every cast, and every hit is all three

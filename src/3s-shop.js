@@ -1,6 +1,6 @@
 // ============================================================ Pell's stock. It changes with every map you clear, and everything on it has a reason to be bought
 const POWER1=it=>({magic:10,rare:45,relic:260+7*G.maxLevel}[it.rarity]||6)+it.affixes.filter(a=>a.t===1).length*18+it.affixes.filter(a=>a.t===2).length*8+(it.rune?70+3*G.maxLevel:0);
-const stockLv=()=>Math.max(1,Math.min(G.maxLevel,prog.level+2));
+const stockLv=()=>Math.max(1,Math.min(topL(),prog.level+2));
 // a clean piece to craft on: two of the best stats its level can hold, and room for four more
 function cleanBase(){const it=makeItem('rare',stockLv());delete it.rune;delete it.req;it.ilvl=stockLv();it.affixes=[];const w=BU().want.filter(k=>AFFBY[k]&&!useless(k)).sort(()=>Math.random()-.5);
   for(const k of w)if(modCount(it)<2&&sideRoom(it,sideOf(k))>0)it.affixes.push(rollMod(AFFBY[k],Math.min(5,topTier(it)),1,it.ilvl));while(modCount(it)<2&&addOne(it));addImplicit(it);return it;}
