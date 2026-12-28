@@ -1,7 +1,7 @@
 // ============================================================ Hessa's window: what a villager wears. Tap a thing in your bag, see what it does for them, give it
 let outPick=0,outOnly=''; // the item you look at, and the one kind of gear the bag shows
 const outLines=(m,k)=>[m.safe&&`${m.safe}% safer`,m.cap&&`Carries ${m.cap}% more`,m.back&&`Brings back ${m.back}% more`,m.luck&&m.luck<100&&`${m.luck}% better chance of the best finds`].filter(Boolean);
-const outPerks=(m,k)=>[m.luck>=100&&(m.luck===100?'Twice the chance of the best finds':`${1+m.luck/100} times the chance of the best finds`),m.deep&&'Deep trips take 1 map less',m.free&&`If caught, ${m.free}% chance to fight free with everything`,m.part&&`Saves ${m.part}% of a pack you give up, not a third`].filter(Boolean);
+const outPerks=(m,k)=>[m.luck>=100&&(m.luck===100?'Twice the chance of the best finds':`${1+m.luck/100} times the chance of the best finds`),m.fast&&`Trips take ${m.fast}% less time`,m.free&&`If caught, ${m.free}% chance to fight free with everything`,m.part&&`Saves ${m.part}% of a pack you give up, not a third`].filter(Boolean);
 const outList=(m,k)=>[...outLines(m,k).map(s=>`<span>${s}</span>`),...outPerks(m,k).map(s=>`<span class="perk">${s}</span>`)].join('');
 // the button on every villager: four marks, one for each piece, in the color of what they wear
 const outfitBtn=k=>{const g=outfitOf(k);return `<button class="ogo ${lampView==='outfit'&&lampWho===k?'on':''}" data-ogear="${k}" aria-label="Gear of ${CREW[k].n}">Gear<i>${Object.keys(OUTS).map(s=>`<u class="${g[s]?'r-'+g[s].rarity:''}"></u>`).join('')}</i></button>`;};

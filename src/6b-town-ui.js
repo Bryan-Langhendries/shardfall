@@ -16,7 +16,7 @@ function openNpc(n){who=n;note='';revealed=altIt=altRes=altRun=null;altArm=false
     sel=null;cutting=askSoul=false;renderBook();if(!prog.seen.orsa2)toast('Orsa: Put it on the anvil. Shards are luck, my bench is not',6000);prog.seen.orsa2=1;prog.seen.orsa=1;save();return;}
   if(n.id==='capt'){fillBounties();const a=clamp(Math.floor((G.maxLevel-1)/10),0,5);if(prog.told!==a){prog.told=a;line=REALMS[a].story;}}
   if(n.id==='lamp')lampOpenNow();openVeil('#vNpc');renderNpc();}
-function renderNpc(){hideTip();$('#npc').dataset.at=who.id;$('#npc').innerHTML=head(who,line)+({trade:tradePage,sage:sagePage,capt:captPage,stash:stashPage,light:lightPage,inn:innPage,altar:altarPage,lamp:lampPage}[revealed?'x':who.id]||revealPage)()+(note&&!revealed?`<div class="msg" role="status">${esc(note)}</div>`:'');}
+function renderNpc(){hideTip();$('#npc').dataset.at=who.id;$('#npc').innerHTML=head(who,line)+({trade:tradePage,sage:sagePage,capt:captPage,stash:stashPage,light:lightPage,inn:innPage,altar:altarPage,lamp:lampPage}[revealed?'x':who.id]||revealPage)()+(note&&!revealed?`<div class="msg" role="status">${esc(note)}</div>`:'');if(who.id==='lamp')$('#npc').scrollTop=0;}
 
 // ---- trader: stock changes with every level you clear
 function offerBtn(o,i){const c=`${o.was?`<s>${o.was}</s> `:''}${cost(o.p,'glimmer')}`,off=inv.glimmer>=o.p?'':'disabled';

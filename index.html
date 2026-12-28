@@ -918,11 +918,21 @@ body.touch{position:fixed;inset:0;overscroll-behavior:none;-webkit-touch-callout
 .lplan{display:flex;flex-wrap:wrap;gap:6px 16px}.lplan span{display:flex;align-items:center;gap:7px;font-weight:700;font-size:16px}.lplan .pic{width:28px;height:28px}.lplan .q{width:26px;height:26px;display:grid;place-items:center;font:700 17px var(--head);background:#1c1914;color:inherit}
 .land .lcrew{gap:5px;margin-bottom:7px}.land .lcrew button{padding:4px 8px;gap:9px}.land .lcrew small{font-size:12px}.land .lamp{grid-template-columns:250px minmax(0,1fr);gap:10px}.land .lbag{padding:8px;max-height:calc(100dvh - 128px);touch-action:pan-y}.land .lbag .fbag{grid-template-columns:repeat(4,1fr)}.land .lamp h4{font-size:14px;margin-bottom:2px}.land .lgo>h4{display:none}.land .l3{gap:5px;margin-bottom:5px}.land .l3 button{padding:3px 9px;gap:0;justify-content:center}.land .lgo small{font-size:12.5px}.land .crw:not(.big){width:28px;height:28px;font-size:15px}.land #lsum{margin-top:0;padding:7px 10px}.land .lsumt{gap:12px}.land .lsumt .lsvg{width:50px;height:66px}.land .lsumt .lab{margin:3px 0;font-size:13px;line-height:1.2}.land .lplan{gap:2px 12px}.land .lplan span{font-size:14px}.land .lplan .pic,.land .lplan .q{width:22px;height:22px;font-size:14px}.land .lsend{margin-top:4px}.land .lsend .btn{padding:7px 16px}.land .lsend .num{font-size:24px}.land .lwait .lsvg{width:70px;height:92px}.land .lwait{gap:9px;padding:4px 0 10px}.land .lshs{grid-template-columns:1fr}.land .lbtn .btn{font-size:13.5px;padding:6px 8px}.land .lshs button{width:38px;height:38px}
 .land .ltwo h3{order:-3}.land .ltwo .lonely,.land .ltwo .bad{order:-2;font-size:14px;line-height:1.25}.land .ltwo .btn{order:-1;margin:0}
+.lloot .ubet{display:block;color:#7fd890;font-size:13px;font-weight:600}
+
+.lcount{display:grid;justify-items:center;gap:2px}.lcount b{font-size:46px;line-height:1;color:#ffcf80}.lcount span{font-size:19px}.land .lcount b{font-size:34px}.land .lwait .lsvg{width:84px;height:108px}
+.laway{display:grid;gap:10px;max-width:640px;margin:0 auto;padding:6px 0 10px}.laway h3{font-size:25px;margin-bottom:4px}.laway>div{display:flex;align-items:center;gap:14px;padding:11px 14px;background:#1c1914;box-shadow:var(--up)}.laway>div span{flex:1;display:grid;color:#cfc2a8}.laway>div b{font-size:19px;color:#f3e7cd}.laway em{font-style:normal;color:#8fd890;font-weight:600}.laway .s-lost em,.laway .s-ready em{color:#ff9a70}.laway .s-away em{color:#cfc2a8}.laway .btn{justify-self:center;margin-top:8px}.land .laway{gap:6px}.land .laway>div{padding:5px 10px}.land .laway h3{font-size:19px}
+.lhand{width:100%}.hbk{display:block;font-style:normal;color:#ffc060}
+.land #npc .lsend{position:sticky;bottom:-10px;z-index:2;margin:2px -10px -7px;padding:2px 10px 5px;background:#0d0b08;box-shadow:0 -6px 8px #0d0b08}.land .jline small{display:none}
+@media(max-height:375px){.land .lsumt h4,.land .l3 [data-lplace] small:not(.ask){display:none}.land .lcrew small,.land .l3 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.land .lcrew [data-lwho]>span{min-width:0}}
+.land #npc[data-at=lamp] .msg{position:fixed;z-index:5;top:6px;left:14px;right:290px;height:38px;margin:0;padding:0;display:flex;align-items:center;background:#1a1815;box-shadow:none;line-height:1.1}
+.land #npc .lcup:has(.btn:disabled){order:8}.land .lcrew .ogo::after{content:"";position:absolute;inset:-4px -4px -4px -6px}.land #npc .lshs button,.land #npc .lshs .lall,.land #npc .lgl .lall{height:40px}
+.land .lhv{display:none}@media(max-height:375px){.land .lwait .lsvg{width:58px;height:74px}.land .lwait{gap:8px}}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas><div id="dark" hidden></div><canvas id="ov"></canvas>
-<div id="fade" aria-hidden="true"></div><div id="ver">v127, 28 Dec</div><button id="snd" class="btn" data-unmute="1" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Sound is off</button>
+<div id="fade" aria-hidden="true"></div><div id="ver">v128, 28 Dec</div><button id="snd" class="btn" data-unmute="1" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Sound is off</button>
 <div id="hud" class="off">
   <div id="rift"><h2 id="rName"></h2><div class="t" id="rInfo"></div><div id="lives" class="lives" title="Lives left on this map"></div><div id="hoardH" hidden></div><div id="buffs"></div><button id="jobB" data-hud="jobs" aria-label="Bounties" title="Bounties" hidden><svg viewBox="0 0 48 48"><path class="f" d="M12 7h24v34l-4-3-4 3-4-3-4 3-4-3-4 3z"/><path d="M18 16h12M18 23h12M18 30h7"/></svg><mark hidden></mark></button><div id="track" hidden></div></div>
   <div id="boss" hidden><h3></h3><div><s></s><i></i></div></div>
@@ -2384,12 +2394,12 @@ function oldSpeed(it,w,cls){const c=w?KINDOF[w.base]?CASTKINDS.has(KINDOF[w.base
 const CREW={ // the four who dare. b: what each is good at
   tobin:{n:'Tobin',m:'v_a',c:'#d08a50',b:'Finds 10% more'},
   marga:{n:'Marga',m:'v_b',c:'#5fb0b8',b:'Careful, 8% safer'},
-  wenna:{n:'Wenna',m:'v_d',c:'#e0705a',b:'Deep trips take 1 map'},
+  wenna:{n:'Wenna',m:'v_d',c:'#e0705a',b:'A quarter faster'},
   osk:  {n:'Osk',  m:'v_c',c:'#9ab05a',b:'14% safer in the deep'}};
-const CREWRANK=['New','Walker','Pathfinder','Guide','Veteran','Old hand'],RANKAT=[0,1,3,6,10,15];
+const CREWRANK=['New','Walker','Pathfinder','Guide','Veteran','Old hand'],RANKAT=[0,3,10,30,70,150],FARXP=[1,3,8];
 const ROADS={mine:{n:'The Sunken Mine',d:'Crafting shards'},field:{n:'The Old Battlefield',d:'Weapons and armor'},shrine:{n:'The Broken Shrine',get d(){return keyDeep()?'Pieces of boss keys':'Prisms and legendaries';}}};
-// how far. safe: with an empty basket and somebody new. drop: how much of that a full basket costs. cap: what the basket holds in Glimmer at the first levels. base: what they find with little cargo, mul: what the cargo turns into, with a little on the cart and with a full one
-const FARS=[{n:'Near',safe:95,drop:25,cap:150,base:30,mul:[1.2,1.34],maps:1,hp:1.7,hard:1.2,g:35,p:1},{n:'Far',safe:82,drop:30,cap:350,base:55,mul:[1.24,1.57],maps:1,hp:2.2,hard:1.4,g:80,p:3},{n:'Deep',safe:66,drop:35,cap:800,base:95,mul:[1.36,1.93],maps:2,hp:2.8,hard:1.6,g:140,p:6}],LAMPFROM=11;
+// how far. safe: with an empty basket and somebody new. drop: how much of that a full basket costs. cap: what the basket holds in Glimmer at the first levels. base: what they find with little cargo, mul: what the cargo turns into, with a little on the cart and with a full one. min: how many minutes it takes
+const FARS=[{n:'Near',safe:95,drop:12,cap:40,base:12,mul:[1.15,1.25],min:10,hp:1.7,hard:1.2,g:35,p:1},{n:'Far',safe:88,drop:18,cap:130,base:60,mul:[1.35,1.55],min:60,hp:2.2,hard:1.4,g:80,p:3},{n:'Deep',safe:80,drop:22,cap:300,base:250,mul:[1.7,2.1],min:360,hp:2.8,hard:1.6,g:140,p:6}],LAMPFROM=11;
 // ---- the one who takes them. He stands among the great bosses in the code, but out of every list of them: no key, no seal, no talent point
 Object.defineProperty(APEX,'snuffer',{enumerable:false,value:{n:'The Snuffer',at:'Where No Light Reaches',c:'#ffb24a',el:'void',weak:'fire',r:0,model:'snuffer',name:'Morrow, the Snuffer',glow:0xffb24a,aux:'lines',hard:1.4,
   kit:[['cross',4],['fork',4],['spiral',3],['pounce',2]],marks:[.75,.5,.25],turn:['lit','flame','lit'],sig:'flame'}});
@@ -2921,7 +2931,7 @@ const dropOf=(b,t)=>{relicHint=G.info.boss||null;drop(b.x,b.y,t);relicHint=null;
 function hoard(b,n,w){n=Math.max(1,few(n));for(let i=0;i<n;i++)after(.35+i*.09,()=>dropOf(b,wpick(w)));}
 function areaDone(b,t){ // the way onward opens
   if(!G.info.side&&prog.maps)prog.maps.l=null;
-  G.cleared=true;lampCleared();G.runEnd=G.runTime;logAdd('done');logAdd('time',G.runTime);const L=G.level,top0=topL();
+  G.cleared=true;G.runEnd=G.runTime;logAdd('done');logAdd('time',G.runTime);const L=G.level,top0=topL();
   if(G.info.side);else if(L<LAST)G.maxLevel=Math.max(G.maxLevel,L+1);else if(L===LAST){G.maxLevel=LAST;if(!G.riftMax&&(!G.info.card||G.info.boss===REALMS[5].boss))G.riftMax=1;}else G.riftMax=Math.max(G.riftMax,G.info.rift+1);
   const done=Math.min(1,(G.kills-1)/Math.max(1,G.mapTotal));
   after(t,()=>{G.portal={x:World.boss.x,y:World.boss.y,t:0};G.portalLatch=false; // beside the spoils, never on top of them, so picking up loot does not open it
@@ -5663,7 +5673,7 @@ function bdNever(k){const B=bdOf();B.no=B.no===k?null:k;B.on=B.on.filter(o=>o!==
 // ============================================================ the Lantern Expedition: you load a basket, a villager trades it out there for something better, and you decide what a lost one is worth
 // prog.exp.trips: one for each villager out there. st away, home, lost, ready (paid, the door is open) or fight. What they find is fixed when they leave, so what you see is what you fight for
 SUFFIX.add('bxbrave');
-const newExp=()=>({trips:[],cart:0,gear:{},asks:{},last:null,crew:{},n:0,won:0}),crewXp=k=>prog.exp.crew[k]|0,crewRank=k=>{const x=crewXp(k);let r=0;while(r<5&&x>=RANKAT[r+1])r++;return r;},lampOpen=()=>G.maxLevel>=LAMPFROM||G.riftMax>0;
+const newExp=()=>({trips:[],cart:0,gear:{},asks:{},last:null,seen:0,fast:0,crew:{},n:0,won:0,xv:2}),crewXp=k=>prog.exp.crew[k]|0,crewRank=k=>{const x=crewXp(k);let r=0;while(r<5&&x>=RANKAT[r+1])r++;return r;},lampOpen=()=>G.maxLevel>=LAMPFROM||G.riftMax>0;
 const tripOf=k=>prog.exp.trips.find(t=>t.who===k),huntTrip=()=>prog.exp.trips.find(t=>t.st==='fight'),endTrip=t=>{prog.exp.trips=prog.exp.trips.filter(q=>q!==t);},lampSlots=()=>G.maxLevel>=40?3:2;
 // ---- what things are worth in Glimmer, close to what Pell asks for them. No Eternal Lock and no Twin Mirror goes on the road
 const SHC=['chaos','temper','sever','seed','twist'],SHG=['crown','whet','anchor'],SHT=['zenith','soul'],lampS=()=>1+G.maxLevel/30;
@@ -5673,11 +5683,16 @@ const gearG=it=>it.rarity==='star'?4*(40+G.maxLevel):it.rarity==='relic'?40+G.ma
 const loadItems=l=>l.items.map(id=>inv.bag.find(i=>i.id===id)).filter(Boolean),loadVal=l=>Math.round((l.glim||0)+Object.entries(l.sh).reduce((s,[id,n])=>s+n*worthG(id),0)+loadItems(l).reduce((s,i)=>s+gearG(i),0));
 const cartCap=(k=cartLv())=>CARTS[k].x; // the cart grows with prog.exp.cart
 const roadCap=(who,far,k)=>Math.round(FARS[far].cap*lampS()*(1+.2*crewRank(who))*cartCap(k)*crewMods(who).cap/10)*10,roadMin=(who,far)=>Math.round(FARS[far].cap*lampS()*.1/5)*5;
-const roadSafe=(who,far,v)=>{const F=FARS[far];return clamp(Math.round(F.safe-F.drop*Math.min(1,v/roadCap(who,far))+3*crewRank(who)+(who==='marga'?8:0)+(who==='osk'&&far===2?14:0)+crewMods(who).safe),5,95);},roadMaps=(who,far)=>Math.max(1,FARS[far].maps-(who==='wenna'?1:0)-crewMods(who).deep);
+const roadSafe=(who,far,v)=>{const F=FARS[far];return clamp(Math.round(F.safe-F.drop*Math.min(1,v/roadCap(who,far))+3*crewRank(who)+(who==='marga'?8:0)+(who==='osk'&&far===2?14:0)+crewMods(who).safe),5,95);};
+// ---- trips run on the real clock, also while the game is closed. fast: heroes made with the name tester wait seconds where others wait minutes
+const roadMs=(who,far)=>FARS[far].min*6e4*(who==='wenna'?.75:1)*(1-crewMods(who).fast/100)/(prog.exp.fast?60:1),ASKMS=4*36e5;
+const durTxt=ms=>{const m=Math.round(ms/6e4);return ms<9e4?`${Math.max(1,Math.round(ms/1000))} sec`:m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?` ${m%60} min`:''}`;},leftTxt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return s>=3600?`${Math.floor(s/3600)} h ${String(Math.floor(s%3600/60)).padStart(2,'0')} min`:`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;};
+const hhmm=t=>{const d=new Date(t);return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;},backAt=t=>`${new Date(t).toDateString()===new Date().toDateString()?'':'tomorrow '}${hhmm(t)}`;
 // ---- a place can ask for something. Bring all of it and everything they find there is a third more
-const ASKUP=1.3,askN={chaos:12,temper:6,sever:6,seed:6,twist:6,crown:2,whet:2,anchor:2,prism:3};
-function askFor(){if(Math.random()<.5)return{k:'slot',id:pick(SLOTS.filter(s=>s!=='weapon'&&s!=='amulet')),n:2,t:5};const id=pick(['chaos','temper','sever','seed','twist','crown','whet','anchor','prism']);return{k:'sh',id,n:askN[id],t:5};}
-function lampAsks(){const A=prog.exp.asks;if(!Object.keys(A).length){const l=Object.keys(ROADS).sort(()=>Math.random()-.5);A[l[0]]=askFor();A[l[1]]=askFor();A[l[2]]={k:'',t:2};}return A;}
+const ASKUP=1.3,askEnd=()=>Date.now()+ASKMS*rnd(.7,1.3),askN={chaos:12,temper:6,sever:6,seed:6,twist:6,crown:2,whet:2,anchor:2,prism:3};
+const askMany=id=>Math.round(askN[id]*[1,1.5,2,3,4,6][cartLv()]);
+function askFor(){if(Math.random()<.5)return{k:'slot',id:pick(SLOTS.filter(s=>s!=='weapon'&&s!=='amulet')),n:2,until:askEnd()};const id=pick(['chaos','temper','sever','seed','twist','crown','whet','anchor','prism']);return{k:'sh',id,n:askMany(id),until:askEnd()};}
+function lampAsks(){const A=prog.exp.asks;if(!Object.keys(A).length){const l=Object.keys(ROADS).sort(()=>Math.random()-.5);A[l[0]]=askFor();A[l[1]]=askFor();A[l[2]]={k:'',until:Date.now()+36e5};}return A;}
 const askHave=(a,l)=>a.k==='slot'?loadItems(l).filter(i=>i.slot===a.id).length:a.k==='sh'?l.sh[a.id]||0:0,askMet=(place,l)=>{const a=lampAsks()[place];return !!a&&!!a.k&&askHave(a,l)>=a.n;};
 // ---- what comes back. One list for both: the window shows it as a forecast, and the pack is rolled from it
 const packVal=(who,far,v,met)=>{const F=FARS[far],cap=roadCap(who,far),c=Math.min(v,cap);return (F.base*lampS()*(G.maxLevel<30?.5:1)+c*lerp(F.mul[0],F.mul[1],c/cap))*(who==='tobin'?1.1:1)*crewMods(who).back*(met?ASKUP:1);};
@@ -5713,31 +5728,38 @@ const lampPart=(l,f=.35)=>{const o=[],R=l.filter(q=>q.k==='item'&&q.it.rarity===
 const lampG=t=>Math.round(Math.max(FARS[t.far].g*(1+topL()/40),(t.val||0)*.2)/5)*5,lampP=t=>FARS[t.far].p;
 function lampSend(who,place,far,l){const e=prog.exp,v=loadVal(l),items=loadItems(l);if(tripOf(who)||e.trips.length>=lampSlots()||!lampOpen()||v<roadMin(who,far)||v>roadCap(who,far)||l.glim>inv.glimmer||Object.entries(l.sh).some(([id,n])=>n>shardN(id)))return false;
   const met=askMet(place,l),val=packVal(who,far,v,met),safe=roadSafe(who,far,v),ok=Math.random()*100<safe,free=ok?0:outfitFree(who);inv.glimmer-=l.glim;for(const id in l.sh)if(id==='prism')inv.prism-=l.sh[id];else inv.shards[id]-=l.sh[id];inv.bag=inv.bag.filter(i=>!items.includes(i));
-  e.trips.push({st:'away',who,place,far,safe,val:Math.round(val),L:Math.max(LAMPFROM,topL()),left:roadMaps(who,far),ok:ok||!!free,free,loot:lampLoot(place,val,who,far),esc:0,full:0,part:0,met:0});
-  if(met)e.asks[place]={k:'',t:3};e.last={place,far,glim:l.glim,sh:{...l.sh}};e.n++;save();return true;}
-// a map counts when it is not far below what you can do
-function lampCleared(){const e=prog.exp;if(G.info.apex==='snuffer'||G.level<topL()-14)return;const A=lampAsks();for(const k in A)if(--A[k].t<=0)A[k]=askFor();
-  const back=[],gone=[],free=e.trips.filter(t=>t.st==='away'&&t.left<=1&&t.free&&t.ok).map(t=>CREW[t.who].n);for(const t of e.trips)if(t.st==='away'&&--t.left<=0){t.st=t.ok?'home':'lost';t.met=0;(t.ok?back:gone).push(`<b>${CREW[t.who].n}</b>`);}
-  if(back.length)after(3.5,()=>toast(`${back.join(' and ')} ${back.length>1?'are':'is'} back in Lanternrest, with a full pack${free.length?`. ${free.join(' and ')} fought free from ${shortBoss('snuffer')}!`:''}`,6000));if(gone.length)after(back.length?7:3.5,()=>{SND.descend();toast(`The great lantern flickers. ${gone.join(' and ')} did not come home. Hessa knows where to look`,7000);});}
+  e.trips.push({st:'away',who,place,far,safe,val:Math.round(val),L:Math.max(LAMPFROM,topL()),dur:roadMs(who,far),end:Date.now()+roadMs(who,far),ok:ok||!!free,free,load:{glim:l.glim,sh:{...l.sh}},loot:lampLoot(place,val,who,far),esc:0,full:0,part:0,met:0});
+  if(met)e.asks[place]={k:'',until:Date.now()+36e5};e.last={place,far,glim:l.glim,sh:{...l.sh}};e.n++;save();return true;}
+// what the clock did since the last look. Gives the trips that ended. A clock set back moves every end back with it, so nobody is ever stuck out there
+let lampNews=[];
+function lampTick(){const e=prog.exp,n=Date.now(),d=e.seen&&n<e.seen-5000?n-e.seen:0,over=[],A=e.asks;e.seen=n;if(d){for(const t of e.trips)if(t.st==='away')t.end+=d;for(const k in A)A[k].until+=d;}
+  for(const k in A)if(A[k].until<=n)A[k]=askFor();for(const t of e.trips)if(t.st==='away'){t.end=Math.min(t.end,n+t.dur);if(t.end<=n){t.st=t.ok?'home':'lost';t.met=0;over.push(t);}}return over;}
+// once a second while you play. News waits for a quiet moment: in town, or when the map is clear
+function lampBeat(){if(G.title||!prog.exp||!prog.exp.trips.length&&!lampNews.length)return;const over=lampTick(),town=G.mode==='town',open=$('#vNpc').classList.contains('on')&&who&&who.id==='lamp';
+  if(over.length){save();lampNews.push(...over);if(town)lampTown();if(open){if(over.some(t=>t.who===lampWho)&&lampView!=='outfit')lampUnpack();renderLamp();}}
+  for(const el of document.querySelectorAll('[data-lend]'))el.textContent=leftTxt(el.dataset.lend-Date.now());
+  if(open)lampNews=[];if(!lampNews.length||!(town||G.cleared)||$('.veil.on'))return;const l=lampNews.filter(t=>prog.exp.trips.includes(t)),N=l=>l.map(t=>`<b>${CREW[t.who].n}</b>`).join(' and '),back=l.filter(t=>t.st==='home'),gone=l.filter(t=>t.st==='lost'),free=back.filter(t=>t.free);lampNews=[];
+  if(back.length&&!town)toast(`${N(back)} ${back.length>1?'are':'is'} back in Lanternrest, with a full pack${free.length?`. ${N(free)} fought free from ${shortBoss('snuffer')}!`:''}`,6000);if(gone.length){SND.descend();toast(`The great lantern flickers. ${N(gone)} did not come home. Hessa knows where to look`,7000);}}
+setInterval(lampBeat,1000);
 const lampXp=(k,n)=>{const r=crewRank(k);prog.exp.crew[k]=crewXp(k)+n;return crewRank(k)>r;};
 // bring them home: a part of the loot, and what they learned
 function lampGiveUp(t){if(!t||!['lost','ready'].includes(t.st))return;t.loot=lampPart(t.loot,outfitPart(t.who));t.st='home';t.full=0;t.met=0;t.part=1;}
 function lampPay(t){const g=lampG(t),p=lampP(t);if(t.st!=='lost'||inv.glimmer<g||inv.prism<p)return false;inv.glimmer-=g;inv.prism-=p;t.st='ready';startLair(t);return true;}
-function lampLose(){const t=huntTrip();if(!t||t.st!=='fight')return;const r=crewRank(t.who);prog.exp.crew[t.who]=RANKAT[Math.max(0,r-1)];outfitLost(t);endTrip(t);G.lairLost=t.who;}
+function lampLose(){const t=huntTrip();if(!t||t.st!=='fight')return;const r=crewRank(t.who);prog.exp.crew[t.who]=r?(RANKAT[r-1]+RANKAT[r])>>1:0;outfitLost(t);endTrip(t);G.lairLost=t.who;}
 // one villager's pack into yours. What does not fit stays with them
 function lampTake(t){if(!t||t.st!=='home')return true;const keep=[];for(const q of t.loot){if(q.k==='glim')inv.glimmer+=q.n;else if(q.k==='prism')inv.prism+=q.n;else if(q.k==='shard')inv.shards[q.id]=(inv.shards[q.id]||0)+q.n;else if(q.k==='key'){prog.keys=prog.keys||{};prog.keys[q.id]=keyN(q.id)+q.n;}
     else if(inv.bag.length<BAG){q.it.id=uid++;inv.bag.push(q.it);G.newBag++;if(q.it.rarity==='relic'){G.relicsFound++;prog.codex[q.it.name]=(prog.codex[q.it.name]||0)+1;}}else keep.push(q);}
-  t.loot=keep;if(keep.length){save();return false;}const up=lampXp(t.who,t.full?3:1);endTrip(t);G.lampUp=up?t.who:null;refresh();save();return true;}
+  t.loot=keep;if(keep.length){save();return false;}const up=lampXp(t.who,FARXP[t.far]*(t.full?3:1));endTrip(t);G.lampUp=up?t.who:null;refresh();save();return true;}
 function loadTrip(x,d){if(!x||!['away','home','lost','trail','ready','fight'].includes(x.st)||!CREW[x.who]||!ROADS[x.place]||!FARS[x.far]||!Array.isArray(x.loot))return null;
   return{st:x.st==='trail'?'ready':x.st, // up to version 125 there were signs to find first
-    who:x.who,place:x.place,far:x.far,safe:x.safe|0,val:Math.max(0,x.val|0),L:clamp(x.L|0,LAMPFROM,999),left:clamp(x.left|0,1,FARS[x.far].maps),ok:!!x.ok,free:x.free?1:0,esc:x.esc|0,full:x.full?1:0,part:x.part?1:0,met:0,
+    who:x.who,place:x.place,far:x.far,safe:x.safe|0,val:Math.max(0,x.val|0),L:clamp(x.L|0,LAMPFROM,999),dur:+x.dur>0?+x.dur:3e5*clamp(x.left|0,1,2),end:+x.end>0?+x.end:Date.now()+3e5*clamp(x.left|0,1,2),ok:!!x.ok,free:x.free?1:0,esc:x.esc|0,full:x.full?1:0,part:x.part?1:0,met:0,load:{glim:Math.max(0,(x.load||{}).glim|0),sh:Object.fromEntries(Object.entries((x.load||{}).sh||{}).filter(([id,n])=>(askN[id]||SHT.includes(id))&&n>0))},
     loot:x.loot.filter(q=>q&&(q.k==='item'?okItem(q.it):q.n>0&&(q.k==='shard'?SHARDS[q.id]:q.k==='key'?APEX[q.id]:['glim','prism'].includes(q.k)))).map(q=>q.k==='item'?{k:'item',it:fixItem(q.it,d)}:q)};}
-function loadExp(p,d){const e=newExp(),x=p.exp;if(x&&typeof x==='object'){for(const k in CREW)if(x.crew&&x.crew[k]>0)e.crew[k]=Math.min(99,x.crew[k]|0);e.n=x.n|0;e.won=x.won|0;
+function loadExp(p,d){const e=newExp(),x=p.exp;if(x&&typeof x==='object'){for(const k in CREW)if(x.crew&&x.crew[k]>0)e.crew[k]=x.xv===2?Math.min(999,x.crew[k]|0):RANKAT[[1,3,6,10,15].filter(q=>x.crew[k]>=q).length];e.seen=+x.seen||0;e.fast=x.fast||/^Test /.test(p.name||'')?1:0;e.n=x.n|0;e.won=x.won|0;
     for(const q of Array.isArray(x.trips)?x.trips:[x]){const t=loadTrip(q,d);if(t&&!e.trips.some(o=>o.who===t.who))e.trips.push(t);} // up to version 124 there was one trip, and it was the whole record
-    for(const k in ROADS){const a=x.asks&&x.asks[k];if(a&&a.t>0&&(a.k===''||a.k==='slot'&&SLOTS.includes(a.id)||a.k==='sh'&&askN[a.id]))e.asks[k]={k:a.k,id:a.id,n:a.k==='slot'?2:askN[a.id],t:a.t|0};}if(Object.keys(e.asks).length<3)e.asks={};
+    for(const k in ROADS){const a=x.asks&&x.asks[k];if(a&&(a.t>0||a.until>0)&&(a.k===''||a.k==='slot'&&SLOTS.includes(a.id)||a.k==='sh'&&askN[a.id]))e.asks[k]={k:a.k,id:a.id,n:a.k==='slot'?2:clamp(a.n|0,askN[a.id],askN[a.id]*6),until:+a.until||Date.now()+a.t*12e5};}if(Object.keys(e.asks).length<3)e.asks={};
     const l=x.last;if(l&&ROADS[l.place]&&FARS[l.far]){e.last={place:l.place,far:l.far,glim:Math.max(0,l.glim|0),sh:{}};for(const id in l.sh||{})if(askN[id]||SHT.includes(id))e.last.sh[id]=Math.max(0,l.sh[id]|0);}}
   loadOutfit(e,x,d);e.cart=clamp((x&&x.cart)|0,0,9);
-  prog.exp=e;const f=e.trips.find(t=>t.st==='fight');if(f){if(f.esc<1){f.esc++;f.st='ready';}else{lampLose();G.lairLost=null;}}} // the page closed during the fight: once the door is still open, the second time it counts as lost
+  prog.exp=e;{const was=e.seen;G.lampAway=lampTick().length&&Date.now()-was>12e4?Date.now()-was:0;}const f=e.trips.find(t=>t.st==='fight');if(f){if(f.esc<1){f.esc++;f.st='ready';}else{lampLose();G.lairLost=null;}}} // the page closed during the fight: once the door is still open, the second time it counts as lost
 // ---- the lair: one life, no way back, and whoever is in the cage watches
 const inLair=()=>G.mode==='level'&&G.info&&G.info.apex==='snuffer',LAIRSEE=430;
 function startLair(e){if(!e||e.st!=='ready'||huntTrip())return;e.st='fight';save();const F=FARS[e.far];BOSSES.snuffer.hp=F.hp;APEX.snuffer.hard=F.hard;APEX.snuffer.marks=e.far?[.75,.5,.25]:[.66,.33];G.modIds=[];computeMod();forgetLevel();closeAll(true);G.portalLatch=false;genRift(e.L,'snuffer');G.lives=1;G.tw={see:LAIRSEE};
@@ -5788,15 +5810,15 @@ const outfitOf=k=>prog.exp.gear[k]||{},crewWorn=()=>Object.values(prog.exp.gear)
 const OUTT=[.5,1,.95,.8,.55,.35];
 function outPower(it){const q=Math.min(1,it.affixes.filter(real).reduce((s,a)=>s+(OUTT[a.t|0]||.5),0)/6),R={common:.2,magic:.25+.55*q,rare:.45+.55*q,relic:1.1,star:1.35}[it.rarity]||.2;return R*(.4+.6*Math.min(1,(it.ilvl||1)/80));}
 // ---- what a piece does for this villager. perk: what only legendaries bring, by slot. free: chance to fight their way home when caught, part: how much of the pack they save when you give it up
-function outMods(it,k){const w=OUTKIND(it),p=outPower(it),L=RK[it.rarity]-2,o={safe:0,cap:0,back:0,luck:0,deep:0,free:0,part:0};
+function outMods(it,k){const w=OUTKIND(it),p=outPower(it),L=RK[it.rarity]-2,o={safe:0,cap:0,back:0,luck:0,fast:0,free:0,part:0};
   if(w==='weapon'){o.safe=Math.max(1,Math.round(7*p));if(L>0)o.free=[0,35,50][L];}
   else if(w==='armor'){o.safe=Math.max(1,Math.round(8*p));if(L>0)o.part=[0,50,65][L];}
-  else if(w==='boots'){o.cap=Math.max(1,Math.round(40*p));if(L>0){if(k==='wenna')o.back=[0,10,15][L];else o.deep=1;}} // Wenna is that fast already, so hers do something else
+  else if(w==='boots'){o.cap=Math.max(1,Math.round(40*p));if(L>0)o.fast=[0,20,30][L];}
   else{o.back=Math.max(1,Math.round(15*p));o.luck=L>0?[0,100,150][L]:Math.max(1,Math.round(50*p));}
   return o;}
-function outAll(k){const s={safe:0,cap:0,back:0,luck:0,deep:0,free:0,part:0};for(const it of Object.values(outfitOf(k)))if(it){const m=outMods(it,k);for(const i in s)s[i]+=m[i];}return s;}
-// safe: points of safety. cap: times the cart holds. back: times the loot. luck: times the chance of the best finds. deep: maps less on a deep trip
-const crewMods=k=>{const m=outAll(k);return{safe:m.safe,cap:1+m.cap/100,back:1+m.back/100,luck:1+m.luck/100,deep:m.deep};};
+function outAll(k){const s={safe:0,cap:0,back:0,luck:0,fast:0,free:0,part:0};for(const it of Object.values(outfitOf(k)))if(it){const m=outMods(it,k);for(const i in s)s[i]+=m[i];}return s;}
+// safe: points of safety. cap: times the cart holds. back: times the loot. luck: times the chance of the best finds. fast: how much less time a trip takes, in percent
+const crewMods=k=>{const m=outAll(k);return{safe:m.safe,cap:1+m.cap/100,back:1+m.back/100,luck:1+m.luck/100,fast:m.fast};};
 // rolled when they leave, so closing the page changes nothing
 const outfitFree=k=>Math.random()*100<outAll(k).free?1:0,outfitPart=k=>(outAll(k).part||35)/100;
 // ---- giving and taking back. In town only: at home with an unpacked lantern, or with a pack you still have to take
@@ -5821,9 +5843,9 @@ DEEPONLY.push('ember');inv.shards=noShards();
 // one your build lives off counts three times. Two rolls, and the better one stays: this must never be a letdown
 function giveDawn(it){const all=AFF.filter(a=>!a.bx&&a.w>0&&!useless(a.id)&&rollsOn(a.id,it)),fresh=all.filter(a=>!it.affixes.some(x=>!x.imp&&x.id===a.id)),l=[fresh.filter(a=>fitOf(a.id)>0),fresh,all].find(q=>q.length)||[AFFBY.life],A=wpick(l.map(a=>[a,fitOf(a.id)>1?3:1]));
   const a=rollMod(A,topTier(it),1,it.ilvl||1);a.v=Math.max(a.v,ri(a.lo,a.hi));a.dw=true;it.affixes.push(a);return a;}
-// ---- how rare. V is what the pack is worth: 0.1% for the smallest, 1% at 5000, 4% at the very top. All real, and shown before you send
+// ---- how rare. V is what the pack is worth, and a long trip finds it far more often: up to 4%, before luck. All real, and shown before you send
 const JACKFROM=20,JACKS=[['ember',82],['eternal',17],['twin',1]];
-const jackOdds=(who,place,far,V)=>G.maxLevel<JACKFROM||!(V>0)?0:Math.min(.25,Math.min(.04,.01*Math.pow(V/5000,.54))*crewMods(who).luck); // chance from 0 to 1
+const jackOdds=(who,place,far,V)=>G.maxLevel<JACKFROM||!(V>0)?0:Math.min(.25,Math.min(.04,.01*Math.pow(V/5000,.54)*[.15,.6,2][far])*crewMods(who).luck); // chance from 0 to 1
 const jackPool=()=>G.maxLevel<60?JACKS.slice(0,1):JACKS; // the other two exist only from level 60 on, everywhere
 // a loot entry or null. o: how likely exactly this one was, so the window can tell
 function jackRoll(who,place,far,V){const p=jackOdds(who,place,far,V);if(Math.random()>=p)return null;const l=jackPool(),id=wpick(l);return{k:'shard',id,n:1,o:p*l.find(q=>q[0]===id)[1]/l.reduce((s,q)=>s+q[1],0)};}
@@ -8460,7 +8482,7 @@ function openNpc(n){who=n;note='';revealed=altIt=altRes=altRun=null;altArm=false
     sel=null;cutting=askSoul=false;renderBook();if(!prog.seen.orsa2)toast('Orsa: Put it on the anvil. Shards are luck, my bench is not',6000);prog.seen.orsa2=1;prog.seen.orsa=1;save();return;}
   if(n.id==='capt'){fillBounties();const a=clamp(Math.floor((G.maxLevel-1)/10),0,5);if(prog.told!==a){prog.told=a;line=REALMS[a].story;}}
   if(n.id==='lamp')lampOpenNow();openVeil('#vNpc');renderNpc();}
-function renderNpc(){hideTip();$('#npc').dataset.at=who.id;$('#npc').innerHTML=head(who,line)+({trade:tradePage,sage:sagePage,capt:captPage,stash:stashPage,light:lightPage,inn:innPage,altar:altarPage,lamp:lampPage}[revealed?'x':who.id]||revealPage)()+(note&&!revealed?`<div class="msg" role="status">${esc(note)}</div>`:'');}
+function renderNpc(){hideTip();$('#npc').dataset.at=who.id;$('#npc').innerHTML=head(who,line)+({trade:tradePage,sage:sagePage,capt:captPage,stash:stashPage,light:lightPage,inn:innPage,altar:altarPage,lamp:lampPage}[revealed?'x':who.id]||revealPage)()+(note&&!revealed?`<div class="msg" role="status">${esc(note)}</div>`:'');if(who.id==='lamp')$('#npc').scrollTop=0;}
 
 // ---- trader: stock changes with every level you clear
 function offerBtn(o,i){const c=`${o.was?`<s>${o.was}</s> `:''}${cost(o.p,'glimmer')}`,off=inv.glimmer>=o.p?'':'disabled';
@@ -8708,8 +8730,10 @@ function gambleClick(d){
 
 // ============================================================ Hessa's window: load a basket, send somebody, unpack what they bring, and decide about the ones who do not come back
 LINES.lamp=['Light goes out, light comes back. Most nights.','I only keep it burning. They do the walking.','Send them out with nothing, and they come back with nothing.'];
-let lampLoad={glim:0,sh:{},items:[]},lampWho='tobin',lampPlace='mine',lampFar=0,lampShown=99,lampSure=false,lampTimer=0,lampView='';
-const lampPick=()=>{const T=prog.exp.trips,o=['home','lost','ready'].map(s=>T.find(t=>t.st===s)).find(Boolean);return o?o.who:!tripOf(lampWho)?lampWho:Object.keys(CREW).find(k=>!tripOf(k))||lampWho;};
+let lampLoad={glim:0,sh:{},items:[]},lampWho='tobin',lampPlace='mine',lampFar=0,lampShown=99,lampSure=false,lampTimer=0,lampView='',lampLow=false,lampHand=false;
+// the best pack comes last
+const homeNext=()=>{const best=t=>Math.max(0,...t.loot.map(upRank));return prog.exp.trips.filter(t=>t.st==='home').sort((a,b)=>best(a)-best(b)||a.val-b.val)[0];};
+const lampPick=()=>{const T=prog.exp.trips,o=homeNext()||['lost','ready'].map(s=>T.find(t=>t.st===s)).find(Boolean);return o?o.who:T.length>=lampSlots()?[...T].sort((a,b)=>a.end-b.end)[0].who:!tripOf(lampWho)?lampWho:Object.keys(CREW).find(k=>!tripOf(k))||lampWho;};
 const lampSvg=k=>`<svg class="lsvg" viewBox="0 0 160 210" style="--k:${(k/100).toFixed(2)}" aria-hidden="true"><defs><radialGradient id="lgl"><stop offset="0" stop-color="#ffd98a"/><stop offset=".45" stop-color="#ff9a30" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a20" stop-opacity="0"/></radialGradient></defs><circle class="lg" cx="80" cy="122" r="78" fill="url(#lgl)"/><path d="M58 40a22 22 0 0 1 44 0" fill="none" stroke="#9a7a42" stroke-width="6"/><path d="M50 64l12-22h36l12 22z" fill="#6d5428" stroke="#b8924e" stroke-width="3"/><path d="M50 66h60l8 100H42z" fill="#1a130b" stroke="#b8924e" stroke-width="4"/><path class="lf" d="M80 86c16 22 25 34 25 48a25 25 0 0 1-50 0c0-14 9-26 25-48z" fill="#ff9a30"/><path class="lf" d="M80 112c8 11 13 17 13 25a13 13 0 0 1-26 0c0-8 5-14 13-25z" fill="#ffe9b0"/><path d="M68 66l-4 100M92 66l4 100" stroke="#b8924e" stroke-width="3"/><path d="M36 166h88l6 16H30z" fill="#6d5428" stroke="#b8924e" stroke-width="3"/></svg>`;
 const face=(k,big)=>{const C=CREW[k],r=crewRank(k);return `<i class="crw ${big?'big':''}" style="--c:${C.c}">${C.n[0]}<u>${r}</u></i>`;};
 const lootTxt=q=>sealed(q)?'A sealed box, glowing':q.k==='item'?esc(q.it.name):rwText(q),lootPic=q=>sealed(q)?`<span class="cell">${boxSvg}</span>`:q.k==='item'?`<button class="cell r-${q.it.rarity}" data-item="${q.it.id}">${paint(picOf(q.it))}</button>`:`<span class="cell">${rwPic(q)}</span>`;
@@ -8722,17 +8746,22 @@ function planTxt([k,x,p=1]){if(!PLANN[k]||x<.002)return '';const [q,many,one]=PL
   return `<span style="${c?`color:${c}`:''}">${pic}<span>${num} ${PLANG[k]?PLANG[k][g]:''}${x<1||f===1&&!two?one:many}${g>1&&k!=='relic'?`<small>${g} top stats on each</small>`:''}</span></span>`;}
 function lampSum(){const v=loadVal(lampLoad),cap=roadCap(lampWho,lampFar),mn=roadMin(lampWho,lampFar),s=roadSafe(lampWho,lampFar,v),less=roadSafe(lampWho,lampFar,0)-s,met=askMet(lampPlace,lampLoad),V=packVal(lampWho,lampFar,v,met),N=CREW[lampWho].n,full=prog.exp.trips.length>=lampSlots(),F=FARS[lampFar].n.toLowerCase(),no=full?`All ${lampSlots()} lanterns are out`:v>cap?`Too heavy. ${N} carries ${cap} this way`:v<mn?`Put in at least ${mn}`:'';
   return `<div class="lsumt">${lampSvg(s)}<div><h4>Brings back${met?' <em>30% more, they asked for this</em>':''}</h4><div class="lplan">${lampPlan(lampPlace,V).map(planTxt).join('')}</div>${jackLine(lampWho,lampPlace,lampFar,V)}<p class="lab">A fuller cart trades better, but is easier to spot.</p></div></div>
-   <div class="lsend"><p><b class="num ${s>=75?'ok':s>=50?'mid':'bad'}">${s}%</b> to come home safe${outfitNote(lampWho)}${less>=10?`<small>The heavy load costs ${less}%</small>`:''}</p><button class="btn pri" data-lsend ${no?'disabled':''}>${no||`Send ${N} ${F==='deep'?'deep':F}`}</button></div>`;}
+   <div class="lsend"><p><b class="num ${s>=75?'ok':s>=50?'mid':'bad'}">${s}%</b> to come home safe${outfitNote(lampWho)}${less>=10?`<small class="lhv">The heavy load costs ${less}%</small>`:''}<small>If caught: keep about ${{50:'half',65:'two thirds'}[Math.round(outfitPart(lampWho)*100)]||'a third'}, or fight for all of it</small></p>${!full&&v<mn&&!lampLow?'<button class="btn pri" data-lfill>Fill the cart</button>':`<button class="btn pri" data-lsend ${no?'disabled':''}>${no||`Send ${N} ${F==='deep'?'deep':F}`}</button>`}</div>`;}
 function lampHome(){const A=lampAsks(),opt=(k,on,v,h)=>`<button data-l${k}="${v}" class="${on?'on':''}">${h}</button>`;
   return `<div class="lamp">${lampShelf()}<section class="lgo"><h4>Where to?</h4><div class="l3">${Object.entries(ROADS).map(([k,R])=>{const a=A[k],ok=a.k&&askMet(k,lampLoad);return opt('place',lampPlace===k,k,`<b>${R.n}</b><small>${R.d}</small>${a.k?`<small class="ask ${ok?'ok':''}">Asks for ${askTxt(a)}${ok?', done':`: +30%`}</small>`:''}`);}).join('')}</div>
-   <h4>How far?</h4><div class="l3">${FARS.map((F,i)=>{const m=roadMaps(lampWho,i);return opt('far',lampFar===i,i,`<b>${F.n}</b><small>${['Safest','Better trade','Best trade, most danger'][i]}, ${m} map${m>1?'s':''}</small>`);}).join('')}</div><div id="lsum">${lampSum()}</div></section></div>`;}
+   <h4>How far?</h4><div class="l3">${FARS.map((F,i)=>{return opt('far',lampFar===i,i,`<b>${F.n}, ${durTxt(roadMs(lampWho,i))}</b><small>${['Safest','Better trade','Best trade and finds, most danger'][i]}</small>`);}).join('')}</div><div id="lsum">${lampSum()}</div></section></div>`;}
 // ---- the four of them, always on top
-function lampCrew(){const T=prog.exp.trips;return `<div class="lcrew">${Object.entries(CREW).map(([k,C])=>{const t=tripOf(k),s=!t?C.b:{away:`Out, back after ${t.left} map${t.left>1?'s':''}`,home:'Is home!',lost:'Did not come home',ready:'In the cage',fight:'In the cage'}[t.st];return `<div class="lcw"><button data-lwho="${k}" class="${lampWho===k?'on':''} ${t?'s-'+t.st:''}">${face(k)}<span><b>${C.n}</b><small>${s}</small></span></button>${outfitBtn(k)}</div>`;}).join('')}<p class="lab">${T.length} of ${lampSlots()} lanterns out</p></div>`;}
+function lampCrew(){const T=prog.exp.trips;return `<div class="lcrew">${Object.entries(CREW).map(([k,C])=>{const t=tripOf(k),s=!t?C.b:{away:`Back ${hhmm(t.end)}`,home:'Is home!',lost:'Did not come home',ready:'In the cage',fight:'In the cage'}[t.st];return `<div class="lcw"><button data-lwho="${k}" class="${lampWho===k?'on':''} ${t?'s-'+t.st:''}">${face(k)}<span><b>${C.n}</b><small>${s}</small></span></button>${outfitBtn(k)}</div>`;}).join('')}<p class="lab">${T.length} of ${lampSlots()} lanterns out</p></div>`;}
 const lampHead=(e,t,p)=>`<div class="ltop">${face(e.who,true)}<div><h3>${t}</h3><p>${p}</p></div></div>`,roadTxt=e=>`${ROADS[e.place].n}, ${FARS[e.far].n.toLowerCase()}`;
 const backBtn=e=>`<button class="btn" data-lhome>${lampSure?`Yes, bring ${CREW[e.who].n} home`:`Bring ${CREW[e.who].n} home`}</button>`;
-function lampPage(){if(!lampOpen())return `<div class="lwait">${lampSvg(12)}<p>Hessa sends villagers out with a lantern, and they bring back loot. The roads are still too dark: finish the first act.</p></div>`;prog.seen.lamp=1;const t=tripOf(lampWho);return lampCrew()+(lampView==='outfit'?outfitPage(lampWho):t?tripPage(t):lampHome());}
+function lampPage(){if(!lampOpen())return `<div class="lwait">${lampSvg(12)}<p>Hessa sends villagers out with a lantern, and they bring back loot. The roads are still too dark: finish the first act.</p></div>`;prog.seen.lamp=1;const t=tripOf(lampWho);return lampView==='back'?awayPage():lampCrew()+(lampView==='outfit'?outfitPage(lampWho):t?tripPage(t):lampHome());}
+// you come back to the game, and somebody came home or did not
+let lampGoneMs=0;
+function awayPage(){const T=[...prog.exp.trips].sort((a,b)=>'hlrfa'.indexOf(a.st[0])-'hlrfa'.indexOf(b.st[0])),home=T.filter(t=>t.st==='home').length;
+  return `<div class="laway"><h3>You were away for ${durTxt(lampGoneMs)}</h3>${T.map(t=>`<div class="s-${t.st}">${face(t.who,true)}<span><b>${CREW[t.who].n}</b>${roadTxt(t)}</span><em>${t.st==='home'?t.free?'Caught, and fought free':'Home with a full pack':t.st==='away'?`Back ${backAt(t.end)}`:'Did not come home'}</em></div>`).join('')}
+   <button class="btn pri" data-lback>${home>1?`Unpack all ${home}`:home?'Unpack':'See what happened'}</button></div>`;}
 function tripPage(e){const N=CREW[e.who].n;
-  if(e.st==='away')return `<div class="lwait">${lampSvg(e.safe)}${lampHead(e,`${N} is out there`,`${roadTxt(e)}. ${e.safe}% chance to walk back alone.`)}<div class="lsteps">${Array.from({length:roadMaps(e.who,e.far)},(_,i)=>`<i class="${i<roadMaps(e.who,e.far)-e.left?'on':''}"></i>`).join('')}</div><p class="lab">Back after ${e.left} more map${e.left>1?'s':''} or level${e.left>1?'s':''} that you clear. Only ones near your highest count.</p></div>`;
+  if(e.st==='away')return `<div class="lwait">${lampSvg(e.safe)}${lampHead(e,`${N} is out there`,`${roadTxt(e)}. ${e.safe}% chance to walk back alone.`)}<p class="lcount"><b class="num" data-lend="${e.end}">${leftTxt(e.end-Date.now())}</b><span>Back ${backAt(e.end)}</span></p><p class="lab">The trip goes on while you fight, and while the game is closed. ${N} waits for you here.</p></div>`;
   if(e.st==='home')return unpackPage(e);
   // lost: one page for the whole choice. When it is paid already, and the page closed during the fight, the same page with the door open
   const g=lampG(e),p=lampP(e),paid=e.st==='ready',ok=paid||inv.glimmer>=g&&inv.prism>=p,od=[40,22,7].map(v=>Math.round(v*[.8,1,1.6][e.far]));
@@ -8740,13 +8769,14 @@ function tripPage(e){const N=CREW[e.who].n;
    <div class="ltwo"><article><h3>Give up the pack</h3><p>Hessa rings the bell. ${N} drops the pack, slips away and walks home. You keep:</p>${lootRow(lampPart(e.loot,outfitPart(e.who)))}${backBtn(e)}</article>
    <article class="risk"><h3>Fight for it</h3><p>Go down now and beat ${shortBoss('snuffer')}, map level ${mapNo(e.L)}. He fears <b>Fire</b>. You win:</p>${lootRow(e.loot)}<p class="lonely"><b>One life.</b> If you fall, the pack${paid?'':', your payment'}${Object.keys(outfitOf(e.who)).length?`, one piece of the gear ${N} wears`:''} and one rank of ${N} are gone.</p>${e.esc?'<p class="bad">You left the fight once. If you leave again, it is lost.</p>':''}<button class="btn pri" ${paid?'data-lfight':'data-lpay'} ${ok?'':'disabled'}>${paid?'Go down':`Go down for ${cost(g,'glimmer')} ${cost(p,'prism')}`}</button></article></div>
    <h4 class="lh4">Only he drops these</h4><div class="lonly">${LAMPREL.map((r,i)=>`<div class="mini">${paint(PICN[r.name])}<span><b>${r.name}</b>${r.desc}. <i>${od[i]}% chance</i></span></div>`).join('')}</div>`;}
-function lampOpenNow(){lampLoad={glim:0,sh:{},items:[]};lampWho=lampPick();lampView='';const l=prog.exp.last;if(l){lampPlace=l.place;lampFar=l.far;}lampUnpack();}
+function lampOpenNow(){lampLoad={glim:0,sh:{},items:[]};lampLow=false;lampWho=lampPick();lampView='';if(G.lampAway){lampGoneMs=G.lampAway;G.lampAway=0;if(prog.exp.trips.some(t=>t.st!=='away'))lampView='back';}const l=prog.exp.last;if(l){lampPlace=l.place;lampFar=l.far;}if(!lampView)lampUnpack();}
 function renderLamp(){const y=($('#npc .lbag')||{}).scrollTop||0,Y=$('#npc').scrollTop;renderNpc();const b=$('#npc .lbag');if(b)b.scrollTop=y;$('#npc').scrollTop=Y;}
 function lampClick(d){const e=prog.exp,t=tripOf(lampWho);
   if(d.lwho){if(d.lwho===lampWho){if(lampView){lampView='';SND.ui();renderNpc();}}else{outfitTurn(d.lwho);lampWho=d.lwho;SND.ui();note='';lampUnpack();renderNpc();}}else if(d.lplace){lampPlace=d.lplace;SND.ui();renderLamp();}else if(d.lfar){lampFar=+d.lfar;SND.ui();renderLamp();}
+  else if('lback' in d){lampView='';lampWho=lampPick();lampUnpack();SND.ui();renderNpc();}
   else if(cargoClick(d));else if(outfitClick(d));else if(unpackClick(d));
-  else if('lsend' in d){if(lampSend(lampWho,lampPlace,lampFar,lampLoad)){const N=CREW[lampWho].n;lampLoad={glim:0,sh:{},items:[]};SND.shrine();lampLeave(lampWho);if(e.trips.length<lampSlots()){lampWho=lampPick();note=`${N} is on the way. You can send one more`;renderNpc();note='';}else{closeAll(true);toast(`<b>${N}</b> takes the lantern and walks to the Waygate`,5000);}}else SND.deny();}
-  else if('ltake' in d){if(!t||lampShown<t.loot.length||upHold(t))return true;const ok=lampTake(t);SND.coin();if(ok){note='';if(G.lampUp){SND.rank();note=`${CREW[G.lampUp].n} is now a ${CREWRANK[crewRank(G.lampUp)].toLowerCase()}: safer, and carries more`;G.lampUp=null;}const o=e.trips.find(q=>q.st==='home');if(o){lampWho=o.who;lampUnpack();}}else{note='Your bag is full. The rest stays here until you have room';SND.deny();}renderNpc();}
+  else if('lsend' in d){if(lampSend(lampWho,lampPlace,lampFar,lampLoad)){const N=CREW[lampWho].n,gone=lampWho;lampLoad={glim:0,sh:{},items:[]};SND.shrine();lampLeave(lampWho);const hm=e.trips.some(q=>q.st==='home');if(hm||e.trips.length<lampSlots()){lampWho=lampPick();note=`${N} is on the way, back ${backAt(tripOf(gone).end)}${hm?'':'. You can send another'}`;lampUnpack();renderNpc();note='';}else{closeAll(true);toast(`<b>${N}</b> takes the lantern, and is back ${backAt(tripOf(gone).end)}`,5000);}}else SND.deny();}
+  else if('ltake' in d){if(!t||lampShown<t.loot.length||upHold(t))return true;const ok=lampTake(t);SND.coin();if(ok){note='';if(G.lampUp){SND.rank();note=`${CREW[G.lampUp].n} is now a ${CREWRANK[crewRank(G.lampUp)].toLowerCase()}: safer, and carries more`;G.lampUp=null;}cartAgain(t);}else{note='Your bag is full. The rest stays here until you have room';SND.deny();}renderNpc();}
   else if('lhome' in d){if(!lampSure){lampSure=true;SND.ui();}else{lampGiveUp(t);lampSure=false;SND.shrine();save();lampTown();lampUnpack();}renderLamp();}
   else if('lpay' in d){lampSure=false;if(!lampPay(t)){SND.deny();renderNpc();}}
   else if('lfight' in d)startLair(t);
@@ -8797,6 +8827,8 @@ function cartFill(){const a=lampAsks()[lampPlace],v=loadVal(lampLoad);if(v>roadC
     for(const i of loadItems(lampLoad).sort((a,b)=>gearG(a)-gearG(b)))if(over()>0)lampLoad.items.splice(lampLoad.items.indexOf(i.id),1);return true;}
   if(a&&a.k==='sh'&&SHC.includes(a.id)&&shardN(a.id)>=a.n)putShard(a.id,a.n-(lampLoad.sh[a.id]||0));
   putGear(inv.bag.filter(GEARSETS.junk[1]));for(const id of SHC)putShard(id,Math.max(0,shardN(id)-FILLKEEP-(lampLoad.sh[id]||0)));putGlim(Math.floor(inv.glimmer*.8));return loadVal(lampLoad)>v;}
+// after a pack is taken: the same trip again, loaded with what they took last time. The same ten shards and fifth of the Glimmer stay
+function cartAgain(t){const l=t.load||{glim:0,sh:{}};lampPlace=t.place;lampFar=t.far;lampLoad={glim:0,sh:{},items:[]};putGear(inv.bag.filter(GEARSETS.junk[1]));for(const id in l.sh)putShard(id,Math.max(0,Math.min(l.sh[id],shardN(id)-FILLKEEP)));putGlim(Math.min(l.glim,Math.floor(inv.glimmer*.8)));}
 function cartBuy(){const N=cartNext();if(!N||inv.glimmer<N.g||inv.prism<N.p)return false;inv.glimmer-=N.g;inv.prism-=N.p;prog.exp.cart=cartLv()+1;lampLoad.glim=Math.min(lampLoad.glim,inv.glimmer);if(lampLoad.sh.prism>inv.prism)lampLoad.sh.prism=inv.prism;if(!lampLoad.sh.prism)delete lampLoad.sh.prism;cartSeen=0;cartWas=-1;cartMsg='Room for much more now';save();return true;}
 // ---- the shelf
 const shStep=id=>SHC.includes(id)?5:1,shList=()=>['prism',...SHC,...SHG,...SHT].filter(id=>shardN(id)>0||lampLoad.sh[id]);
@@ -8806,30 +8838,30 @@ function lampShelf(){const cap=roadCap(lampWho,lampFar),v=loadVal(lampLoad),mx=M
   ${N?`<div class="lcup"><span>Next: <b>${N.n}</b><small>Holds ${roadCap(lampWho,lampFar,cartLv()+1)}</small></span><button class="btn" data-lcart ${inv.glimmer>=N.g&&inv.prism>=N.p?'':'disabled'}>${cost(N.g,'glimmer')} ${cost(N.p,'prism')}</button></div>`:''}
   <div class="lbtn"><button class="btn lfill" data-lfill>${v>cap?'Make it fit':'Fill it up'}</button>${last?'<button class="btn" data-llast>Same as last</button>':''}${v?'<button class="btn" data-lempty>Empty it</button>':''}</div>
   <p class="lab lcn">Fill it up takes plain gear, common shards and Glimmer. It leaves ${FILLKEEP} of each shard and a fifth of your Glimmer.</p>
-  <label class="lgl"><span>${paint(PICN.glimmer)}Glimmer</span><b class="num" id="lgl">${lampLoad.glim}</b><input type="range" min="0" max="${mx}" step="1" value="${lampLoad.glim}" data-lglim aria-label="Glimmer on the cart"><span id="lgb">${allBtn('Glimmer','glim',lampLoad.glim>0)}</span></label>
+  <button class="btn lhand" data-lhand aria-expanded="${lampHand}">${lampHand?'Hide the list':'Choose yourself'}</button>${lampHand?`<label class="lgl"><span>${paint(PICN.glimmer)}Glimmer</span><b class="num" id="lgl">${lampLoad.glim}</b><input type="range" min="0" max="${mx}" step="1" value="${lampLoad.glim}" data-lglim aria-label="Glimmer on the cart"><span id="lgb">${allBtn('Glimmer','glim',lampLoad.glim>0)}</span></label>
   <div class="lshs">${Object.keys(GEARSETS).map(k=>{const l=setOf(k),n=l.filter(i=>lampLoad.items.includes(i.id)).length;return l.length?`<div class="${n?'on':''}">${paint(picOf(l[0]))}<span>${GEARSETS[k][0]}<small>${n} of ${l.length}</small></span>${allBtn(GEARSETS[k][0],k,n>0)}</div>`:'';}).join('')}
   ${shList().map(id=>{const n=lampLoad.sh[id]||0;return `<div class="${n?'on':''}">${paint(PICN[id])}<span>${shShort(id)}<small>${n} of ${shardN(id)}</small></span><button data-lless="${id}" ${n?'':'disabled'} aria-label="One step less">\u2212</button><button data-lmore="${id}" ${n<shardN(id)?'':'disabled'} aria-label="One step more">+</button>${allBtn(shName(id)+'s',id,n>0)}</div>`;}).join('')}</div>
-  <h4>Your bag</h4><div class="fbag">${itemBag().map(i=>small(i).replace('class="cell',`class="cell ${lampLoad.items.includes(i.id)?'fed':''}`)).join('')||'<p class="lab">Your bag is empty</p>'}</div></section>`;}
+  <h4>Your bag</h4><div class="fbag">${itemBag().map(i=>small(i).replace('class="cell',`class="cell ${lampLoad.items.includes(i.id)?'fed':''}`)).join('')||'<p class="lab">Your bag is empty</p>'}</div>`:''}</section>`;}
 const cartLand=ok=>{if(ok)SND.thud();else cartFull();renderLamp();};
 function lampFeed(it){if(lampView==='outfit')return outfitPick(it);if(tripOf(lampWho)||!it||!inv.bag.includes(it))return;const i=lampLoad.items.indexOf(it.id);if(i>=0){lampLoad.items.splice(i,1);SND.ui();renderLamp();}else cartLand(putGear([it])>0);}
 document.addEventListener('input',e=>{if(!('lglim' in e.target.dataset))return;lampLoad.glim=+e.target.value;$('#lgl').textContent=lampLoad.glim;$('#lgb').innerHTML=allBtn('Glimmer','glim',lampLoad.glim>0);$('#lsum').innerHTML=lampSum();
   const L=cartLook();if(L.n!==cartSeen){if(L.n>cartSeen)SND.thud();$('#lcart').innerHTML=cartScene();}else{cartWas=L.v;$('#lcart .lcv b').textContent=L.v;}}); // the drawing only changes when a piece lands, so it does not flicker under your finger
 // returns true when it handled one
 function cargoClick(d){
-  if(d.lall){const k=d.lall;cartLand(k==='glim'?putGlim(inv.glimmer)>0:GEARSETS[k]?putGear(setOf(k))>0:putShard(k,shardN(k))>0);}
+  if('lhand' in d){lampHand=!lampHand;SND.ui();renderLamp();}else if(d.lall){const k=d.lall;cartLand(k==='glim'?putGlim(inv.glimmer)>0:GEARSETS[k]?putGear(setOf(k))>0:putShard(k,shardN(k))>0);}
   else if(d.lnone){const k=d.lnone;if(k==='glim')lampLoad.glim=0;else if(GEARSETS[k]){const l=setOf(k).map(i=>i.id);lampLoad.items=lampLoad.items.filter(id=>!l.includes(id));}else delete lampLoad.sh[k];SND.ui();renderLamp();}
   else if(d.lmore)cartLand(putShard(d.lmore,shStep(d.lmore))>0);
   else if(d.lless){const id=d.lless,n=(lampLoad.sh[id]||0)-shStep(id);if(n>0)lampLoad.sh[id]=n;else delete lampLoad.sh[id];SND.ui();renderLamp();}
-  else if('lfill' in d){const ok=cartFill();if(!ok&&cartRoom()>0){cartMsg='No leftovers to add';SND.deny();renderLamp();}else cartLand(ok);}
+  else if('lfill' in d){const ok=cartFill();lampLow=loadVal(lampLoad)<roadMin(lampWho,lampFar);if(lampLow)lampHand=true;if(!ok&&cartRoom()>0){cartMsg='No leftovers to add';SND.deny();renderLamp();}else cartLand(ok);}
   else if('lcart' in d){if(cartBuy())SND.buy();else SND.deny();renderLamp();}
   else if('lempty' in d){lampLoad={glim:0,sh:{},items:[]};SND.ui();renderLamp();}
-  else if('llast' in d){const l=prog.exp.last;lampPlace=l.place;lampFar=l.far;lampLoad={glim:0,sh:{},items:lampLoad.items};for(const id in l.sh)putShard(id,l.sh[id]);putGlim(l.glim);cartLand(true);}
+  else if('llast' in d){const l=prog.exp.last;lampPlace=l.place;lampFar=l.far;lampLoad={glim:0,sh:{},items:lampLoad.items};for(const id in l.sh)putShard(id,l.sh[id]);putGlim(Math.min(l.glim,Math.floor(inv.glimmer*.8)));cartLand(true);}
   else return false;return true;}
 
 // ============================================================ Hessa's window: what a villager wears. Tap a thing in your bag, see what it does for them, give it
 let outPick=0,outOnly=''; // the item you look at, and the one kind of gear the bag shows
 const outLines=(m,k)=>[m.safe&&`${m.safe}% safer`,m.cap&&`Carries ${m.cap}% more`,m.back&&`Brings back ${m.back}% more`,m.luck&&m.luck<100&&`${m.luck}% better chance of the best finds`].filter(Boolean);
-const outPerks=(m,k)=>[m.luck>=100&&(m.luck===100?'Twice the chance of the best finds':`${1+m.luck/100} times the chance of the best finds`),m.deep&&'Deep trips take 1 map less',m.free&&`If caught, ${m.free}% chance to fight free with everything`,m.part&&`Saves ${m.part}% of a pack you give up, not a third`].filter(Boolean);
+const outPerks=(m,k)=>[m.luck>=100&&(m.luck===100?'Twice the chance of the best finds':`${1+m.luck/100} times the chance of the best finds`),m.fast&&`Trips take ${m.fast}% less time`,m.free&&`If caught, ${m.free}% chance to fight free with everything`,m.part&&`Saves ${m.part}% of a pack you give up, not a third`].filter(Boolean);
 const outList=(m,k)=>[...outLines(m,k).map(s=>`<span>${s}</span>`),...outPerks(m,k).map(s=>`<span class="perk">${s}</span>`)].join('');
 // the button on every villager: four marks, one for each piece, in the color of what they wear
 const outfitBtn=k=>{const g=outfitOf(k);return `<button class="ogo ${lampView==='outfit'&&lampWho===k?'on':''}" data-ogear="${k}" aria-label="Gear of ${CREW[k].n}">Gear<i>${Object.keys(OUTS).map(s=>`<u class="${g[s]?'r-'+g[s].rarity:''}"></u>`).join('')}</i></button>`;};
@@ -8877,7 +8909,7 @@ function upCard(q,i,on){const J=isJack(q),S=J?SHARDS[q.id]:null,s=J&&sealed(q)&&
 const upBtn=e=>lampShown<e.loot.length?'<button class="btn" data-lshow>Show it all</button>':lampShown<99&&e.loot.some(sealed)?'<button class="btn pri" data-lbox>Open the box</button>':'<button class="btn pri" data-ltake>Take it all</button>';
 function unpackPage(e){const N=CREW[e.who].n,L=e.loot.map((q,i)=>[q,i]),on=i=>i<lampShown,small1=L.filter(([q])=>!upBig(q)),big=L.filter(([q])=>upBig(q));
   return `<div class="lwait up">${lampHead(e,`${N} is home`,e.full?'You came for them. Nothing was left behind.':e.free?`Morrow had them. ${N} fought free and carried everything home.`:e.part?'Safe, and wiser. Most of the pack stayed in the dark.':`Back from ${ROADS[e.place].n.replace('The','the')}, tired and proud.`)}
-   <div class="lloot">${small1.map(([q,i])=>`<div data-up="${i}" class="${on(i)?'':'shut'} ${q.k==='item'?'r-'+q.it.rarity:''} ${upRank(q)>=5?'fine':''}">${lootPic(q)}<span>${lootTxt(q)}</span></div>`).join('')}</div>${big.length?`<div class="upcs">${big.map(([q,i])=>upCard(q,i,on(i))).join('')}</div>`:''}<div class="upb">${upBtn(e)}</div></div>`;}
+   <div class="lloot">${small1.map(([q,i])=>`<div data-up="${i}" class="${on(i)?'':'shut'} ${q.k==='item'?'r-'+q.it.rarity:''} ${upRank(q)>=5?'fine':''}">${lootPic(q)}<span>${lootTxt(q)}${q.k==='item'&&canWear(q.it)&&isUpgrade(q.it)?'<small class="ubet">Better than yours</small>':''}</span></div>`).join('')}</div>${big.length?`<div class="upcs">${big.map(([q,i])=>upCard(q,i,on(i))).join('')}</div>`:''}<div class="upb">${upBtn(e)}</div></div>`;}
 // ---- one piece after the other. Only the piece that lands is touched, so nothing on the page blinks or starts over
 const upHere=e=>!!who&&who.id==='lamp'&&$('#vNpc').classList.contains('on')&&lampWho===e.who&&e.st==='home'&&prog.exp.trips.includes(e)&&lampShown<99;
 const upEl=i=>$(`#npc [data-up="${i}"]`),upHush=on=>{const w=$('#npc .up');if(w)w.classList.toggle('hush',on);};
@@ -9071,7 +9103,7 @@ async function giftHero(i){const f=NAMED[cleanName(typedName).toLowerCase()];if(
 // a hero for testers: the class and path you picked at level 50 in act 5, in plain rare gear of the highest level that drops there. Nothing is spent, no talent and no skill rank, but there is plenty to craft with
 const TESTLV=50,TESTGLIM=40000;
 function testPiece(slot,kind,n=4){let b=null,v=-1;const worn=['helm','armor','gloves','boots'].includes(slot);for(let i=0,k=0;i<60&&k<n;i++){huntSlot=slot;kindForce=kind||null;const it=makeItem('rare',TESTLV);huntSlot=kindForce=null;if(!canWear(it)||worn&&i<40&&weightOf(it)!==LIKES[prog.look])continue;k++;delete it.rune;const s=spotsOf(it)[0];if(!s)continue;const x=rate(calcStats(tryOn(it,s))).all;if(!b||x>v){b=it;v=x;}}return b;}
-function testKit(){prog.name='Test '+CLASSES[prog.look].n;prog.level=G.maxLevel=TESTLV;prog.xp=0;const r=prog.skills.r;buildBarFor(STY());if(prog.asc&&ASC[prog.asc].r)prog.skills.r=r;for(const s in prog.skills){const F=prog.skills[s]&&famOf(prog.skills[s]);if(F&&F.shard)prog.skills[s]=F.shard;}
+function testKit(){prog.name='Test '+CLASSES[prog.look].n;prog.level=G.maxLevel=TESTLV;prog.exp.fast=1;prog.xp=0;const r=prog.skills.r;buildBarFor(STY());if(prog.asc&&ASC[prog.asc].r)prog.skills.r=r;for(const s in prog.skills){const F=prog.skills[s]&&famOf(prog.skills[s]);if(F&&F.shard)prog.skills[s]=F.shard;}
   for(const s of WORN)inv.equip[s]=null;refresh();const k=typeOfB(BU());for(const s of ['weapon','off','helm','armor','gloves','boots','ring','ring2','amulet']){if(s==='off'&&twoH(inv.equip.weapon)&&!usesQuiver())continue;const it=s==='off'&&['dagger','dual'].includes(k)?testPiece('weapon',k):testPiece(s==='ring2'?'ring':s,s==='weapon'?k:null);if(it){inv.equip[s]=it;refresh();}}
   inv.bag=[];inv.glimmer=TESTGLIM;inv.prism=100;for(const q in inv.shards)inv.shards[q]=DEEPONLY.includes(q)||SHARDS[q]&&SHARDS[q].core?0:['crown','zenith','soul','ruin'].includes(q)?5:40;
   for(const g in GLYPHS)prog.gly[g]=Math.max(1,prog.gly[g]||0);
@@ -9242,17 +9274,19 @@ function showTitle(){
   let last=+LS.get('shardfall-slot')||0;if(!have[last])last=have.findIndex(Boolean);const old=pickNew>=0&&have[pickNew];$('#title').classList.toggle('pick',pickNew>=0);$('#title').classList.toggle('many',have.filter(Boolean).length>1);
   const where=!storeOk?'This browser blocks saving for this page, so heroes only last until you close it.':WEB?'Your heroes are saved in this browser.':Cloud.state==='on'?'Your heroes are saved in your Claude account, so they follow you to every device.':Cloud.state==='wait'?'Looking for heroes in your Claude account':'Heroes are saved in this browser only, because your Claude account could not be reached.';
   if(pickNew>=0){const typing=document.activeElement&&document.activeElement.id==='hname';$('#heroes').innerHTML=heroPick(old);if(typing&&$('#hname')){const h=$('#hname');h.focus();h.setSelectionRange(99,99);}}
-  else $('#heroes').innerHTML=have.map((d,i)=>d?`<div class="hero" style="--c:${CLASSES[lookOf(d)].c}"><button class="btn ${i===last?'pri':''}" data-hero="${i}"><b>${d.v>=5?esc(cleanName(d.prog.name))||CLASSES[lookOf(d)].n:'Your hero'}</b><span>${d.v>=5&&cleanName(d.prog.name)?CLASSES[lookOf(d)].n+', '+heroLine(d).toLowerCase():heroLine(d)}</span></button><button class="btn del ${eraseArm===i?'bad':''}" data-erase="${i}">${eraseArm===i?'Really erase?':'Erase'}</button></div>`:'').join('')+(free>=0?`<div><button class="btn ${any?'':'pri'}" data-newhero="${free}">New hero</button></div>`:'')+(bin.length&&free>=0?`<div><button class="btn del" data-unerase>Bring back your erased ${bin[0].v>=5?CLASSES[lookOf(bin[0])].n:'hero'}, ${heroLine(bin[0]).toLowerCase()}</button></div>`:'')+`<p class="note">${where}</p>`;
+  else $('#heroes').innerHTML=have.map((d,i)=>d?`<div class="hero" style="--c:${CLASSES[lookOf(d)].c}"><button class="btn ${i===last?'pri':''}" data-hero="${i}"><b>${d.v>=5?esc(cleanName(d.prog.name))||CLASSES[lookOf(d)].n:'Your hero'}</b><span>${d.v>=5&&cleanName(d.prog.name)?CLASSES[lookOf(d)].n+', '+heroLine(d).toLowerCase():heroLine(d)}${lampHeld(d)}</span></button><button class="btn del ${eraseArm===i?'bad':''}" data-erase="${i}">${eraseArm===i?'Really erase?':'Erase'}</button></div>`:'').join('')+(free>=0?`<div><button class="btn ${any?'':'pri'}" data-newhero="${free}">New hero</button></div>`:'')+(bin.length&&free>=0?`<div><button class="btn del" data-unerase>Bring back your erased ${bin[0].v>=5?CLASSES[lookOf(bin[0])].n:'hero'}, ${heroLine(bin[0]).toLowerCase()}</button></div>`:'')+`<p class="note">${where}</p>`;
   prog.look=pickNew>=0?newLook:lookOf(have[last]);prog.skin=pickNew>=0?newSkin:have[last]&&have[last].prog.skin;titleOf=pickNew>=0?-1:last;titleGear.k=null;setCursors();cursor('point');
   for(const b of document.querySelectorAll('#heroes [data-hero]'))if(pickNew<0)b.onmouseenter=()=>{titleOf=+b.dataset.hero;{const h=read(titleOf);prog.look=lookOf(h);prog.skin=h&&h.prog.skin;}};
 }
 // a hero from before builds had their own spells: the new four take over the ranks you paid for
 function toKits(){moveRanks(Object.keys(prog.ranks).filter(k=>SKILLS[k].cls===prog.look),STY().k);if(prog.borrow&&!Object.values(prog.skills).includes(prog.borrow))prog.borrow=null;buildBarFor(STY());}
+// how many villagers wait for this hero at the great lantern
+const lampHeld=d=>{const x=d.prog&&d.prog.exp,n=x&&Array.isArray(x.trips)?x.trips.filter(t=>t&&(t.st!=='away'||t.end<=Date.now())).length:0;return n?`<em class="hbk">${n===1?'1 villager waits':n+' villagers wait'} at the lantern</em>`:'';};
 function playHero(i){
   const d=read(i);if(d&&!(d.v>=5)&&pickNew!==i){pickNew=i;pickAuto=false;newLook=lookOf(d);newAsc=ascsOf(newLook)[0];newBuild=ASC[newAsc].b;showTitle();return;}
   if(d)LS.set(bak(i),JSON.stringify(d));const had=load(i);let back=-1,moved=false;if(!had){const test=isTester();prog.look=newLook;prog.name=cleanName(typedName);typedName='';prog.skin=newLook==='storm'?newSkin:null;prog.asc=ASC[newAsc]&&ASC[newAsc].cls===newLook?newAsc:null;prog.build=newBuild;buildBarFor(STY());if(prog.asc&&ASC[prog.asc].r)prog.skills.r=ASC[prog.asc].r;for(const s in prog.skills){const F=prog.skills[s]&&famOf(prog.skills[s]);if(F&&F.shard)prog.skills[s]=F.shard;}hid=newId();starter();if(test)testKit();}else if(!(d.v>=5)){back=toClass(newLook);prog.build=newBuild;buildBarFor(STY());prog.shop=[];}else if(d.v<7){LS.set('shardfall-before-kits-'+hid,JSON.stringify(d));if(d.v<6)prog.build=guessBuild();moved=true;}if(had&&!(d.v>=7))toKits();
   let wmsg='';prog.seen.tal2=1;refresh();if(!had)prog.seen.kinds=1;else if(!prog.seen.kinds)wmsg=oldWeapon();if(had&&G.needLeft){G.needLeft=false;if(leftBlade('magic')){refresh();wmsg=`You can hold two weapons and wear two rings now. Your left blade is an item of its own${wmsg?`. ${wmsg}`:''}`;}else wmsg=wmsg||'You can wear two rings now';}
-  pickNew=-1;pickAuto=false;G.title=false;R3.shot=null;refresh();setCursors();applyQuality();setVolumes();newStock(true);fillBounties();$('#title').classList.remove('on');$('#heroes').innerHTML='';$('#hud').classList.remove('off');G.paused=false;enterTown();save();Cloud.queue(hid,true);
+  pickNew=-1;pickAuto=false;G.title=false;R3.shot=null;refresh();setCursors();applyQuality();setVolumes();newStock(true);fillBounties();$('#title').classList.remove('on');$('#heroes').innerHTML='';$('#hud').classList.remove('off');G.paused=false;enterTown();save();Cloud.queue(hid,true);if(G.lampAway)setTimeout(()=>{if(G.lampAway&&!G.title&&G.mode==='town'&&!$('.veil.on'))openNpc(npcs.find(n=>n.id==='lamp'));},700);
   if(G.perkNote&&back<0&&!moved){G.perkNote=false;toast('Perks are gone. Loot is rarer now, and the captain in the barracks pays with shards and, after the acts, with key pieces for the great bosses',12000);}
   else if(back>=0)toast(`You are a ${CL().n} now.${back?` ${back} Glimmer came back from skills you no longer have`:''}`,10000);
   else if(moved){openBook('skills');toast(`Every build has four spells of its own now. You are a ${BU().n}. All your spell ranks moved along, and your old spells are further down`,14000);}

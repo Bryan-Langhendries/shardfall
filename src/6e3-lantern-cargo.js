@@ -43,6 +43,8 @@ function cartFill(){const a=lampAsks()[lampPlace],v=loadVal(lampLoad);if(v>roadC
     for(const i of loadItems(lampLoad).sort((a,b)=>gearG(a)-gearG(b)))if(over()>0)lampLoad.items.splice(lampLoad.items.indexOf(i.id),1);return true;}
   if(a&&a.k==='sh'&&SHC.includes(a.id)&&shardN(a.id)>=a.n)putShard(a.id,a.n-(lampLoad.sh[a.id]||0));
   putGear(inv.bag.filter(GEARSETS.junk[1]));for(const id of SHC)putShard(id,Math.max(0,shardN(id)-FILLKEEP-(lampLoad.sh[id]||0)));putGlim(Math.floor(inv.glimmer*.8));return loadVal(lampLoad)>v;}
+// after a pack is taken: the same trip again, loaded with what they took last time. The same ten shards and fifth of the Glimmer stay
+function cartAgain(t){const l=t.load||{glim:0,sh:{}};lampPlace=t.place;lampFar=t.far;lampLoad={glim:0,sh:{},items:[]};putGear(inv.bag.filter(GEARSETS.junk[1]));for(const id in l.sh)putShard(id,Math.max(0,Math.min(l.sh[id],shardN(id)-FILLKEEP)));putGlim(Math.min(l.glim,Math.floor(inv.glimmer*.8)));}
 function cartBuy(){const N=cartNext();if(!N||inv.glimmer<N.g||inv.prism<N.p)return false;inv.glimmer-=N.g;inv.prism-=N.p;prog.exp.cart=cartLv()+1;lampLoad.glim=Math.min(lampLoad.glim,inv.glimmer);if(lampLoad.sh.prism>inv.prism)lampLoad.sh.prism=inv.prism;if(!lampLoad.sh.prism)delete lampLoad.sh.prism;cartSeen=0;cartWas=-1;cartMsg='Room for much more now';save();return true;}
 // ---- the shelf
 const shStep=id=>SHC.includes(id)?5:1,shList=()=>['prism',...SHC,...SHG,...SHT].filter(id=>shardN(id)>0||lampLoad.sh[id]);
@@ -52,22 +54,22 @@ function lampShelf(){const cap=roadCap(lampWho,lampFar),v=loadVal(lampLoad),mx=M
   ${N?`<div class="lcup"><span>Next: <b>${N.n}</b><small>Holds ${roadCap(lampWho,lampFar,cartLv()+1)}</small></span><button class="btn" data-lcart ${inv.glimmer>=N.g&&inv.prism>=N.p?'':'disabled'}>${cost(N.g,'glimmer')} ${cost(N.p,'prism')}</button></div>`:''}
   <div class="lbtn"><button class="btn lfill" data-lfill>${v>cap?'Make it fit':'Fill it up'}</button>${last?'<button class="btn" data-llast>Same as last</button>':''}${v?'<button class="btn" data-lempty>Empty it</button>':''}</div>
   <p class="lab lcn">Fill it up takes plain gear, common shards and Glimmer. It leaves ${FILLKEEP} of each shard and a fifth of your Glimmer.</p>
-  <label class="lgl"><span>${paint(PICN.glimmer)}Glimmer</span><b class="num" id="lgl">${lampLoad.glim}</b><input type="range" min="0" max="${mx}" step="1" value="${lampLoad.glim}" data-lglim aria-label="Glimmer on the cart"><span id="lgb">${allBtn('Glimmer','glim',lampLoad.glim>0)}</span></label>
+  <button class="btn lhand" data-lhand aria-expanded="${lampHand}">${lampHand?'Hide the list':'Choose yourself'}</button>${lampHand?`<label class="lgl"><span>${paint(PICN.glimmer)}Glimmer</span><b class="num" id="lgl">${lampLoad.glim}</b><input type="range" min="0" max="${mx}" step="1" value="${lampLoad.glim}" data-lglim aria-label="Glimmer on the cart"><span id="lgb">${allBtn('Glimmer','glim',lampLoad.glim>0)}</span></label>
   <div class="lshs">${Object.keys(GEARSETS).map(k=>{const l=setOf(k),n=l.filter(i=>lampLoad.items.includes(i.id)).length;return l.length?`<div class="${n?'on':''}">${paint(picOf(l[0]))}<span>${GEARSETS[k][0]}<small>${n} of ${l.length}</small></span>${allBtn(GEARSETS[k][0],k,n>0)}</div>`:'';}).join('')}
   ${shList().map(id=>{const n=lampLoad.sh[id]||0;return `<div class="${n?'on':''}">${paint(PICN[id])}<span>${shShort(id)}<small>${n} of ${shardN(id)}</small></span><button data-lless="${id}" ${n?'':'disabled'} aria-label="One step less">\u2212</button><button data-lmore="${id}" ${n<shardN(id)?'':'disabled'} aria-label="One step more">+</button>${allBtn(shName(id)+'s',id,n>0)}</div>`;}).join('')}</div>
-  <h4>Your bag</h4><div class="fbag">${itemBag().map(i=>small(i).replace('class="cell',`class="cell ${lampLoad.items.includes(i.id)?'fed':''}`)).join('')||'<p class="lab">Your bag is empty</p>'}</div></section>`;}
+  <h4>Your bag</h4><div class="fbag">${itemBag().map(i=>small(i).replace('class="cell',`class="cell ${lampLoad.items.includes(i.id)?'fed':''}`)).join('')||'<p class="lab">Your bag is empty</p>'}</div>`:''}</section>`;}
 const cartLand=ok=>{if(ok)SND.thud();else cartFull();renderLamp();};
 function lampFeed(it){if(lampView==='outfit')return outfitPick(it);if(tripOf(lampWho)||!it||!inv.bag.includes(it))return;const i=lampLoad.items.indexOf(it.id);if(i>=0){lampLoad.items.splice(i,1);SND.ui();renderLamp();}else cartLand(putGear([it])>0);}
 document.addEventListener('input',e=>{if(!('lglim' in e.target.dataset))return;lampLoad.glim=+e.target.value;$('#lgl').textContent=lampLoad.glim;$('#lgb').innerHTML=allBtn('Glimmer','glim',lampLoad.glim>0);$('#lsum').innerHTML=lampSum();
   const L=cartLook();if(L.n!==cartSeen){if(L.n>cartSeen)SND.thud();$('#lcart').innerHTML=cartScene();}else{cartWas=L.v;$('#lcart .lcv b').textContent=L.v;}}); // the drawing only changes when a piece lands, so it does not flicker under your finger
 // returns true when it handled one
 function cargoClick(d){
-  if(d.lall){const k=d.lall;cartLand(k==='glim'?putGlim(inv.glimmer)>0:GEARSETS[k]?putGear(setOf(k))>0:putShard(k,shardN(k))>0);}
+  if('lhand' in d){lampHand=!lampHand;SND.ui();renderLamp();}else if(d.lall){const k=d.lall;cartLand(k==='glim'?putGlim(inv.glimmer)>0:GEARSETS[k]?putGear(setOf(k))>0:putShard(k,shardN(k))>0);}
   else if(d.lnone){const k=d.lnone;if(k==='glim')lampLoad.glim=0;else if(GEARSETS[k]){const l=setOf(k).map(i=>i.id);lampLoad.items=lampLoad.items.filter(id=>!l.includes(id));}else delete lampLoad.sh[k];SND.ui();renderLamp();}
   else if(d.lmore)cartLand(putShard(d.lmore,shStep(d.lmore))>0);
   else if(d.lless){const id=d.lless,n=(lampLoad.sh[id]||0)-shStep(id);if(n>0)lampLoad.sh[id]=n;else delete lampLoad.sh[id];SND.ui();renderLamp();}
-  else if('lfill' in d){const ok=cartFill();if(!ok&&cartRoom()>0){cartMsg='No leftovers to add';SND.deny();renderLamp();}else cartLand(ok);}
+  else if('lfill' in d){const ok=cartFill();lampLow=loadVal(lampLoad)<roadMin(lampWho,lampFar);if(lampLow)lampHand=true;if(!ok&&cartRoom()>0){cartMsg='No leftovers to add';SND.deny();renderLamp();}else cartLand(ok);}
   else if('lcart' in d){if(cartBuy())SND.buy();else SND.deny();renderLamp();}
   else if('lempty' in d){lampLoad={glim:0,sh:{},items:[]};SND.ui();renderLamp();}
-  else if('llast' in d){const l=prog.exp.last;lampPlace=l.place;lampFar=l.far;lampLoad={glim:0,sh:{},items:lampLoad.items};for(const id in l.sh)putShard(id,l.sh[id]);putGlim(l.glim);cartLand(true);}
+  else if('llast' in d){const l=prog.exp.last;lampPlace=l.place;lampFar=l.far;lampLoad={glim:0,sh:{},items:lampLoad.items};for(const id in l.sh)putShard(id,l.sh[id]);putGlim(Math.min(l.glim,Math.floor(inv.glimmer*.8)));cartLand(true);}
   else return false;return true;}

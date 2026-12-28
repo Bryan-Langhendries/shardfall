@@ -7,15 +7,15 @@ const outfitOf=k=>prog.exp.gear[k]||{},crewWorn=()=>Object.values(prog.exp.gear)
 const OUTT=[.5,1,.95,.8,.55,.35];
 function outPower(it){const q=Math.min(1,it.affixes.filter(real).reduce((s,a)=>s+(OUTT[a.t|0]||.5),0)/6),R={common:.2,magic:.25+.55*q,rare:.45+.55*q,relic:1.1,star:1.35}[it.rarity]||.2;return R*(.4+.6*Math.min(1,(it.ilvl||1)/80));}
 // ---- what a piece does for this villager. perk: what only legendaries bring, by slot. free: chance to fight their way home when caught, part: how much of the pack they save when you give it up
-function outMods(it,k){const w=OUTKIND(it),p=outPower(it),L=RK[it.rarity]-2,o={safe:0,cap:0,back:0,luck:0,deep:0,free:0,part:0};
+function outMods(it,k){const w=OUTKIND(it),p=outPower(it),L=RK[it.rarity]-2,o={safe:0,cap:0,back:0,luck:0,fast:0,free:0,part:0};
   if(w==='weapon'){o.safe=Math.max(1,Math.round(7*p));if(L>0)o.free=[0,35,50][L];}
   else if(w==='armor'){o.safe=Math.max(1,Math.round(8*p));if(L>0)o.part=[0,50,65][L];}
-  else if(w==='boots'){o.cap=Math.max(1,Math.round(40*p));if(L>0){if(k==='wenna')o.back=[0,10,15][L];else o.deep=1;}} // Wenna is that fast already, so hers do something else
+  else if(w==='boots'){o.cap=Math.max(1,Math.round(40*p));if(L>0)o.fast=[0,20,30][L];}
   else{o.back=Math.max(1,Math.round(15*p));o.luck=L>0?[0,100,150][L]:Math.max(1,Math.round(50*p));}
   return o;}
-function outAll(k){const s={safe:0,cap:0,back:0,luck:0,deep:0,free:0,part:0};for(const it of Object.values(outfitOf(k)))if(it){const m=outMods(it,k);for(const i in s)s[i]+=m[i];}return s;}
-// safe: points of safety. cap: times the cart holds. back: times the loot. luck: times the chance of the best finds. deep: maps less on a deep trip
-const crewMods=k=>{const m=outAll(k);return{safe:m.safe,cap:1+m.cap/100,back:1+m.back/100,luck:1+m.luck/100,deep:m.deep};};
+function outAll(k){const s={safe:0,cap:0,back:0,luck:0,fast:0,free:0,part:0};for(const it of Object.values(outfitOf(k)))if(it){const m=outMods(it,k);for(const i in s)s[i]+=m[i];}return s;}
+// safe: points of safety. cap: times the cart holds. back: times the loot. luck: times the chance of the best finds. fast: how much less time a trip takes, in percent
+const crewMods=k=>{const m=outAll(k);return{safe:m.safe,cap:1+m.cap/100,back:1+m.back/100,luck:1+m.luck/100,fast:m.fast};};
 // rolled when they leave, so closing the page changes nothing
 const outfitFree=k=>Math.random()*100<outAll(k).free?1:0,outfitPart=k=>(outAll(k).part||35)/100;
 // ---- giving and taking back. In town only: at home with an unpacked lantern, or with a pack you still have to take

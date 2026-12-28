@@ -1,7 +1,7 @@
 // ============================================================ the Lantern Expedition: you load a basket, a villager trades it out there for something better, and you decide what a lost one is worth
 // prog.exp.trips: one for each villager out there. st away, home, lost, ready (paid, the door is open) or fight. What they find is fixed when they leave, so what you see is what you fight for
 SUFFIX.add('bxbrave');
-const newExp=()=>({trips:[],cart:0,gear:{},asks:{},last:null,crew:{},n:0,won:0}),crewXp=k=>prog.exp.crew[k]|0,crewRank=k=>{const x=crewXp(k);let r=0;while(r<5&&x>=RANKAT[r+1])r++;return r;},lampOpen=()=>G.maxLevel>=LAMPFROM||G.riftMax>0;
+const newExp=()=>({trips:[],cart:0,gear:{},asks:{},last:null,seen:0,fast:0,crew:{},n:0,won:0,xv:2}),crewXp=k=>prog.exp.crew[k]|0,crewRank=k=>{const x=crewXp(k);let r=0;while(r<5&&x>=RANKAT[r+1])r++;return r;},lampOpen=()=>G.maxLevel>=LAMPFROM||G.riftMax>0;
 const tripOf=k=>prog.exp.trips.find(t=>t.who===k),huntTrip=()=>prog.exp.trips.find(t=>t.st==='fight'),endTrip=t=>{prog.exp.trips=prog.exp.trips.filter(q=>q!==t);},lampSlots=()=>G.maxLevel>=40?3:2;
 // ---- what things are worth in Glimmer, close to what Pell asks for them. No Eternal Lock and no Twin Mirror goes on the road
 const SHC=['chaos','temper','sever','seed','twist'],SHG=['crown','whet','anchor'],SHT=['zenith','soul'],lampS=()=>1+G.maxLevel/30;
@@ -11,11 +11,16 @@ const gearG=it=>it.rarity==='star'?4*(40+G.maxLevel):it.rarity==='relic'?40+G.ma
 const loadItems=l=>l.items.map(id=>inv.bag.find(i=>i.id===id)).filter(Boolean),loadVal=l=>Math.round((l.glim||0)+Object.entries(l.sh).reduce((s,[id,n])=>s+n*worthG(id),0)+loadItems(l).reduce((s,i)=>s+gearG(i),0));
 const cartCap=(k=cartLv())=>CARTS[k].x; // the cart grows with prog.exp.cart
 const roadCap=(who,far,k)=>Math.round(FARS[far].cap*lampS()*(1+.2*crewRank(who))*cartCap(k)*crewMods(who).cap/10)*10,roadMin=(who,far)=>Math.round(FARS[far].cap*lampS()*.1/5)*5;
-const roadSafe=(who,far,v)=>{const F=FARS[far];return clamp(Math.round(F.safe-F.drop*Math.min(1,v/roadCap(who,far))+3*crewRank(who)+(who==='marga'?8:0)+(who==='osk'&&far===2?14:0)+crewMods(who).safe),5,95);},roadMaps=(who,far)=>Math.max(1,FARS[far].maps-(who==='wenna'?1:0)-crewMods(who).deep);
+const roadSafe=(who,far,v)=>{const F=FARS[far];return clamp(Math.round(F.safe-F.drop*Math.min(1,v/roadCap(who,far))+3*crewRank(who)+(who==='marga'?8:0)+(who==='osk'&&far===2?14:0)+crewMods(who).safe),5,95);};
+// ---- trips run on the real clock, also while the game is closed. fast: heroes made with the name tester wait seconds where others wait minutes
+const roadMs=(who,far)=>FARS[far].min*6e4*(who==='wenna'?.75:1)*(1-crewMods(who).fast/100)/(prog.exp.fast?60:1),ASKMS=4*36e5;
+const durTxt=ms=>{const m=Math.round(ms/6e4);return ms<9e4?`${Math.max(1,Math.round(ms/1000))} sec`:m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?` ${m%60} min`:''}`;},leftTxt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return s>=3600?`${Math.floor(s/3600)} h ${String(Math.floor(s%3600/60)).padStart(2,'0')} min`:`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;};
+const hhmm=t=>{const d=new Date(t);return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;},backAt=t=>`${new Date(t).toDateString()===new Date().toDateString()?'':'tomorrow '}${hhmm(t)}`;
 // ---- a place can ask for something. Bring all of it and everything they find there is a third more
-const ASKUP=1.3,askN={chaos:12,temper:6,sever:6,seed:6,twist:6,crown:2,whet:2,anchor:2,prism:3};
-function askFor(){if(Math.random()<.5)return{k:'slot',id:pick(SLOTS.filter(s=>s!=='weapon'&&s!=='amulet')),n:2,t:5};const id=pick(['chaos','temper','sever','seed','twist','crown','whet','anchor','prism']);return{k:'sh',id,n:askN[id],t:5};}
-function lampAsks(){const A=prog.exp.asks;if(!Object.keys(A).length){const l=Object.keys(ROADS).sort(()=>Math.random()-.5);A[l[0]]=askFor();A[l[1]]=askFor();A[l[2]]={k:'',t:2};}return A;}
+const ASKUP=1.3,askEnd=()=>Date.now()+ASKMS*rnd(.7,1.3),askN={chaos:12,temper:6,sever:6,seed:6,twist:6,crown:2,whet:2,anchor:2,prism:3};
+const askMany=id=>Math.round(askN[id]*[1,1.5,2,3,4,6][cartLv()]);
+function askFor(){if(Math.random()<.5)return{k:'slot',id:pick(SLOTS.filter(s=>s!=='weapon'&&s!=='amulet')),n:2,until:askEnd()};const id=pick(['chaos','temper','sever','seed','twist','crown','whet','anchor','prism']);return{k:'sh',id,n:askMany(id),until:askEnd()};}
+function lampAsks(){const A=prog.exp.asks;if(!Object.keys(A).length){const l=Object.keys(ROADS).sort(()=>Math.random()-.5);A[l[0]]=askFor();A[l[1]]=askFor();A[l[2]]={k:'',until:Date.now()+36e5};}return A;}
 const askHave=(a,l)=>a.k==='slot'?loadItems(l).filter(i=>i.slot===a.id).length:a.k==='sh'?l.sh[a.id]||0:0,askMet=(place,l)=>{const a=lampAsks()[place];return !!a&&!!a.k&&askHave(a,l)>=a.n;};
 // ---- what comes back. One list for both: the window shows it as a forecast, and the pack is rolled from it
 const packVal=(who,far,v,met)=>{const F=FARS[far],cap=roadCap(who,far),c=Math.min(v,cap);return (F.base*lampS()*(G.maxLevel<30?.5:1)+c*lerp(F.mul[0],F.mul[1],c/cap))*(who==='tobin'?1.1:1)*crewMods(who).back*(met?ASKUP:1);};
@@ -51,31 +56,38 @@ const lampPart=(l,f=.35)=>{const o=[],R=l.filter(q=>q.k==='item'&&q.it.rarity===
 const lampG=t=>Math.round(Math.max(FARS[t.far].g*(1+topL()/40),(t.val||0)*.2)/5)*5,lampP=t=>FARS[t.far].p;
 function lampSend(who,place,far,l){const e=prog.exp,v=loadVal(l),items=loadItems(l);if(tripOf(who)||e.trips.length>=lampSlots()||!lampOpen()||v<roadMin(who,far)||v>roadCap(who,far)||l.glim>inv.glimmer||Object.entries(l.sh).some(([id,n])=>n>shardN(id)))return false;
   const met=askMet(place,l),val=packVal(who,far,v,met),safe=roadSafe(who,far,v),ok=Math.random()*100<safe,free=ok?0:outfitFree(who);inv.glimmer-=l.glim;for(const id in l.sh)if(id==='prism')inv.prism-=l.sh[id];else inv.shards[id]-=l.sh[id];inv.bag=inv.bag.filter(i=>!items.includes(i));
-  e.trips.push({st:'away',who,place,far,safe,val:Math.round(val),L:Math.max(LAMPFROM,topL()),left:roadMaps(who,far),ok:ok||!!free,free,loot:lampLoot(place,val,who,far),esc:0,full:0,part:0,met:0});
-  if(met)e.asks[place]={k:'',t:3};e.last={place,far,glim:l.glim,sh:{...l.sh}};e.n++;save();return true;}
-// a map counts when it is not far below what you can do
-function lampCleared(){const e=prog.exp;if(G.info.apex==='snuffer'||G.level<topL()-14)return;const A=lampAsks();for(const k in A)if(--A[k].t<=0)A[k]=askFor();
-  const back=[],gone=[],free=e.trips.filter(t=>t.st==='away'&&t.left<=1&&t.free&&t.ok).map(t=>CREW[t.who].n);for(const t of e.trips)if(t.st==='away'&&--t.left<=0){t.st=t.ok?'home':'lost';t.met=0;(t.ok?back:gone).push(`<b>${CREW[t.who].n}</b>`);}
-  if(back.length)after(3.5,()=>toast(`${back.join(' and ')} ${back.length>1?'are':'is'} back in Lanternrest, with a full pack${free.length?`. ${free.join(' and ')} fought free from ${shortBoss('snuffer')}!`:''}`,6000));if(gone.length)after(back.length?7:3.5,()=>{SND.descend();toast(`The great lantern flickers. ${gone.join(' and ')} did not come home. Hessa knows where to look`,7000);});}
+  e.trips.push({st:'away',who,place,far,safe,val:Math.round(val),L:Math.max(LAMPFROM,topL()),dur:roadMs(who,far),end:Date.now()+roadMs(who,far),ok:ok||!!free,free,load:{glim:l.glim,sh:{...l.sh}},loot:lampLoot(place,val,who,far),esc:0,full:0,part:0,met:0});
+  if(met)e.asks[place]={k:'',until:Date.now()+36e5};e.last={place,far,glim:l.glim,sh:{...l.sh}};e.n++;save();return true;}
+// what the clock did since the last look. Gives the trips that ended. A clock set back moves every end back with it, so nobody is ever stuck out there
+let lampNews=[];
+function lampTick(){const e=prog.exp,n=Date.now(),d=e.seen&&n<e.seen-5000?n-e.seen:0,over=[],A=e.asks;e.seen=n;if(d){for(const t of e.trips)if(t.st==='away')t.end+=d;for(const k in A)A[k].until+=d;}
+  for(const k in A)if(A[k].until<=n)A[k]=askFor();for(const t of e.trips)if(t.st==='away'){t.end=Math.min(t.end,n+t.dur);if(t.end<=n){t.st=t.ok?'home':'lost';t.met=0;over.push(t);}}return over;}
+// once a second while you play. News waits for a quiet moment: in town, or when the map is clear
+function lampBeat(){if(G.title||!prog.exp||!prog.exp.trips.length&&!lampNews.length)return;const over=lampTick(),town=G.mode==='town',open=$('#vNpc').classList.contains('on')&&who&&who.id==='lamp';
+  if(over.length){save();lampNews.push(...over);if(town)lampTown();if(open){if(over.some(t=>t.who===lampWho)&&lampView!=='outfit')lampUnpack();renderLamp();}}
+  for(const el of document.querySelectorAll('[data-lend]'))el.textContent=leftTxt(el.dataset.lend-Date.now());
+  if(open)lampNews=[];if(!lampNews.length||!(town||G.cleared)||$('.veil.on'))return;const l=lampNews.filter(t=>prog.exp.trips.includes(t)),N=l=>l.map(t=>`<b>${CREW[t.who].n}</b>`).join(' and '),back=l.filter(t=>t.st==='home'),gone=l.filter(t=>t.st==='lost'),free=back.filter(t=>t.free);lampNews=[];
+  if(back.length&&!town)toast(`${N(back)} ${back.length>1?'are':'is'} back in Lanternrest, with a full pack${free.length?`. ${N(free)} fought free from ${shortBoss('snuffer')}!`:''}`,6000);if(gone.length){SND.descend();toast(`The great lantern flickers. ${N(gone)} did not come home. Hessa knows where to look`,7000);}}
+setInterval(lampBeat,1000);
 const lampXp=(k,n)=>{const r=crewRank(k);prog.exp.crew[k]=crewXp(k)+n;return crewRank(k)>r;};
 // bring them home: a part of the loot, and what they learned
 function lampGiveUp(t){if(!t||!['lost','ready'].includes(t.st))return;t.loot=lampPart(t.loot,outfitPart(t.who));t.st='home';t.full=0;t.met=0;t.part=1;}
 function lampPay(t){const g=lampG(t),p=lampP(t);if(t.st!=='lost'||inv.glimmer<g||inv.prism<p)return false;inv.glimmer-=g;inv.prism-=p;t.st='ready';startLair(t);return true;}
-function lampLose(){const t=huntTrip();if(!t||t.st!=='fight')return;const r=crewRank(t.who);prog.exp.crew[t.who]=RANKAT[Math.max(0,r-1)];outfitLost(t);endTrip(t);G.lairLost=t.who;}
+function lampLose(){const t=huntTrip();if(!t||t.st!=='fight')return;const r=crewRank(t.who);prog.exp.crew[t.who]=r?(RANKAT[r-1]+RANKAT[r])>>1:0;outfitLost(t);endTrip(t);G.lairLost=t.who;}
 // one villager's pack into yours. What does not fit stays with them
 function lampTake(t){if(!t||t.st!=='home')return true;const keep=[];for(const q of t.loot){if(q.k==='glim')inv.glimmer+=q.n;else if(q.k==='prism')inv.prism+=q.n;else if(q.k==='shard')inv.shards[q.id]=(inv.shards[q.id]||0)+q.n;else if(q.k==='key'){prog.keys=prog.keys||{};prog.keys[q.id]=keyN(q.id)+q.n;}
     else if(inv.bag.length<BAG){q.it.id=uid++;inv.bag.push(q.it);G.newBag++;if(q.it.rarity==='relic'){G.relicsFound++;prog.codex[q.it.name]=(prog.codex[q.it.name]||0)+1;}}else keep.push(q);}
-  t.loot=keep;if(keep.length){save();return false;}const up=lampXp(t.who,t.full?3:1);endTrip(t);G.lampUp=up?t.who:null;refresh();save();return true;}
+  t.loot=keep;if(keep.length){save();return false;}const up=lampXp(t.who,FARXP[t.far]*(t.full?3:1));endTrip(t);G.lampUp=up?t.who:null;refresh();save();return true;}
 function loadTrip(x,d){if(!x||!['away','home','lost','trail','ready','fight'].includes(x.st)||!CREW[x.who]||!ROADS[x.place]||!FARS[x.far]||!Array.isArray(x.loot))return null;
   return{st:x.st==='trail'?'ready':x.st, // up to version 125 there were signs to find first
-    who:x.who,place:x.place,far:x.far,safe:x.safe|0,val:Math.max(0,x.val|0),L:clamp(x.L|0,LAMPFROM,999),left:clamp(x.left|0,1,FARS[x.far].maps),ok:!!x.ok,free:x.free?1:0,esc:x.esc|0,full:x.full?1:0,part:x.part?1:0,met:0,
+    who:x.who,place:x.place,far:x.far,safe:x.safe|0,val:Math.max(0,x.val|0),L:clamp(x.L|0,LAMPFROM,999),dur:+x.dur>0?+x.dur:3e5*clamp(x.left|0,1,2),end:+x.end>0?+x.end:Date.now()+3e5*clamp(x.left|0,1,2),ok:!!x.ok,free:x.free?1:0,esc:x.esc|0,full:x.full?1:0,part:x.part?1:0,met:0,load:{glim:Math.max(0,(x.load||{}).glim|0),sh:Object.fromEntries(Object.entries((x.load||{}).sh||{}).filter(([id,n])=>(askN[id]||SHT.includes(id))&&n>0))},
     loot:x.loot.filter(q=>q&&(q.k==='item'?okItem(q.it):q.n>0&&(q.k==='shard'?SHARDS[q.id]:q.k==='key'?APEX[q.id]:['glim','prism'].includes(q.k)))).map(q=>q.k==='item'?{k:'item',it:fixItem(q.it,d)}:q)};}
-function loadExp(p,d){const e=newExp(),x=p.exp;if(x&&typeof x==='object'){for(const k in CREW)if(x.crew&&x.crew[k]>0)e.crew[k]=Math.min(99,x.crew[k]|0);e.n=x.n|0;e.won=x.won|0;
+function loadExp(p,d){const e=newExp(),x=p.exp;if(x&&typeof x==='object'){for(const k in CREW)if(x.crew&&x.crew[k]>0)e.crew[k]=x.xv===2?Math.min(999,x.crew[k]|0):RANKAT[[1,3,6,10,15].filter(q=>x.crew[k]>=q).length];e.seen=+x.seen||0;e.fast=x.fast||/^Test /.test(p.name||'')?1:0;e.n=x.n|0;e.won=x.won|0;
     for(const q of Array.isArray(x.trips)?x.trips:[x]){const t=loadTrip(q,d);if(t&&!e.trips.some(o=>o.who===t.who))e.trips.push(t);} // up to version 124 there was one trip, and it was the whole record
-    for(const k in ROADS){const a=x.asks&&x.asks[k];if(a&&a.t>0&&(a.k===''||a.k==='slot'&&SLOTS.includes(a.id)||a.k==='sh'&&askN[a.id]))e.asks[k]={k:a.k,id:a.id,n:a.k==='slot'?2:askN[a.id],t:a.t|0};}if(Object.keys(e.asks).length<3)e.asks={};
+    for(const k in ROADS){const a=x.asks&&x.asks[k];if(a&&(a.t>0||a.until>0)&&(a.k===''||a.k==='slot'&&SLOTS.includes(a.id)||a.k==='sh'&&askN[a.id]))e.asks[k]={k:a.k,id:a.id,n:a.k==='slot'?2:clamp(a.n|0,askN[a.id],askN[a.id]*6),until:+a.until||Date.now()+a.t*12e5};}if(Object.keys(e.asks).length<3)e.asks={};
     const l=x.last;if(l&&ROADS[l.place]&&FARS[l.far]){e.last={place:l.place,far:l.far,glim:Math.max(0,l.glim|0),sh:{}};for(const id in l.sh||{})if(askN[id]||SHT.includes(id))e.last.sh[id]=Math.max(0,l.sh[id]|0);}}
   loadOutfit(e,x,d);e.cart=clamp((x&&x.cart)|0,0,9);
-  prog.exp=e;const f=e.trips.find(t=>t.st==='fight');if(f){if(f.esc<1){f.esc++;f.st='ready';}else{lampLose();G.lairLost=null;}}} // the page closed during the fight: once the door is still open, the second time it counts as lost
+  prog.exp=e;{const was=e.seen;G.lampAway=lampTick().length&&Date.now()-was>12e4?Date.now()-was:0;}const f=e.trips.find(t=>t.st==='fight');if(f){if(f.esc<1){f.esc++;f.st='ready';}else{lampLose();G.lairLost=null;}}} // the page closed during the fight: once the door is still open, the second time it counts as lost
 // ---- the lair: one life, no way back, and whoever is in the cage watches
 const inLair=()=>G.mode==='level'&&G.info&&G.info.apex==='snuffer',LAIRSEE=430;
 function startLair(e){if(!e||e.st!=='ready'||huntTrip())return;e.st='fight';save();const F=FARS[e.far];BOSSES.snuffer.hp=F.hp;APEX.snuffer.hard=F.hard;APEX.snuffer.marks=e.far?[.75,.5,.25]:[.66,.33];G.modIds=[];computeMod();forgetLevel();closeAll(true);G.portalLatch=false;genRift(e.L,'snuffer');G.lives=1;G.tw={see:LAIRSEE};
