@@ -1,17 +1,17 @@
 // ============================================================ loading a hero
-function blank0(){for(const s of WORN)inv.equip[s]=null;Object.assign(inv,{bag:[],stash:[],glimmer:0,prism:0,mastery:0,attune:0,shards:noShards()});Object.assign(prog,{level:1,xp:0,build:'thunder',picks:{},borrow:null,pair:0,skills:{...CLASSES.storm.start,f:null},auras:[],ranks:{},mods:{},tree:[],tv:2,fs:1,pkx:0,totg:1,skin:null,asc:null,alife:{},gly:{},gl:{},apex:{},keys:{},seals:{},codex:{},best:{},seen:{},bounties:[],shop:[],boon:null,hunt:null,stamps:0,dry:0,perks:{},offer:[],vars:{},luck:{},look:'storm',maps:{},board:{},wear:2,name:'',log:{}});mapDiff=0;selL=0;Object.assign(G,{maxLevel:1,riftMax:0,totalKills:0,relicsFound:0,starsFound:0,comboBest:0,migrated:false,newBag:0});uid=1;}
+function blank0(){shBase={};for(const s of WORN)inv.equip[s]=null;Object.assign(inv,{bag:[],stash:[],glimmer:0,prism:0,mastery:0,attune:0,shards:noShards()});Object.assign(prog,{level:1,xp:0,build:'thunder',picks:{},borrow:null,pair:0,skills:{...CLASSES.storm.start,f:null},auras:[],ranks:{},mods:{},tree:[],tv:2,fs:1,pkx:0,totg:1,skin:null,asc:null,alife:{},gly:{},gl:{},apex:{},keys:{},seals:{},codex:{},best:{},seen:{},bounties:[],shop:[],boon:null,hunt:null,stamps:0,dry:0,perks:{},offer:[],vars:{},luck:{},look:'storm',maps:{},board:{},wear:2,name:'',log:{}});mapDiff=0;selL=0;Object.assign(G,{maxLevel:1,riftMax:0,totalKills:0,relicsFound:0,starsFound:0,comboBest:0,migrated:false,newBag:0});uid=1;}
 blank0();
 // a button that is open but has nothing on it gets the skill of your build back
 function fillBar(){const b=STY();SLOTORD.forEach((s,i)=>{if(prog.skills[s]||KITLV[i]>prog.level||i===2&&prog.look==='rogue')return;const F=famOf(b.k[i]),id=F&&F.shard||b.k[i];if(id&&!onBar(id))prog.skills[s]=id;else prog.skills[s]=b.k.find(k=>!onBar(k)&&!(famOf(k)&&famOf(k).shard&&onBar(famOf(k).shard)))||CL().skills.find(k=>!onBar(k))||null;});}
 const oldLevel=t=>1+Math.round((t-1)/PK); // tiers from before the campaign, placed on the same power curve
 function load(i){
   blank0();undo.length=0;slot=i;lastBody='';const d=read(i);if(!d)return false;hid=d.id||newId();const old=!(d.v>=4);
-  const ok=it=>it&&(SLOTS.includes(it.slot)||it.slot==='off')&&RARITY[it.rarity]&&Array.isArray(it.affixes);const fix=it=>{newName(it);newMana(it);if(!d.spd)oldSpeed(it,d.inv.equip&&d.inv.equip.weapon,(d.prog||{}).look);it.affixes=it.affixes.filter(a=>AFFBY[a.id]&&isFinite(a.v));if(old)it.ilvl=oldLevel(it.ilvl||1);giveBase(it);return it;};
-  G.needLeft=!(d.inv.equip&&'off' in d.inv.equip);for(const s of WORN)inv.equip[s]=ok(d.inv.equip&&d.inv.equip[s])?fix(d.inv.equip[s]):null;for(const k of ['bag','stash'])inv[k]=(d.inv[k]||[]).filter(ok).map(fix);
+  const ok=okItem,fix=it=>fixItem(it,d);if((d.inv.stash||[]).length){if(!d.sh&&d.id)LS.set('shardfall-old-stash-'+d.id,JSON.stringify(d.inv.stash));const S=readShared();if(!d.id)d.id=hid;if(adopt(S,d)&&!writeShared(S))inv.stash=d.inv.stash.filter(ok).map(fix);} // a full disk: they stay with this hero until there is room
+  G.needLeft=!(d.inv.equip&&'off' in d.inv.equip);for(const s of WORN)inv.equip[s]=ok(d.inv.equip&&d.inv.equip[s])?fix(d.inv.equip[s]):null;inv.bag=(d.inv.bag||[]).filter(ok).map(fix);
   for(const k of ['glimmer','prism','mastery','attune'])inv[k]=Math.max(0,Math.floor(+d.inv[k]||0));
   for(const k in SHARDS)inv.shards[k]=Math.max(0,Math.floor(+(d.inv.shards||{})[k]||0));
   const p=d.prog||{},open=old?oldLevel(Math.max(1,d.maxTier||1)):d.maxLevel||1;G.maxLevel=clamp(open,1,LAST);G.riftMax=old?(open>LAST?1:0):d.riftMax||0;G.totalKills=d.totalKills||0;G.relicsFound=d.relicsFound||0;G.starsFound=d.starsFound||0;G.comboBest=d.comboBest||0;
-  const all=[...inv.bag,...inv.stash,...Object.values(inv.equip)].filter(Boolean);uid=Math.max(d.uid||1,1,...all.map(i=>(i.id||0)+1));for(const it of all)if(!it.id)it.id=uid++;
+  const all=[...inv.bag,...Object.values(inv.equip)].filter(Boolean);uid=Math.max(d.uid||1,1,...[...all,...(d.inv.stash||[]).filter(Boolean)].map(i=>(i.id||0)+1));for(const it of all)if(!it.id)it.id=uid++;
   if(d.opt)for(const k in opt)if(k!=='mute'&&typeof d.opt[k]===typeof opt[k])opt[k]=d.opt[k]; // sound off lasts until you close the page, so a stray key never keeps a hero silent
   prog.level=clamp(p.level|0,1,MAXLV);if(old){prog.level=clamp(Math.max(prog.level,Math.round(G.maxLevel*.9)),1,MAXLV);G.migrated=G.maxLevel>1||prog.level>1;}else prog.xp=+p.xp||0;
   if(!(p.wear>=2))for(const s of WORN)if(inv.equip[s])inv.equip[s].old=1; // worn before the best stats asked for a higher level: it stays wearable
@@ -35,7 +35,7 @@ function load(i){
   for(const o of prog.shop)if(o.it){newMana(o.it);if(!d.spd)oldSpeed(o.it,inv.equip.weapon,prog.look);giveBase(o.it);}
   for(const it of all){renameBase(it);renewRelic(it);}
   for(const it of all)if(RK[it.rarity]>2&&!prog.codex[it.name])prog.codex[it.name]=1;
-  return true;
+  syncStash();return true;
 }
 let eraseArm=-1,pickNew=-1,pickAuto=false,newLook='storm',newBuild='thunder',newAsc='arch',newSkin=null;
 const heroLine=d=>{const old=!(d.v>=4),L=old?clamp(oldLevel(d.maxTier||1),1,LAST):d.maxLevel||1,lv=old?Math.max((d.prog&&d.prog.level)||1,Math.round(L*.9)):d.prog.level;return `Level ${lv}, ${d.riftMax?`map level ${LAST+d.riftMax}`:`act ${ROMAN[Math.floor((L-1)/10)]}`}`;},lookOf=d=>d&&d.prog&&CLASSES[d.prog.look]?d.prog.look:'storm';

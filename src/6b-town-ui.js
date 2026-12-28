@@ -10,7 +10,7 @@ const LINES={
 };
 const head=(n,line)=>`<div class="hd"><div><h2>${n.name}</h2><p>${line}</p></div><div class="rowx num" style="flex:none"><span class="cost g">${inv.glimmer} Glimmer</span><span class="cost p">${inv.prism} Prism${inv.prism===1?'':'s'}</span>${XB}</div></div>`;
 let who=null,line='',note='',selL=1;
-function openNpc(n){who=n;note='';revealed=altIt=altRes=altRun=null;altArm=false;line=LINES[n.id]?pick(LINES[n.id]):'';P.goal=null;SND.talk(n.id);
+function openNpc(n){who=n;note='';revealed=altIt=altRes=altRun=null;altArm=false;line=LINES[n.id]?pick(LINES[n.id]):'';P.goal=null;SND.talk(n.id);if(n.id==='stash'){syncStash();Cloud.fresh();}
   if(n.id==='way'){openWay();return;}
   if(n.id==='smith'){atSmith=true;if(touchOn)fTab='H';msg='';openBook('items');
     sel=null;cutting=askSoul=false;renderBook();if(!prog.seen.orsa2)toast('Orsa: Put it on the anvil. Shards are luck, my bench is not',6000);prog.seen.orsa2=1;prog.seen.orsa=1;save();return;}
@@ -33,9 +33,9 @@ const glyphOf=(k,c)=>`<i class="gly" style="--c:${c};--hi:color-mix(in srgb,${c}
 function lightPage(){const c=boonCost(),b=prog.boon&&prog.boon.n>0?prog.boon:null;return `<p class="lab" style="margin-bottom:12px">One blessing at a time. It stays with you for your next 3 maps.</p><div class="pick2">${Object.entries(BOONS).map(([k,o])=>`<button data-boon="${k}" class="${b&&b.id===k?'on':''}" ${inv.glimmer>=c?'':'disabled'}>${glyphOf(o.p,o.c)}<span><b>${o.n}</b><span>${o.d}</span></span>${b&&b.id===k?`<em>${b.n===1?'1 map':b.n+' maps'} left</em>`:cost(c,'glimmer')}</button>`).join('')}</div>`;}
 function innPage(){const c=huntCost();return `<p class="lab" style="margin-bottom:12px">Pick a piece of gear. The next Guardian or champion you kill drops one, always rare and sometimes legendary.</p><div class="pick2 seven">${KINDS().map(s=>`<button data-hunt="${s}" class="${prog.hunt===s?'on':''}" ${inv.glimmer>=c&&prog.hunt!==s?'':'disabled'}>${paint(slotPic(s))}<span><b>${SLOTN[s]}</b></span>${prog.hunt===s?'<em>Your target</em>':cost(c,'glimmer')}</button>`).join('')}</div>`;}
 // ---- stash
-const STASH=120;
+const STASH=240;
 function stashPage(){const srt=l=>[...l].sort((a,b)=>RK[b.rarity]-RK[a.rarity]||SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot));const B=srt(inv.bag),S=srt(inv.stash);
-  return `<div class="two stash"><section><h3 style="margin-bottom:8px">Your bag, ${B.length} of ${BAG}</h3><div class="grid" data-side="bag">${Array.from({length:BAG},(_,i)=>cell(B[i])).join('')}</div></section><section><h3 style="margin-bottom:8px">Stash, ${S.length} of ${STASH}</h3><div class="grid" data-side="stash">${Array.from({length:Math.max(STASH,S.length)},(_,i)=>cell(S[i])).join('')}</div></section></div><p class="lab" style="margin-top:10px">Click an item to move it across.</p>`;}
+  return `<div class="two stash"><section><h3 style="margin-bottom:8px">Your bag, ${B.length} of ${BAG}</h3><div class="grid" data-side="bag">${Array.from({length:BAG},(_,i)=>cell(B[i])).join('')}</div></section><section><h3 style="margin-bottom:8px">Stash of all heroes, ${S.length} of ${STASH}</h3><div class="grid" data-side="stash">${Array.from({length:Math.max(120,Math.min(STASH,Math.ceil(S.length/10+2)*10),S.length)},(_,i)=>cell(S[i])).join('')}</div></section></div><p class="lab" style="margin-top:10px">Click an item to move it across.</p>`;}
 
 // ---- waygate: the acts, great bosses and special maps, each on a page of its own. Maps join them once the acts are done
 let apSel=null,wayTab='acts',mapDiff=0,selA=1;
@@ -111,4 +111,4 @@ function townClick(d,t){
   else if('unerase' in d){bringBack();showTitle();}
   else return false;
   if(!G.title)save();return true;}
-function moveStash(it){const inBag=inv.bag.includes(it),to=inBag?inv.stash:inv.bag,max=inBag?STASH:BAG;if(to.length>=max){note=inBag?'The stash is full':'Your bag is full';SND.deny();}else{const k=inBag?'bag':'stash';inv[k]=inv[k].filter(i=>i!==it);(inBag?inv.stash:inv.bag).push(it);note='';SND.pickup();}save();renderNpc();}
+function moveStash(it){syncStash();if(!inv.bag.includes(it)&&!inv.stash.includes(it)){note='That item is not in the stash any more';SND.deny();renderNpc();return;}const inBag=inv.bag.includes(it),to=inBag?inv.stash:inv.bag,max=inBag?STASH:BAG;if(to.length>=max){note=inBag?'The stash is full':'Your bag is full';SND.deny();}else{const k=inBag?'bag':'stash';inv[k]=inv[k].filter(i=>i!==it);it.id=uid++;(inBag?inv.stash:inv.bag).push(it);note='';SND.pickup();}save();renderNpc();}

@@ -339,7 +339,7 @@ const TOSS=.26; // seconds in the air
 function toss(it){
   if(G.state!=='play')return false;const worn=spotOf(it);if(!worn&&!inv.bag.includes(it))return false;
   let q=null,far=-1;for(let i=0;i<24;i++){const a=P.face+i*2.4,d=58+i%3*20,x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;if(!isOpen(x,y)||!los(P.x,P.y,x,y))continue;const m=Math.min(60,...loot.filter(l=>!l.done).map(l=>Math.hypot(l.tx-x,l.ty-y)));if(m>far){far=m;q=[x,y];}if(m>=60)break;}
-  q=q||[P.x,P.y];if(worn){inv.equip[worn]=null;refresh();}else inv.bag=inv.bag.filter(i=>i!==it);const t=it.rarity;
+  q=q||[P.x,P.y];if(worn){inv.equip[worn]=null;refresh();}else inv.bag=inv.bag.filter(i=>i!==it);it.id=uid++;const t=it.rarity;
   loot.push({id:uid++,sx:P.x,sy:P.y,x:P.x,y:P.y,z:0,t:0,dur:TOSS,tx:q[0],ty:q[1],tier:t,landed:false,done:false,amt:1,item:it,name:it.name,mine:true});
   if(t==='star'||t==='relic')SND.toss(t);return true;}
 // what you put down is never lost: it is saved as if it lay in your stash, and goes there when you leave the place

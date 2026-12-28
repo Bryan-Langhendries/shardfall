@@ -26,7 +26,7 @@ const FIT={
 for(const id in FIT){const b=BUILDS[id],f=FIT[id];b.fitS=f;b.want=[...Object.keys(f.best),...b.want.filter(k=>!f.best[k]&&!f.low.includes(k)&&k!=='dmg')];}
 const fitOf=id=>{const f=BU().fitS;if(SPD[id]){if(spdNo(id))return -1;id='cast';}return f.best[id]?2:f.low.includes(id)?-1:suits(id)?1:0;};
 // runs over the stats from gear only, before the levels are added
-function fitStats(s){const f=BU().fitS;for(const k in f.best)s[k]*=f.best[k];for(const k of f.low)s[k]*=LOW;for(const k of [...Object.keys(f.best),...f.low])s[k]=Math.round(s[k]);s.byP=f.by?Math.max(0,s[f.by[0]])/f.by[1]*f.by[2]:0;}
+function fitStats(s){const f=BU().fitS;for(const k in f.best)s[k]*=f.best[k];for(const k of f.low)s[k]*=LOW;for(const k of [...Object.keys(f.best),...f.low])s[k]=Math.round(s[k]);{const c=f.best.cast||(f.low.includes('cast')?LOW:1);if(c!==1)for(const k of ['castG','aspd'])s[k]=Math.round(s[k]*c);}s.byP=f.by?Math.max(0,s[f.by[0]])/f.by[1]*f.by[2]:0;}
 const byTxt=f=>f.by?`Every ${f.by[1]}${f.by[0]==='move'||f.by[0]==='heal'?'%':''} ${STATN[f.by[0]]} on your gear gives ${f.by[2]}% more damage`:'';
 // extra damage of one kind counts together with the element, as the tags do
 const kindX=(k,el,s=ST)=>1+(s[k]||0)/(100+Math.max(s[EL[el].k]||0,GC&&GC.el===el&&SKILLS[GC.id]?s[EL[SKILLS[GC.id].el].k]||0:0));

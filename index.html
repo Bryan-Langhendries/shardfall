@@ -824,7 +824,7 @@ body.touch{position:fixed;inset:0;overscroll-behavior:none;-webkit-touch-callout
 </head>
 <body>
 <canvas id="gl"></canvas><div id="dark" hidden></div><canvas id="ov"></canvas>
-<div id="fade" aria-hidden="true"></div><div id="ver">v118, 28 Dec</div><button id="snd" class="btn" data-unmute="1" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Sound is off</button>
+<div id="fade" aria-hidden="true"></div><div id="ver">v120, 28 Dec</div><button id="snd" class="btn" data-unmute="1" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Sound is off</button>
 <div id="hud" class="off">
   <div id="rift"><h2 id="rName"></h2><div class="t" id="rInfo"></div><div id="lives" class="lives" title="Lives left on this map"></div><div id="hoardH" hidden></div><div id="buffs"></div><button id="jobB" data-hud="jobs" aria-label="Bounties" title="Bounties" hidden><svg viewBox="0 0 48 48"><path class="f" d="M12 7h24v34l-4-3-4 3-4-3-4 3-4-3-4 3z"/><path d="M18 16h12M18 23h12M18 30h7"/></svg><mark hidden></mark></button><div id="track" hidden></div></div>
   <div id="boss" hidden><h3></h3><div><s></s><i></i></div></div>
@@ -1395,7 +1395,7 @@ const FIT={
 for(const id in FIT){const b=BUILDS[id],f=FIT[id];b.fitS=f;b.want=[...Object.keys(f.best),...b.want.filter(k=>!f.best[k]&&!f.low.includes(k)&&k!=='dmg')];}
 const fitOf=id=>{const f=BU().fitS;if(SPD[id]){if(spdNo(id))return -1;id='cast';}return f.best[id]?2:f.low.includes(id)?-1:suits(id)?1:0;};
 // runs over the stats from gear only, before the levels are added
-function fitStats(s){const f=BU().fitS;for(const k in f.best)s[k]*=f.best[k];for(const k of f.low)s[k]*=LOW;for(const k of [...Object.keys(f.best),...f.low])s[k]=Math.round(s[k]);s.byP=f.by?Math.max(0,s[f.by[0]])/f.by[1]*f.by[2]:0;}
+function fitStats(s){const f=BU().fitS;for(const k in f.best)s[k]*=f.best[k];for(const k of f.low)s[k]*=LOW;for(const k of [...Object.keys(f.best),...f.low])s[k]=Math.round(s[k]);{const c=f.best.cast||(f.low.includes('cast')?LOW:1);if(c!==1)for(const k of ['castG','aspd'])s[k]=Math.round(s[k]*c);}s.byP=f.by?Math.max(0,s[f.by[0]])/f.by[1]*f.by[2]:0;}
 const byTxt=f=>f.by?`Every ${f.by[1]}${f.by[0]==='move'||f.by[0]==='heal'?'%':''} ${STATN[f.by[0]]} on your gear gives ${f.by[2]}% more damage`:'';
 // extra damage of one kind counts together with the element, as the tags do
 const kindX=(k,el,s=ST)=>1+(s[k]||0)/(100+Math.max(s[EL[el].k]||0,GC&&GC.el===el&&SKILLS[GC.id]?s[EL[SKILLS[GC.id].el].k]||0:0));
@@ -2758,7 +2758,7 @@ const TOSS=.26; // seconds in the air
 function toss(it){
   if(G.state!=='play')return false;const worn=spotOf(it);if(!worn&&!inv.bag.includes(it))return false;
   let q=null,far=-1;for(let i=0;i<24;i++){const a=P.face+i*2.4,d=58+i%3*20,x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;if(!isOpen(x,y)||!los(P.x,P.y,x,y))continue;const m=Math.min(60,...loot.filter(l=>!l.done).map(l=>Math.hypot(l.tx-x,l.ty-y)));if(m>far){far=m;q=[x,y];}if(m>=60)break;}
-  q=q||[P.x,P.y];if(worn){inv.equip[worn]=null;refresh();}else inv.bag=inv.bag.filter(i=>i!==it);const t=it.rarity;
+  q=q||[P.x,P.y];if(worn){inv.equip[worn]=null;refresh();}else inv.bag=inv.bag.filter(i=>i!==it);it.id=uid++;const t=it.rarity;
   loot.push({id:uid++,sx:P.x,sy:P.y,x:P.x,y:P.y,z:0,t:0,dur:TOSS,tx:q[0],ty:q[1],tier:t,landed:false,done:false,amt:1,item:it,name:it.name,mine:true});
   if(t==='star'||t==='relic')SND.toss(t);return true;}
 // what you put down is never lost: it is saved as if it lay in your stash, and goes there when you leave the place
@@ -3021,7 +3021,7 @@ function killExtra(m){const s=ST.sp;if(s.wild){P.heat=Math.min(25,(P.heat||0)+1)
 function starter(){const ty=typeOfB(BU()),first=Object.keys(WEAP[prog.look])[0];for(let [slot,base,name,aff] of CL().kit){if(slot==='weapon'&&ty!==first){base=WEAP[prog.look][ty][0];name='Old '+WNAME[ty];}const it={id:uid++,ilvl:1,slot,base,name,rarity:'magic',affixes:aff.map(([id,v])=>({id,v,lo:Math.max(1,Math.round(v*.7)),hi:Math.round(v*1.2),t:5}))};addImplicit(it);inv.equip[slot]=it;}leftBlade('common');}
 // a hero from before heroes had classes picks one: skills are swapped, what was paid for lost skills comes back, element stats on gear follow
 function toClass(c){prog.look=c;prog.auras=prog.auras.filter(auraOk);const C=CLASSES[c];let back=0;for(const id in prog.ranks)if(!C.skills.includes(id)){for(let n=0;n<prog.ranks[id];n++)back+=rankCost(n);delete prog.ranks[id];}for(const id in prog.mods)if(!C.skills.includes(id))delete prog.mods[id];
-  inv.glimmer+=back;prog.build=buildsOf(c)[0].id;prog.borrow=null;const it=[...inv.bag,...inv.stash,...Object.values(inv.equip)].filter(Boolean);for(const i of it){for(const a of i.affixes){const k=ownEl(a.id);if(k!==a.id&&!i.affixes.some(b=>b!==a&&b.id===k))a.id=k;}const w=CLASSES.storm.weapons.indexOf(i.base);if(w>=0&&i.slot==='weapon'&&RARITY[i.rarity]&&i.rarity!=='relic'&&i.rarity!=='star')i.base=i.name===i.base?(i.name=C.weapons[w]):C.weapons[w];}
+  inv.glimmer+=back;prog.build=buildsOf(c)[0].id;prog.borrow=null;const it=[...inv.bag,...Object.values(inv.equip)].filter(Boolean);for(const i of it){for(const a of i.affixes){const k=ownEl(a.id);if(k!==a.id&&!i.affixes.some(b=>b!==a&&b.id===k))a.id=k;}const w=CLASSES.storm.weapons.indexOf(i.base);if(w>=0&&i.slot==='weapon'&&RARITY[i.rarity]&&i.rarity!=='relic'&&i.rarity!=='star')i.base=i.name===i.base?(i.name=C.weapons[w]):C.weapons[w];}
   buildBarFor(STY());return back;}
 
 // ============================================================ the town, and moving between places
@@ -4503,9 +4503,9 @@ function weaponDrop(il){if(kindForce)return poolOf(kindForce,il);if(!huntSlot&&M
 const poolOf=(t,il)=>t==='dagger'?[...CLASSES.rogue.weapons.slice(0,il<14?3:2),...BLADES2.filter(b=>il>=b[2]).map(b=>b[0])].slice(-4):t==='bow'?bowPool(il):t==='wand1'?WANDS.filter((_,i)=>il>=WANDLV[i]):WEAP[prog.look][t]||Object.values(WEAP).find(w=>w[t])[t];
 // puts a weapon that fits in your hands: the best one you own, or one you get for free. Says what happened, or nothing when there was nothing to do
 function fitWeapon(gift){const b=BU(),t=typeOfB(b),w=inv.equip.weapon;if(!b.k.some(k=>NEEDS[k]))return '';if(w&&(kindOf(w)===t||kindOf(w)==='any'))return '';
-  const own=[...inv.bag,...inv.stash].filter(i=>i.slot==='weapon'&&canWear(i)&&(kindOf(i)===t||kindOf(i)==='any'));let best=null,v=-1;for(const i of own){const r=rate(calcStats(tryOn(i,'weapon'))).all;if(r>v){v=r;best=i;}}
+  const own=inv.bag.filter(i=>i.slot==='weapon'&&canWear(i)&&(kindOf(i)===t||kindOf(i)==='any'));let best=null,v=-1;for(const i of own){const r=rate(calcStats(tryOn(i,'weapon'))).all;if(r>v){v=r;best=i;}}
   const key='gift_'+t;let free=false;if(!best||gift&&!prog.seen[key]&&RK[best.rarity]<2){best=null;const lv=Math.max(1,prog.level),rar=prog.seen[key]?'magic':'rare';for(let n=0;n<(rar==='rare'?10:1);n++){const it={id:uid++,ilvl:lv,slot:'weapon',base:pick(poolOf(t,lv)),rarity:lv<4?'magic':rar,affixes:[]};rerollItem(it);addImplicit(it);const r=rate(calcStats(tryOn(it,'weapon'))).all;if(!best||r>v){best=it;v=r;}}prog.seen[key]=1;free=true;}
-  inv.bag=inv.bag.filter(i=>i!==best);inv.stash=inv.stash.filter(i=>i!==best);if(w)inv.bag.push(w);inv.equip.weapon=best;refresh();if(!inv.equip.off&&!twoH(best)){let o=null,q=rate(ST).all;for(const i of inv.bag)if(canWear(i)&&spotsOf(i).includes('off')){const r=rate(calcStats(tryOn(i,'off'))).all;if(r>q){q=r;o=i;}}if(o)wearAt(o,'off');else leftBlade('common');}return free?`You get ${WANT1[t]} for it: ${best.name}`:`You hold ${best.name} now`;}
+  inv.bag=inv.bag.filter(i=>i!==best);if(w)inv.bag.push(w);inv.equip.weapon=best;refresh();if(!inv.equip.off&&!twoH(best)){let o=null,q=rate(ST).all;for(const i of inv.bag)if(canWear(i)&&spotsOf(i).includes('off')){const r=rate(calcStats(tryOn(i,'off'))).all;if(r>q){q=r;o=i;}}if(o)wearAt(o,'off');else leftBlade('common');}return free?`You get ${WANT1[t]} for it: ${best.name}`:`You hold ${best.name} now`;}
 // heroes from before weapons had kinds: a plain weapon simply becomes the right kind with everything on it, a legendary goes to the bag and a new one takes its place
 function oldWeapon(){const b=BU(),t=typeOfB(b),w=inv.equip.weapon;prog.seen.kinds=1;if(!w)return fitWeapon(true);if(!b.k.some(k=>NEEDS[k])||kindOf(w)===t||kindOf(w)==='any')return '';
   if(RK[w.rarity]<3&&WEAP[prog.look][kindOf(w)]){const from=WEAP[prog.look][kindOf(w)],to=WEAP[prog.look][t],i=Math.max(0,from.indexOf(w.base)),nb=to[Math.min(i,to.length-1)];w.name=w.name.replace(w.base,nb);w.base=nb;refresh();return `Your weapon is ${WANT1[t]} now, with the same stats`;}
@@ -8079,7 +8079,7 @@ const LINES={
 };
 const head=(n,line)=>`<div class="hd"><div><h2>${n.name}</h2><p>${line}</p></div><div class="rowx num" style="flex:none"><span class="cost g">${inv.glimmer} Glimmer</span><span class="cost p">${inv.prism} Prism${inv.prism===1?'':'s'}</span>${XB}</div></div>`;
 let who=null,line='',note='',selL=1;
-function openNpc(n){who=n;note='';revealed=altIt=altRes=altRun=null;altArm=false;line=LINES[n.id]?pick(LINES[n.id]):'';P.goal=null;SND.talk(n.id);
+function openNpc(n){who=n;note='';revealed=altIt=altRes=altRun=null;altArm=false;line=LINES[n.id]?pick(LINES[n.id]):'';P.goal=null;SND.talk(n.id);if(n.id==='stash'){syncStash();Cloud.fresh();}
   if(n.id==='way'){openWay();return;}
   if(n.id==='smith'){atSmith=true;if(touchOn)fTab='H';msg='';openBook('items');
     sel=null;cutting=askSoul=false;renderBook();if(!prog.seen.orsa2)toast('Orsa: Put it on the anvil. Shards are luck, my bench is not',6000);prog.seen.orsa2=1;prog.seen.orsa=1;save();return;}
@@ -8102,9 +8102,9 @@ const glyphOf=(k,c)=>`<i class="gly" style="--c:${c};--hi:color-mix(in srgb,${c}
 function lightPage(){const c=boonCost(),b=prog.boon&&prog.boon.n>0?prog.boon:null;return `<p class="lab" style="margin-bottom:12px">One blessing at a time. It stays with you for your next 3 maps.</p><div class="pick2">${Object.entries(BOONS).map(([k,o])=>`<button data-boon="${k}" class="${b&&b.id===k?'on':''}" ${inv.glimmer>=c?'':'disabled'}>${glyphOf(o.p,o.c)}<span><b>${o.n}</b><span>${o.d}</span></span>${b&&b.id===k?`<em>${b.n===1?'1 map':b.n+' maps'} left</em>`:cost(c,'glimmer')}</button>`).join('')}</div>`;}
 function innPage(){const c=huntCost();return `<p class="lab" style="margin-bottom:12px">Pick a piece of gear. The next Guardian or champion you kill drops one, always rare and sometimes legendary.</p><div class="pick2 seven">${KINDS().map(s=>`<button data-hunt="${s}" class="${prog.hunt===s?'on':''}" ${inv.glimmer>=c&&prog.hunt!==s?'':'disabled'}>${paint(slotPic(s))}<span><b>${SLOTN[s]}</b></span>${prog.hunt===s?'<em>Your target</em>':cost(c,'glimmer')}</button>`).join('')}</div>`;}
 // ---- stash
-const STASH=120;
+const STASH=240;
 function stashPage(){const srt=l=>[...l].sort((a,b)=>RK[b.rarity]-RK[a.rarity]||SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot));const B=srt(inv.bag),S=srt(inv.stash);
-  return `<div class="two stash"><section><h3 style="margin-bottom:8px">Your bag, ${B.length} of ${BAG}</h3><div class="grid" data-side="bag">${Array.from({length:BAG},(_,i)=>cell(B[i])).join('')}</div></section><section><h3 style="margin-bottom:8px">Stash, ${S.length} of ${STASH}</h3><div class="grid" data-side="stash">${Array.from({length:Math.max(STASH,S.length)},(_,i)=>cell(S[i])).join('')}</div></section></div><p class="lab" style="margin-top:10px">Click an item to move it across.</p>`;}
+  return `<div class="two stash"><section><h3 style="margin-bottom:8px">Your bag, ${B.length} of ${BAG}</h3><div class="grid" data-side="bag">${Array.from({length:BAG},(_,i)=>cell(B[i])).join('')}</div></section><section><h3 style="margin-bottom:8px">Stash of all heroes, ${S.length} of ${STASH}</h3><div class="grid" data-side="stash">${Array.from({length:Math.max(120,Math.min(STASH,Math.ceil(S.length/10+2)*10),S.length)},(_,i)=>cell(S[i])).join('')}</div></section></div><p class="lab" style="margin-top:10px">Click an item to move it across.</p>`;}
 
 // ---- waygate: the acts, great bosses and special maps, each on a page of its own. Maps join them once the acts are done
 let apSel=null,wayTab='acts',mapDiff=0,selA=1;
@@ -8180,7 +8180,7 @@ function townClick(d,t){
   else if('unerase' in d){bringBack();showTitle();}
   else return false;
   if(!G.title)save();return true;}
-function moveStash(it){const inBag=inv.bag.includes(it),to=inBag?inv.stash:inv.bag,max=inBag?STASH:BAG;if(to.length>=max){note=inBag?'The stash is full':'Your bag is full';SND.deny();}else{const k=inBag?'bag':'stash';inv[k]=inv[k].filter(i=>i!==it);(inBag?inv.stash:inv.bag).push(it);note='';SND.pickup();}save();renderNpc();}
+function moveStash(it){syncStash();if(!inv.bag.includes(it)&&!inv.stash.includes(it)){note='That item is not in the stash any more';SND.deny();renderNpc();return;}const inBag=inv.bag.includes(it),to=inBag?inv.stash:inv.bag,max=inBag?STASH:BAG;if(to.length>=max){note=inBag?'The stash is full':'Your bag is full';SND.deny();}else{const k=inBag?'bag':'stash';inv[k]=inv[k].filter(i=>i!==it);it.id=uid++;(inBag?inv.stash:inv.bag).push(it);note='';SND.pickup();}save();renderNpc();}
 
 // ============================================================ the page of the great bosses. Each stands there in the flesh, and the whole window takes on what it is made of
 const BVIEW={ // how big it stands in the picture, how high its middle is, which way it looks, and what drifts through the page
@@ -8524,7 +8524,7 @@ const parse=s=>{try{const d=JSON.parse(s);if(!d||!d.inv)return null;oldHero(d.pr
 const read=i=>{const s=LS.get(KEYS[i]);return s?parse(s)||parse(LS.get(bak(i))):null;},readBin=()=>{try{return JSON.parse(LS.get(BIN))||[];}catch(e){return [];}};
 const freeSlot=()=>KEYS.findIndex((_,i)=>!read(i)),slotOf=id=>KEYS.findIndex((_,i)=>{const d=read(i);return d&&d.id===id;});
 function save(){
-  if(G.title||!hid)return;const body={v:7,spd:1,id:hid,inv:{...inv,stash:[...inv.stash,...onFloor()]},prog,opt,maxLevel:G.maxLevel,riftMax:G.riftMax,uid,totalKills:G.totalKills,relicsFound:G.relicsFound,starsFound:G.starsFound,comboBest:G.comboBest},s=JSON.stringify(body);
+  if(G.title||!hid)return;syncStash();const body={v:7,spd:1,sh:1,id:hid,inv:{...inv,stash:[...inv.stash.filter(i=>!i.sid),...onFloor()]},prog,opt,maxLevel:G.maxLevel,riftMax:G.riftMax,uid,totalKills:G.totalKills,relicsFound:G.relicsFound,starsFound:G.starsFound,comboBest:G.comboBest},s=JSON.stringify(body);
   if(s===lastBody)return;const cur=read(slot);if(cur&&cur.id!==hid){const j=slotOf(hid),f=j>=0?j:freeSlot();if(f<0)return;slot=f;}
   const at=Date.now();if(LS.set(KEYS[slot],JSON.stringify({...body,at})))lastBody=s;else if(gate2('full disk',60000))toast('This browser refused to save your hero. Free some space or allow storage for this page',7000);LS.set('shardfall-slot',slot);Cloud.queue(hid);
 }
@@ -8538,35 +8538,76 @@ function bringBack(){const b=readBin(),f=freeSlot();if(!b.length||f<0)return;con
 // ---- the copy in your account. The game never waits for it and works the same without it
 const WEB=true;// build.js turns this on in the website's page, where there is no Claude account
 const Cloud={state:WEB?'off':'wait',col:null,at:{},todo:new Set(),busy:false,last:0,
-  async start(){sweep();if(WEB){if(G.title)showTitle();return;}for(let i=0;i<20&&!window.claude;i++)await new Promise(r=>setTimeout(r,250));
+  async start(){sweep();if(WEB){adoptAll();if(G.title)showTitle();return;}for(let i=0;i<20&&!window.claude;i++)await new Promise(r=>setTimeout(r,250));
     try{const db=await window.claude.use('db'),user=await window.claude.use('user'),id=db&&user&&await user.id();if(!id)throw 0;Cloud.col=db.collection('data/users/'+id);await Cloud.pull();Cloud.state='on';}catch(e){Cloud.state='off';}
-    if(G.title)showTitle();if(Cloud.state==='on'){KEYS.forEach((_,i)=>{const d=read(i);if(d&&(d.at||0)>(Cloud.at[d.id]||0))Cloud.queue(d.id,true);});Cloud.run();}},
-  async pull(){const snap=await Cloud.col.get();let found=0;for(const q of snap.docs){const c=q.data();if(!c)continue;Cloud.at[q.id]=c.at||0;const i=slotOf(q.id),L=i>=0?read(i):null,playing=!G.title&&hid===q.id;if(playing)continue;
+    adoptAll();if(!G.title){syncStash();seeStash();}if(G.title)showTitle();if(Cloud.state==='on'){if(LS.get(SHK))queueStash();KEYS.forEach((_,i)=>{const d=read(i);if(d&&(d.at||0)>(Cloud.at[d.id]||0))Cloud.queue(d.id,true);});Cloud.run();}},
+  async pull(){const snap=await Cloud.col.get();let found=0;for(const q of snap.docs){const c=q.data();if(!c)continue;if(/^stash\d$/.test(q.id)){const B=shParse(c.save),S=readShared();if(B&&mergeShared(S,B))writeShared(S);continue;}Cloud.at[q.id]=c.at||0;const i=slotOf(q.id),L=i>=0?read(i):null,playing=!G.title&&hid===q.id;if(playing)continue;
       if(c.gone){if(L&&(L.at||0)<=c.at)eraseHero(i);else if(!L&&!readBin().some(b=>b.id===q.id)){const d=parse(c.save);if(d){d.gone=c.gone;LS.set(BIN,JSON.stringify([...readBin(),d].slice(0,6)));}}continue;}
       const d=parse(c.save);if(!d)continue;d.at=c.at;if(!L){if(readBin().some(b=>b.id===q.id)){Cloud.queue(q.id,true);continue;}const f=freeSlot();if(f>=0&&LS.set(KEYS[f],JSON.stringify(d)))found++;}
       else if(c.at>(L.at||0)){LS.set(bak(i),JSON.stringify(L));LS.set(KEYS[i],JSON.stringify(d));found++;}}
     if(found&&G.title&&pickAuto)pickNew=-1;},
   queue(id,now){if(Cloud.state==='off')return;Cloud.todo.add(id);if(now)Cloud.last=0;if(Cloud.state==='on')Cloud.run();},
+  // one part of the shared stash: first take over what another device wrote, then write both together
+  sent:{},async stash(id){const n=+id.slice(5);try{const q=await Cloud.col.doc(id).get(),B=q.exists&&q.data()&&shParse(q.data().save),S=readShared();if(B&&mergeShared(S,B)&&writeShared(S)&&!G.title)syncStash();
+      const s=JSON.stringify(shPart(readShared(),n));if(s===Cloud.sent[id]||B&&s===q.data().save||s.length>240000)return true;await Cloud.col.doc(id).set({save:s,at:Date.now(),level:0,hero:'stash',gone:0});Cloud.sent[id]=s;return true;}
+    catch(e){Cloud.todo.add(id);if(e&&/revoked|granted|disabled|removed|invalid|quota/.test(e.code||''))Cloud.state='off';return false;}},
+  // looks for changes from another device when you open the stash
+  async fresh(){if(Cloud.state!=='on')return;for(let n=0;n<SHN;n++)await Cloud.stash('stash'+n);if(!G.title){syncStash();seeStash();}},
   async run(){if(Cloud.busy||!Cloud.col||Date.now()-Cloud.last<40000||!Cloud.todo.size)return;Cloud.busy=true;Cloud.last=Date.now();
-    for(const id of [...Cloud.todo]){Cloud.todo.delete(id);const i=slotOf(id),d=i>=0?read(i):readBin().find(b=>b.id===id);if(!d)continue;const at=d.gone||d.at||Date.now(),s=JSON.stringify(d);if(s.length>240000||(at<=(Cloud.at[id]||0)))continue;
+    for(const id of [...Cloud.todo]){Cloud.todo.delete(id);if(/^stash\d$/.test(id)){if(!await Cloud.stash(id))break;continue;}const i=slotOf(id),d=i>=0?read(i):readBin().find(b=>b.id===id);if(!d)continue;const at=d.gone||d.at||Date.now(),s=JSON.stringify(d);if(s.length>240000||(at<=(Cloud.at[id]||0)))continue;
       try{await Cloud.col.doc(id).set({save:s,at,level:d.prog&&d.prog.level||1,hero:d.prog&&d.prog.look||'',gone:d.gone||0});Cloud.at[id]=at;}catch(e){Cloud.todo.add(id);if(e&&/revoked|granted|disabled|removed|invalid|quota/.test(e.code||'')){Cloud.state='off';if(G.title)showTitle();}break;}}
     Cloud.busy=false;if(!Cloud.last&&Cloud.state==='on')Cloud.run();},
 };
 
+// ============================================================ the stash. One for all your heroes, kept on its own next to them
+// every item in it has a mark of its own (sid): the hero who put it in and the number it had there. An item that was taken out leaves its mark behind,
+// so two tabs, two devices or an old copy of a hero can be put together again and nothing is lost or doubled
+const SHK='shardfall-stash',SHBAK='shardfall-stash-copy',SHN=4;let shBase={},shRaw=null; // shBase: what this page last read or wrote, by mark
+const strHash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36);},stashSig=it=>strHash([it.name,it.base,it.slot,it.rarity,it.ilvl||1].join('|'));
+const okItem=it=>!!it&&(SLOTS.includes(it.slot)||it.slot==='off')&&!!RARITY[it.rarity]&&Array.isArray(it.affixes);
+// brings an item from an older version up to date. d is the hero it was saved with
+function fixItem(it,d){newName(it);newMana(it);if(!d.spd)oldSpeed(it,d.inv.equip&&d.inv.equip.weapon,(d.prog||{}).look);it.affixes=it.affixes.filter(a=>AFFBY[a.id]&&isFinite(a.v));if(!(d.v>=4))it.ilvl=oldLevel(it.ilvl||1);giveBase(it);return it;}
+const shParse=s=>{try{const d=JSON.parse(s);return d&&d.items&&d.out?d:null;}catch(e){return null;}},readShared=()=>shParse(LS.get(SHK))||shParse(LS.get(SHBAK))||{v:1,items:{},out:{}};
+const writeShared=S=>LS.set(SHK,JSON.stringify(S)),bare=it=>{const c={...it};delete c.sid;delete c.id;return JSON.stringify(c);};
+const bucket=sid=>parseInt(strHash(sid),36)%SHN,shPart=(S,n)=>{const f=o=>Object.fromEntries(Object.entries(o).filter(e=>bucket(e[0])===n));return {v:1,items:f(S.items),out:f(S.out)};};
+// adds what is new in B to A. Taken out wins over still there, and the later change to an item wins over the earlier one
+function mergeShared(A,B){let ch=false;for(const k in B.out)if(!(k in A.out)){A.out[k]=B.out[k];delete A.items[k];ch=true;}
+  for(const k in B.items){const b=B.items[k],a=A.items[k];if(k in A.out||!b||!okItem(b.it))continue;if(!a||b.r>a.r||b.r===a.r&&JSON.stringify(b.it)>JSON.stringify(a.it)){A.items[k]=b;ch=true;}}return ch;}
+// moves the stash a hero still carries into the shared one. Safe to repeat: what was moved before is known by its mark
+function adopt(S,d){const l=(d.inv.stash||[]).filter(okItem);if(!l.length||!d.id)return false;let ch=false;const used={};
+  l.forEach((raw,i)=>{const h=stashSig(raw);let sid=d.id+':'+(raw.id||'n'+i);if(used[sid])sid+='.'+i;used[sid]=1;
+    for(let n=0;n<9;n++){const had=S.items[sid]?S.items[sid].h:S.out[sid];if(had===undefined)break;if(had===h)return;sid+='.'+h;}
+    const it=JSON.parse(JSON.stringify(raw));asHero(lookOf(d),()=>{fixItem(it,d);renameBase(it);renewRelic(it);});delete it.id;delete it.sid;S.items[sid]={r:1,h,it};ch=true;});return ch;}
+// all heroes on this device, once the ones from your account are here. A hero with sh set already uses the shared stash: what they carry lies on the floor of a map
+function adoptAll(){const S=readShared();let ch=false;KEYS.forEach((_,i)=>{const d=read(i);if(d&&!d.sh&&adopt(S,d))ch=true;});if(ch&&writeShared(S))queueStash();if(LS.get(SHK))LS.set(SHBAK,LS.get(SHK));}
+const seeStash=()=>{if(who&&who.id==='stash'&&$('#vNpc').classList.contains('on'))renderNpc();};
+function queueStash(){for(let n=0;n<SHN;n++)Cloud.queue('stash'+n);}
+// writes down what this hero changed in the stash and takes over what others changed. Everywhere else inv.stash is simply a list of items
+function syncStash(){if(shRaw&&G.mode!=='town'&&inv.stash.length===Object.keys(shBase).length&&inv.stash.every(i=>i.sid in shBase)&&LS.get(SHK)===shRaw)return true; // out on a map nothing in it can change
+  const S=readShared();let ch=false;const now=new Set();
+  for(const it of [...inv.bag,...Object.values(inv.equip)])if(it&&it.sid)delete it.sid;
+  for(const it of inv.stash){const b=bare(it);if(!it.sid){let id=hid+':'+it.id;while(id in S.items||id in S.out)id=hid+':'+(it.id=uid++);it.sid=id;S.items[id]={r:1,h:stashSig(it),it:JSON.parse(b)};ch=true;}
+    else if(shBase[it.sid]!==b&&S.items[it.sid]){S.items[it.sid]={...S.items[it.sid],r:S.items[it.sid].r+1,it:JSON.parse(b)};ch=true;}now.add(it.sid);}
+  for(const k in shBase)if(!now.has(k)&&!(k in S.out)){S.out[k]=S.items[k]?S.items[k].h:'';delete S.items[k];ch=true;}
+  if(ch&&!writeShared(S)){for(const it of inv.stash)if(!(it.sid in shBase))delete it.sid;return false;}
+  const have=new Map(inv.stash.map(i=>[i.sid,i])),base={};let l=[],other=false;
+  for(const k in S.items){const b=bare(S.items[k].it),o=have.get(k);base[k]=b;if(o&&bare(o)===b)l.push(o);else{other=true;l.push({...JSON.parse(b),id:uid++,sid:k});}}
+  if(other||l.length!==inv.stash.length)inv.stash=l;shBase=base;shRaw=LS.get(SHK);if(ch)queueStash();return true;}
+
 // ============================================================ loading a hero
-function blank0(){for(const s of WORN)inv.equip[s]=null;Object.assign(inv,{bag:[],stash:[],glimmer:0,prism:0,mastery:0,attune:0,shards:noShards()});Object.assign(prog,{level:1,xp:0,build:'thunder',picks:{},borrow:null,pair:0,skills:{...CLASSES.storm.start,f:null},auras:[],ranks:{},mods:{},tree:[],tv:2,fs:1,pkx:0,totg:1,skin:null,asc:null,alife:{},gly:{},gl:{},apex:{},keys:{},seals:{},codex:{},best:{},seen:{},bounties:[],shop:[],boon:null,hunt:null,stamps:0,dry:0,perks:{},offer:[],vars:{},luck:{},look:'storm',maps:{},board:{},wear:2,name:'',log:{}});mapDiff=0;selL=0;Object.assign(G,{maxLevel:1,riftMax:0,totalKills:0,relicsFound:0,starsFound:0,comboBest:0,migrated:false,newBag:0});uid=1;}
+function blank0(){shBase={};for(const s of WORN)inv.equip[s]=null;Object.assign(inv,{bag:[],stash:[],glimmer:0,prism:0,mastery:0,attune:0,shards:noShards()});Object.assign(prog,{level:1,xp:0,build:'thunder',picks:{},borrow:null,pair:0,skills:{...CLASSES.storm.start,f:null},auras:[],ranks:{},mods:{},tree:[],tv:2,fs:1,pkx:0,totg:1,skin:null,asc:null,alife:{},gly:{},gl:{},apex:{},keys:{},seals:{},codex:{},best:{},seen:{},bounties:[],shop:[],boon:null,hunt:null,stamps:0,dry:0,perks:{},offer:[],vars:{},luck:{},look:'storm',maps:{},board:{},wear:2,name:'',log:{}});mapDiff=0;selL=0;Object.assign(G,{maxLevel:1,riftMax:0,totalKills:0,relicsFound:0,starsFound:0,comboBest:0,migrated:false,newBag:0});uid=1;}
 blank0();
 // a button that is open but has nothing on it gets the skill of your build back
 function fillBar(){const b=STY();SLOTORD.forEach((s,i)=>{if(prog.skills[s]||KITLV[i]>prog.level||i===2&&prog.look==='rogue')return;const F=famOf(b.k[i]),id=F&&F.shard||b.k[i];if(id&&!onBar(id))prog.skills[s]=id;else prog.skills[s]=b.k.find(k=>!onBar(k)&&!(famOf(k)&&famOf(k).shard&&onBar(famOf(k).shard)))||CL().skills.find(k=>!onBar(k))||null;});}
 const oldLevel=t=>1+Math.round((t-1)/PK); // tiers from before the campaign, placed on the same power curve
 function load(i){
   blank0();undo.length=0;slot=i;lastBody='';const d=read(i);if(!d)return false;hid=d.id||newId();const old=!(d.v>=4);
-  const ok=it=>it&&(SLOTS.includes(it.slot)||it.slot==='off')&&RARITY[it.rarity]&&Array.isArray(it.affixes);const fix=it=>{newName(it);newMana(it);if(!d.spd)oldSpeed(it,d.inv.equip&&d.inv.equip.weapon,(d.prog||{}).look);it.affixes=it.affixes.filter(a=>AFFBY[a.id]&&isFinite(a.v));if(old)it.ilvl=oldLevel(it.ilvl||1);giveBase(it);return it;};
-  G.needLeft=!(d.inv.equip&&'off' in d.inv.equip);for(const s of WORN)inv.equip[s]=ok(d.inv.equip&&d.inv.equip[s])?fix(d.inv.equip[s]):null;for(const k of ['bag','stash'])inv[k]=(d.inv[k]||[]).filter(ok).map(fix);
+  const ok=okItem,fix=it=>fixItem(it,d);if((d.inv.stash||[]).length){if(!d.sh&&d.id)LS.set('shardfall-old-stash-'+d.id,JSON.stringify(d.inv.stash));const S=readShared();if(!d.id)d.id=hid;if(adopt(S,d)&&!writeShared(S))inv.stash=d.inv.stash.filter(ok).map(fix);} // a full disk: they stay with this hero until there is room
+  G.needLeft=!(d.inv.equip&&'off' in d.inv.equip);for(const s of WORN)inv.equip[s]=ok(d.inv.equip&&d.inv.equip[s])?fix(d.inv.equip[s]):null;inv.bag=(d.inv.bag||[]).filter(ok).map(fix);
   for(const k of ['glimmer','prism','mastery','attune'])inv[k]=Math.max(0,Math.floor(+d.inv[k]||0));
   for(const k in SHARDS)inv.shards[k]=Math.max(0,Math.floor(+(d.inv.shards||{})[k]||0));
   const p=d.prog||{},open=old?oldLevel(Math.max(1,d.maxTier||1)):d.maxLevel||1;G.maxLevel=clamp(open,1,LAST);G.riftMax=old?(open>LAST?1:0):d.riftMax||0;G.totalKills=d.totalKills||0;G.relicsFound=d.relicsFound||0;G.starsFound=d.starsFound||0;G.comboBest=d.comboBest||0;
-  const all=[...inv.bag,...inv.stash,...Object.values(inv.equip)].filter(Boolean);uid=Math.max(d.uid||1,1,...all.map(i=>(i.id||0)+1));for(const it of all)if(!it.id)it.id=uid++;
+  const all=[...inv.bag,...Object.values(inv.equip)].filter(Boolean);uid=Math.max(d.uid||1,1,...[...all,...(d.inv.stash||[]).filter(Boolean)].map(i=>(i.id||0)+1));for(const it of all)if(!it.id)it.id=uid++;
   if(d.opt)for(const k in opt)if(k!=='mute'&&typeof d.opt[k]===typeof opt[k])opt[k]=d.opt[k]; // sound off lasts until you close the page, so a stray key never keeps a hero silent
   prog.level=clamp(p.level|0,1,MAXLV);if(old){prog.level=clamp(Math.max(prog.level,Math.round(G.maxLevel*.9)),1,MAXLV);G.migrated=G.maxLevel>1||prog.level>1;}else prog.xp=+p.xp||0;
   if(!(p.wear>=2))for(const s of WORN)if(inv.equip[s])inv.equip[s].old=1; // worn before the best stats asked for a higher level: it stays wearable
@@ -8590,7 +8631,7 @@ function load(i){
   for(const o of prog.shop)if(o.it){newMana(o.it);if(!d.spd)oldSpeed(o.it,inv.equip.weapon,prog.look);giveBase(o.it);}
   for(const it of all){renameBase(it);renewRelic(it);}
   for(const it of all)if(RK[it.rarity]>2&&!prog.codex[it.name])prog.codex[it.name]=1;
-  return true;
+  syncStash();return true;
 }
 let eraseArm=-1,pickNew=-1,pickAuto=false,newLook='storm',newBuild='thunder',newAsc='arch',newSkin=null;
 const heroLine=d=>{const old=!(d.v>=4),L=old?clamp(oldLevel(d.maxTier||1),1,LAST):d.maxLevel||1,lv=old?Math.max((d.prog&&d.prog.level)||1,Math.round(L*.9)):d.prog.level;return `Level ${lv}, ${d.riftMax?`map level ${LAST+d.riftMax}`:`act ${ROMAN[Math.floor((L-1)/10)]}`}`;},lookOf=d=>d&&d.prog&&CLASSES[d.prog.look]?d.prog.look:'storm';
