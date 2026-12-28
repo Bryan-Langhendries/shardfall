@@ -824,7 +824,7 @@ body.touch{position:fixed;inset:0;overscroll-behavior:none;-webkit-touch-callout
 </head>
 <body>
 <canvas id="gl"></canvas><div id="dark" hidden></div><canvas id="ov"></canvas>
-<div id="fade" aria-hidden="true"></div><div id="ver">v120, 28 Dec</div><button id="snd" class="btn" data-unmute="1" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Sound is off</button>
+<div id="fade" aria-hidden="true"></div><div id="ver">v121, 28 Dec</div><button id="snd" class="btn" data-unmute="1" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Sound is off</button>
 <div id="hud" class="off">
   <div id="rift"><h2 id="rName"></h2><div class="t" id="rInfo"></div><div id="lives" class="lives" title="Lives left on this map"></div><div id="hoardH" hidden></div><div id="buffs"></div><button id="jobB" data-hud="jobs" aria-label="Bounties" title="Bounties" hidden><svg viewBox="0 0 48 48"><path class="f" d="M12 7h24v34l-4-3-4 3-4-3-4 3-4-3-4 3z"/><path d="M18 16h12M18 23h12M18 30h7"/></svg><mark hidden></mark></button><div id="track" hidden></div></div>
   <div id="boss" hidden><h3></h3><div><s></s><i></i></div></div>
@@ -8484,7 +8484,7 @@ const startLabel=()=>isTester()&&!read(pickNew)?`Start as a level ${TESTLV} ${CL
 function startText(){const b=$('#heroes .btn.pri[data-hero]');if(b&&pickNew>=0)b.innerHTML=startLabel();}
 // the hero that belongs to a name, as a new hero in slot i. True when it is there
 async function giftHero(i){const f=NAMED[cleanName(typedName).toLowerCase()];if(!f||window.claude||read(i))return false;
-  try{const r=await fetch(f);if(!r.ok)throw 0;const d=parse(await r.text());if(!d||!d.prog)throw 0;d.id=newId();d.at=Date.now();d.prog.name=cleanName(typedName);return LS.set(KEYS[i],JSON.stringify(d));}catch(e){toast('That hero could not be fetched. Check your connection and try again',5000);return null;}}
+  try{const r=await fetch(f);if(!r.ok)throw 0;const d=parse(await r.text());if(!d||!d.prog)throw 0;d.id=newId();d.gift='gift-'+cleanName(typedName).toLowerCase();d.at=Date.now();d.prog.name=cleanName(typedName);return LS.set(KEYS[i],JSON.stringify(d));}catch(e){toast('That hero could not be fetched. Check your connection and try again',5000);return null;}}
 // a hero for testers: the class and path you picked at level 50 in act 5, in plain rare gear of the highest level that drops there. Nothing is spent, no talent and no skill rank, but there is plenty to craft with
 const TESTLV=50,TESTGLIM=40000;
 function testPiece(slot,kind,n=4){let b=null,v=-1;const worn=['helm','armor','gloves','boots'].includes(slot);for(let i=0,k=0;i<60&&k<n;i++){huntSlot=slot;kindForce=kind||null;const it=makeItem('rare',TESTLV);huntSlot=kindForce=null;if(!canWear(it)||worn&&i<40&&weightOf(it)!==LIKES[prog.look])continue;k++;delete it.rune;const s=spotsOf(it)[0];if(!s)continue;const x=rate(calcStats(tryOn(it,s))).all;if(!b||x>v){b=it;v=x;}}return b;}
@@ -8573,9 +8573,10 @@ const bucket=sid=>parseInt(strHash(sid),36)%SHN,shPart=(S,n)=>{const f=o=>Object
 // adds what is new in B to A. Taken out wins over still there, and the later change to an item wins over the earlier one
 function mergeShared(A,B){let ch=false;for(const k in B.out)if(!(k in A.out)){A.out[k]=B.out[k];delete A.items[k];ch=true;}
   for(const k in B.items){const b=B.items[k],a=A.items[k];if(k in A.out||!b||!okItem(b.it))continue;if(!a||b.r>a.r||b.r===a.r&&JSON.stringify(b.it)>JSON.stringify(a.it)){A.items[k]=b;ch=true;}}return ch;}
+// a hero you get for a name brings the same items every time (gift), so those come in only once
 // moves the stash a hero still carries into the shared one. Safe to repeat: what was moved before is known by its mark
-function adopt(S,d){const l=(d.inv.stash||[]).filter(okItem);if(!l.length||!d.id)return false;let ch=false;const used={};
-  l.forEach((raw,i)=>{const h=stashSig(raw);let sid=d.id+':'+(raw.id||'n'+i);if(used[sid])sid+='.'+i;used[sid]=1;
+function adopt(S,d){const l=(d.inv.stash||[]).filter(okItem);if(!l.length||!d.id)return false;let ch=false;const used={},seen=d.gift?new Set([...Object.values(S.items).map(e=>e.h),...Object.values(S.out)]):null;
+  l.forEach((raw,i)=>{const h=stashSig(raw);if(seen&&seen.has(h))return;let sid=(d.gift||d.id)+':'+(raw.id||'n'+i);if(used[sid])sid+='.'+i;used[sid]=1;
     for(let n=0;n<9;n++){const had=S.items[sid]?S.items[sid].h:S.out[sid];if(had===undefined)break;if(had===h)return;sid+='.'+h;}
     const it=JSON.parse(JSON.stringify(raw));asHero(lookOf(d),()=>{fixItem(it,d);renameBase(it);renewRelic(it);});delete it.id;delete it.sid;S.items[sid]={r:1,h,it};ch=true;});return ch;}
 // all heroes on this device, once the ones from your account are here. A hero with sh set already uses the shared stash: what they carry lies on the floor of a map

@@ -12,9 +12,10 @@ const bucket=sid=>parseInt(strHash(sid),36)%SHN,shPart=(S,n)=>{const f=o=>Object
 // adds what is new in B to A. Taken out wins over still there, and the later change to an item wins over the earlier one
 function mergeShared(A,B){let ch=false;for(const k in B.out)if(!(k in A.out)){A.out[k]=B.out[k];delete A.items[k];ch=true;}
   for(const k in B.items){const b=B.items[k],a=A.items[k];if(k in A.out||!b||!okItem(b.it))continue;if(!a||b.r>a.r||b.r===a.r&&JSON.stringify(b.it)>JSON.stringify(a.it)){A.items[k]=b;ch=true;}}return ch;}
+// a hero you get for a name brings the same items every time (gift), so those come in only once
 // moves the stash a hero still carries into the shared one. Safe to repeat: what was moved before is known by its mark
-function adopt(S,d){const l=(d.inv.stash||[]).filter(okItem);if(!l.length||!d.id)return false;let ch=false;const used={};
-  l.forEach((raw,i)=>{const h=stashSig(raw);let sid=d.id+':'+(raw.id||'n'+i);if(used[sid])sid+='.'+i;used[sid]=1;
+function adopt(S,d){const l=(d.inv.stash||[]).filter(okItem);if(!l.length||!d.id)return false;let ch=false;const used={},seen=d.gift?new Set([...Object.values(S.items).map(e=>e.h),...Object.values(S.out)]):null;
+  l.forEach((raw,i)=>{const h=stashSig(raw);if(seen&&seen.has(h))return;let sid=(d.gift||d.id)+':'+(raw.id||'n'+i);if(used[sid])sid+='.'+i;used[sid]=1;
     for(let n=0;n<9;n++){const had=S.items[sid]?S.items[sid].h:S.out[sid];if(had===undefined)break;if(had===h)return;sid+='.'+h;}
     const it=JSON.parse(JSON.stringify(raw));asHero(lookOf(d),()=>{fixItem(it,d);renameBase(it);renewRelic(it);});delete it.id;delete it.sid;S.items[sid]={r:1,h,it};ch=true;});return ch;}
 // all heroes on this device, once the ones from your account are here. A hero with sh set already uses the shared stash: what they carry lies on the floor of a map

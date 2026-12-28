@@ -10,7 +10,7 @@ const startLabel=()=>isTester()&&!read(pickNew)?`Start as a level ${TESTLV} ${CL
 function startText(){const b=$('#heroes .btn.pri[data-hero]');if(b&&pickNew>=0)b.innerHTML=startLabel();}
 // the hero that belongs to a name, as a new hero in slot i. True when it is there
 async function giftHero(i){const f=NAMED[cleanName(typedName).toLowerCase()];if(!f||window.claude||read(i))return false;
-  try{const r=await fetch(f);if(!r.ok)throw 0;const d=parse(await r.text());if(!d||!d.prog)throw 0;d.id=newId();d.at=Date.now();d.prog.name=cleanName(typedName);return LS.set(KEYS[i],JSON.stringify(d));}catch(e){toast('That hero could not be fetched. Check your connection and try again',5000);return null;}}
+  try{const r=await fetch(f);if(!r.ok)throw 0;const d=parse(await r.text());if(!d||!d.prog)throw 0;d.id=newId();d.gift='gift-'+cleanName(typedName).toLowerCase();d.at=Date.now();d.prog.name=cleanName(typedName);return LS.set(KEYS[i],JSON.stringify(d));}catch(e){toast('That hero could not be fetched. Check your connection and try again',5000);return null;}}
 // a hero for testers: the class and path you picked at level 50 in act 5, in plain rare gear of the highest level that drops there. Nothing is spent, no talent and no skill rank, but there is plenty to craft with
 const TESTLV=50,TESTGLIM=40000;
 function testPiece(slot,kind,n=4){let b=null,v=-1;const worn=['helm','armor','gloves','boots'].includes(slot);for(let i=0,k=0;i<60&&k<n;i++){huntSlot=slot;kindForce=kind||null;const it=makeItem('rare',TESTLV);huntSlot=kindForce=null;if(!canWear(it)||worn&&i<40&&weightOf(it)!==LIKES[prog.look])continue;k++;delete it.rune;const s=spotsOf(it)[0];if(!s)continue;const x=rate(calcStats(tryOn(it,s))).all;if(!b||x>v){b=it;v=x;}}return b;}
