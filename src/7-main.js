@@ -218,12 +218,12 @@ function tick(rdt){
 }
 let booted=false;
 async function boot(){
-  let good=true,why='';try{if(typeof THREE==='undefined')throw 0;try{await loadArt();makeWar();warFlying();chainModels();forgeArms();leftHands();bossGear();}catch(e){why='art';throw e;}initRender($('#gl'));if(!ren.capabilities.isWebGL2)throw 0;}catch(e){good=false;}
-  if(!good){$('#lost').style.display='grid';if(typeof THREE==='undefined'||why)$('#lost h2').textContent='Shardfall could not load',$('#lost p').textContent='Some files did not arrive. Check your connection and reload the page.';return;}
-  FX=RFX;opt.pad=LS.get('shardfall-pad')==='1';sizeOverlay();refresh();applyQuality();Cloud.start();try{setBinds(JSON.parse(LS.get('shardfall-keys'))||{});}catch(e){setBinds({});}const ld=$('#load');showTitle();
+  let good=true,why='';try{if(typeof THREE==='undefined')throw 0;try{await loadArt();msStep(.78);await breath();makeWar();warFlying();chainModels();forgeArms();leftHands();bossGear();}catch(e){why='art';throw e;}initRender($('#gl'));if(!ren.capabilities.isWebGL2)throw 0;}catch(e){good=false;}
+  if(!good){$('#ms-load').remove();$('#lost').style.display='grid';if(typeof THREE==='undefined'||why)$('#lost h2').textContent='Mistgrave could not load',$('#lost p').textContent='Some files did not arrive. Check your connection and reload the page.';return;}
+  FX=RFX;opt.pad=LS.get('shardfall-pad')==='1';sizeOverlay();refresh();applyQuality();Cloud.start();try{setBinds(JSON.parse(LS.get('shardfall-keys'))||{});}catch(e){setBinds({});}showTitle();msStep(.82);
   addEventListener('resize',()=>{sizeTargets();sizeOverlay();});setInterval(()=>{if(!G.title&&!G.paused)save();if(Cloud.state==='on')Cloud.run();},15000);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(!G.title)Cloud.queue(hid,true);}});
-  // the loading text stays until everything is ready, the heroes wait behind it
-  const hs=$('#heroes');const box=document.createElement('div');if(ld){hs.style.display='none';box.style.padding='28px';box.append(ld);hs.before(box);}try{await warm();}catch(e){}box.remove();hs.style.display='';
+  // the load screen stays in front until everything is ready, the heroes wait behind it
+  $('#title').inert=true;try{await warm();}catch(e){}$('#title').inert=false;msDone();
   booted=true;$('#gl').addEventListener('webglcontextlost',()=>picGone(true));$('#gl').addEventListener('webglcontextrestored',()=>picGone(false));requestAnimationFrame(frame);
 }
 boot();

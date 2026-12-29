@@ -2,11 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Shardfall</title>
+<title>Mistgrave</title>
+<link rel="icon" type="image/png" href="assets/mist-tab.png?v=6a3452c3"><link rel="apple-touch-icon" href="assets/mist-home.png?v=38beb396">
+<link rel="preload" as="image" href="assets/mist-load.webp?v=9c4189d4" media="(min-aspect-ratio:1/1)"><link rel="preload" as="image" href="assets/mist-load-tall.webp?v=edb023bf" media="(max-aspect-ratio:999/1000)">
 <link rel="preload" href="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" as="script">
 <link rel="preload" href="assets/models.json?v=1da2f878" as="fetch" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="claude:search" content="Shardfall, a 3D browser action RPG about mowing down huge packs of monsters for loot. Seven classes with three or four paths each, skills you change with skill shards, a talent tree, six acts of sixty levels, then endless maps, great bosses with keys, crafting, legendary sets, very rare Starforged items, and villagers you send out for treasure while you are away.">
+<meta name="claude:search" content="Mistgrave, a 3D browser action RPG about mowing down huge packs of monsters for loot. Seven classes with three or four paths each, skills you change with skill shards, a talent tree, six acts of sixty levels, then endless maps, great bosses with keys, crafting, legendary sets, very rare Starforged items, and villagers you send out for treasure while you are away.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700&family=Cinzel:wght@600;700&display=swap">
 <style>
@@ -365,7 +367,6 @@ h1,h2,h3{font-family:var(--head);font-weight:600;letter-spacing:.02em;text-wrap:
 .looks button:hover{box-shadow:inset 0 0 0 1px var(--c)}.looks button.on{box-shadow:inset 0 0 0 2px var(--c);color:var(--c)}
 #set details a{color:var(--brass)}
 
-#load{font-size:17px;color:var(--dim,#bfb49b);width:280px;margin:0 auto}#load i{display:block;height:3px;margin-top:10px;background:linear-gradient(90deg,transparent,#ffc070,transparent);background-size:50% 100%;background-repeat:no-repeat;animation:load 1.2s linear infinite}@keyframes load{from{background-position:-100% 0}to{background-position:200% 0}}
 
 /* choosing a hero */
 #heroes{max-width:470px}#heroes>.hero{align-items:stretch}#heroes .hero>.btn:first-child{box-shadow:inset 3px 0 0 var(--c),inset 0 0 0 1px var(--line);text-align:left;line-height:1.25}#heroes .hero>.btn.pri:first-child{box-shadow:inset 4px 0 0 var(--c),inset 0 0 0 1px var(--c);background:#23211cf0;color:var(--bone)}
@@ -1075,11 +1076,32 @@ button.ecard:hover:not(:disabled){background:linear-gradient(#22302f,#131b1b)}bu
 .land .mist0{grid-template-columns:200px minmax(0,1fr);gap:12px}.land .mlist{max-height:calc(100dvh - 110px);touch-action:pan-y}.land .mpk{grid-template-columns:42px 1fr}.land .mpk .cell{width:42px;height:42px}.land .mlift{display:grid;grid-template-columns:150px minmax(0,1fr);column-gap:14px;align-items:start}.land .mlift .mst{width:140px;height:140px;grid-row:1/3}.land .mlift .mst .pic{width:84px;height:84px}.land .mlift h3{font-size:17px}.land .mlift .ecards{grid-column:2;grid-row:2}.land .mlift .mbtn{grid-column:1/3;margin-top:4px;min-height:60px}.land .ecard{min-height:120px;padding:8px;font-size:15px}.land .ecard h4{font-size:17px}.land .mpool .mst{width:170px;height:170px}
 .touch.tall .mist0{grid-template-columns:1fr}.touch.tall .mlist{max-height:180px}.touch.tall .ecards{gap:8px}
 @media(prefers-reduced-motion:reduce){.fog i,.ecard.wait{animation-duration:8s!important}}
+
+/* the load screen and the logo. Nothing here keeps moving: the bar only moves when something has really arrived */
+#ms-load{position:fixed;inset:0;z-index:90;overflow:hidden;background:#070b12;transition:opacity .45s}#ms-load.out{opacity:0;pointer-events:none}
+#ms-load::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 48%,#05080ea6 72%,#05080eeb)}
+.ms-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.ms-word{position:absolute;z-index:1;left:50%;bottom:calc(var(--msf) + 2.2vh);transform:translateX(-50%);width:min(78vw,132vh);height:auto}
+#ms-load{--msf:clamp(66px,15vh,140px)}
+.ms-foot{position:absolute;z-index:1;left:max(4vw,30px,env(safe-area-inset-left));right:max(4vw,30px,env(safe-area-inset-right));bottom:max(3.6vh,env(safe-area-inset-bottom));text-align:center}
+#ms-say{margin:0 0 clamp(6px,1.4vh,14px);font:600 clamp(15px,min(2.7vh,4.9vw),25px)/1.2 var(--head);white-space:nowrap;letter-spacing:.03em;color:#e9e3d3;text-shadow:0 2px 6px #000,0 0 14px #000}
+/* a dark groove in a worn metal frame, with a cut stone at each end */
+.ms-bar{position:relative;height:clamp(15px,2.9vh,26px);padding:3px;background:#05070b;border:2px solid;border-image:linear-gradient(#efd596,#a27a37 45%,#5a401b) 1;box-shadow:0 0 0 2px #0a0908,0 6px 22px #000c,inset 0 3px 8px #000}
+.ms-bar::before,.ms-bar::after{content:"";position:absolute;z-index:1;top:50%;width:clamp(20px,3.5vh,32px);aspect-ratio:1;transform:translate(-50%,-50%) rotate(45deg);background:linear-gradient(135deg,#d7f3ff,#3f93c4 45%,#0f3853);border:3px solid #b68c45;box-shadow:0 0 0 2px #0a0908}
+.ms-bar::before{left:0}.ms-bar::after{left:100%}
+.ms-bar i{display:block;height:100%;transform:scaleX(var(--ms,0));transform-origin:0 50%;transition:transform .35s ease-out;background:linear-gradient(#e2f7ff,#69bfeb 28%,#2476ac 62%,#0f3e63)}
+#title{justify-content:safe center}#title .ms-logo{line-height:0;margin:0 0 0 -.8vw}.ms-logo img{width:min(46vw,620px,52vh);height:auto}#title:not(.pick,.many)>p{margin:12px 0 18px}#title:not(.pick,.many)>dl{margin-top:20px}
+#title.many>.ms-logo{margin-bottom:14px}#title.many .ms-logo img{width:min(38vw,470px,66vh)}
+.land #title .ms-logo img{width:min(36vw,72vh)}
+@media(max-aspect-ratio:1/1){.ms-word{width:92vw;bottom:calc(var(--msf) + 9vh)}#title .ms-logo img,#title.many .ms-logo img{width:min(84vw,520px)}}
+@media(prefers-reduced-motion:reduce){.ms-bar i,#ms-load{transition:none}}
+@media(min-height:561px) and (max-height:760px){#title:not(.pick,.many) .ms-logo img{width:min(40vw,42vh)}#title:not(.pick,.many)>p{font-size:18px;margin:8px 0 12px}#title:not(.pick,.many)>dl{gap:3px 14px;margin-top:12px}}
 </style>
 </head>
 <body>
+<div id="ms-load"><picture><source srcset="assets/mist-load-tall.webp?v=edb023bf" media="(max-aspect-ratio:999/1000)"><img class="ms-pic" src="assets/mist-load.webp?v=9c4189d4" alt=""></picture><img class="ms-word" src="assets/mist-logo.webp?v=f3035d05" alt="Mistgrave" width="1200" height="273"><div class="ms-foot"><p id="ms-say">Bringing in the monsters</p><div class="ms-bar" role="progressbar" aria-labelledby="ms-say" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div></div>
 <canvas id="gl"></canvas><div id="dark" hidden></div><canvas id="ov"></canvas>
-<div id="fade" aria-hidden="true"></div><div id="prep" role="status" hidden>Preparing the picture</div><div id="ver">v153, 29 Dec</div><button id="snd" class="btn" data-unmute="1" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Sound is off</button>
+<div id="fade" aria-hidden="true"></div><div id="prep" role="status" hidden>Preparing the picture</div><div id="ver">v154, 29 Dec</div><button id="snd" class="btn" data-unmute="1" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Sound is off</button>
 <div id="hud" class="off">
   <div id="rift"><h2 id="rName"></h2><div class="t" id="rInfo"></div><div id="lives" class="lives" title="Lives left on this map"></div><div id="hoardH" hidden></div><div id="buffs"></div><button id="jobB" data-hud="jobs" aria-label="Bounties" title="Bounties" hidden><svg viewBox="0 0 48 48"><path class="f" d="M12 7h24v34l-4-3-4 3-4-3-4 3-4-3-4 3z"/><path d="M18 16h12M18 23h12M18 30h7"/></svg><mark hidden></mark></button><div id="track" hidden></div></div>
   <div id="boss" hidden><h3></h3><div><s></s><i></i></div><p></p></div>
@@ -1092,7 +1114,7 @@ button.ecard:hover:not(:disabled){background:linear-gradient(#22302f,#131b1b)}bu
   <div id="dock"><div class="orb life"><i></i><b class="num"></b><span class="es" hidden><s><i></i></s><em class="num"></em></span><s id="rsl"></s><small id="rslt" class="num"></small></div><div id="mid"><div id="aur"></div><div id="cmb" hidden><span></span><span></span><span></span></div><div id="rage" hidden><i></i><b></b></div><div id="lvl"></div><div id="bar"></div><div id="xp"><i></i></div></div><div class="orb mana"><i></i><b class="num"></b><s id="rsv"></s><small id="rsvt" class="num"></small></div></div>
 </div>
 <div id="stick" class="tonly" aria-hidden="true"><i></i></div><button id="useb" class="btn pri tonly" data-touch="use" hidden></button>
-<div id="title"><h1>Shardfall</h1><p>Sixty levels lie under Lanternrest, each one worse than the last. Fight down to the bottom, and take everything you find.</p><div id="heroes"><p id="load">Bringing in the monsters<i></i></p></div>
+<div id="title"><h1 class="ms-logo"><img src="assets/mist-emblem.webp?v=36aa9fe8" alt="Mistgrave" width="1200" height="641"></h1><p>Sixty levels lie under Lanternrest, each one worse than the last. Fight down to the bottom, and take everything you find.</p><div id="heroes"></div>
   <dl><dt><span class="kb" data-kb="up"></span><span class="kb" data-kb="left"></span><span class="kb" data-kb="down"></span><span class="kb" data-kb="right"></span></dt><dd>Move</dd><dt><span class="kb" data-kb="l"></span></dt><dd>Hold to attack</dd><dt><span class="kb" data-kb="r"></span><span class="kb" data-kb="e"></span><span class="kb" data-kb="f"></span></dt><dd>Your other spells</dd><dt><span class="kb" data-kb="dash"></span></dt><dd>Dash through danger</dd><dt><span class="kb" data-kb="flask"></span></dt><dd>Drink your flask</dd><dt><span class="kb" data-kb="use"></span></dt><dd>Talk to people in town</dd><dt><span class="kb" data-kb="portal"></span></dt><dd>Open a portal to town</dd><dt><button class="btn" data-keys>Change controls</button></dt><dd></dd></dl></div>
 <div class="veil" id="vBook"><div class="win" id="book"><nav id="tabs"></nav><div id="page"></div></div></div>
 <div class="veil" id="vDev"><div class="win" id="dev"></div></div>
@@ -1100,10 +1122,20 @@ button.ecard:hover:not(:disabled){background:linear-gradient(#22302f,#131b1b)}bu
 <div class="veil" id="vSet"><div class="win small" id="set"></div></div>
 <div class="veil" id="vDead"><div class="win small" id="dead"></div></div>
 <div id="tip"></div>
-<div id="lost"><div><h2>Shardfall needs 3D graphics</h2><p style="max-width:44ch;margin-top:10px">Your browser did not give this page WebGL 2. Turn on hardware acceleration in the browser settings, or open the game in Chrome, Edge or Firefox.</p></div></div>
+<div id="lost"><div><h2>Mistgrave needs 3D graphics</h2><p style="max-width:44ch;margin-top:10px">Your browser did not give this page WebGL 2. Turn on hardware acceleration in the browser settings, or open the game in Chrome, Edge or Firefox.</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script>
 "use strict";
+// ============================================================ the load screen: a bar that shows how much has really arrived
+const MSBYTES=18481993;// size of assets/models.json, by far the largest file. Only used for the bar, so it may be a little off
+let msAt=0;
+function msStep(x){const b=document.querySelector('.ms-bar');x=Math.min(1,x);if(!b||x<=msAt)return;msAt=x;b.style.setProperty('--ms',x.toFixed(3));b.setAttribute('aria-valuenow',Math.round(x*100));}
+// reads a large file and moves the bar with every piece that comes in. A browser that can't do that gets the plain way
+async function msJson(f){const r=await fetch(f);if(!r.ok)throw new Error(f);if(!r.body||typeof ReadableStream==='undefined')return r.json();
+  const rd=r.body.getReader();let n=0;return new Response(new ReadableStream({async pull(c){const {done,value}=await rd.read();if(done){c.close();return;}n+=value.length;msStep(.02+.62*Math.min(1,n/MSBYTES));c.enqueue(value);}})).json();}
+// the picture fades away and is then taken out of the page, so it costs nothing while playing
+function msDone(){msStep(1);const l=document.querySelector('#ms-load');if(!l)return;setTimeout(()=>{l.classList.add('out');setTimeout(()=>l.remove(),500);},380);}
+
 // ============================================================ helpers
 const TAU=Math.PI*2;
 const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -5799,7 +5831,7 @@ function logPage(){const l=prog.log||{},ks=Object.keys(LOGK).filter(k=>l[k]&&l[k
   ${c&&c.n?`<p style="margin:12px 0 0"><b>Cracks:</b> they hit you ${per(c.hit,c.n)} times a map and killed ${per(c.burn,c.n)} monsters a map.</p>`:''}${h&&h.n?`<p style="margin:6px 0 0"><b>Hoards:</b> you took ${h.took} of ${h.n}${h.took?`, with ${per(h.sum,h.took)} of 12 treasures left. You woke the keeper with ${per(h.at,h.took,0)}% of the map slain`:''}.</p>`:''}
   <p class="lab" style="margin:12px 0 16px">Good drops are rare items and better.</p><div class="rowx"><button class="btn pri" data-setback>Back</button>${ks.length?'<button class="btn" data-logcopy>Copy to share</button>':''}</div><textarea id="logT" readonly hidden></textarea>`;}
 function openLog(){$('#set').classList.add('wide');$('#set').innerHTML=logPage();}
-const logText=()=>{const l=prog.log||{},A=ascNow();return [`Shardfall ${$('#ver').textContent}, ${A?A.n||A.name:prog.look}, level ${prog.level}`,...Object.keys(LOGK).filter(k=>l[k]).map(k=>LOGK[k]+': '+LOGF.map(f=>f+' '+Math.round(l[k][f])).join(', '))].join('\n');};
+const logText=()=>{const l=prog.log||{},A=ascNow();return [`Mistgrave ${$('#ver').textContent}, ${A?A.n||A.name:prog.look}, level ${prog.level}`,...Object.keys(LOGK).filter(k=>l[k]).map(k=>LOGK[k]+': '+LOGF.map(f=>f+' '+Math.round(l[k][f])).join(', '))].join('\n');};
 function copyLog(){const t=logText(),q=$('#logT'),hand=()=>{q.hidden=false;q.value=t;q.focus();q.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}if(ok){q.hidden=true;toast('Copied. Paste it in a message');}else toast('Select the text below and copy it');};
   try{navigator.clipboard.writeText(t).then(()=>toast('Copied. Paste it in a message'),hand);}catch(e){hand();}}
 
@@ -7179,10 +7211,10 @@ const RAW={};// filled by loadArt() before the first frame
 const b64=s=>{if(typeof s!=='string')return new Uint8Array(s.buffer);if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s);const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<u.length;i++)u[i]=b.charCodeAt(i);return u;};
 const half1=h=>{const e=(h>>10)&31,f=h&1023,s=h&32768?-1:1;return e?s*Math.pow(2,e-15)*(1+f/1024):s*Math.pow(2,-14)*f/1024;},HALF=Float32Array.from({length:65536},(_,i)=>half1(i)),half=h=>HALF[h];// every value worked out once
 async function loadArt(){
-  const j=await(await fetch('assets/models.json?v=1da2f878')).json();Object.assign(RAW,j);
+  const j=await msJson('assets/models.json?v=1da2f878');Object.assign(RAW,j);
   const tex=n=>new Promise((ok,no)=>{const i=new Image();i.onload=async()=>{if(!document.hidden)try{await Promise.race([i.decode(),new Promise(r=>setTimeout(r,4000))]);}catch(e){}const t=new THREE.Texture(i);t.flipY=true;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;t.needsUpdate=true;ok(t);};i.onerror=no;i.src='assets/'+n;});
   const surf=async(n,c)=>{const t=await tex(n+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.encoding=c?THREE.sRGBEncoding:THREE.LinearEncoding;return t;};R3.surf={};
-  R3.maps={};await Promise.all([...SURF.map(async k=>{R3.surf[k]=await surf(k,1);}),...SURF.map(async k=>{R3.surf[k+'_n']=await surf(k+'_n',0);}),...['fire','earth','air','water'].map(async k=>{R3.maps[k]=await tex(`wyvern_${k}.jpg`);}),...['d','n'].map(async k=>{const t=await tex('hero_'+k+'.jpg');t.encoding=THREE.LinearEncoding;t.anisotropy=8;R3.maps['hero_'+k]=t;})]);
+  msStep(.72);R3.maps={};await Promise.all([...SURF.map(async k=>{R3.surf[k]=await surf(k,1);}),...SURF.map(async k=>{R3.surf[k+'_n']=await surf(k+'_n',0);}),...['fire','earth','air','water'].map(async k=>{R3.maps[k]=await tex(`wyvern_${k}.jpg`);}),...['d','n'].map(async k=>{const t=await tex('hero_'+k+'.jpg');t.encoding=THREE.LinearEncoding;t.anisotropy=8;R3.maps['hero_'+k]=t;})]);
 }
 const SURF=['tiles','brick','cracked','forest','gravel','marble','rock','dirt','cliff'];
 // ground of each act: main surface, patches, wall, and how many units one picture covers. 6 is the town
@@ -8192,7 +8224,7 @@ async function warm(hide){
   if(warming){warmAgain=true;return;}if(!R3.ok||!ren||WARMED.done.has(warmKey()))return;
   warming=true;const t0=performance.now(),v=$('#fade'),say=booted&&$('#prep');if(say)say.hidden=false;if(hide){v.style.transition='none';v.style.opacity=1;}
   const to=new THREE.WebGLRenderTarget(8,8,{type:THREE.HalfFloatType,samples:R3.aa}),ok=f=>{try{f();}catch(e){console.warn('warm-up',e);}};let t=0;
-  const each=async(l,n,f)=>{for(let i=0;i<l.length;i+=n){ok(()=>f(l.slice(i,i+n)));if(performance.now()-t>24){await breath();t=performance.now();}}};
+  const each=async(l,n,f,a,z)=>{for(let i=0;i<l.length;i+=n){if(z)msStep(a+(z-a)*i/l.length);ok(()=>f(l.slice(i,i+n)));if(performance.now()-t>24){await breath();t=performance.now();}}};
   try{await breath();t=performance.now();
     do{warmAgain=false;const key=warmKey(),hero=R3.heroes[bodyOf()]||R3.heroes.storm;
       // these are otherwise made at the moment they are needed
@@ -8200,15 +8232,15 @@ async function warm(hide){
       const held=[];ok(()=>held.push(bowModel('Hunting Bow'),bowModel('Leather Quiver',true),lentModel('man','w1',false,0)));
       // the other heroes share the shaders of this one, and are far too large to send along for nothing
       const skip=new Set(Object.values(R3.heroes).filter(h=>h!==hero).map(h=>h.m));
-      await each(scene.children.filter(o=>!o.isLight&&o!==R3.sun.target&&!skip.has(o)),4,l=>warmDraw(scene,cam,l,to));
+      await each(scene.children.filter(o=>!o.isLight&&o!==R3.sun.target&&!skip.has(o)),4,l=>warmDraw(scene,cam,l,to),.82,.94);
       if(!WARMED.ui){WARMED.ui=true;
         // a phone gets the ground of an act when it goes there, to save memory
-        await each([...Object.values(R3.maps),...(PHONE?[R3.surf.rock]:Object.values(R3.surf))],1,l=>ren.initTexture(l[0]));
+        await each([...Object.values(R3.maps),...(PHONE?[R3.surf.rock]:Object.values(R3.surf))],1,l=>ren.initTexture(l[0]),.94,.97);
         // the picture in the bag and the boss window have lights of their own, so also shaders of their own. The lights here must be the same kinds and numbers as in bossView()
         ok(()=>{const c=document.createElement('canvas');c.width=560;c.height=760;portrait(c,titleGear());});await breath();
         if(R3.psc)await each(held,1,l=>warmDraw(R3.psc,R3.pcam,l,to));
         const bs=new THREE.Scene();bs.add(new THREE.DirectionalLight(),new THREE.DirectionalLight(),new THREE.PointLight(),new THREE.HemisphereLight());
-        await each([...new Set(Object.values(APEX).map(a=>TYPES[a.model]).filter(Boolean))],1,l=>warmDraw(bs,cam,[l[0].m],to));}
+        await each([...new Set(Object.values(APEX).map(a=>TYPES[a.model]).filter(Boolean))],1,l=>warmDraw(bs,cam,[l[0].m],to),.97,1);}
       WARMED.done.add(key);}while(warmAgain&&!WARMED.done.has(warmKey()));
   }finally{to.dispose();R3.fresh=true;warming=warmAgain=false;WARMED.ms=Math.round(performance.now()-t0);WARMED.programs=ren.info.programs.length;if(say)say.hidden=true;if(hide){v.style.transition='';v.style.opacity='';}}
 }
@@ -10176,12 +10208,12 @@ function tick(rdt){
 }
 let booted=false;
 async function boot(){
-  let good=true,why='';try{if(typeof THREE==='undefined')throw 0;try{await loadArt();makeWar();warFlying();chainModels();forgeArms();leftHands();bossGear();}catch(e){why='art';throw e;}initRender($('#gl'));if(!ren.capabilities.isWebGL2)throw 0;}catch(e){good=false;}
-  if(!good){$('#lost').style.display='grid';if(typeof THREE==='undefined'||why)$('#lost h2').textContent='Shardfall could not load',$('#lost p').textContent='Some files did not arrive. Check your connection and reload the page.';return;}
-  FX=RFX;opt.pad=LS.get('shardfall-pad')==='1';sizeOverlay();refresh();applyQuality();Cloud.start();try{setBinds(JSON.parse(LS.get('shardfall-keys'))||{});}catch(e){setBinds({});}const ld=$('#load');showTitle();
+  let good=true,why='';try{if(typeof THREE==='undefined')throw 0;try{await loadArt();msStep(.78);await breath();makeWar();warFlying();chainModels();forgeArms();leftHands();bossGear();}catch(e){why='art';throw e;}initRender($('#gl'));if(!ren.capabilities.isWebGL2)throw 0;}catch(e){good=false;}
+  if(!good){$('#ms-load').remove();$('#lost').style.display='grid';if(typeof THREE==='undefined'||why)$('#lost h2').textContent='Mistgrave could not load',$('#lost p').textContent='Some files did not arrive. Check your connection and reload the page.';return;}
+  FX=RFX;opt.pad=LS.get('shardfall-pad')==='1';sizeOverlay();refresh();applyQuality();Cloud.start();try{setBinds(JSON.parse(LS.get('shardfall-keys'))||{});}catch(e){setBinds({});}showTitle();msStep(.82);
   addEventListener('resize',()=>{sizeTargets();sizeOverlay();});setInterval(()=>{if(!G.title&&!G.paused)save();if(Cloud.state==='on')Cloud.run();},15000);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(!G.title)Cloud.queue(hid,true);}});
-  // the loading text stays until everything is ready, the heroes wait behind it
-  const hs=$('#heroes');const box=document.createElement('div');if(ld){hs.style.display='none';box.style.padding='28px';box.append(ld);hs.before(box);}try{await warm();}catch(e){}box.remove();hs.style.display='';
+  // the load screen stays in front until everything is ready, the heroes wait behind it
+  $('#title').inert=true;try{await warm();}catch(e){}$('#title').inert=false;msDone();
   booted=true;$('#gl').addEventListener('webglcontextlost',()=>picGone(true));$('#gl').addEventListener('webglcontextrestored',()=>picGone(false));requestAnimationFrame(frame);
 }
 boot();

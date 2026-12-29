@@ -17,7 +17,7 @@ async function warm(hide){
   if(warming){warmAgain=true;return;}if(!R3.ok||!ren||WARMED.done.has(warmKey()))return;
   warming=true;const t0=performance.now(),v=$('#fade'),say=booted&&$('#prep');if(say)say.hidden=false;if(hide){v.style.transition='none';v.style.opacity=1;}
   const to=new THREE.WebGLRenderTarget(8,8,{type:THREE.HalfFloatType,samples:R3.aa}),ok=f=>{try{f();}catch(e){console.warn('warm-up',e);}};let t=0;
-  const each=async(l,n,f)=>{for(let i=0;i<l.length;i+=n){ok(()=>f(l.slice(i,i+n)));if(performance.now()-t>24){await breath();t=performance.now();}}};
+  const each=async(l,n,f,a,z)=>{for(let i=0;i<l.length;i+=n){if(z)msStep(a+(z-a)*i/l.length);ok(()=>f(l.slice(i,i+n)));if(performance.now()-t>24){await breath();t=performance.now();}}};
   try{await breath();t=performance.now();
     do{warmAgain=false;const key=warmKey(),hero=R3.heroes[bodyOf()]||R3.heroes.storm;
       // these are otherwise made at the moment they are needed
@@ -25,15 +25,15 @@ async function warm(hide){
       const held=[];ok(()=>held.push(bowModel('Hunting Bow'),bowModel('Leather Quiver',true),lentModel('man','w1',false,0)));
       // the other heroes share the shaders of this one, and are far too large to send along for nothing
       const skip=new Set(Object.values(R3.heroes).filter(h=>h!==hero).map(h=>h.m));
-      await each(scene.children.filter(o=>!o.isLight&&o!==R3.sun.target&&!skip.has(o)),4,l=>warmDraw(scene,cam,l,to));
+      await each(scene.children.filter(o=>!o.isLight&&o!==R3.sun.target&&!skip.has(o)),4,l=>warmDraw(scene,cam,l,to),.82,.94);
       if(!WARMED.ui){WARMED.ui=true;
         // a phone gets the ground of an act when it goes there, to save memory
-        await each([...Object.values(R3.maps),...(PHONE?[R3.surf.rock]:Object.values(R3.surf))],1,l=>ren.initTexture(l[0]));
+        await each([...Object.values(R3.maps),...(PHONE?[R3.surf.rock]:Object.values(R3.surf))],1,l=>ren.initTexture(l[0]),.94,.97);
         // the picture in the bag and the boss window have lights of their own, so also shaders of their own. The lights here must be the same kinds and numbers as in bossView()
         ok(()=>{const c=document.createElement('canvas');c.width=560;c.height=760;portrait(c,titleGear());});await breath();
         if(R3.psc)await each(held,1,l=>warmDraw(R3.psc,R3.pcam,l,to));
         const bs=new THREE.Scene();bs.add(new THREE.DirectionalLight(),new THREE.DirectionalLight(),new THREE.PointLight(),new THREE.HemisphereLight());
-        await each([...new Set(Object.values(APEX).map(a=>TYPES[a.model]).filter(Boolean))],1,l=>warmDraw(bs,cam,[l[0].m],to));}
+        await each([...new Set(Object.values(APEX).map(a=>TYPES[a.model]).filter(Boolean))],1,l=>warmDraw(bs,cam,[l[0].m],to),.97,1);}
       WARMED.done.add(key);}while(warmAgain&&!WARMED.done.has(warmKey()));
   }finally{to.dispose();R3.fresh=true;warming=warmAgain=false;WARMED.ms=Math.round(performance.now()-t0);WARMED.programs=ren.info.programs.length;if(say)say.hidden=true;if(hide){v.style.transition='';v.style.opacity='';}}
 }

@@ -2,11 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Shardfall</title>
+<title>Mistgrave</title>
+<link rel="icon" type="image/png" href="assets/mist-tab.png"><link rel="apple-touch-icon" href="assets/mist-home.png">
+<link rel="preload" as="image" href="assets/mist-load.webp" media="(min-aspect-ratio:1/1)"><link rel="preload" as="image" href="assets/mist-load-tall.webp" media="(max-aspect-ratio:999/1000)">
 <link rel="preload" href="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" as="script">
 <link rel="preload" href="assets/models.json" as="fetch" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="claude:search" content="Shardfall, a 3D browser action RPG about mowing down huge packs of monsters for loot. Seven classes with three or four paths each, skills you change with skill shards, a talent tree, six acts of sixty levels, then endless maps, great bosses with keys, crafting, legendary sets, very rare Starforged items, and villagers you send out for treasure while you are away.">
+<meta name="claude:search" content="Mistgrave, a 3D browser action RPG about mowing down huge packs of monsters for loot. Seven classes with three or four paths each, skills you change with skill shards, a talent tree, six acts of sixty levels, then endless maps, great bosses with keys, crafting, legendary sets, very rare Starforged items, and villagers you send out for treasure while you are away.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700&family=Cinzel:wght@600;700&display=swap">
 <style>
@@ -14,6 +16,7 @@
 </style>
 </head>
 <body>
+<div id="ms-load"><picture><source srcset="assets/mist-load-tall.webp" media="(max-aspect-ratio:999/1000)"><img class="ms-pic" src="assets/mist-load.webp" alt=""></picture><img class="ms-word" src="assets/mist-logo.webp" alt="Mistgrave" width="1200" height="273"><div class="ms-foot"><p id="ms-say">Bringing in the monsters</p><div class="ms-bar" role="progressbar" aria-labelledby="ms-say" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div></div>
 <canvas id="gl"></canvas><div id="dark" hidden></div><canvas id="ov"></canvas>
 <div id="fade" aria-hidden="true"></div><div id="prep" role="status" hidden>Preparing the picture</div><div id="ver">/*VER*/</div><button id="snd" class="btn" data-unmute="1" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Sound is off</button>
 <div id="hud" class="off">
@@ -28,7 +31,7 @@
   <div id="dock"><div class="orb life"><i></i><b class="num"></b><span class="es" hidden><s><i></i></s><em class="num"></em></span><s id="rsl"></s><small id="rslt" class="num"></small></div><div id="mid"><div id="aur"></div><div id="cmb" hidden><span></span><span></span><span></span></div><div id="rage" hidden><i></i><b></b></div><div id="lvl"></div><div id="bar"></div><div id="xp"><i></i></div></div><div class="orb mana"><i></i><b class="num"></b><s id="rsv"></s><small id="rsvt" class="num"></small></div></div>
 </div>
 <div id="stick" class="tonly" aria-hidden="true"><i></i></div><button id="useb" class="btn pri tonly" data-touch="use" hidden></button>
-<div id="title"><h1>Shardfall</h1><p>Sixty levels lie under Lanternrest, each one worse than the last. Fight down to the bottom, and take everything you find.</p><div id="heroes"><p id="load">Bringing in the monsters<i></i></p></div>
+<div id="title"><h1 class="ms-logo"><img src="assets/mist-emblem.webp" alt="Mistgrave" width="1200" height="641"></h1><p>Sixty levels lie under Lanternrest, each one worse than the last. Fight down to the bottom, and take everything you find.</p><div id="heroes"></div>
   <dl><dt><span class="kb" data-kb="up"></span><span class="kb" data-kb="left"></span><span class="kb" data-kb="down"></span><span class="kb" data-kb="right"></span></dt><dd>Move</dd><dt><span class="kb" data-kb="l"></span></dt><dd>Hold to attack</dd><dt><span class="kb" data-kb="r"></span><span class="kb" data-kb="e"></span><span class="kb" data-kb="f"></span></dt><dd>Your other spells</dd><dt><span class="kb" data-kb="dash"></span></dt><dd>Dash through danger</dd><dt><span class="kb" data-kb="flask"></span></dt><dd>Drink your flask</dd><dt><span class="kb" data-kb="use"></span></dt><dd>Talk to people in town</dd><dt><span class="kb" data-kb="portal"></span></dt><dd>Open a portal to town</dd><dt><button class="btn" data-keys>Change controls</button></dt><dd></dd></dl></div>
 <div class="veil" id="vBook"><div class="win" id="book"><nav id="tabs"></nav><div id="page"></div></div></div>
 <div class="veil" id="vDev"><div class="win" id="dev"></div></div>
@@ -36,7 +39,7 @@
 <div class="veil" id="vSet"><div class="win small" id="set"></div></div>
 <div class="veil" id="vDead"><div class="win small" id="dead"></div></div>
 <div id="tip"></div>
-<div id="lost"><div><h2>Shardfall needs 3D graphics</h2><p style="max-width:44ch;margin-top:10px">Your browser did not give this page WebGL 2. Turn on hardware acceleration in the browser settings, or open the game in Chrome, Edge or Firefox.</p></div></div>
+<div id="lost"><div><h2>Mistgrave needs 3D graphics</h2><p style="max-width:44ch;margin-top:10px">Your browser did not give this page WebGL 2. Turn on hardware acceleration in the browser settings, or open the game in Chrome, Edge or Firefox.</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script>
 "use strict";
