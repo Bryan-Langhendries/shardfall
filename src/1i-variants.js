@@ -22,7 +22,8 @@ const heldKind=()=>{const k=kindOf(inv.equip.weapon);return !k||k==='any'?typeOf
 const VEL=()=>BU().el,VNAME=()=>EL[pEl(VEL())].n;
 Object.assign(SKILLS,{
   hex:   {get n(){return VNAME()+' Curse';},get el(){return VEL();},tags:['aoe'],mana:15,cd:4,dmg:30,d:'Curses everything around your cursor for 8 seconds. Cursed enemies take 25% more damage and hit 25% weaker.'},
-  trap:  {get n(){return VNAME()+' Trap';},get el(){return VEL();},tags:['aoe'],mana:9,cd:.9,dmg:118,get d(){return 'Throws a trap that goes off when an enemy comes close. '+({poison:'Leaves a poison cloud.',fire:'Leaves the ground burning.',frost:'Freezes what it catches.',bolt:'Lightning jumps to 4 enemies.'}[skEl('trap')]||'Throws out 6 blades.')+' Up to 6 at once.';}},
+  trap:  {get n(){return VNAME()+' Trap';},get el(){return VEL();},tags:['aoe'],mana:9,cd:.9,dmg:118,get d(){return 'Throws a trap that goes off when an enemy comes close. '+({poison:'Leaves a poison cloud.',fire:'Leaves the ground burning.',frost:'Freezes what it catches.',bolt:'Lightning jumps to 4 enemies.'}[skEl('trap')]||'Throws out 6 blades.')+(trapWait()?' It waits until you use Set Off.':'')+' Up to 6 at once.';}},
+  setoff:{n:'Set Off',get el(){return VEL();},tags:['aoe'],mana:0,cd:.6,dmg:0,d:'All your traps go off, one right after the other. Each one hits 10% harder than the one before. With this skill on a button, traps no longer go off by themselves, and you throw them more than twice as fast for half the mana.'},
   serve: {get n(){return VNAME()+' Servants';},get el(){return VEL();},tags:[],mana:18,cd:9,dmg:52,d:'Calls 3 servants that fight for you for 12 seconds.'},
   bburst:{n:'Blood Burst',get el(){return VEL();},tags:['aoe'],mana:0,cd:2.4,dmg:205,big:1,d:'Pays 10% of your Life for a huge burst around you. Every enemy it hits gives some back.'},
   prey:  {n:"Hunter's Mark",get el(){return VEL();},tags:[],mana:12,cd:5,dmg:70,d:'Marks the strongest enemy near your cursor for 10 seconds. Everything you do to it is a critical hit.'},
@@ -30,11 +31,12 @@ Object.assign(SKILLS,{
 Object.assign(MODS,{
   hex:   [[['Wide Curse','Area +40%'],['Long Curse','Lasts 8 → 14 seconds']],[['Deep Curse','They take 40% more damage, not 25%'],['Heavy Limbs','Cursed enemies are slow']]],
   trap:  [[['Three Traps','Throws 3 at once, 50% damage each'],['Big Trap','Area +40%']],[['Twice','Every trap goes off a second time'],['Strong Trap','Damage +35%']]],
+  setoff:[[['Wide Blast','Area +25%'],['Hard Blast','Damage +30%']],[['Reload','Every trap that goes off gives back 3 mana'],['Shrapnel','Every trap also throws 6 blades']]],
   serve: [[['Two More','Servants 3 → 5'],['Long Service','They stay 12 → 20 seconds']],[['Last Gift','They explode when they leave'],['Strong Servants','Damage +35%']]],
   bburst:[[['Wide Burst','Area +40%'],['Second Burst','Bursts again at half strength']],[['Thirst','Gives back 2× as much Life'],['Strong Burst','Damage +35%']]],
   prey:  [[['Two Marks','Marks 2 enemies'],['Long Hunt','Lasts 10 → 20 seconds']],[['Open Wound','Marked enemies take 20% more damage'],['Trophy','Killing one gives you speed for 5 seconds']]],
 });
-const VSK=['hex','trap','serve','bburst','prey'];
+const VSK=['hex','trap','setoff','serve','bburst','prey'];
 for(const c in CLASSES)CLASSES[c].skills.push(...VSK);for(const k of VSK)Object.defineProperty(SKILLS[k],'cls',{get:()=>prog.look,enumerable:true});
 // what comes with each kind, on top of its skill
 const VKIND={

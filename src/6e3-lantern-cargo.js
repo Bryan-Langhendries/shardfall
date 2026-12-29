@@ -1,5 +1,5 @@
 // ============================================================ Hessa's window, left side: the cart, and what goes on it
-const GLN=n=>`<span class="cost g">${n}</span>`,shName=id=>id==='prism'?'Void Prism':SHARDS[id].n,shShort=id=>id==='prism'?'Prism':SHARDS[id].n.replace(' Shard',''),askTxt=a=>a.k==='slot'?`${a.n} ${{ring:'rings',helm:'helms',armor:'body armors'}[a.id]||SLOTN[a.id].toLowerCase()}`:`${a.n} ${shName(a.id)}s`;
+const GLN=n=>`<span class="cost g">${n}</span>`,shName=(id,n=1)=>curName(id,n),shShort=id=>SHARDS[id].n,askTxt=a=>a.k==='slot'?`${a.n} ${{ring:'rings',helm:'helms',armor:'body armors'}[a.id]||SLOTN[a.id].toLowerCase()}`:`${a.n} ${shName(a.id,2)}`;
 // ---- the cart. x: times what the hand basket holds, g and p: what the step costs. All of them share it. rows: how the pile lies on it, w: how wide it is, at: where the middle of each part stands
 const CARTS=[{n:'Hand basket',x:1,rows:[3,2,1],w:78,at:[215]},{n:'Sled',x:1.5,g:300,p:3,rows:[5,3,1],w:134,at:[215]},{n:'Wheelbarrow',x:2.3,g:1200,p:10,rows:[5,4,3],w:126,at:[215]},
   {n:'Handcart',x:3.5,g:3500,p:25,rows:[7,5,3],w:178,at:[215]},{n:'Great wagon',x:5.3,g:8000,p:50,rows:[9,7,5],w:226,at:[215]},{n:'Lantern caravan',x:8,g:16000,p:80,rows:[7,6,3],w:178,at:[113,317]}];
@@ -36,7 +36,7 @@ let lampGoal=1e9;const cartRoom=()=>Math.max(0,Math.min(lampGoal,roadCap(lampWho
 function putShard(id,n){const have=lampLoad.sh[id]||0,k=Math.min(n,shardN(id)-have,Math.floor(cartRoom()/worthG(id)+1e-6));if(k>0)lampLoad.sh[id]=have+k;return Math.max(0,k);}
 const putGear=l=>{let n=0;for(const i of l.filter(i=>!lampLoad.items.includes(i.id)).sort((a,b)=>gearG(a)-gearG(b)))if(gearG(i)<=cartRoom()){lampLoad.items.push(i.id);n++;}return n;};
 const putGlim=n=>{const k=Math.max(0,Math.min(n,inv.glimmer)-lampLoad.glim),m=Math.min(k,cartRoom());lampLoad.glim+=m;return m;};
-// the leftovers, in this order: what the place asks for, plain and magic gear, common shards, Glimmer. Ten of each shard and a fifth of the Glimmer stay, so there is something to craft with and to pay Morrow
+// the leftovers, in this order: what the place asks for, plain and magic gear, common shards, Glimmer. Ten of each currency and a fifth of the Glimmer stay, so there is something to craft with and to pay Morrow
 const FILLKEEP=10;
 function cartFill(){const a=lampAsks()[lampPlace],v=loadVal(lampLoad);if(v>roadCap(lampWho,lampFar)){ // too much on it: this takes the easy things off again
     const over=()=>loadVal(lampLoad)-roadCap(lampWho,lampFar);lampLoad.glim-=Math.min(lampLoad.glim,Math.max(0,over()));for(const id of [...SHC,...SHG,'prism',...SHT]){const n=Math.min(lampLoad.sh[id]||0,Math.ceil(Math.max(0,over())/worthG(id)));if(n){lampLoad.sh[id]-=n;if(!lampLoad.sh[id])delete lampLoad.sh[id];}}
@@ -65,7 +65,7 @@ function lampShelf(){const cap=roadCap(lampWho,lampFar),v=loadVal(lampLoad),mx=M
   return `<section class="lbag"><div id="lcart">${cartScene()}</div>
   ${cartUp(N)}
   <div class="lbtn"><button class="btn lfill" data-lfill>${v>cap?'Make it fit':'Fill it up'}</button>${last&&!v?'<button class="btn" data-llast>Same as last</button>':''}${v?'<button class="btn" data-lempty>Empty it</button>':''}</div>
-  <p class="lab lcn">Fill it up takes plain gear, common shards and Glimmer. It leaves ${FILLKEEP} of each shard and a fifth of your Glimmer.</p>
+  <p class="lab lcn">Fill it up takes plain gear, common currencies and Glimmer. It leaves ${FILLKEEP} of each currency and a fifth of your Glimmer.</p>
   <button class="btn lhand" data-lhand aria-expanded="${lampHand}">Done choosing</button>${lampHand?`<label class="lgl"><span>${paint(PICN.glimmer)}Glimmer</span><b class="num" id="lgl">${lampLoad.glim}</b><input type="range" min="0" max="${mx}" step="1" value="${lampLoad.glim}" data-lglim aria-label="Glimmer on the cart"><span id="lgb">${allBtn('Glimmer','glim',lampLoad.glim>0)}</span></label>
   <div class="lshs">${Object.keys(GEARSETS).map(k=>{const l=setOf(k),n=l.filter(i=>lampLoad.items.includes(i.id)).length;return l.length?`<div class="${n?'on':''}">${paint(picOf(l[0]))}<span>${GEARSETS[k][0]}<small>${n} of ${l.length}</small></span>${allBtn(GEARSETS[k][0],k,n>0)}</div>`:'';}).join('')}
   ${shList().map(id=>{const n=lampLoad.sh[id]||0;return `<div class="${n?'on':''}">${paint(PICN[id])}<span>${shShort(id)}<small>${n} of ${shardN(id)}</small></span><button data-lless="${id}" ${n?'':'disabled'} aria-label="One step less">\u2212</button><button data-lmore="${id}" ${n<shardN(id)?'':'disabled'} aria-label="One step more">+</button>${allBtn(shName(id)+'s',id,n>0)}</div>`;}).join('')}</div>

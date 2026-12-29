@@ -51,4 +51,4 @@ const RKS={bolt:'srk',frost:'nrk',fire:'mrk',void:'vrk',poison:'trk',shade:'hrk'
 AFFBY.dmg.f=v=>`+${v}% Damage`;
 const useless=k=>k==='tot'?prog.look!=='storm'&&!totOn():foreign(k)&&!UNI.includes(k)||FITBY[k]&&!FITBY[k].includes(prog.look)&&!(k==='dot'&&(elOn('poison')||elOn('fire')))&&!(k==='cold'&&elOn('frost'))||TAGS.includes(k)&&!CL().skills.some(s=>SKILLS[s].tags.includes(k)); // never rolls on gear this hero finds
 // which spells a modifier makes stronger
-const boosts=(a,k)=>{const s=SKILLS[k];return a===EL[s.el].k||a===EL[skEl(k)].k||a===RKS[s.el]||s.tags.includes(a)||a==='xproj'&&(!s.mana||s.px||k==='multi');};
+const boosts=(a,k)=>{const s=SKILLS[k];const tri=isTri(k),to=tri?null:skEl(k);return a===EL[s.el].k&&!(s.el==='steel'&&(tri||steelOff('steel',to)))||(tri?TRI.some(e=>a===EL[e].k):a===EL[to].k)||a===RKS[s.el]||s.tags.includes(a)||a==='xproj'&&(!s.mana||s.px||k==='multi');};

@@ -1,4 +1,5 @@
 // ============================================================ the windows of the altar, the mystery items and the captain's board
+let armAt=0; // a double click is one click: it never confirms its own question
 let altIt=null,altArm=false,altRun=null,altRes=null,revealed=null;
 const itemBag=()=>[...inv.bag].sort((a,b)=>RK[b.rarity]-RK[a.rarity]||SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot)||b.id-a.id);
 function altarPage(){const it=altIt,w=altRun,no=it?altarWhy(it):'',R=altRes;
@@ -16,7 +17,7 @@ function altarGo(){const it=altIt,k={pic:paint(picOf(it)),r:it.rarity},r=offer(i
 // ---- Pell's mystery shelf. The lid stays shut for a moment, because that moment is the whole point
 function mysteryRow(){return `<h3 class="mh">Mystery items <small>You pick the kind. ${relicOdds().toFixed(1)}% legendary, and better with every miss</small></h3><div class="myst">${KINDS().flatMap(s=>s==='weapon'&&kindsOf().length>1?kindsOf().map(k=>[s,k]):[[s]]).map(([s,k])=>`<button data-myst="${k?s+':'+k:s}" ${inv.glimmer>=mysteryCost(s)?'':'disabled'}>${paint(k?PICN[poolOf(k,1)[0]]:slotPic(s))}<b>${k?WNAME[k]:SLOTN[s]}</b>${cost(mysteryCost(s),'glimmer')}</button>`).join('')}</div>`;}
 function revealPage(){const v=revealed,it=v.it,s=it.slot,g=salvageValue(it),mine=inv.bag.includes(it);
-  return v.shut?`<div class="reveal shut">${paint(slotPic(s))}<p>${SLOTN[s]}</p></div>`:`<div class="reveal r-${it.rarity}"><u></u>${itemHtml(it)}<div class="rowx">${mine&&isUpgrade(it)?'<button class="btn pri" data-mwear>Wear it</button>':''}${v.again&&mine?`<button class="btn" data-mscrap>Salvage for ${g.g} Glimmer${g.p?`, ${g.p} Prism${g.p>1?'s':''}`:''}</button>`:''}${v.again?`<button class="btn pri" data-myst="${s==="weapon"&&kindsOf().includes(kindOf(it))?"weapon:"+kindOf(it):s}" ${inv.glimmer>=mysteryCost(s)?'':'disabled'}>Again ${cost(mysteryCost(s),'glimmer')}</button>`:''}<button class="btn" data-mback>${v.again?'Back to the shop':'Thank you'}</button></div></div>`;}
+  return v.shut?`<div class="reveal shut">${paint(slotPic(s))}<p>${SLOTN[s]}</p></div>`:`<div class="reveal r-${it.rarity}"><u></u>${itemHtml(it)}<div class="rowx">${mine&&isUpgrade(it)?'<button class="btn pri" data-mwear>Wear it</button>':''}${v.again&&mine?`<button class="btn" data-mscrap>Salvage for ${g.g} Glimmer${g.p?`, ${g.p} ${curName('prism',g.p)}`:''}</button>`:''}${v.again?`<button class="btn pri" data-myst="${s==="weapon"&&kindsOf().includes(kindOf(it))?"weapon:"+kindOf(it):s}" ${inv.glimmer>=mysteryCost(s)?'':'disabled'}>Again ${cost(mysteryCost(s),'glimmer')}</button>`:''}<button class="btn" data-mback>${v.again?'Back to the shop':'Thank you'}</button></div></div>`;}
 function unveil(it,again,wait=750){const v=revealed={it,again,shut:true};note='';renderNpc();SND.lid();
   setTimeout(()=>{if(revealed!==v)return;v.shut=false;if(RK[it.rarity]>2)UI.got(it.name,it.rarity);if(it.rarity==='star')SND.starLand();else SND.drop(it.rarity);if($('#vNpc').classList.contains('on'))renderNpc();},wait);}
 
@@ -30,23 +31,23 @@ let swapArm=null;
 // finished jobs stand first and look like a prize. A job you have not seen yet carries a ribbon
 function captPage(){const n=prog.stamps||0,full=n>=STAMPS,L=prog.bounties.map((b,i)=>[b,i]).sort((a,b)=>jobDone(b[0])-jobDone(a[0])),ready=L.filter(([b])=>jobDone(b)).length;
   const rw=(b,i,d)=>b.rw.map((r,k)=>`<${d?`button data-claim="${i}:${k}"`:'div'} class="${r.k==='relic'?'r-relic':r.k==='item'?'r-rare':''}">${rwPic(r)}<span>${rwText(r)}${r.k==='shard'?`<small>${SHARDS[r.id].s}</small>`:''}</span></${d?'button':'div'}>`).join('');
-  const out=`<div class="card12 ${full?'full':''}"><div><h3>The captain's chest</h3><p class="lab">All jobs count at once and earn stamps. ${STAMPS} stamps open the chest: a legendary, and ${keyDeep()?'a whole key for a great boss':'rare crafting shards'}.</p></div><div class="stamps">${Array.from({length:STAMPS},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>${full?'<button class="btn pri" data-chest>Open the chest</button>':`<b class="num">${n} of ${STAMPS}</b>`}</div>
+  const out=`<div class="card12 ${full?'full':''}"><div><h3>The captain's chest</h3><p class="lab">All jobs count at once and earn stamps. ${STAMPS} stamps open the chest: a legendary, and ${keyDeep()?'a whole key for a great boss':'rare currencies'}.</p></div><div class="stamps">${Array.from({length:STAMPS},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>${full?'<button class="btn pri" data-chest>Open the chest</button>':`<b class="num">${n} of ${STAMPS}</b>`}</div>
   ${ready?`<p class="jready">${ready>1?ready+' jobs are':'One job is'} done. Pick your reward</p>`:''}<div class="jobs">${L.map(([b,i])=>{const d=jobDone(b);return d?`<article class="fin"><header>${jobIcon(b)}<span>Done</span><span class="st">${'<i class="on"></i>'.repeat(b.t)}</span></header><h3>${esc(b.k==='wanted'?b.arg:b.txt)}</h3><h4>Pick one</h4><div class="rws">${rw(b,i,1)}</div></article>`:
    `<article class="j${b.t} ${b.nw?'fresh':''}"><header>${jobIcon(b)}<span>${JOBN[b.t]}</span>${b.nw?'<em>New</em>':''}<span class="st">${'<i class="on"></i>'.repeat(b.t)}</span></header><h3>${esc(b.k==='wanted'?b.arg:b.txt)}</h3><p>${b.d}.</p><div class="jb"><div class="bar"><i style="transform:scaleX(${clamp(b.have/b.n,0,1)})"></i></div><b class="num">${b.have} of ${b.n}</b></div><h4>Reward, one of these</h4><div class="rws">${rw(b,i,0)}</div><button class="btn swap ${swapArm===b?'bad':''}" data-swap="${i}" ${inv.glimmer>=5?'':'disabled'}>${swapArm===b?`Lose ${b.have} of ${b.n}?`:'Other job'} ${cost(5,'glimmer')}</button></article>`;}).join('')}</div>`;
   for(const b of prog.bounties)b.nw=0;return out;}
 // the same jobs while you play, top left
 const trackHtml=()=>prog.bounties.length?`<h4>Bounties</h4>${prog.bounties.map(b=>{const d=jobDone(b);return `<div class="tj ${d?'fin':''}">${jobIcon(b)}<span><b>${esc(b.k==='wanted'?b.arg:b.txt)}</b>${d?`<small>${G.mode==='town'?'Reward at the barracks':'Done'}</small>`:b.n>1?`<u><i style="transform:scaleX(${clamp(b.have/b.n,0,1).toFixed(3)})"></i></u>`:`<small>${b.k==='wanted'&&G.wanted?'Here, see your map':JOBN[b.t]}</small>`}</span>${!d&&b.n>1?`<em class="num">${b.have}/${b.n}</em>`:''}</div>`;}).join('')}`:'';
 function gambleClick(d){
-  if('altgo' in d){if(altArm)altarGo();else{altArm=true;SND.ui();renderNpc();}}
+  if('altgo' in d){if(altArm){if(!twice(armAt))altarGo();}else{altArm=true;armAt=performance.now();SND.ui();renderNpc();}}
   else if('altno' in d){altArm=false;altIt=null;SND.ui();renderNpc();}
   else if('altnew' in d){altIt=altRes=null;altArm=false;SND.ui();renderNpc();}
   else if('altwear' in d){if(altIt&&inv.bag.includes(altIt)){equip(altIt);altIt=altRes=null;renderNpc();}}
   else if(d.myst){if(revealed&&revealed.shut)return true;const r=mystery(d.myst);if(r.ok)unveil(r.it,true);else{revealed=null;note=r.msg;SND.deny();renderNpc();}}
   else if('mwear' in d){const it=revealed&&revealed.it;if(it&&inv.bag.includes(it)){equip(it);if(!inv.bag.includes(it)){save();revealed=null;note=`You wear ${it.name}`;}}renderNpc();}
-  else if('mscrap' in d){const it=revealed&&revealed.it;revealed=null;if(it&&inv.bag.includes(it)){quickSalvage(it);note='';}renderNpc();}
+  else if('mscrap' in d){const it=revealed&&revealed.it;if(it&&inv.bag.includes(it))quickSalvage(it);if(!it||!inv.bag.includes(it)){revealed=null;note='';}renderNpc();}
   else if('mback' in d){revealed=null;note='';SND.ui();renderNpc();}
   else if(d.claim){const [i,k]=d.claim.split(':'),r=claim(prog.bounties[+i],+k);note=r.msg;if(!r.ok)SND.deny();else if(r.it)unveil(r.it,false,500);else{SND.buy();SND.later(.2,'rank');}if(!r.it)renderNpc();}
   else if('chest' in d){const r=openChest();if(r.ok){SND.chest();unveil(r.it,false,1100);}else{note=r.msg;SND.deny();renderNpc();}}
-  else if(d.swap){const b=prog.bounties[+d.swap];if(b&&b.have>0&&swapArm!==b){swapArm=b;SND.ui();}else if(b&&inv.glimmer>=5){swapArm=null;inv.glimmer-=5;prog.bounties.splice(+d.swap,1);prog.bounties.push(newBounty(b.t));fillBounties();SND.coin();}renderNpc();}
+  else if(d.swap){const b=prog.bounties[+d.swap];if(b&&b.have>0&&swapArm!==b){swapArm=b;armAt=performance.now();SND.ui();}else if(b&&b.have>0&&twice(armAt));else if(b&&inv.glimmer>=5){swapArm=null;inv.glimmer-=5;prog.bounties.splice(+d.swap,1);prog.bounties.push(newBounty(b.t));fillBounties();SND.coin();}renderNpc();}
   else return false;
   return true;}

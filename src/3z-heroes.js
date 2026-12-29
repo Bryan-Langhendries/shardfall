@@ -19,7 +19,7 @@ for(const r of [...ARCHREL,...BOWREL,...TOXREL])r.cls='hunt';
 const HUNTAURA=['toxic','cut'];
 Object.assign(HEROES.find(h=>h.id==='storm'),{n:'Wizard'});HEROES.splice(HEROES.findIndex(h=>h.id==='ember'),1);HEROES.splice(HEROES.findIndex(h=>h.id==='rogue')+1,0,{id:'hunt',n:'Archer',c:CLASSES.hunt.c});
 // ---- a Priest of many auras
-BUILDS.choir=Object.assign(Object.create(BUILDS.spirit),{id:'choir',n:'Aura Priest',role:'Many auras at once, paid with mana or Life',play:'Switch on as many auras as you can carry. Every second one adds a spark to your left click.',k:['sspark','guardian','dawn','host'],fit:{sspark:[1,1],guardian:[1,2],dawn:[1,2],host:[1,2]}});
+BUILDS.choir=Object.assign(Object.create(BUILDS.spirit),{id:'choir',n:'Aura Priest',role:'Many auras at once',play:'Switch on as many auras as you can carry. Every second one adds a spark to your left click.',k:['sspark','guardian','dawn','host'],fit:{sspark:[1,1],guardian:[1,2],dawn:[1,2],host:[1,2]}});
 Object.defineProperty(SETS,'choir',{get:()=>SETS.spirit});FIT.choir=FIT.spirit;
 const BODIES=['storm','ember','void','rogue','hunt','sun','war','necro'];
 // ---- which body a hero has. The Wizard keeps the choice between the two they came from

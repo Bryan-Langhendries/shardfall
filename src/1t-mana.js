@@ -22,5 +22,5 @@ const manaRegen=(lv,mreg)=>(7+lv*.13)*(1+mreg/100);
 // ---- the middle of the talent tree: mana for every hero, one step from the start
 const MANAC='#6fa4ff',LEECHHIT=.02;
 const leechMost=()=>(hasTal('mana.a')?6:0)+(hasTal('mana.b')?5:0); // percent of your mana, every second
-function manaLeech(){const k=leechMost();if(!k||!P||ST.sp.blood)return;const n=Math.min(P.lkM||0,ST.maxMana*LEECHHIT);if(n>0){P.lkM-=n;P.mana=Math.min(ST.manaCap,P.mana+n);}}
+function manaLeech(){const k=leechMost();if(!k||!P||ST.sp.blood)return;const n=Math.min(P.lkM||0,ST.maxMana*LEECHHIT);if(n>0){P.lkM-=n;gaveBack(1,n);P.mana=Math.min(ST.manaCap,P.mana+n);}}
 function stepLeech(dt){const k=leechMost();if(k)P.lkM=Math.min(ST.maxMana*k/100*.6,(P.lkM||0)+ST.maxMana*k/100*dt);}

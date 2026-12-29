@@ -2,6 +2,8 @@
 const RES={fire:{n:'Fire',k:'fres',c:'#ff8a4a'},frost:{n:'Frost',k:'nres',c:'#8fe4ff'},bolt:{n:'Lightning',k:'sres',c:'#ffe066'},dark:{n:'Dark',k:'xres',c:'#9be07a',d:'Void and poison'}};
 const RESMAX=75;
 AFF.push(...Object.values(RES).map(r=>({id:r.k,f:v=>`+${v}% ${r.n} Resistance`,min:8,max:17,w:5,cap:1})),{id:'ares',f:v=>`+${v}% to all Resistances`,min:2,max:6,w:4,cap:1});
+const BANEX=4;
+AFF.push({id:'bane',f:v=>`+${v*BANEX}% Damage, but −${v}% to all Resistances`,min:5,max:14,w:2,cap:1});
 for(const a of AFF)AFFBY[a.id]=a;
 // what lives in an act hits with its magic
 [null,'bolt','fire','dark','frost','dark'].forEach((e,i)=>REALMS[i].el=e);
@@ -11,6 +13,8 @@ const mobEl=m=>m.mods.includes('molten')?'fire':m.mods.includes('frost')?'frost'
 // the deeper you go, the more it takes away from all four
 const resPenAt=I=>I.rift?Math.min(45,25+I.rift):I.act*5,resPen=()=>resPenAt(G.mode==='level'&&G.info&&G.info.realm?G.info:levelInfo(Math.min(LAST,Math.max(1,G.maxLevel||1))));
 const resOf=(el,s=ST)=>Math.min(RESMAX,s[RES[el].k]+s.ares-resPen());
+// the lowest of your four, for what lives on being below zero. It never counts for more than 100% below
+const lowRes=(s=ST)=>Math.max(-100,Math.min(...Object.keys(RES).map(e=>resOf(e,s))));
 const resAt=(el,I)=>Math.min(RESMAX,ST[RES[el].k]+ST.ares-resPenAt(I));
 const resTake=(el,s=ST)=>1-resOf(el,s)/100;
 // about half of what hits you is magic

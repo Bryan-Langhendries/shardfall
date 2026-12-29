@@ -11,12 +11,21 @@ Object.assign(IMPL,{'Hunter Cowl':['crit',1,3],'Ranger Coat':['life',8,16],'Leat
 BASES.helm.push('Hunter Cowl');BASES.armor.push('Ranger Coat');BASES.gloves.push('Leather Gloves');
 const NEWBASE=['Hunter Cowl','Ranger Coat','Leather Gloves'];
 // pictures at the end of the sheet
-const NEWPICS=['Recurve Bow','Longbow','Thorn Bow','War Bow',...QUIVERS,...NEWBASE,...CLASSES.necro.weapons],PICROWS=30;
+const NEWPICS=['Recurve Bow','Longbow','Thorn Bow','War Bow',...QUIVERS,...NEWBASE,...CLASSES.necro.weapons],PICROWS=31;
 const usesQuiver=()=>inv.equip.weapon?bowIn(inv.equip.weapon):prog.look==='hunt',bowIn=w=>!!w&&w.slot==='weapon'&&handKind(w)==='bow',pairs=(w,o)=>isQuiver(o)?bowIn(w):!twoH(w);
 // may this stat be on this item?
 function gearTakes(id,it){const s=it.slot,w=weightOf(it),worn=['helm','armor','gloves','boots'].includes(s);
   if(id==='block')return s==='off'&&!isQuiver(it)||bigShield(it);if(id==='move')return s==='boots';if(id==='mcost')return s==='ring';if(id==='arm')return w==='heavy';if(id==='eva')return w==='quick';
   if(id==='es')return w==='cloth'||s==='ring'||s==='amulet';if(id==='dr')return worn||s==='off'?w==='heavy':s!=='weapon';if(id==='cast'&&(isQuiver(it)||s==='weapon'&&!casting(it))||id==='aspd'&&s==='weapon'&&casting(it))return false;if(isQuiver(it))return id!=='thorn'&&id!=='life';return true;}
+// where a stat feels at home, as in Path of Exile: what hurts enemies belongs on weapons, quivers, rings and necklaces, helms carry skill levels, gloves speed and flat damage. Everything else on armour is a rare surprise, and the bench never adds it there
+const HURTS=new Set(['dmg','flat','cast','aspd','spd','area','crit','cmul','pro','aoe','mel','tot','dot','cold','cln','xproj',...['s','n','m','v','t','h','l','p','b'].flatMap(e=>[e+'dmg',e+'rk']),'adf','adn','ads','adt']),GUARDS=new Set(['life','es','arm','eva','dr','block','thorn','heal','fres','nres','sres','xres','ares']);
+const GLOVES=new Set(['cast','aspd','spd','flat','cmul','adf','adn','ads','adt']);
+function homeK(id,it){const s=it.slot;if(s==='ring'||s==='amulet'||bigShield(it))return 1;if(isQuiver(it)||s==='weapon')return GUARDS.has(id)?.1:1;if(!HURTS.has(id))return 1;if(s==='off')return .35;return s==='helm'&&id.length===3&&id.endsWith('rk')?.8:s==='gloves'&&GLOVES.has(id)?.8:.08;}
+// and where it feels most at home it rolls higher
+let HV=1;const homeV=(id,it)=>!HV||!HURTS.has(id)||bigShield(it)||!(it.slot==='weapon'||it.slot==='ring'||it.slot==='amulet'||isQuiver(it))?1:AFFBY[id].cap?1.15:1.4;
+const atHome=(id,it)=>homeK(id,it)>=.3;
+// a weapon for both hands counts every stat twice, so that is the number to show
+const dblH=it=>twoH(it)&&handKind(it)!=='bow',bothH=(it,a)=>!!it&&!a.bd&&!a.nd&&a.id!=='xproj'&&dblH(it),affV=(it,a,v=a.v)=>bothH(it,a)?v*2:v,affT=(it,a)=>fmtAff(a.id,affV(it,a));
 // every piece brings some of what it is made for
 const IMPARM={helm:[14,24],armor:[26,42],gloves:[10,18],boots:[10,18],off:[16,28],weapon:[44,70]};
 // grows steadily with the item's level, about eleven times from the first to the last. Pieces made of nothing but Energy Shield hold a quarter more

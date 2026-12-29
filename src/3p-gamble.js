@@ -9,13 +9,13 @@ const ODDS=[
 ];
 const GIFTS=[['xproj',1],['dmg',34],['area',20],['lok',4],['spd',16],['crit',8],['cmul',35],['life',60],['es',45],['dr',6],['ares',12],['move',10],['rar',35]];
 const altarCost=it=>({relic:2,star:4}[it.rarity]||1);
-const altarWhy=it=>!it?'Pick an item first':it.corrupted?'The altar has already touched this item':inv.prism<altarCost(it)?`Needs ${altarCost(it)} Prism${altarCost(it)>1?'s':''}`:'';
-function giftOf(it){const [id,b]=wpick(GIFTS.filter(g=>!useless(g[0])&&rollsOn(g[0],it)).map(g=>[g,g[0]==='xproj'?.5:fitOf(g[0])>0?2:1])),v=AFFBY[id].cap||id==='xproj'?b:Math.round(b*(1+.1*(PW(it.ilvl||1)-1)));const a={id,v,lo:v,hi:v,cor:true};it.affixes.push(a);return a;}
+const altarWhy=it=>!it?'Pick an item first':it.corrupted?'The altar has already touched this item':inv.prism<altarCost(it)?`Needs ${altarCost(it)} ${curName('prism',altarCost(it))}`:'';
+function giftOf(it){const [id,b]=wpick(GIFTS.filter(g=>!useless(g[0])&&rollsOn(g[0],it)).map(g=>[g,(g[0]==='xproj'?.5:fitOf(g[0])>0?2:1)*Math.max(.3,homeK(g[0],it))])),v=AFFBY[id].cap||id==='xproj'?b:Math.round(b*(1+.1*(PW(it.ilvl||1)-1)));const a={id,v,lo:v,hi:v,cor:true};it.affixes.push(a);return a;}
 const scaleAll=(it,k)=>{for(const a of it.affixes)if(a.id!=='xproj'&&!(a.fix&&k<1)){a.v=Math.max(1,k>1?Math.ceil(a.v*k):Math.floor(a.v*k));a.hi=Math.max(a.hi??a.v,a.v);a.lo=Math.min(a.lo??a.v,a.v);}};
 function offer(it,force){const no=altarWhy(it);if(no){SND.deny();return{ok:false,msg:no};}
   inv.prism-=altarCost(it);const o=force?ODDS.find(q=>q.k===force):wpick(ODDS.map(q=>[q,q.w]));let txt=o.d;it.corrupted=true;delete it.keep;for(const a of it.affixes)delete a.lock;
-  if(o.k==='top'){scaleAll(it,1.25);const a=giftOf(it);txt=`${fmtAff(a.id,a.v)}, and everything else is stronger`;}
-  else if(o.k==='gift'){const a=giftOf(it);txt=fmtAff(a.id,a.v);}
+  if(o.k==='top'){scaleAll(it,1.25);const a=giftOf(it);txt=`${affT(it,a)}, and everything else is stronger`;}
+  else if(o.k==='gift'){const a=giftOf(it);txt=affT(it,a);}
   else if(o.k==='less')scaleAll(it,.7);
   else if(o.k==='gone'){inv.bag=inv.bag.filter(q=>q!==it);for(const s of WORN)if(inv.equip[s]===it)inv.equip[s]=null;}
   refresh();return{ok:true,o,txt};}
@@ -75,12 +75,12 @@ function placeWanted(spots){G.died=G.drank=G.pho=0;G.wanted=null;const b=prog.bo
   for(let i=0;i<9;i++){const a=i*2.4,d=45+i*8,x=s[0]+Math.cos(a)*d,y=s[1]+Math.sin(a)*d;if(isOpen(x,y))collide(spawnMob(wpick(Object.entries(G.realm.mix)),x,y,i<3?'magic':'normal',pack),14);}}
 function wantedDown(m){G.wanted=null;const {q,r}=lootMult();G.slowT=.5;G.slowTo=.35;SND.chest();UI.banner(m.name,'will bother nobody again','#ff6a5a',2.8);
   for(let i=0,n=Math.max(2,few(5*Math.sqrt(q)));i<n;i++)after(.3+i*.09,()=>drop(m.x,m.y,wpick([['magic',30],['rare',30*r],['glimmer',28],['prism',4*r],['relic',.6*r*G.mod.relic]])));after(.9,()=>{dropShard(m.x,m.y);drop(m.x,m.y,'rare');});bounty('wanted',m.name);}
-const rwText=r=>r.k==='key'?`${r.n} key piece${r.n>1?'s':''} for ${shortBoss(r.id)}`:r.k==='glim'?`${r.n} Glimmer`:r.k==='prism'?`${r.n} Prisms`:r.k==='shard'?`${r.n>1?r.n+' ':''}${SHARDS[r.id].n}${r.n>1?'s':''}`:r.k==='relic'?'A legendary':`Rare ${SLOTN[r.slot].toLowerCase()}`;
+const rwText=r=>r.k==='key'?`${r.n} key piece${r.n>1?'s':''} for ${shortBoss(r.id)}`:r.k==='glim'?`${r.n} Glimmer`:r.k==='prism'?`${r.n} ${curName('prism',r.n)}`:r.k==='shard'?`${r.n>1?r.n+' ':''}${curName(r.id,r.n)}`:r.k==='relic'?'A legendary':`Rare ${SLOTN[r.slot].toLowerCase()}`;
 // the captain looks through a pile of rares and hands you the best one for your build
 function bestRare(slot,n){huntSlot=slot;let b=null,v=-1;for(let i=0;i<n;i++){const it=makeItem('rare',rewardIl()),x=compare(it).all;if(!b||x>v){b=it;v=x;}}huntSlot=null;return b;}
 function claim(b,i){const r=b&&b.have>=b.n&&b.rw[i];if(!r)return{ok:false,msg:''};if((r.k==='item'||r.k==='relic')&&inv.bag.length>=BAG)return{ok:false,msg:'Make room in your bag first'};
   let it=null;if(r.k==='key'){prog.keys=prog.keys||{};prog.keys[r.id]=keyN(r.id)+r.n;}else if(r.k==='glim')inv.glimmer+=r.n;else if(r.k==='prism')inv.prism+=r.n;else if(r.k==='shard')inv.shards[r.id]+=r.n;else{it=r.k==='relic'?makeItem('relic',rewardIl()):bestRare(r.slot,4+4*r.b);inv.bag.push(it);G.newBag++;if(r.k==='relic')G.relicsFound++;}
   prog.stamps=(prog.stamps||0)+b.t;prog.bounties.splice(prog.bounties.indexOf(b),1);fillBounties();return{ok:true,it,msg:`You got ${it?it.name:rwText(r)}, and ${b.t} stamp${b.t>1?'s':''}`};}
 // the chest also holds a whole key, or shards as long as the great bosses still sleep
-function chestExtra(){if(keyDeep()){const k=keyRw(1).id;prog.keys[k]=keyN(k)+KEYNEED;later(2.2,()=>toast(`The chest also held a whole key for <b>${APEX[k].name}</b>`,6000));}else{const a=pick(['crown','whet','anchor']),b=pick(['zenith','soul']);const n3=G.maxLevel<30?1:3;inv.shards[a]+=n3;inv.shards[b]++;later(2.2,()=>toast(`The chest also held ${n3} ${SHARDS[a].n}${n3>1?'s':''} and a ${SHARDS[b].n}`,6000));}}
+function chestExtra(){if(keyDeep()){const k=keyRw(1).id;prog.keys[k]=keyN(k)+KEYNEED;later(2.2,()=>toast(`The chest also held a whole key for <b>${APEX[k].name}</b>`,6000));}else{const a=pick(['crown','whet','anchor']),b=pick(['zenith','soul']);const n3=G.maxLevel<30?1:3;inv.shards[a]+=n3;inv.shards[b]++;later(2.2,()=>toast(`The chest also held ${n3} ${curName(a,n3)} and a ${SHARDS[b].n}`,6000));}}
 function openChest(){if((prog.stamps||0)<STAMPS)return{ok:false,msg:''};if(inv.bag.length>=BAG)return{ok:false,msg:'Make room in your bag first'};prog.stamps-=STAMPS;chestExtra();const it=makeItem('relic',rewardIl());inv.bag.push(it);G.newBag++;G.relicsFound++;return{ok:true,it,msg:''};}

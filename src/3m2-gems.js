@@ -7,7 +7,9 @@ const GEMS={
   rime:  {n:'Rimeglass',      c:'#8fe4ff',r:[[10,16]],el:'frost', d:a=>`All your skills without an element shard deal Frost Damage. +${a}% damage`},
   storm: {n:'Stormglass',     c:'#6ea6ff',r:[[10,16]],el:'bolt',  d:a=>`All your skills without an element shard deal Lightning Damage. +${a}% damage`},
   toad:  {n:'Toadstone',      c:'#9be04a',r:[[10,16]],el:'poison',d:a=>`All your skills without an element shard deal Poison Damage. +${a}% damage`},
+  bile:  {n:'Everbile',       c:'#6fd86a',r:[[3,5],[10,20]],  d:(a,b)=>`Poison stacks ${a} more times on an enemy. +${b}% Damage over Time`},
   glass: {n:'Brittle Star',   c:'#ff6a8a',r:[[18,26],[10,15]],d:(a,b)=>`+${a}% damage. -${b}% to all Resistances`},
+  frail: {n:'Shared Frailty', c:'#b48aff',r:[[80,100],[15,30]],d:(a,b)=>`Enemies near you become as weak as you are: ${a}% of what your lowest Resistance is below zero is added to all your damage on them, except Physical. −${b}% to all Resistances`},
   root:  {n:'Old Root',       c:'#c0a878',r:[[8,12],[8,12]],  d:(a,b)=>`You take ${a}% less damage. +${b}% Life`},
   bead:  {n:"Pilgrim's Bead", c:'#f0dcb0',r:[[60,100]],       d:a=>`The small dots you took in the tree give ${a}% more`},
   dew:   {n:'Morning Dew',    c:'#7fc8ff',r:[[12,20],[20,35]],d:(a,b)=>`Your skills cost ${a}% less mana. +${b}% Mana Regeneration`},
@@ -15,14 +17,16 @@ const GEMS={
 };
 const rollGem=g=>GEMS[g].r.map(([a,b])=>ri(a,b)),gemSay=(g,v=prog.gems[g]||[])=>GEMS[g].d(...v);
 // how good a roll is, from 0 to 1
-const gemWorth=(g,v)=>{const R=GEMS[g].r;return R.length?R.reduce((s,[a,b],i)=>{const k=((v[i]||0)-a)/(b-a);return s+(g==='choir'||g==='glass'&&i?1-k:k);},0)/R.length:1;};
+const gemWorth=(g,v)=>{const R=GEMS[g].r;return R.length?R.reduce((s,[a,b],i)=>{const k=((v[i]||0)-a)/(b-a);return s+(g==='choir'||(g==='glass'||g==='frail')&&i?1-k:k);},0)/R.length:1;};
 const gemIn=id=>prog.sock&&prog.sock[id]&&hasTal(id)&&prog.gems&&prog.gems[prog.sock[id]]?prog.sock[id]:null,gemOn=g=>!!prog.gems&&!!prog.gems[g]&&!!prog.sock&&Object.keys(prog.sock).some(n=>prog.sock[n]===g&&hasTal(n)),gemV=(g,i=0)=>gemOn(g)?prog.gems[g][i]||0:0;
 // what a skill turns into. With more than one of these gems in the tree, the first one counts
 const GEMELS=Object.keys(GEMS).filter(g=>GEMS[g].el);
 const gemEl=id=>{if(!prog.sock||!glFits(id))return null;const g=GEMELS.find(gemOn);return g?GEMS[g].el:null;};
-function gemStats(s){const add=(k,v)=>s[k]=(s[k]||0)+v;if(gemOn('hush'))add('dmgP',gemV('hush',1));if(gemOn('glass')){add('dmgP',gemV('glass'));add('ares',-gemV('glass',1));}if(gemOn('root')){add('dr',gemV('root'));add('lifeP',gemV('root',1));}if(gemOn('dew')){add('bxcost',gemV('dew'));add('mreg',gemV('dew',1));}
+function gemStats(s){const add=(k,v)=>s[k]=(s[k]||0)+v;if(gemOn('hush'))add('dmgP',gemV('hush',1));if(gemOn('bile'))add('dot',gemV('bile',1));if(gemOn('glass')){add('dmgP',gemV('glass'));add('ares',-gemV('glass',1));}if(gemOn('frail'))add('ares',-gemV('frail',1));if(gemOn('root')){add('dr',gemV('root'));add('lifeP',gemV('root',1));}if(gemOn('dew')){add('bxcost',gemV('dew'));add('mreg',gemV('dew',1));}
   for(const g of GEMELS)if(gemOn(g))add('dmgP',gemV(g));}
-const sockSay=id=>{const g=gemIn(id);return g?`${GEMS[g].n}: ${gemSay(g)}`:'Holds one legendary gem, and any gem fits. The great bosses drop them, Guardians and leaders very rarely';};
+const FRAILR=330,frailX=m=>(m.x-P.x)**2+(m.y-P.y)**2<FRAILR*FRAILR?1+ST.frail/100:1;
+const gemNow=g=>g==='frail'&&gemOn('frail')?` <b>Now: your lowest Resistance is ${Math.floor(lowRes())}%, so +${Math.round(ST.frail)}% damage.</b>`:'';
+const sockSay=id=>{const g=gemIn(id);return g?`${GEMS[g].n}: ${gemSay(g)}${gemNow(g)}`:'Holds one legendary gem, and any gem fits. The great bosses drop them, Guardians and leaders very rarely';};
 // ---- finding them
 const gemLuck=m=>m.type==='boss'?!(m.def&&m.def.apex)&&G.level>=40&&Math.random()<(G.level>=60?.04:.02):m.rar==='rare'&&G.level>=60&&Math.random()<.001;
 function dropGem(x,y,g){g=g||wpick(Object.keys(GEMS).map(k=>[k,(GEMS[k].w||1)*(prog.gems[k]?1:2.5)]));const n=loot.length;dropGlyph(x,y,'prism');const L=loot[n];if(L){L.gem=g;L.name=GEMS[g].n;}}
@@ -34,10 +38,16 @@ function loadGems(p){prog.gems={};prog.sock={};for(const g in p.gems||{})if(GEMS
   if(!p.gems&&prog.exp&&prog.exp.fast)for(const g in GEMS)prog.gems[g]=prog.gems[g]||rollGem(g);} // it had a socket of its own once
 // ---- in the talent page: a click on a socket you own opens your gems beside the tree
 let gemAt='';
-const gemShape=(g,r)=>`<circle r="${r}"/>${g?`<path class="gem" style="--gc:${GEMS[g].c}" d="M0 ${-r*.72}L${r*.62} ${-r*.3}V${r*.3}L0 ${r*.72}L${-r*.62} ${r*.3}V${-r*.3}Z"/><path class="gemf" d="M0 ${-r*.36}L${r*.31} ${-r*.15}V${r*.15}L0 ${r*.36}L${-r*.31} ${r*.15}V${-r*.15}Z"/>`:`<path class="hole" d="M0 ${-r*.55}L${r*.48} ${-r*.24}V${r*.24}L0 ${r*.55}L${-r*.48} ${r*.24}V${-r*.24}Z"/>`}`;
-const gemPic=g=>`<svg class="gemp" viewBox="-20 -20 40 40" aria-hidden="true">${gemShape(g,20)}</svg>`;
+// a socket is a brass setting with six claws around a deep black hole. A gem fills it whole, and every kind has a cut of its own
+const polyP=(n,r,t=-90,q=1)=>Array.from({length:n},(_,i)=>{const a=(t+i*360/n)*Math.PI/180;return [Math.cos(a)*r,Math.sin(a)*r*q];}),ptsD=l=>'M'+l.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')+'Z';
+// [corners, turn, width to height]
+const CUTS={hush:[5,-90],choir:[10,-90],cinder:[3,-90],rime:[6,-90],storm:[4,-90],toad:[8,-67.5],bile:[7,-90],glass:[5,-90,1,.5],frail:[4,-45],root:[6,-60],bead:[16,-90],dew:[3,90],prism:[8,-90,1,.62]};
+function gemCut(g,r){const [n,t,q=1,star]=CUTS[g]||[6,-90],R=n===3?r*1.18:r,off=n===3?(t<0?r*.16:-r*.16):0,O=star?polyP(n*2,R,t).map((p,i)=>i%2?p.map(v=>v*star):p):polyP(n,R,t,q),I=O.map(p=>p.map(v=>v*.5));
+  return `<g transform="translate(0 ${off.toFixed(1)})" style="--gc:${GEMS[g].c}"><path class="gem" d="${ptsD(O)}"/>${O.map((p,i)=>{const p2=O[(i+1)%O.length],mx=(p[0]+p2[0])/2,my=(p[1]+p2[1])/2,l=(-mx*.5-my)/(R||1);return `<path class="gfc" d="${ptsD([p,p2,I[(i+1)%O.length],I[i]])}" style="fill:${l>0?'#fff':'#000'};opacity:${(Math.abs(l)*.5).toFixed(2)}"/>`;}).join('')}<path class="gtb" d="${ptsD(I)}"/><path class="gli" d="M${(-R*.34).toFixed(1)} ${(-R*.1).toFixed(1)}L${(-R*.05).toFixed(1)} ${(-R*.38).toFixed(1)}"/></g>`;}
+const gemShape=(g,r)=>`<circle class="hit" r="${(r*1.4).toFixed(1)}"/><path class="set" d="${ptsD(polyP(6,r*1.42,-90))}"/><path class="pit" d="${ptsD(polyP(6,r*1.08,-90))}"/>${g?gemCut(g,r*.92):`<path class="hole" d="${ptsD(polyP(6,r*.62,-90))}"/>`}${polyP(6,r*1.2,-90).map(([x,y])=>`<circle class="claw" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*.15).toFixed(1)}"/>`).join('')}`;
+const gemPic=g=>`<svg class="gemp" viewBox="-20 -20 40 40" aria-hidden="true">${gemCut(g,17)}</svg>`;
 function gemBox(){if(!gemAt||!hasTal(gemAt))return'';const cur=gemIn(gemAt),L=Object.keys(GEMS).filter(g=>prog.gems[g]);
-  return `<div class="gembox"><h3>Gem for ${areaN(NODES[gemAt].area)} <small>any gem fits</small></h3>${L.length?L.map(g=>{const at=Object.keys(prog.sock).find(n=>prog.sock[n]===g&&hasTal(n));return `<button data-gem="${g}" class="${g===cur?'on':''}" style="--c:${GEMS[g].c}">${gemPic(g)}<span><b>${GEMS[g].n}</b>${gemSay(g)}${g===cur?'<u>Take it out</u>':at?`<u>Now in ${areaN(NODES[at].area)}</u>`:''}</span></button>`;}).join(''):'<p>You have no gems yet. The great bosses drop them. Guardians from level 40 and leaders in maps do too, very rarely.</p>'}${talLoose(gemAt)?'<button class="lnk" data-gemback="1" style="float:none">Take this point back</button>':''}</div>`;}
+  return `<div class="gembox"><h3>Gem for ${areaN(NODES[gemAt].area)} <small>any gem fits</small></h3>${L.length?L.map(g=>{const at=Object.keys(prog.sock).find(n=>prog.sock[n]===g&&hasTal(n));return `<button data-gem="${g}" class="${g===cur?'on':''}" style="--c:${GEMS[g].c}">${gemPic(g)}<span><b>${GEMS[g].n}</b>${gemSay(g)}${gemNow(g)}${g===cur?'<u>Take it out</u>':at?`<u>Now in ${areaN(NODES[at].area)}</u>`:''}</span></button>`;}).join(''):'<p>You have no gems yet. The great bosses drop them. Guardians from level 40 and leaders in maps do too, very rarely.</p>'}${talLoose(gemAt)?'<button class="lnk" data-gemback="1" style="float:none">Take this point back</button>':''}</div>`;}
 function gemClick(d){const again=()=>{const y=$('#page').scrollTop;renderBook();$('#page').scrollTop=y;const id=gemAt;if(id)$('#talinfo').innerHTML=talInfo(id);};
   if(d.gem){if(!gemAt||!hasTal(gemAt)||!prog.gems[d.gem])return true;const was=gemIn(gemAt)===d.gem;for(const n in prog.sock)if(prog.sock[n]===d.gem||n===gemAt)delete prog.sock[n];if(!was)prog.sock[gemAt]=d.gem;was?SND.ui():SND.keystone();talDone();again();return true;}
   if(d.gemback){const id=gemAt;gemAt='';delete prog.sock[id];takeTal(id);again();return true;}

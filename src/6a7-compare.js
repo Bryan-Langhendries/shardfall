@@ -10,8 +10,8 @@ const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const moreLess=(v,more,less,same)=>{const n=Math.abs(v*100),t=n<9.95?n.toFixed(1).replace('.0',''):Math.round(n);return Math.abs(v)<.005?`<span>${same}</span>`:v>0?`<span class="good">${more.replace('#',t+'%')}</span>`:`<span class="badc">${less.replace('#',t+'%')}</span>`;};
 function cmpVerdict(it,s,many){const c=compare(it,s),w=inv.equip[s],lost=it.slot==='weapon'&&BU().k.some(k=>!canUse(k,it)),k=lost?-1:c.all>.015?1:c.all<-.015?-1:0,said=w&&w.special!==it.special;
   return `<div class="cvd ${k>0?'up':k<0?'down':''}"><b>${many?SPOTN(s)+': ':''}${k>0?'Better for you':k<0?'Weaker for you':'About the same'}</b><p>${lost?'<span class="badc">Some of your skills cannot use this weapon</span>':`${moreLess(c.off,'You deal # more damage','You deal # less damage','You deal the same damage')}<br>${moreLess(c.def,'You are # tougher','You are # less tough','You are just as tough')}`}</p>${said&&!lost?'<small>Special powers are not counted</small>':''}</div>`;}
-// what one item has next to what another one has. A two-handed weapon counts twice, which only shows when the other one does not
-function cmpTable(it,l,verdict=true){const two=l.length>1,W=l.map(s=>inv.equip[s]),odd=W.some(w=>twoH(w)!==twoH(it)),sum=(i,o={})=>{for(const a of i.affixes)o[a.id]=(o[a.id]||0)+a.v*(odd&&twoH(i)&&!a.bd&&a.id!=='xproj'?2:1);return o;};
+// what one item has next to what another one has.
+function cmpTable(it,l,verdict=true){const two=l.length>1,W=l.map(s=>inv.equip[s]),sum=(i,o={})=>{for(const a of i.affixes)o[a.id]=(o[a.id]||0)+affV(i,a);return o;};
   const N=sum(it),O=W.map((w,i)=>{const o=sum(w);if(l[i]==='weapon'&&twoH(it)&&inv.equip.off&&w!==inv.equip.off)sum(inv.equip.off,o);return o;}),ids=[...new Set([N,...O].flatMap(o=>Object.keys(o)))],r1=v=>Math.round(v*10)/10;
   const rows=ids.map(id=>({id,n:N[id]||0,o:O.map(o=>o[id]||0),fit:fitOf(id)})).map(r=>({...r,d:r.o.map(v=>r1(r.n-v))})),big=r=>Math.max(...r.d.map((d,i)=>Math.abs(d)/Math.max(1,r.n,r.o[i]))),val=(id,v)=>v?affSplit(id,v)[0].replace('+',''):'<i class="nil">none</i>';
   rows.sort((a,b)=>(b.fit>=0)-(a.fit>=0)||(b.d.some(Boolean))-(a.d.some(Boolean))||b.fit-a.fit||big(b)-big(a));
@@ -24,4 +24,4 @@ function cmpTable(it,l,verdict=true){const two=l.length>1,W=l.map(s=>inv.equip[s
   return `<div class="cmpt ${two?'tw':''}"><div class="chs">${two?'':hd(W[0],'You wear')}${hd(it,'This one')}${two?W.map((w,i)=>hd(w,SPOTN(l[i]))).join(''):''}</div>
     ${verdict?`<div class="cvs">${l.map(s=>cmpVerdict(it,s,two)).join('')}</div>`:''}
     <table><thead><tr><th></th>${two?'':'<td>You wear</td>'}<td class="new">This one</td>${two?l.map(s=>`<td colspan="2">${SPOTN(s)}</td>`).join(''):'<td>Change</td>'}</tr></thead><tbody>${A.map(row).join('')}${B.length?`<tr class="cut"><th colspan="${cols}">These hardly help ${BU().n}</th></tr>${B.map(row).join('')}`:''}</tbody></table>
-    ${odd?`<p class="lab">Two-handed stats count twice, and they are shown that way here.${own?' Your left hand is counted with what you wear.':''}</p>`:''}${pw?`<div class="cpw">${pw}</div>`:''}</div>`;}
+    ${own?'<p class="lab">Your left hand is counted with what you wear.</p>':''}${pw?`<div class="cpw">${pw}</div>`:''}</div>`;}

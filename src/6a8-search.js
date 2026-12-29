@@ -19,7 +19,7 @@ function finder(q,all){const W=fwords(q);if(!W.length)return null;const has=(s,w
   // a whole word goes before a word that only starts that way: "free" is not "freeze". While you are still typing, the start is enough
   const M=W.map(w=>{const x=new RegExp('[ +]'+w+'(s|es|ed)? ');return all.some(L=>L.some(l=>x.test(l.o)))?s=>x.test(s):s=>has(s,w);});
   return {W,line:l=>M.some(m=>m(l.o)),hit:(L,it)=>W.every((w,i)=>FSLOT[w]&&it?kindIs(it,FSLOT[w]):L.some(l=>M[i](l.o)))};}
-const itemLines=it=>{const o=[it.name,typeTxt(it),{common:'common',magic:'magic',rare:'rare',relic:'legendary',star:'starforged legendary'}[it.rarity]+(it.corrupted?' corrupted':'')+(it.copy?' copied':''),...it.affixes.map(a=>fmtAff(a.id,a.v))];
+const itemLines=it=>{const o=[it.name,typeTxt(it),{common:'common',magic:'magic',rare:'rare',relic:'legendary',star:'starforged legendary'}[it.rarity]+(it.corrupted?' corrupted':'')+(it.copy?' copied':''),...it.affixes.map(a=>affT(it,a))];
   if(it.special){o.push(descOf(it));const S=SETBY[it.special],R=RELICS.find(r=>r.special===it.special);if(S)o.push('set '+S.n+' '+BUILDS[S.id].n);else if(R&&R.b)o.push(BUILDS[R.b].n);}
   if(it.soul)o.push(it.soul);if(it.rune)o.push('rune of '+RUNES[it.rune].n+' '+RUNES[it.rune].d);for(const m of it.marks||[])o.push(APEX[m].core.join(' '));if(bigShield(it))o.push('chance to block');if(isFine(it))o.push('flawless base');return o.map(fline);};
 const kindIs=(it,k)=>!k||(k==='relic'?RK[it.rarity]>2:k==='up'?isUpgrade(it):it.slot===k);

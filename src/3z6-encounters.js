@@ -26,6 +26,8 @@ function payOut(e,n,good=1,exact){n*=bdPay(e.type);if(exact)n=Math.round(n);cons
 function nestUp(e){e.eggs=5;e.good=0;e.boxes=[];for(let i=0;i<5;i++){const a=i*TAU/5+rnd(-.2,.2),p=openNear(e.x+Math.cos(a)*58,e.y+Math.sin(a)*58,e.x,e.y);e.boxes.push({k:'egg',x:p[0],y:p[1],r:15,rot:rnd(0,TAU),s:1.05,ev:e});}}
 const nestBoxes=()=>events.filter(e=>e.type==='nest').flatMap(e=>e.boxes);
 function eggBroke(b){const e=b.ev;if(e.state==='done')return;e.good++;e.kills++;if(Math.random()<.3)drop(b.x,b.y,'glimmer');}
+// an orb that only this kind of encounter gives
+function orbFrom(e,k,p){if(Math.random()<p*Math.max(.5,scarce()))after(1,()=>dropShardOf(e,k));}
 const XEV={
   nest(e,dt,d){if(e.state==='idle'){if(d<330&&los(P.x,P.y,e.x,e.y)){e.state='open';e.t=0;SND.horn();UI.banner('Brood nest','Break the eggs before they hatch','#c8ff6a',2.2);}return;}
     if(e.state!=='open')return;const l=e.boxes.filter(b=>!b.done);
@@ -33,18 +35,19 @@ const XEV={
     if(!e.boxes.some(b=>!b.done)){e.state='done';if(e.good)payOut(e,.7*e.good,e.good===5?2:1);UI.banner(e.good===5?'The nest is dead':'The brood is loose',`${e.good} of 5 eggs broken`,'#c8ff6a',2);}},
   // ---- treasure carrier: it sleeps until you come close, then it runs. Everything you hit it with shakes something loose
   runner(e,dt){const m=e.mob;if(!m)return;e.x=m.x;e.y=m.y;if(e.state==='done')return;
-    if(m.dead){e.state='done';SND.chest();FX.blast(e.x,e.y,120,'fire',true);payOut(e,8,2.2);UI.banner('Caught it','The sack is yours','#ffd060',2);return;}
-    if(e.state==='idle'){if(m.awake||Math.hypot(P.x-m.x,P.y-m.y)<300&&los(P.x,P.y,m.x,m.y)){e.state='open';e.left=26;m.awake=true;SND.horn();UI.banner('Treasure carrier','Do not let it get away','#ffd060',2.2);}return;}
+    if(m.dead){e.state='done';SND.chest();FX.blast(e.x,e.y,120,'fire',true);payOut(e,8,2.2);orbFrom(e,'zenith',.3);UI.banner('Caught it','The sack is yours','#ffd060',2);return;}
+    if(e.state==='idle'){if(m.awake||Math.hypot(P.x-m.x,P.y-m.y)<300&&los(P.x,P.y,m.x,m.y)){e.state='open';e.left=26;m.awake=true;SND.horn();UI.banner('Treasure carrier','It may carry a Flawless Orb','#ffd060',2.2);}return;}
     e.left-=dt;const step=m.maxhp*.12;while(e.at-m.hp>step){e.at-=step;drop(m.x,m.y,Math.random()<.25?'magic':'glimmer');}
     if(e.left<=0){e.state='done';e.fled=true;FX.vanish(m);m.dead=true;UI.banner('It got away','','#a89a80',1.6);}},
+  // WARNING for whoever edits this: soul lights are the ONLY source of items with a rune (RUNES in 3r-growth.js: Greed, Phoenix, Giant and so on). Bryan asked that anyone who wants to remove or change this encounter is told so first. Move runeBase() to another encounter before you take this one out
   // ---- soul lights: touch the first one, then reach the next before it fades. Five in a row pay the most
   lights(e,dt,d){if(e.state==='idle'){if(d<44){e.state='open';e.n=0;e.start=[e.x,e.y];nextLight(e);UI.banner('Soul lights',`Catch ${lightsN()===7?'seven':'five'} before they fade`,'#8fe0ff',2.2);}return;}if(e.state!=='open')return;
-    e.left-=dt;if(d<50){e.n++;if(bdRule('lights')===2)P.buffs.haste=Math.max(P.buffs.haste||0,7);SND.shrine();FX.ring(e.x,e.y,120,0x8fe0ff);if(e.n>=lightsN()){e.state='done';FX.blast(e.x,e.y,150,'frost',true);payOut(e,7,2);UI.banner('All of them','The lights rest','#8fe0ff',2);}else nextLight(e);}
+    e.left-=dt;if(d<50){e.n++;if(bdRule('lights')===2)P.buffs.haste=Math.max(P.buffs.haste||0,7);SND.shrine();FX.ring(e.x,e.y,120,0x8fe0ff);if(e.n>=lightsN()){e.state='done';FX.blast(e.x,e.y,150,'frost',true);payOut(e,5,2);runeBase(e.x,e.y);UI.banner('All of them','They leave a rune behind','#8fe0ff',2);}else nextLight(e);}
     else if(e.left<=0){e.state='done';FX.ring(e.x,e.y,60,0x4a6a80);e.x=P.x;e.y=P.y;if(e.n)payOut(e,e.n*.8);UI.banner('The light faded',`${e.n} of ${lightsN()}`,'#8fa8b8',1.8);}},
   // ---- champion's grave: one strong enemy, inside a ring that neither of you leaves
   duel(e,dt,d){if(e.state==='idle'){if(d>46||bossUp())return;e.state='open';G.duel=e;shots=[];teles=[];e.next=2.4;SND.bossWake?SND.bossWake():SND.horn();G.trauma=Math.max(G.trauma,.4);UI.banner(e.who.n,'Only one of you leaves the ring','#f0e6d0',2.4);
       const p=openNear(e.x+120,e.y,e.x,e.y),m=e.mob=spawnMob(e.who.t,p[0],p[1],'rare');m.name=e.who.n;m.awake=true;m.extra=true;m.scale*=1.2;m.hp=m.maxhp*=2.6*(bdRule('duel')===1?2:1);m.duel=e;collide(m,m.r);return;}
-    if(e.state!=='open')return;const m=e.mob;if(m.dead){e.state='done';SND.chest();payOut(e,4.5,2.4);UI.banner('Rest now',e.who.n,'#f0e6d0',2);return;}
+    if(e.state!=='open')return;const m=e.mob;if(m.dead){e.state='done';SND.chest();payOut(e,4.5,2.4);orbFrom(e,'soul',.14);UI.banner('Rest now',e.who.n,'#f0e6d0',2);return;}
     for(const o of [P,m]){const x=o.x-e.x,y=o.y-e.y,l=Math.hypot(x,y),R=e.r-o.r;if(l>R){const nx=e.x+x/l*R,ny=e.y+y/l*R;if(isOpen(nx,ny)){o.x=nx;o.y=ny;if(o===P)P.mx=P.my=0;}}}
     for(const o of mobs)if(o!==m&&o.type!=='boss'){const x=o.x-e.x,y=o.y-e.y,l=Math.hypot(x,y)||1;if(l<e.r+o.r){const nx=o.x+x/l*300*dt,ny=o.y+y/l*300*dt;if(isOpen(nx,ny)){o.x=nx;o.y=ny;}}} // the others wait outside
     e.next-=dt;if(e.next<=0){e.next=rnd(2.4,3.2);const w=e.who.a;if(w==='slam')for(let i=0;i<3;i++){const [x,y]=lead(.3+i*.25);tele({k:'c',x:x+rnd(-20,20)*i,y:y+rnd(-20,20)*i,r:72,dur:.8+i*.25,dmg:m.dmg*.9,c:0xff8a50});}
@@ -54,7 +57,7 @@ const XEV={
   pact(e,dt){if(e.state!=='idle')return;for(let i=0;i<2;i++){const [x,y]=pactAt(e,i);if(Math.hypot(P.x-x,P.y-y)<38&&!(e.took||[]).includes(i)){const A=PACTS[e.deal[i]];if(A.ok&&!A.ok())continue;e.took=[...(e.took||[]),i];if(bdRule('pact')!==1||e.took.length>1)e.state='done';A.f(e);SND.fissure();FX.blast(x,y,130,'void',true);UI.banner(A.n,A.g,'#ff8aa0',2.6);return;}}},
   // ---- blood circle: it takes you to the other side of the same place. The map waits, monsters rise around you, and every kill counts wherever it happens
   circle(e,dt,d){if(e.state==='idle'){if(d<46&&!bossUp())bloodIn(e);return;}
-    if(e.state!=='open')return;e.left-=dt;if(e.got>=circN()){bloodOut();payOut(e,6,2);SND.chest();UI.banner('The blood is paid','It pays you back','#ff8a6a',1.8);return;}
+    if(e.state!=='open')return;e.left-=dt;if(e.got>=circN()){bloodOut();payOut(e,6,2);orbFrom(e,'ruin',.4);SND.chest();UI.banner('The blood is paid','It pays you back','#ff8a6a',1.8);return;}
     if(e.left<=0){bloodOut();if(e.got>3)payOut(e,e.got*.13);UI.banner('Too late',`${e.got} of ${circN()}`,'#a89a90',1.8);return;}
     if((e.next-=dt)<=0){e.next=.7;const most=Math.min(18,9+e.got/2);for(let n=0,live=mobs.length;n<4&&live<most;n++,live++)circMob(e);}}
 };
@@ -110,7 +113,10 @@ function drawEncText(c){if(G.mode!=='level'||anyOpen())return;const plateAt=(x,y
     else if(e.type==='circle'&&on)countPlate(c,`${Math.min(e.got,circN())} of ${circN()}`,`${Math.ceil(e.left)} seconds left`);
     else if(e.type==='lights'&&on&&d<900)plateAt(e.x,e.y,2.6,`${e.n} of ${lightsN()}`,'','#a8e8ff');
     else if(e.type==='runner'&&on)plateAt(e.x,e.y,3,`${Math.ceil(e.left)} s`,'','#ffd060');
-    else if(!on&&d<190&&['circle','lights','duel'].includes(e.type))plateAt(e.x,e.y,2.4,E.n,{circle:bossUp()?'Kill the boss first':`Step in to cross over. Kill ${circN()} there in time`,lights:`Touch it, then catch ${lightsN()===7?'seven':'five'} in a row`,duel:bossUp()?'Kill the boss first':`Step up to face ${e.who&&e.who.n}`}[e.type],E.c);
+    else if(!on&&d<190&&['circle','lights','duel'].includes(e.type))plateAt(e.x,e.y,2.4,E.n,{circle:bossUp()?'Kill the boss first':`Kill ${circN()} on the other side in time. It can give a Damned Orb`,lights:`Catch ${lightsN()===7?'seven':'five'} in a row for an item with a rune`,duel:bossUp()?'Kill the boss first':`Face ${e.who&&e.who.n}, who may hold a Reaper's Orb`}[e.type],E.c);
+    else if(e.type==='mist'&&d<230)plateAt(e.x,e.y,3.4,'Wall of mist',bossUp()?'Kill the boss first':'Step in. A weapon can get an enchant here','#dff4f2');
+    else if(e.type==='pool'&&d<230)plateAt(e.x,e.y,2.6,'The misted pool',on?'Step up and dip a weapon into it':'First kill the Mistkeeper','#dff4f2');
     else if(e.type==='seal'&&d<260)plateAt(e.x,e.y,2.6,'Hunter\'s seal','Step up to break it','#ff8a6a');}
+  const hu=G.tw&&G.tw.hunter,sl=hu&&!hu.dead?sealsLeft():0;if(sl&&!G.blood&&Math.hypot(P.x-hu.x,P.y-hu.y)<620)plateAt(hu.x,hu.y,5.2,'Nothing hurts the Hunter yet',`First break ${sl===1?'the last red seal':`the ${sl===3?'three':'two'} red seals`} on your map`,'#ff8a6a');
   // the light you are after may be off the screen
   for(const e of events)if(!G.blood&&e.state==='open'&&(e.type==='lights'||e.type==='runner'||e.type==='fissure')){const [x,y]=project(e.x,e.y,0),m=58;if(x>m&&y>m&&x<innerWidth-m&&y<innerHeight-m)continue;const cx=innerWidth/2,cy=innerHeight/2,dx=x-cx,dy=y-cy,k=Math.min((cx-m)/Math.abs(dx||1),(cy-m)/Math.abs(dy||1)),a=Math.atan2(dy,dx);c.save();c.translate(cx+dx*k,cy+dy*k);c.rotate(a);c.fillStyle=ENC[e.type].c;c.strokeStyle='#000';c.lineWidth=3;c.beginPath();c.moveTo(20,0);c.lineTo(-12,-13);c.lineTo(-5,0);c.lineTo(-12,13);c.closePath();c.stroke();c.fill();c.restore();}}

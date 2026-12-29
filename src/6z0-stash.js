@@ -23,7 +23,7 @@ function adoptAll(){const S=readShared();let ch=false;KEYS.forEach((_,i)=>{const
 const seeStash=()=>{if(who&&who.id==='stash'&&$('#vNpc').classList.contains('on'))renderNpc();};
 function queueStash(){for(let n=0;n<SHN;n++)Cloud.queue('stash'+n);}
 // writes down what this hero changed in the stash and takes over what others changed. Everywhere else inv.stash is simply a list of items
-function syncStash(){if(shRaw&&G.mode!=='town'&&inv.stash.length===Object.keys(shBase).length&&inv.stash.every(i=>i.sid in shBase)&&LS.get(SHK)===shRaw)return true; // out on a map nothing in it can change
+function syncStash(){if(takenOver())return false;if(shRaw&&G.mode!=='town'&&inv.stash.length===Object.keys(shBase).length&&inv.stash.every(i=>i.sid in shBase)&&LS.get(SHK)===shRaw)return true; // out on a map nothing in it can change
   const S=readShared();let ch=false;const now=new Set();
   for(const it of [...inv.bag,...Object.values(inv.equip)])if(it&&it.sid)delete it.sid;
   for(const it of inv.stash){const b=bare(it);if(!it.sid){let id=hid+':'+it.id;while(id in S.items||id in S.out)id=hid+':'+(it.id=uid++);it.sid=id;S.items[id]={r:1,h:stashSig(it),it:JSON.parse(b)};ch=true;}

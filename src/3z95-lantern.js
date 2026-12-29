@@ -3,11 +3,11 @@
 SUFFIX.add('bxbrave');
 const newExp=()=>({trips:[],cart:0,gear:{},asks:{},last:null,seen:0,fast:0,crew:{},n:0,won:0,xv:2}),crewXp=k=>prog.exp.crew[k]|0,crewRank=k=>{const x=crewXp(k);let r=0;while(r<5&&x>=RANKAT[r+1])r++;return r;},lampOpen=()=>G.maxLevel>=LAMPFROM||G.riftMax>0;
 const tripOf=k=>prog.exp.trips.find(t=>t.who===k),huntTrip=()=>prog.exp.trips.find(t=>t.st==='fight'),endTrip=t=>{prog.exp.trips=prog.exp.trips.filter(q=>q!==t);},lampSlots=()=>G.maxLevel>=40?3:2;
-// ---- what things are worth in Glimmer, close to what Pell asks for them. No Eternal Lock and no Twin Mirror goes on the road
+// ---- what things are worth in Glimmer, close to what Pell asks for them. No Shackled Orb and no Twinning Orb goes on the road
 const SHC=['chaos','temper','sever','seed','twist'],SHG=['crown','whet','anchor'],SHT=['zenith','soul'],lampS=()=>1+G.maxLevel/30;
 const worthG=id=>{const L=G.maxLevel;return id==='glim'?1:id==='prism'?20+L:id==='chaos'?3+L/10:SHC.includes(id)?3.7+L*.12:SHG.includes(id)?17+L/2:150+5*L;};
 const gearG=it=>it.rarity==='star'?4*(40+G.maxLevel):it.rarity==='relic'?40+G.maxLevel:Math.max(1,Math.round(salvageValue(it).g*1.5));
-// ---- a load: {glim, sh:{id:n}, items:[ids]}. Prisms ride along with the shards
+// ---- a load: {glim, sh:{id:n}, items:[ids]}. Fated Orbs ride along with the shards
 const loadItems=l=>l.items.map(id=>inv.bag.find(i=>i.id===id)).filter(Boolean),loadVal=l=>Math.round((l.glim||0)+Object.entries(l.sh).reduce((s,[id,n])=>s+n*worthG(id),0)+loadItems(l).reduce((s,i)=>s+gearG(i),0));
 const cartCap=(k=cartLv())=>CARTS[k].x; // the cart grows with prog.exp.cart
 const roadCap=(who,far,k)=>Math.round(FARS[far].cap*lampS()*(1+.2*crewRank(who))*cartCap(k)*crewMods(who).cap/10)*10,roadMin=(who,far)=>Math.round(FARS[far].cap*lampS()*.1/5)*5;
@@ -40,7 +40,7 @@ function lampPlan(place,V){const L=G.maxLevel,relW=800+28*L,rich=clamp(2.4-(L-15
   o.unshift(['glim',left]);return o;}
 // a rare worth p plain ones: the best of several for your build, and from excellent on with top stats. bx: a boss stat goes on first
 function lampRare(p,bx){const n=Math.min(16,1+Math.floor((p-1)*1.5)),g=lampGrade('rare',p),it=n<2?makeItem('rare',rewardIl()):bestRare(pick(dropKinds()),n);if(bx)putBx(it,bx);if(g<2)return it;
-  while(modCount(it)<5&&addOne(it));const t=topTier(it);for(const a of it.affixes.filter(a=>real(a)&&a.t).sort(()=>Math.random()-.5).slice(0,g))if(a.t>t)Object.assign(a,rollMod(AFFBY[a.id],t,1,it.ilvl||1));return it;}
+  while(modCount(it)<5&&addOne(it));const t=topTier(it);for(const a of it.affixes.filter(a=>real(a)&&a.t).sort(()=>Math.random()-.5).slice(0,g))if(a.t>t)Object.assign(a,rollMod(AFFBY[a.id],t,homeV(a.id,it),it.ilvl||1));return it;}
 function lampRelic(p){const it=makeItem('relic',rewardIl()),k=[0,.45,.8][lampGrade('relic',p)];if(k)for(const a of it.affixes)if(a.hi>a.lo)a.v=Math.max(a.v,Math.round(a.lo+(a.hi-a.lo)*k));return it;}
 const roll=x=>Math.floor(x)+(Math.random()<x%1?1:0);
 function lampLoot(place,V,who,far){const l=[],add=(id,n)=>{if(n>0){const h=l.find(q=>q.k==='shard'&&q.id===id);if(h)h.n+=n;else l.push({k:'shard',id,n});}};
@@ -83,7 +83,7 @@ function loadTrip(x,d){if(!x||!['away','home','lost','trail','ready','fight'].in
   return{st:x.st==='trail'?'ready':x.st, // up to version 125 there were signs to find first
     who:x.who,place:x.place,far:x.far,safe:x.safe|0,val:Math.max(0,x.val|0),L:clamp(x.L|0,LAMPFROM,999),dur:+x.dur>0?+x.dur:3e5*clamp(x.left|0,1,2),end:+x.end>0?+x.end:Date.now()+3e5*clamp(x.left|0,1,2),ok:!!x.ok,free:x.free?1:0,esc:x.esc|0,full:x.full?1:0,part:x.part?1:0,met:0,load:{size:sizeOk((x.load||{}).size),glim:Math.max(0,(x.load||{}).glim|0),sh:Object.fromEntries(Object.entries((x.load||{}).sh||{}).filter(([id,n])=>(askN[id]||SHT.includes(id))&&n>0))},
     loot:x.loot.filter(q=>q&&(q.k==='item'?okItem(q.it):q.n>0&&(q.k==='shard'?SHARDS[q.id]:q.k==='key'?APEX[q.id]:['glim','prism'].includes(q.k)))).map(q=>q.k==='item'?{k:'item',it:fixItem(q.it,d)}:q)};}
-function loadExp(p,d){const e=newExp(),x=p.exp;if(x&&typeof x==='object'){for(const k in CREW)if(x.crew&&x.crew[k]>0)e.crew[k]=x.xv===2?Math.min(999,x.crew[k]|0):RANKAT[[1,3,6,10,15].filter(q=>x.crew[k]>=q).length];e.seen=+x.seen||0;e.fast=x.fast||/^Test /.test(p.name||'')?1:0;e.n=x.n|0;e.won=x.won|0;
+function loadExp(p,d){const e=newExp(),x=p.exp;if(x&&typeof x==='object'){for(const k in CREW)if(x.crew&&x.crew[k]>0)e.crew[k]=x.xv===2?Math.min(999,x.crew[k]|0):RANKAT[[1,3,6,10,15].filter(q=>x.crew[k]>=q).length];e.seen=+x.seen||0;e.fast=x.fast?1:0;e.n=x.n|0;e.won=x.won|0;
     for(const q of Array.isArray(x.trips)?x.trips:[x]){const t=loadTrip(q,d);if(t&&!e.trips.some(o=>o.who===t.who))e.trips.push(t);} // up to version 124 there was one trip, and it was the whole record
     for(const k in ROADS){const a=x.asks&&x.asks[k];if(a&&(a.t>0||a.until>0)&&(a.k===''||a.k==='slot'&&SLOTS.includes(a.id)||a.k==='sh'&&askN[a.id]))e.asks[k]={k:a.k,id:a.id,n:a.k==='slot'?2:clamp(a.n|0,askN[a.id],askN[a.id]*6),until:+a.until||Date.now()+a.t*12e5};}if(Object.keys(e.asks).length<3)e.asks={};
     const l=x.last;if(l&&ROADS[l.place]&&FARS[l.far]){e.last={size:sizeOk(l.size),place:l.place,far:l.far,glim:Math.max(0,l.glim|0),sh:{}};for(const id in l.sh||{})if(askN[id]||SHT.includes(id))e.last.sh[id]=Math.max(0,l.sh[id]|0);}}
@@ -95,7 +95,7 @@ const inLair=()=>G.mode==='level'&&G.info&&G.info.apex==='snuffer',LAIRSEE=520,l
 function lairHold(){const t=huntTrip(),b=G.boss;if(!t||!inLair()||G.lairUp||!b||b.dead)return false;G.lairUp=1;P.life=ST.maxLife*.6;P.es=ST.maxEs;P.ifr=3;P.flask=Math.max(1,P.flask);teles=[];shots=[];FX.pillar(P.x,P.y,170);if(G.cage)FX.pillar(G.cage.x,G.cage.y,110);SND.phoenix();G.slowT=.8;G.slowTo=.3;UI.banner(`${CREW[t.who].n} holds up a light for you`,'That works only once','#ffd890',3);return true;}
 function startLair(e){if(!e||e.st!=='ready'||huntTrip())return;e.st='fight';save();const F=FARS[e.far];BOSSES.snuffer.hp=F.hp;APEX.snuffer.hard=F.hard;APEX.snuffer.marks=e.far?[.75,.5,.25]:[.66,.33];G.modIds=[];computeMod();forgetLevel();closeAll(true);G.portalLatch=false;genRift(e.L,'snuffer');G.lives=1;G.lairUp=0;G.tw={see:LAIRSEE};
   const [cx,cy,R]=arena(),q=openNear(cx-R*.55,cy-R*.55,cx,cy);G.cage={m:CREW[e.who].m,x:q[0],y:q[1],face:Math.PI/4,s:.3,walk:0,go:null};SND.portal();after(1.5,()=>toast(`${CREW[e.who].n} sits in the cage and can lift you up <b>once</b>. There is no way back`,5000));}
-function lairWon(b){const e=huntTrip(),X=prog.exp,N=CREW[e.who].n,I=LAMPREL,odds=[40,22,7].map(v=>v*[.8,1,1.6][e.far]);G.boss=null;G.slowT=1.8;G.slowTo=.15;G.trauma=1;G.flash=.9;G.flashC=[1,.8,.4];SND.bossDie();shots=[];teles=[];G.tw={};for(const m of mobs)if(!m.dead&&m.extra)after(rnd(.05,.5),()=>rawDmg(m,1e12,'void'));
+function lairWon(b){const e=huntTrip(),X=prog.exp,N=CREW[e.who].n,I=LAMPREL,odds=[40,22,7].map(v=>v*[.8,1,1.6][e.far]);G.boss=null;G.bossAwake=false;G.slowT=1.8;G.slowTo=.15;G.trauma=1;G.flash=.9;G.flashC=[1,.8,.4];SND.bossDie();shots=[];teles=[];G.tw={};for(const m of mobs)if(!m.dead&&m.extra)after(rnd(.05,.5),()=>rawDmg(m,1e12,'void'));
   if(G.cage){G.cage.open=1;FX.pillar(G.cage.x,G.cage.y,90);}hoard(b,10,[['rare',40],['glimmer',30],['prism',14],['magic',10]]);
   const first=!X.won;X.won++;let any=false;after(2.1,()=>{I.forEach((q,i)=>{if(Math.random()*100<odds[i]||first&&i===0||i===1&&!any&&X.won%4===0){any=true;after(.35*i,()=>dropThe(b,q));}});if(Math.random()<[.35,.6,1][e.far])after(1.2,()=>dropBx(b,'snuffer'));if(Math.random()<[0,.01,.03][e.far])after(1.6,()=>dropShardOf(b,'eternal'));});
   e.st='home';e.full=1;e.met=0;after(1.2,()=>UI.banner(`${N} is free`,'And walks home with everything','#ffd890',4));areaDone(b,1.1);save();}

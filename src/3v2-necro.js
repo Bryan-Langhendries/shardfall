@@ -11,7 +11,7 @@ const minLife=(k,s=ST)=>(s.maxLife+s.maxEs*.6)*(1+(s.mlife||0)/100)*MINLIFE[k]*(
 function addMin(k,x,y,t=0){const [u,v]=openNear(x,y,P.x,P.y),hp=minLife(k),q={k,type:MINLOOK[k],x:u,y:v,vx:0,vy:0,mx:0,my:0,r:k==='golem'?20:11,hp,max:hp,face:P.face,walk:0,wind:0,lunge:0,cd:rnd(.1,.5),think:0,born:0,id:uid++,t,m:null,seed:rnd(0,1),charge:0};mins.push(q);FX.raise(u,v,k==='golem');return q;}
 const golems=()=>mins.filter(q=>q.k==='golem');
 // one hit of a minion: it carries the shards of the skill that made it
-function minHit(q,m,D,push=14,o){const id=MINSK[q.k],c=glOf(id)&&!q.t?{id,el:shardEl(id),sh:glKind(id,'shape'),fx:glKind(id,'fx'),D,n:0,b:0,ax:m.x,ay:m.y}:null,d=Math.hypot(m.x-q.x,m.y-q.y)||1,s=ST.sp,was=minNow;
+function minHit(q,m,D,push=14,o){const id=MINSK[q.k],c=glOf(id)&&!q.t?{id,el:shardEl(id),sh:glSpread(id),fx:glEff(id),D,n:0,b:0,ax:m.x,ay:m.y}:null,d=Math.hypot(m.x-q.x,m.y-q.y)||1,s=ST.sp,was=minNow;
   if(s.nk_mark&&m===G.foe)D*=1.3;D*=doomX(m);minNow=true;try{withGC(c,()=>hit(m,D,'bone',(m.x-q.x)/d*push,(m.y-q.y)/d*push,o));}finally{minNow=was;}
   if(m.dead)return;if(s.nk_bleed){m.bldD=Math.max(m.bldT>0?m.bldD||0:0,D*ST.mult.bone*.3);m.bldT=Math.max(m.bldT||0,3);}if(q.k==='golem'&&s.nkh3)stun(m,.6);if(q.k==='skel'&&up('raise',1)===2&&Math.random()<.12)stun(m,.6);if(s.nk_bond&&pacted())healP(.0012);}
 const minDmg=q=>(q.t?PD('raise')*.8:SD(MINSK[q.k]))*minX(q);

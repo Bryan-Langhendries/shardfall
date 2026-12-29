@@ -2,9 +2,12 @@
 let shades=new Kept(),gases=new Kept();
 const isRogue=()=>prog.look==='rogue',kitAt=i=>BU().k[i],drain=(n,k=1)=>healP(.005*Math.min(6,n)*k);
 const inSmoke=()=>gases.some(g=>g.smoke&&Math.hypot(g.x-P.x,g.y-P.y)<g.r);
-// ---- poison: every hit adds to it, up to seven hits deep, and starts the clock again
-function envenom(m,d,k=.55){if(m.dead)return;const T=3.5/(ST.sp.quickp?2:1),dps=d*k*dotX('poison')*kindX('dot','poison')*(ST.sp.strongv?1.5:1)/T;m.psnD=Math.max(m.psnT>0?m.psnD:0,Math.min((m.psnT>0?m.psnD:0)+dps,dps*(ST.sp.axven?14:7)));m.psnT=T;m.psnN=Math.min(ST.sp.axven?14:7,(m.psnN||0)+1);}
-function stepPoison(m,dt){m.psnT-=dt;const pd=m.psnD*dt*rotX(m);m.hp-=m.type==='boss'?bossTake(m,pd):pd;if(m.psnT<=0){m.psnN=0;m.psnD=0;}if(Math.random()<dt*5)FX.venom(m);if(m.hp<=0){kill(m,'poison');return true;}return false;}
+// ---- poison: every hit adds a stack, up to six (more with a gem or a legendary), and starts the clock again. A stack does all of its damage in PSNT seconds
+const PSNT=2.2,psnMax=()=>(ST.sp.axven?12:6)+gemV('bile');
+function envenom(m,d,k=.55){if(m.dead)return;const T=PSNT/(ST.sp.quickp?2:1),dps=d*k*dotX('poison')*kindX('dot','poison')*(ST.sp.strongv?1.5:1)/T;m.psnD=Math.max(m.psnT>0?m.psnD:0,Math.min((m.psnT>0?m.psnD:0)+dps,dps*psnMax()));m.psnT=T;m.psnN=Math.min(psnMax(),(m.psnN||0)+1);}
+// what ticks shows a number twice a second on bosses, leaders and straw men
+function dotNum(m,d,el){if(m.type!=='boss'&&m.rar!=='rare'&&!m.dummy)return;m.dotA=(m.dotA||0)+d;if(G.t-(m.dotT||0)<.5)return;m.dotT=G.t;if(m.dotA>=1)FX.dotNum(m,m.dotA,el);m.dotA=0;}
+function stepPoison(m,dt){m.psnT-=dt;const pd=m.psnD*dt*rotX(m);{const v=m.type==='boss'?bossTake(m,pd):pd;m.hp-=v;dotNum(m,v,'poison');}if(m.psnT<=0){m.psnN=0;m.psnD=0;}if(Math.random()<dt*5)FX.venom(m);if(m.hp<=0){kill(m,'poison');return true;}return false;}
 // ---- a shadow: it runs from one place to an enemy, slashes n times and is gone
 function sendShade(x,y,m,o){if(shades.length>=70)return;const a=m?Math.atan2(m.y-y,m.x-x):o.a??P.face,d=m?Math.hypot(m.x-x,m.y-y):o.d??70,k=m?Math.max(0,d-m.r-16):d;
   shades.push({x,y,x0:x,y0:y,tx:x+Math.cos(a)*k,ty:y+Math.sin(a)*k,m,a,t:-(o.wait||0),run:Math.max(.07,Math.min(.26,d/1500)),n:o.n||1,tick:0,cut:0,dmg:o.dmg*kindX('cln',o.el||'shade'),el:o.el||'shade',r:(o.r||74)*ST.areaX,face:a,side:Math.random()<.5?1:-1,fade:0,boom:o.boom,heal:o.heal,id:uid++});}
@@ -46,7 +49,7 @@ Object.assign(DO,{
   srush(k){const max=360*(up('srush',0)===1?1.5:1);let dx=pend.ax-P.x,dy=pend.ay-P.y,L=Math.hypot(dx,dy)||1,d=0;dx/=L;dy/=L;while(d<max&&isOpen(P.x+dx*(d+18),P.y+dy*(d+18)))d+=12;if(d<30)return false;const x0=P.x,y0=P.y,x1=x0+dx*d,y1=y0+dy*d,w=60*ST.areaX,bleed=up('srush',1)===2;
     const line=f=>{for(const m of mobs){if(m.dead)continue;const al=(m.x-x0)*dx+(m.y-y0)*dy;if(al<-20||al>d+30||Math.abs((m.x-x0)*dy-(m.y-y0)*dx)>w+m.r)continue;after(Math.max(0,al/d)*.13,()=>{if(m.dead)return;if(bleed)m.weak=G.t+4;hit(m,k.dmg*f,'shade',dx*140,dy*140);FX.cutX(m.x,m.y,46,0);});}};
     line(1);P.rush={x0,y0,x1,y1,t:0,dur:.14};P.goal=null;P.ifr=Math.max(P.ifr,.4);FX.rush(x0,y0,x1,y1,w);SND.rush();rumble(.1);if(up('srush',1)===1)after(.34,()=>{line(.6);FX.rush(x1,y1,x0,y0,w,1);SND.rush();});},
-  frenzy(k){if(!nearest(P.x,P.y,460))return false;P.fz={gc:GC,n:(up('frenzy',0)===1?22:14)+10*SPN('hbreath'),tick:0,dmg:k.dmg,r:84*ST.areaX*(up('frenzy',0)===2?1.2:1),hit:new Set()};P.ifr=Math.max(P.ifr,.5);SND.frenzy();},
+  frenzy(k){if(!nearest(P.x,P.y,240))return false;P.fz={gc:GC,n:(up('frenzy',0)===1?22:14)+10*SPN('hbreath'),tick:0,dmg:k.dmg,r:150*ST.areaX*(up('frenzy',0)===2?1.2:1)};P.ifr=Math.max(P.ifr,.5);SND.frenzy();},
 });
 // the ring of Poison Blades. All blades strike together, as one hit that grows with their number
 const pblR=()=>94*ST.areaX*(up('pblades',0)===2?1.16:1);
@@ -56,8 +59,8 @@ function stepRogue(dt){
   stepBlades(dt);
   if((P.momT=(P.momT||0)-dt)<=0)P.mom=0;
   if(P.rush){const r=P.rush;r.t+=dt;const k=Math.min(1,r.t/r.dur);P.x=lerp(r.x0,r.x1,k);P.y=lerp(r.y0,r.y1,k);if(k>=1)P.rush=null;}
-  const f=P.fz;if(f)withGC(f.gc,()=>{P.ifr=Math.max(P.ifr,.35);f.tick-=dt;if(f.tick<=0){f.tick=.072;const see=q=>q&&los(P.x,P.y,q.x,q.y)?q:null;let m=see(nearest(P.x,P.y,460,f.hit));if(!m){f.hit.clear();m=see(nearest(P.x,P.y,460));}
-      if(!m||f.n--<=0){P.fz=null;SND.frenzyEnd();FX.lastCut(P.x,P.y,f.r*1.5);rumble(.22);G.hitstop=Math.max(G.hitstop,.05);if(up('frenzy',1)===1){explode(P.x,P.y,190*ST.areaX,f.dmg*1.6,'shade',300,{big:true});SND.boom(.6);rumble(.3);}}else{f.hit.add(m);flashTo(m,f.dmg,f.r,true);P.castT=.16;if(up('frenzy',1)===2){healP(.02);spend('',3);}SND.flash(P.flN,1);rumble(.06);}}});
+  const f=P.fz;if(f)withGC(f.gc,()=>{P.ifr=Math.max(P.ifr,.35);f.tick-=dt;if(f.tick<=0){f.tick=.072;const live=nearest(P.x,P.y,f.r*2.2);
+      if(!live&&f.i>3||f.n--<=0){P.fz=null;SND.frenzyEnd();FX.lastCut(P.x,P.y,f.r*1.5);rumble(.22);G.hitstop=Math.max(G.hitstop,.05);if(up('frenzy',1)===1){explode(P.x,P.y,190*ST.areaX,f.dmg*1.6,'shade',300,{big:true});SND.boom(.6);rumble(.3);}}else{f.i=(f.i||0)+1;f.a=(f.a||P.face)+2.4;P.swing=(P.swing||0)+1;P.flN=f.i;const D=f.dmg*(.7+.05*f.i);let c=0;query(P.x,P.y,f.r,(q,d)=>{hit(q,D,'shade',(q.x-P.x)/(d||1)*30,(q.y-P.y)/(d||1)*30);if(c++<4)FX.cutX(q.x,q.y,34,0);});P.face=f.a;FX.swing(P.x,P.y,f.a,f.r,1.7,f.i%2?1:-1,false,'shade');P.castT=.16;if(up('frenzy',1)===2){healP(.02);spend('',3);}SND.flash(P.flN,1);rumble(.06);}}});
   if(isRogue()&&!calmTown()){
     if(ST.sp.alone&&(P.palT=(P.palT||0)-dt)<=0){const m=nearest(P.x,P.y,280);if(m){P.palT=.6/ST.atkX;const q=P.pal||P;sendShade(q.x,q.y,m,{n:2,dmg:PD('clones')*.75});}}
     if(ST.sp.alone){const q=P.pal||(P.pal={x:P.x,y:P.y}),a=P.face+2.4,x=P.x+Math.cos(a)*48,y=P.y+Math.sin(a)*48,v=Math.min(1,dt*6);q.go=Math.hypot(x-q.x,y-q.y)>6;q.walk=(q.walk||0)+Math.hypot(x-q.x,y-q.y)*v/42;q.x=lerp(q.x,x,v);q.y=lerp(q.y,y,v);q.face=P.face;}
@@ -65,7 +68,7 @@ function stepRogue(dt){
     if(ST.sp.beak)query(P.x,P.y,270,m=>{if(m.psnT>0)m.fogT=G.t+.1;});
     if(ST.sp.miasma||ST.sp.pcoat){let g=gases.find(q=>q.pet);if(!g)gases.push(g={x:P.x,y:P.y,r:0,age:0,tick:0,pet:1});g.t=9;g.r=120*ST.areaX;g.dmg=PD('gas')*((ST.sp.miasma?.6:0)+(ST.sp.pcoat?.9:0));g.x=lerp(g.x,P.x,Math.min(1,dt*5));g.y=lerp(g.y,P.y,Math.min(1,dt*5));}else gases=gases.filter(g=>!g.pet);
   }
-  for(const g of gases){g.t-=dt;g.age+=dt;g.tick-=dt;if(g.on){const v=Math.min(1,dt*3);g.x=lerp(g.x,P.x,v);g.y=lerp(g.y,P.y,v);}else if(g.go){const dx=pend.ax-g.x,dy=pend.ay-g.y,d=Math.hypot(dx,dy)||1,v=Math.min(d,240*dt);g.x+=dx/d*v;g.y+=dy/d*v;}
+  for(const g of gases){g.t-=dt;g.age+=dt;g.tick-=dt;if(byTot(g)){}else if(g.on){const v=Math.min(1,dt*3);g.x=lerp(g.x,P.x,v);g.y=lerp(g.y,P.y,v);}else if(g.go){const dx=pend.ax-g.x,dy=pend.ay-g.y,d=Math.hypot(dx,dy)||1,v=Math.min(d,240*dt);g.x+=dx/d*v;g.y+=dy/d*v;}
     if(g.tick<=0){g.tick=.33/ST.castX;query(g.x,g.y,g.r,m=>{if(g.choke)m.weak=G.t+.6;if(g.smoke){m.chill=Math.max(m.chill,.6);if(g.stun&&Math.random()<.1)stun(m,1);}hit(m,g.dmg*(g.smoke?1:kindX('dot','poison')),g.smoke?'shade':'poison',0,0,{quietCrit:1,noCrit:true});});}}
   gases=gases.filter(g=>g.t>0);
   for(const s of shades){s.t+=dt;if(s.t<0)continue;if(s.fade>0){s.fade+=dt;continue;}
@@ -86,7 +89,7 @@ function rogueHit(m,d,el,crit,o){const s=ST.sp;if(s.coldl){m.chill=2;}
   if(s.thund&&!rogueHit.on&&Math.random()<.09&&G.t-(P.thT||0)>.12){P.thT=G.t;after(.02,()=>{const t=m.dead?nearest(m.x,m.y,200):m;if(!t)return;rogueHit.on=true;FX.bolt(t.x+20,t.y-20,260,t.x,t.y,16);bolt(t,5,PD(kitAt(0))*1.1,t.x+20,t.y-20,260);rogueHit.on=false;SND.zap();});}
   if(s.gshard&&crit&&!o.proc&&G.t-(P.gsT||0)>.05&&projs.length<120){P.gsT=G.t;const x=m.x,y=m.y,a=rnd(0,TAU);after(.01,()=>{for(let i=0;i<3;i++)shoot(x,y,a+i*TAU/3+rnd(-.3,.3),620,{life:.6,seek:1,pierce:0,hit:new Set([m]),dmg:PD(kitAt(0))*.55,el:CL().el,glass:1,o:{proc:1}});});}}
 function rogueKill(m,el){const s=ST.sp;P.sure=true;
-  if(m.psnT>0&&s.plague){const S=new Set([m]);for(let i=0;i<3;i++){const t=nearest(m.x,m.y,190,S);if(!t)break;S.add(t);t.psnD=Math.max(t.psnT>0?t.psnD:0,m.psnD*.85);t.psnT=3.5;t.psnN=Math.max(t.psnN||0,1);FX.spread(m.x,m.y,t.x,t.y);}}
+  if(m.psnT>0&&s.plague){const S=new Set([m]);for(let i=0;i<3;i++){const t=nearest(m.x,m.y,190,S);if(!t)break;S.add(t);t.psnD=Math.max(t.psnT>0?t.psnD:0,m.psnD*.85);t.psnT=PSNT;t.psnN=Math.max(t.psnN||0,1);FX.spread(m.x,m.y,t.x,t.y);}}
   if(s.army&&Math.random()<.09&&shades.length<30)callClones(m.x,m.y,1,PD('clones')*.9,{n:2,salt:G.kills});
   if(s.hawk)quicken('arain',.25);if(s.endfrenzy)quicken('frenzy',.22);if(up('flash',1)===2)P.fstep=true;}
 

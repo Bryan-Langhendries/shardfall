@@ -90,29 +90,30 @@ function genTown(){
   // corners behind the furniture that nobody can walk to are closed, so that nothing can land there
   const open=new Set(),go=[Math.floor(st[1]/CELL)*GN+Math.floor(st[0]/CELL)];while(go.length){const i=go.pop();if(C[i]!==1||open.has(i))continue;open.add(i);go.push(i+1,i-1,i+GN,i-GN);}
   for(let i=0;i<C.length;i++)if(C[i]===1&&!open.has(i))C[i]=2;
-  World.seen.fill(1);G.yard=false;G.dl=[];G.dps=G.dpsTop=0;
+  World.seen.fill(1);G.yard=false;G.dl=[];G.dps=G.dpsTop=0;G.lb=[];
   mobs=World.dummies.map((p,i)=>newMob({id:uid++,type:'dummy',dummy:true,x:p[0],y:p[1],x0:p[0],y0:p[1],vx:0,vy:0,face:DOWN,r:20,scale:1,maxhp:1e15,hp:6e14,sp:0,dmg:0,rar:'normal',pack:null,awake:true,flash:0,wob:0,atk:0,wind:0,cd:9,chill:0,frz:0,shk:0,ign:0,ignD:0,walk:0,dead:false,mods:[],los:true,losT:9,ward:0,born:9,lunge:0}));
 }
 
 // ---- the training yard: skills work here and the straw men count the damage
-const calmTown=()=>G.mode==='town'&&!G.yard;
+const calmTown=()=>G.mode==='town'&&!G.yard,canFight=()=>G.mode==='level'||G.mode==='town'&&!!G.yard;
 function stepYard(dt){
   const [u,v]=uvOf(P.x,P.y),was=G.yard;G.yard=inBox(u,v,YARD,was?.4:0);
   if(G.yard&&!was){UI.banner('Training yard','Your skills work here. The straw men count your damage','#ffd9a0',2.4);if(!G.dl.length)G.dpsTop=0;}
   if(!G.yard&&was){for(const s of ['l','r','e','f'])pend[s]=false;P.mana=ST.manaCap;}
   let sum=0;for(const m of mobs){m.flash=Math.max(0,m.flash-dt*9);m.wob*=Math.exp(-dt*3.2);m.chill-=dt;m.shk-=dt;m.frz-=dt;
-    if(m.ign>0){m.ign-=dt;m.hp-=m.ignD*dt/2.2;if(Math.random()<dt*7)FX.ember(m);}
+    if(m.ign>0){m.ign-=dt;const bd=m.ignD*dt/BURNT;m.hp-=bd;dotNum(m,bd,'fire');if(Math.random()<dt*7)FX.ember(m);}
     if(m.psnT>0)stepPoison(m,dt);if(m.bldT>0)stepBleed(m,dt);
     const d=6e14-m.hp;if(d>.05){sum+=d;if(d>1)m.wob=Math.min(1,m.wob+.35);}m.hp=6e14;m.x=m.x0;m.y=m.y0;m.vx=m.vy=0;
     const dx=P.x-m.x,dy=P.y-m.y,l=Math.hypot(dx,dy);if(l<26&&l>.1&&!(P.dashT>0||P.rush||P.fz||P.leap)){P.x=m.x+dx/l*26;P.y=m.y+dy/l*26;}}
   if(sum>0){if(!G.dl.length||G.t-G.dl[G.dl.length-1][0]>3){G.dl=[];G.dl0=G.t;G.dpsTop=0;}G.dl.push([G.t,sum]);}
-  while(G.dl.length>1&&G.t-G.dl[0][0]>4)G.dl.shift();
+  while(G.dl.length>1&&G.t-G.dl[0][0]>4)G.dl.shift();while(G.lb&&G.lb.length&&G.t-G.lb[0][0]>4)G.lb.shift();
   if(G.dl.length&&G.t-G.dl[G.dl.length-1][0]<1.2){G.dps=G.dl.reduce((s,e)=>s+e[1],0)/clamp(G.t-G.dl0,1,4);if(G.t-G.dl0>1)G.dpsTop=Math.max(G.dpsTop,G.dps);}
 }
 const bigNum=v=>v>=1e9?(v/1e9).toFixed(1)+' billion':v>=1e6?(v/1e6).toFixed(1)+' million':v>=1e4?(v/1e3).toFixed(0)+'k':Math.round(v).toLocaleString('en-US');
 function drawYard(c){
-  if(!World.dummies||!G.dl||!G.dps||Math.hypot(P.x-World.dummies[0][0],P.y-World.dummies[0][1])>520)return;const [x,y]=project(World.dummies[0][0],World.dummies[0][1],5.2),a=bigNum(G.dps)+' damage per second',b='Best this round '+bigNum(G.dpsTop||G.dps),f='700 22px '+FONT,w=Math.max(tw(a,f),150)+28;
-  c.fillStyle='#0d0c0bd9';c.fillRect(x-w/2,y-52,w,52);c.font=f;c.fillStyle='#ffe2ac';c.fillText(a,x,y-34);c.font='500 15px '+FONT;c.fillStyle='#cfc6b4';c.fillText(b,x,y-13);
+  if(!World.dummies||!G.dl||!G.dps||Math.hypot(P.x-World.dummies[0][0],P.y-World.dummies[0][1])>520)return;const [x,y]=project(World.dummies[0][0],World.dummies[0][1],5.2),a=bigNum(G.dps)+' damage per second',b='Best this round '+bigNum(G.dpsTop||G.dps),f='700 22px '+FONT,back=[0,0];for(const [,k,n] of G.lb||[])back[k]+=n/clamp(G.t-G.dl0,1,4);
+  const l=[back[0]>=.5?bigNum(back[0])+(ST.ci?' Energy Shield':' Life'):'',back[1]>=.5?bigNum(back[1])+' Mana':''].filter(Boolean).join(' and '),h=l?'Gives you back '+l+' per second':'',g='500 15px '+FONT,H=h?72:52,w=Math.max(tw(a,f),150,h?tw(h,g):0)+28;
+  c.fillStyle='#0d0c0bd9';c.fillRect(x-w/2,y-H,w,H);c.font=f;c.fillStyle='#ffe2ac';c.fillText(a,x,y-H+18);c.font=g;c.fillStyle='#cfc6b4';c.fillText(b,x,y-H+39);if(h){c.fillStyle='#a8f0b0';c.fillText(h,x,y-13);}
 }
 
 // ---- the chapel: one blessing at a time, for the next three maps

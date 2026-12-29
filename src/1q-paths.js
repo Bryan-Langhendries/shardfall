@@ -13,7 +13,7 @@ const ASC={
   plague: {cls:'rogue',b:'venom',i:'gas',n:'Plaguebearer',s:'Let the poison work',t:['Poison hurts 35% more','Poisoned enemies take 15% more damage from everything, and you dodge 12% of all hits while one is near you','When you dodge, everything near you is poisoned. Poisoned enemies that die sometimes leave a cloud of poison']},
   sharp:  {cls:'hunt',b:'archer',i:'mark',n:'Sharpshooter',s:'Far away and deadly',t:['The further away an enemy is, the harder you hit, up to 35% more','+6% Critical Chance, +25% Critical Damage','20% more damage to leaders and Guardians']},
   volley: {cls:'hunt',b:'archer',r:'multi',i:'multi',n:'Volley Master',s:'More arrows, always',t:['Skills that shoot more than once shoot 1 more','+14% Attack and Cast Speed','And 1 more']},
-  trapper:{cls:'hunt',b:'toxic',i:'trap',n:'Trapper',s:'Hurt them, then walk away',t:['Poison and burning hurt 30% more','+8% Movement Speed, and you take 8% less damage','+20% Area of Effect']},
+  trapper:{cls:'hunt',b:'toxic',l:'trap',r:'setoff',i:'trap',n:'Trapper',s:'Lay the traps, then set them all off',t:['Your traps hit 40% harder. Poison and burning hurt 30% more','+8% Movement Speed, and you take 8% less damage','+20% Area of Effect']},
   wild:   {cls:'war',b:'twin',i:'warcry',n:'Berserker',s:'All attack, no defence',t:['20% more damage and +10% Attack and Cast Speed, but you take 10% more damage','Every kill heals 1% of your Life','30% more damage below half your Life']},
   guard:  {cls:'war',b:'bulwark',i:'swall',n:'Guardian',s:'They break on your shield',t:['+12% Chance to Block, your limit for it is 10% higher, and you take 10% less damage','What hits you is hit back, together with everything near you','A fifth of your Life again as Energy Shield']},
   lord:   {cls:'war',b:'quaker',i:'fslam',n:'Warlord',s:'The bigger the pack, the better',t:['+18% Area of Effect. Every enemy near you gives 3% more damage, up to 24%','Every hit has a 10% chance to stun','You take 10% less damage']},
@@ -44,9 +44,9 @@ function ascMore(m){const a=prog.asc;if(!a||!P)return 1;const h=onPath,big=m.rar
   if(h('battle')&&d<200)k*=1.18;if(h('battle',2)&&P.es>0)k*=1.15;if(h('elem'))k*=1+.1*((m.ign>0)+(m.chill>0||m.frz>0)+(m.shk>0));
   if(h('exec')&&m.hp<m.maxhp*.5)k*=1.25;if(h('blood')&&!ST.ci)k*=1+.4*(1-clamp(P.life/ST.maxLife,0,1));
   if(h('assn')&&m.hp>=m.maxhp*.98)k*=1.3;if((h('assn',2)||h('sharp',2))&&big)k*=1.2;if(h('shad')&&P.shT>G.t)k*=1.25;if(h('plague',1)&&m.psnT>0)k*=1.15;
-  if(h('queen',2))k*=necPathMore();if(h('sharp'))k*=1+.35*clamp((d-120)/420,0,1);if(h('wild',2)&&P.life<ST.maxLife*.5)k*=1.3;if(h('lord'))k*=1+.03*Math.min(8,P.nearN||0);k*=chainMore();if(m.utT>G.t)k*=1.3;return k;}
+  if(h('queen',2))k*=necPathMore();if(h('sharp'))k*=1+.35*clamp((d-120)/420,0,1);if(h('wild',2)&&wounded())k*=1.3;if(h('lord'))k*=1+.03*Math.min(8,P.nearN||0);k*=chainMore();if(m.utT>G.t)k*=1.3;return k;}
 const ascDot=el=>(el==='poison'&&onPath('plague')?1.35:1)*(onPath('trapper')?1.3:1);
-function ascHit(m){if(m.dead||!prog.asc)return;if(onPath('elem',2)&&Math.random()<.2){const q=ri(0,2);if(q===0){m.ign=2.2;m.ignD=Math.max(m.ignD||0,main()*.3);}else if(q===1)m.chill=2;else m.shk=2.5;}
+function ascHit(m){if(m.dead||!prog.asc)return;if(onPath('elem',2)&&Math.random()<.2){const q=ri(0,2);if(q===0){m.ign=BURNT;m.ignD=Math.max(m.ignD||0,main()*.7);}else if(q===1)m.chill=2;else m.shk=2.5;}
   if(onPath('lord',1)&&m.type!=='boss'&&Math.random()<.1)stun(m,.8);if(onPath('exec',2)&&m.type!=='boss'&&m.hp>0&&m.hp<m.maxhp*.12)m.hp=0;}
 function ascKill(m){if(onPath('blood',1)||onPath('wild',1))healP(.01);if(onPath('plague',2)&&m.psnT>0&&Math.random()<.15&&gases.length<8)gases.push({x:m.x,y:m.y,r:95*ST.areaX,t:3,age:0,tick:.1,dmg:main()*.3,fen:1});}
 function ascStep(dt){if(!prog.asc||G.mode!=='level')return;if(P.dashT>0)P.shT=G.t+3;if(onPath('jug',1))P.slow=0;if(onPath('lord')&&(P.nrT=(P.nrT||0)-dt)<=0){P.nrT=.25;P.nearN=0;query(P.x,P.y,260,()=>P.nearN++);}}

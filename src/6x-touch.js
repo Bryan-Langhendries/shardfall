@@ -54,7 +54,7 @@ document.addEventListener('click',e=>{if(!touchOn||!e.target.closest)return;cons
   if(d.taltake){stop();takeTal(d.taltake);const own=NODES[d.taltake].sock&&hasTal(d.taltake);gemAt=own?d.taltake:'';renderBook();if(own)showGems();return;}
   if(d.shop!==undefined&&prog.shop[+d.shop]){if(tapTip('s'+d.shop+prog.shop[+d.shop].it.id,()=>showItem(prog.shop[+d.shop].it,x,y,more('Tap it again to buy')),x))stop();return;}
   if(d.buy!==undefined&&t.title){if(tapTip('b'+d.buy,()=>showTip(`<p>${esc(t.title)}</p>${more('Tap it again to buy')}`,x,y)))stop();return;}
-  if(d.forge&&t.title){if(tapTip('f'+d.forge+(sel?sel.id:''),()=>showTip(`<p>${esc(t.title)}</p>${sel?more('Tap it again to use it'):''}`,x,y)))stop();else hideTip();return;}
+  if(d.forge&&t.title){const say=t.title;setTimeout(()=>{if(held===d.forge)tapTip('f'+performance.now(),()=>showTip(`<p>${esc(say)}</p>${more('Now tap the item')}`,x,y),x);else hideTip();},0);return;}
   if(d.item&&who&&who.id==='stash'&&$('#vNpc').classList.contains('on')){const it=findItem(d.item);if(it&&tapTip('i'+d.item,()=>showItem(it,x,y,more(inv.bag.includes(it)?'Tap it again to put it in your stash':'Tap it again to put it in your bag')),x))stop();return;}
   tapOn='';hideTip();},true);
 // two fingers, or the buttons, zoom the talent tree. The smallest size shows all of it, and what is between your fingers stays there

@@ -1,5 +1,7 @@
 // ============================================================ the Warrior in a fight: Rage, whirling, a shield that flies and blocks, and ground that breaks
 let shieldsF=new Kept(),cracks=new Kept(); // shields in the air, and cracks that still hurt
+// Skull Splitter breaks armour: every chop makes Physical Damage hurt more for 6 seconds
+const ARMMAX=6,crackArm=m=>{m.armN=Math.min(ARMMAX,(m.armT>G.t?m.armN||0:0)+1);m.armT=G.t+6;},armN=m=>m.armT>G.t?m.armN:0,armX=m=>1+.08*armN(m);
 const isWar=()=>prog.look==='war',wrg=()=>isWar()?(P.rage||0)/100:0,wElRgb=()=>EL[pEl('steel')].rgb;
 function rageUp(n){if(!isWar())return;P.rage=Math.min(100,(P.rage||0)+n*(ST.sp.wboar?2:1));P.rgT=4;}
 const warMore=m=>(isWar()?1+.3*wrg():1)*(P.ramp>0?up('rampage',1)===2?1.4:1.25:1)*(m.cryT>G.t?1.2:1)*(ST.sp.redmist&&P.rage>=99?1.3:1)*(ST.sp.fortr&&!P.moving?1.3:1)*(m.bldT>0&&auraOn('scent')?1+.14*AP('scent'):1);
@@ -40,17 +42,24 @@ Object.assign(DO,{
   fissure(k){const three=up('fissure',0)===1,n=up('fissure',0)===2?14:9,D=k.dmg*(three?.55:1),l=three?[-.38,0,.38]:[0],o={stun:up('fissure',1)===2},f=up('fissure',1)===1?1:.6,x=P.x,y=P.y,a=P.face;if(ST.sp.wsplit)l.push(-.75,.75);for(const q of l){crackLine(x,y,a+q,n,D,o);crackLine(x,y,a+q,n,D*f,{...o,wait:.75});}rageUp(6);SND.quake2(1);rumble(.2);},
   cata(k){const n=up('cata',0)===1?6:4,w=up('cata',0)===2?1.18:1,D=k.dmg*brightX('cata'),x=P.x,y=P.y,st=up('cata',1)===1?1:0;for(let i=0;i<n;i++)after(i*.25,()=>slamAt(x,y,(115+i*52)*w,D*(i>3?.75:1),{big:1,stun:st,again:i>0,kb:120}));rageUp(20);},
   warcry(k){const r=330*Math.sqrt(ST.areaX)*(up('warcry',0)===1?1.18:1),t=up('warcry',0)===2?10:6;query(P.x,P.y,r,m=>{m.cryT=G.t+t;hit(m,k.dmg,'steel',0,0,{quietCrit:1});if(up('warcry',1)===1)m.chill=Math.max(m.chill,t);});rageUp(100);if(up('warcry',1)===2)healP(.1);FX.warRoar(P.x,P.y,r);SND.roar();rumble(.2);},
-  splitter(k){const L=200*Math.sqrt(ST.areaX),w=48*ST.areaX*(up('splitter',0)===1?1.6:1),c=Math.cos(P.face),s=Math.sin(P.face),x=P.x,y=P.y;let n=0;P.swing=(P.swing||0)+1;for(const m of mobs){if(m.dead)continue;const al=(m.x-x)*c+(m.y-y)*s;if(al<-20||al>L+m.r||Math.abs((m.x-x)*s-(m.y-y)*c)>w+m.r)continue;n++;openUp(m);hit(m,k.dmg,'steel',c*260,s*260);}
+  splitter(k){const L=200*Math.sqrt(ST.areaX),w=48*ST.areaX*(up('splitter',0)===1?1.6:1),c=Math.cos(P.face),s=Math.sin(P.face),x=P.x,y=P.y;let n=0;P.swing=(P.swing||0)+1;for(const m of mobs){if(m.dead)continue;const al=(m.x-x)*c+(m.y-y)*s;if(al<-20||al>L+m.r||Math.abs((m.x-x)*s-(m.y-y)*c)>w+m.r)continue;n++;openUp(m);crackArm(m);hit(m,k.dmg,'steel',c*260,s*260);}
     FX.riftLine(x,y,x+c*L,y+s*L,.05);FX.breakGround(x+c*L*.7,y+s*L*.7,w*1.7);smash(x+c*L*.6,y+s*L*.6,w*1.5);if(ST.sp.aftsh)slamAt(x+c*L*.7,y+s*L*.7,90,k.dmg*.25);if(up('splitter',0)===2)crackLine(x+c*L*.8,y+s*L*.8,P.face,8,k.dmg*.35);const b=extra('splitter');for(let i=0;i<b;i++)shoot(x,y,P.face+fan(i,b,.3*b),720,{life:.45,pierce:3,wide:1,wave2:1,el:'steel',dmg:k.dmg*.35});
     if(n){rageUp(5*n);healP(.015*Math.min(5,n));G.hitstop=Math.max(G.hitstop,.05);}SND.greatSwing(n);SND.heavy(.7);rumble(.3);},
 });
-function warCast(id,k){const s=ST.sp,i=BU().k.indexOf(id);P.ck={wwind:'spin',faxes:'both',rampage:'both',sbash:'bash',sthrow:'bash',swall:'cast',warcry:'both'}[id]||chainCastKind[id]||(id==='clash'?P.swing%2?'att':'att2':id==='dstrike'?P.crossed?'both':P.swing%2?'att':'att2':NEEDS[id]||SKILLS[id].tags.includes('mel')?'att':'cast');
+// ---- fighting in combos. Left click builds Rage, right click spends it on a harder blow, and three different skills in a row end in a Finisher
+const RGCOST=40,RGPOW=.75,CMBT=4;
+function warCombo(id,k){if(!isWar()||k.again||SKILLS[id].aura)return;const l=P.cmb||(P.cmb=[]);
+  if(id===prog.skills.l&&nearest(P.x,P.y,300))rageUp(5);
+  if(id===prog.skills.r&&SKILLS[id].dmg>0&&(P.rage||0)>=RGCOST&&nearest(P.x,P.y,420)){P.rage-=RGCOST;P.rgT=4;k.dmg*=1+RGPOW;P.rgX=G.t+.45;FX.ring(P.x,P.y,70,0xff6a2a);SND.clank&&SND.clank();}
+  if(!l.includes(id)){l.push(id);P.cmbT=CMBT;if(l.length>=3){P.cmb=[];P.cmbF=G.t+1;after(.3,finisher);}}}
+function finisher(){if(P.life<=0||G.state!=='play')return;const c=Math.cos(P.face),s=Math.sin(P.face),x=P.x+c*60,y=P.y+s*60,D=main()*7;slamAt(x,y,230,D,{big:1,stun:1.6,kb:420,again:1});for(let i=0;i<6;i++)crackLine(x,y,P.face+i*TAU/6,5,D*.25);FX.warRoar(x,y,260);healP(.1);rageUp(25);SND.heavy(1);rumble(.55);G.hitstop=Math.max(G.hitstop,.07);}
+function warCast(id,k){warCombo(id,k);const s=ST.sp,i=BU().k.indexOf(id);P.ck={wwind:'spin',faxes:'both',rampage:'both',sbash:'bash',sthrow:'bash',swall:'cast',warcry:'both'}[id]||chainCastKind[id]||(id==='clash'?P.swing%2?'att':'att2':id==='dstrike'?P.crossed?'both':P.swing%2?'att':'att2':NEEDS[id]||SKILLS[id].tags.includes('mel')?'att':'cast');
   P.castD={gcleave:.38,splitter:.3,sbash:.3,fslam:.36,wwind:.4,eleap:.4,fissure:.36,cata:.4}[id]||.24;if(!k.again&&(s.echo&&i===1||s.twin&&i===2))after(.3,()=>{if(P.life>0&&!P.leap)redo(id,{...k,again:true});});}
 function warKill(m){rageUp(2);chainKill(m);healP(.002);const s=ST.sp;if(P.ramp>0)P.ramp=Math.min(14,P.ramp+.3);if(s.norest)quicken('rampage',.5);
   if(s.equake&&(P.eqN=(P.eqN||0)+1)>=8){P.eqN=0;const x=P.x,y=P.y;after(.08,()=>slamAt(x,y,190,main()*1.5,{big:1,again:1}));}}
 const warOnHit=()=>{if(P.ramp>0&&up('rampage',1)===1)healP(.0012);};
 function stepWar(dt){
-  stepChain(dt);  P.castD=isWar()?P.castD:0;if(P.ramp>0)P.ramp-=dt;P.rgT=(P.rgT||0)-dt;if(P.rage>0&&P.rgT<=0)P.rage=Math.max(0,P.rage-dt*12);
+  stepChain(dt);  P.castD=isWar()?P.castD:0;if(P.ramp>0)P.ramp-=dt;P.rgT=(P.rgT||0)-dt;if(P.cmb&&P.cmb.length&&(P.cmbT-=dt)<=0)P.cmb=[];if(P.rage>0&&P.rgT<=0)P.rage=Math.max(0,P.rage-dt*12);
   if(P.spin>0){P.spin-=dt;P.spA=(P.spA||0)+dt*21;}else P.spA=0;
   const w=P.wall;if(w){w.t-=dt;if(w.heal)healP(.03*dt);if(w.t<=0)endWall();}
   for(const q of shieldsF){q.t+=dt;q.a+=dt*19;const back=!q.m&&!q.go,T=q.m||(q.go?{x:q.tx,y:q.ty}:P);if(q.m&&q.m.dead&&q.n>0){next(q);continue;}const dx=T.x-q.x,dy=T.y-q.y,d=Math.hypot(dx,dy)||1,v=1050*dt;if(d<=v+(q.m?q.m.r:14)){q.x=T.x;q.y=T.y;

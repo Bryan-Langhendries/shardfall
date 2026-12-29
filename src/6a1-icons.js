@@ -43,7 +43,7 @@ const GLYPH=(()=>{
    rain:()=>[[18,22,.55],[42,16,.6],[32,40,.62],[54,40,.5],[12,50,.46]].map(([x,y,s])=>at(x,y,0,s,p('B','M22-26 2-14-12 8 12 10Z')+rock)).join(''),
    phoenix:()=>p('A','M32 20C24 6 10 6 2 12 8 14 10 18 10 22 14 22 16 26 17 30 22 30 26 34 28 38L24 58 32 48 40 58 36 38C38 34 42 30 47 30 48 26 50 22 54 22 54 18 56 14 62 12 54 6 40 6 32 20Z')+p('W','M32 12 36 20 34 34 32 42 30 34 28 20Z')+dot('K',32,20,1.6),
    slash:()=>at(30,34,0,1,arc('B'))+at(33,38,0,.86,arc('A'))+at(16,24,-30,.55,tongue)+at(30,13,10,.6,tongue)+at(48,11,40,.5,tongue),
-   cyclone:()=>ring(3,a=>`<g transform="translate(32 32) rotate(${a}) translate(0 -13) rotate(38) scale(.72)">${p('A','M0-30C10-20 12-6 5 8H-5C2-6 2-18 0-30Z')}${p('G','M-8 7H8V11H-8ZM-2 11H2V19H-2Z')}</g>`)+orbit(28)+dot('W',32,32,3.5),
+   cyclone:()=>orbit(27)+around(9,25,.46,tongue)+at(32,38,0,.9,p('B','M0-26C4-14 16-8 16 6A16 16 0 0 1-16 6C-16-4-8-8-6-18-2-14 0-10 0-6 4-12 4-18 0-26Z')+p('W','M0-4C3 2 8 5 8 11A8 8 0 0 1-8 11C-8 5-3 2 0-4Z')),
    fjump:()=>at(36,22,14,.68,man('M'))+p('LD','M8 44C10 22 20 10 32 8')+at(32,58,0,1,p('A','M-26 4-18-10-12-2-6-14 0-4 7-14 12-2 19-10 26 4Z')),
    inferno:()=>around(7,21,.72,tongue)+at(32,33,0,.42,man('M')),
    cleave:()=>at(32,38,0,1.08,arc('A'))+at(28,29,0,.8,arc('D'))+at(43,45,-42,.62,sword),
@@ -103,6 +103,7 @@ const GLYPH=(()=>{
    host:()=>[[13,20,.44],[51,20,.44],[32,16,.62]].map(([x,y,s])=>at(x,y,0,s,p('B','M-6-4C-18-22-30-18-31-8-24-10-24-4-28 0-20 0-20 6-22 10-14 8-9 10-6 14ZM6-4C18-22 30-18 31-8 24-10 24-4 28 0 20 0 20 6 22 10 14 8 9 10 6 14Z')+p('A','M0-16C6-16 8-10 6-4L9 22H-9L-6-4C-8-10-6-16 0-16Z'))).join('')+p('L','M13 36V52M32 38V56M51 36V52')+ground,
    hammer:()=>at(32,26,24,1.1,p('H','M-2.800 6H2.800V34H-2.800Z')+p('A m','M-20-16H20V8H-20Z')+p('S m','M0-16H20V8H0Z')+p('G m','M-23-18H-15V10H-23ZM15-18H23V10H15Z')+p('W',star(4,9,3)).replace('<path','<path transform="translate(0 -4)"'))+p('L','M6 58 18 53 26 59 38 53 46 59 58 53'),
    hex:()=>`<circle class="L" cx="32" cy="32" r="26"/>`+at(32,31,0,1.05,p('B','M-24 0C-14-15 14-15 24 0 14 15-14 15-24 0Z')+dot('A',0,0,9)+dot('K',0,0,4.500))+p('LW','M12 8 20 16M52 8 44 16M12 56 20 48M52 56 44 48'),
+   setoff:()=>p('B',star(9,30,15))+p('A',star(9,22,10))+at(32,34,0,.72,p('G m','M-26 10C-26 0-14-6 0-6 14-6 26 0 26 10 26 18 14 23 0 23-14 23-26 18-26 10Z')+[[-24,8,-24],[-14,-2,-10],[0,-6,0],[14,-2,10],[24,8,24]].map(([x,y,r])=>at(x,y,r,.72,spike)).join(''))+dot('W',32,38,6),
    trap:()=>p('G m','M6 44C6 34 18 28 32 28 46 28 58 34 58 44 58 52 46 57 32 57 18 57 6 52 6 44Z')+`<ellipse class="K" cx="32" cy="44" rx="18" ry="8"/>`+[[8,42,-24],[18,32,-10],[32,28,0],[46,32,10],[56,42,24]].map(([x,y,r])=>at(x,y,r,.72,spike)).join('')+dot('W',32,45,5),
    serve:()=>at(16,30,0,.62,hood('B',1))+at(48,30,0,.62,hood('B',1))+at(32,36,0,.95,hood('A',1)),
    bburst:()=>at(32,32,0,1,p('B',star(10,30,17)))+at(32,33,0,1.55,drop('A'))+at(29,38,0,.6,drop('W')),
@@ -148,7 +149,7 @@ const iconSvg=k=>`<svg class="ico" viewBox="0 0 64 64" aria-hidden="true">${GLYP
 
 // ---- the painted pictures: a grey sheet with glow, material and warmth side by side. The colour of the skill's element goes on here, so one picture works in every colour
 const ICOS=new Image(),ICOCSS=document.createElement('style'),icoSeen={};document.head.append(ICOCSS);
-ICOS.onload=()=>{for(const c in icoSeen)icoRule(c);};ICOS.src='assets/icons6.webp';
+ICOS.onload=()=>{for(const c in icoSeen)icoRule(c);};ICOS.src='assets/icons7.webp';
 function icoRule(cls){const [i,hex]=icoSeen[cls],S=144,W=11,cv=document.createElement('canvas');cv.width=S*3;cv.height=S;const x=cv.getContext('2d',{willReadFrequently:true});
   for(let j=0;j<3;j++)x.drawImage(ICOS,(j*W+i%W)*S,Math.floor(i/W)*S,S,S,j*S,0,S,S);
   const d=x.getImageData(0,0,S*3,S).data,o=x.createImageData(S,S),c=[1,3,5].map(k=>parseInt(hex.slice(k,k+2),16)/255),lo=c.map(v=>Math.pow(v,1.9)*.62),cool=[1,1.02,1.06],warm=[1.32,.98,.56],R=[0,1,2].map(k=>{const r=new Float32Array(256);for(let e=0;e<256;e++){const E=e/255;r[e]=E<.5?lo[k]*Math.pow(E/.5,1.35):E<.8?lo[k]+(c[k]-lo[k])*(E-.5)/.3:c[k]+(1-c[k])*(E-.8)/.2;}return r;});

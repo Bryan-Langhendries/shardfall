@@ -4,7 +4,7 @@ const World={cells:new Uint8Array(GN*GN),seen:new Uint8Array(GN*GN),flow:new Uin
 const ci=(x,y)=>Math.floor(y/CELL)*GN+Math.floor(x/CELL);
 const isOpen=(x,y)=>x>0&&y>0&&x<GN*CELL&&y<GN*CELL&&World.cells[ci(x,y)]===1;
 function genMap(want0=10,shape='cave'){
-  const C=World.cells;let made=false;World.area=shape==='arena'?1:WIDE*WIDE;if(shape!=='cave')for(let i=0;i<30&&!made;i++)made=carve(shape,clamp((want0-3)/5,.4,1));
+  const C=World.cells;let made=false;World.area=shape==='arena'||shape==='mist'?1:WIDE*WIDE;if(shape!=='cave')for(let i=0;i<30&&!made;i++)made=carve(shape,clamp((want0-3)/5,.4,1));
   if(!made)for(let tries=0;;tries++){
     C.fill(0);const rooms=[];const want=want0+ri(0,1);
     for(let t=0;t<600&&rooms.length<want;t++){const x=ri(12,GN-13),y=ri(12,GN-13);if(rooms.every(r=>Math.hypot(r.x-x,r.y-y)>15.5*WIDE))rooms.push({x,y,r:rnd(5,7.8)*WIDE,links:[]});}

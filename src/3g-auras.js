@@ -47,13 +47,16 @@ function swapPair(i=1-prog.pair){if(!hasPair()||prog.level<PAIRLV||i===prog.pair
   if(P&&G.mode==='level'){FX.ring(P.x,P.y,95,parseInt(PAIRS[i].c.slice(1),16));if(ST.sp.vanish&&!(P.vanT>G.t)){P.vanT=G.t+8;P.ifr=Math.max(P.ifr,1.5);FX.smokeBomb(P.x,P.y,120);SND.smoke();}}SND.swap(i);return true;}
 const auraOn=k=>liveAuras().includes(k);
 const holdNow=k=>prog.auras.includes(k)&&freeAura().includes(k)?0:holdOf(k);
-// the Priest pays for each aura with mana or with Life, the others only with mana. War Banner and the Second Voice gem each let the dearest one reserve nothing
-const PAYS=()=>prog.look==='sun'&&!ST.sp.blood,byLife=k=>PAYS()&&!!(prog.alife||{})[k],freeN=()=>(hasTal('aura.L')&&!hasPair()?1:0)+(gemOn('choir')?1:0),freeAura=(l=prog.auras)=>[...l].sort((a,b)=>AURAS[b].use-AURAS[a].use).slice(0,freeN())
+// auras reserve mana. With the talent Blood Vow every hero can pay for each one with Life instead. War Banner and the Second Voice gem each let the dearest one reserve nothing
+const PAYS=()=>hasTal('aura.v')&&!(ST.sp&&ST.sp.blood),byLife=k=>PAYS()&&!!(prog.alife||{})[k],freeN=()=>(hasTal('aura.L')&&!hasPair()?1:0)+(gemOn('choir')?1:0),freeAura=(l=prog.auras)=>[...l].sort((a,b)=>AURAS[b].use-AURAS[a].use).slice(0,freeN())
 ;const auraSum=(l,life=false)=>{const f=freeAura(l);return l.reduce((n,k)=>n+(f.includes(k)||byLife(k)!==life?0:holdOf(k)),0);},heldPct=()=>prog.level<AURALV?0:auraSum(prog.auras),lifePct=()=>prog.level<AURALV||!PAYS()?0:auraSum(prog.auras,true),MANAMOST=()=>ST.sp&&ST.sp.blood?99:100,LIFEMOST=99,holdOf=k=>Math.ceil(AURAS[k].use/(1+auraEff()/100)),auraEff=()=>(prog.look==='sun'?20:0)+(hasTal('aura.s')?10:0)+(hasTal('aura.m')?30:0)+(onPath('high',1)?15:0)+gemV('hush');
 function auraStats(s){const on=k=>auraOn(k)?AP(k):0,w=on('ward'),h=on('haste'),f=on('fortune');s.ares+=20*w;s.crit+=6*on('keen');s.cmul+=20*on('keen');s.cast+=12*h;s.move+=8*h;s.rar+=25*f;s.quant+=12*f;
   s.mreg+=60*on('clear');s.area+=22*on('heat');s.lifeP=(s.lifeP||0)+18*on('iron');for(const k of ['iceskin','shelter'])if(on(k))s.es+=shellOf(on(k));}
 // the mana that is held back. With a Relic that pays with Life, the auras hold back Life instead
-function auraHold(s){s.held=heldPct()/100;if(s.sp.blood){s.maxLife*=1-s.held;s.manaCap=s.maxMana;}else{s.manaCap=s.maxMana*(1-s.held);s.manaReg*=1-s.held*.4;const hl=s.heldL=prog.look==='sun'?lifePct()/100:0;if(hl){if(s.ci)s.maxEs*=1-hl;else s.maxLife*=1-hl;}}s.less=auraOn('stone')?1-Math.min(.45,(inPair('stone')?.22:.12)*AP('stone')):1;s.less*=natureTake(s);}
+function auraHold(s){s.held=heldPct()/100;if(s.sp.blood){s.maxLife*=1-s.held;s.manaCap=s.maxMana;}else{s.manaCap=s.maxMana*(1-s.held);s.manaReg*=1-s.held*.4;const hl=s.heldL=lifePct()/100;if(hl){if(s.ci)s.maxEs*=1-hl;else s.maxLife*=1-hl;}}
+  // badly wounded for good: with most of your Life reserved, or with the shroud that never lets it rise
+  if(s.sp.lowrobe&&!s.ci){const h=s.sp.blood?s.held:s.heldL||0,all=s.maxLife/(1-h);if(h<1-LOWAT){const cut=s.maxLife-all*LOWAT;s.maxLife-=cut;s.maxEs+=cut*.6;if(!s.sp.blood)s.heldL=1-LOWAT;}}s.low=!s.ci&&(!!s.sp.lowrobe||(s.sp.blood?s.held:s.heldL||0)>=1-LOWAT-.001);s.less=auraOn('stone')?1-Math.min(.45,(inPair('stone')?.22:.12)*AP('stone')):1;s.less*=natureTake(s);}
+const LOWAT=.35,wounded=(k=.5)=>ST.low||P.life<ST.maxLife*k;
 const dearest=()=>Object.values(prog.skills).filter(Boolean).sort((a,b)=>manaOf(b)-manaOf(a))[0];
 // why an aura cannot be switched on right now, in one line. Empty when it can
 function auraWhy(k){if(prog.level<AURALV)return `From level ${AURALV}`;if(auraOn(k))return '';if(PAYS()&&payFor(k))return '';return auraSum([...prog.auras,k])>MANAMOST()||PAYS()?`Not enough ${ST.sp.blood?'Life':'mana'} left`:'';}

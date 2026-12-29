@@ -19,7 +19,7 @@ function shoot(x,y,a,v,o){const p={x:x+Math.cos(a)*18,y:y+Math.sin(a)*18,vx:Math
 function reach(R,half,cb){let n=0;query(P.x,P.y,R,(m,d)=>{const a=Math.atan2(m.y-P.y,m.x-P.x)-P.face;if(half<3&&d>26+m.r&&Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))>half)return;n++;cb(m,d||1);});return n;}
 function jumpTo(max,land){let dx=pend.ax-P.x,dy=pend.ay-P.y,L=Math.hypot(dx,dy)||1,d=Math.min(max,L);dx/=L;dy/=L;while(d>10&&!(isOpen(P.x+dx*d,P.y+dy*d)&&los(P.x,P.y,P.x+dx*d,P.y+dy*d)))d-=14;d=Math.max(0,d);
   const t=.24+d/360*.14;P.leap={gc:GC,t:0,dur:t,x0:P.x,y0:P.y,x1:P.x+dx*d,y1:P.y+dy*d,land};P.goal=null;P.ifr=Math.max(P.ifr,t+.2);SND.leap();FX.dash();}
-const auraR=id=>({field:195,inferno:225})[id]*ST.areaX*(id==='field'&&up('field',0)===1?1.35:id==='inferno'&&up('inferno',0)===1?1.3:1);
+const auraR=id=>({field:195,inferno:225,cyclone:165})[id]*ST.areaX*(id==='field'&&up('field',0)===1?1.35:id==='inferno'&&up('inferno',0)===1?1.3:id==='cyclone'?(up('cyclone',0)===2?1.35:1)*(ST.sp.thirteen?1.3:1)*(ST.sp.moreblades?1.25:1):1);
 const inAura=id=>auras.some(a=>a.id===id);
 function boltDown(x,y,dmg,r){FX.strike(x,y,r);explode(x,y,r,dmg,'bolt',170,{quiet:true});SND.strike();rumble(.12);}
 Object.assign(DO,{
@@ -54,9 +54,13 @@ Object.assign(DO,{
   swarm(k){const n=up('swarm',0)===1?12:8,T=up('swarm',0)===2?5:3,a1=up('swarm',1);for(let i=0;i<n;i++)shoot(P.x,P.y,P.face+i/n*TAU,480,{life:T+rnd(-.2,.2),hunt:1,pierce:99,dmg:k.dmg*(a1===2?1.4:1),el:'void',wide:1,on:()=>{if(a1===1)healP(.002);}});SND.blades();SND.guard();},
 });
 function startAura(id,dmg,t){auras=auras.filter(a=>a.id!==id);auras.push({id,dmg,t,tick:0,age:0});}
+// the Walking Pyre: strong and always on, paid with your own Life. It stops eating at 15%, so it never kills you
+function stepPyre(a,dt){a.t-=dt;a.age+=dt;const hot=up('cyclone',0)===1,pool=ST.ci?ST.maxEs:ST.maxLife,eat=pool*(hot?.03:.02)*dt;if(canFight()){if(ST.ci)P.es=Math.max(0,P.es-eat);else if(P.life>ST.maxLife*.15)P.life-=eat;}
+  a.tick-=dt;if(a.tick>0)return;a.tick=.25/spX('cyclone');const r=auraR('cyclone'),D=(a.dmg+pool*.02)*(hot?1.35:1)*(ST.sp.thirteen?1.3:1)*(ST.sp.dervish&&P.moving?1.6:1)*kindX('dot','fire');let n=0;query(P.x,P.y,r,m=>{n++;hit(m,D,'fire',0,0,{noCrit:true});});if(n){SND.burn();if(up('cyclone',1)===2)healP(.003*Math.min(8,n));}
+  if(up('cyclone',1)===1&&(a.th=(a.th||0)-.25)<=0){a.th=1;const S=new Set();for(let i=0;i<2;i++){const m=nearest(P.x,P.y,420,S);if(!m)break;S.add(m);shoot(P.x,P.y,Math.atan2(m.y-P.y,m.x-P.x),640,{life:.7,dmg:a.dmg*4,el:'fire',boom:60*ST.areaX});}}}
 function stepSpellbook(dt){
   stepAuras(dt);
-  for(const a of auras){a.t-=dt;a.age+=dt;a.tick-=dt;if(a.tick>0)continue;const r=auraR(a.id),f=a.id==='field';a.tick=(f?.36:.3)/spX(a.id);const l=[];query(P.x,P.y,r,(m,d)=>l.push([m,d||1]));
+  for(const a of auras){if(a.id==='cyclone'){stepPyre(a,dt);continue;}a.t-=dt;a.age+=dt;a.tick-=dt;if(a.tick>0)continue;const r=auraR(a.id),f=a.id==='field';a.tick=(f?.36:.3)/spX(a.id);const l=[];query(P.x,P.y,r,(m,d)=>l.push([m,d||1]));
     l.sort((p,q)=>p[1]-q[1]).forEach(([m,d],i)=>{if(f){if(i<5)FX.bolt(P.x,P.y,24,m.x,m.y,16*m.scale);if(up('field',1)===2&&Math.random()<.12)stun(m,.8);}hit(m,a.dmg,f?'bolt':'fire',(m.x-P.x)/d*30,(m.y-P.y)/d*30);});
     if(!f&&up('inferno',1)===2)healP(.006);if(l.length)f?SND.zap():SND.burn();}
   auras=auras.filter(a=>a.t>0);

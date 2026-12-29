@@ -15,7 +15,7 @@ function warmDraw(sc,c,list,to){const back=[],kids=[],home=list.map(o=>o.parent)
 // hide: cover the page while it runs, for a change of quality on the way into a map
 async function warm(hide){
   if(warming){warmAgain=true;return;}if(!R3.ok||!ren||WARMED.done.has(warmKey()))return;
-  warming=true;const t0=performance.now(),v=$('#fade');if(hide){v.style.transition='none';v.style.opacity=1;}
+  warming=true;const t0=performance.now(),v=$('#fade'),say=booted&&$('#prep');if(say)say.hidden=false;if(hide){v.style.transition='none';v.style.opacity=1;}
   const to=new THREE.WebGLRenderTarget(8,8,{type:THREE.HalfFloatType,samples:R3.aa}),ok=f=>{try{f();}catch(e){console.warn('warm-up',e);}};let t=0;
   const each=async(l,n,f)=>{for(let i=0;i<l.length;i+=n){ok(()=>f(l.slice(i,i+n)));if(performance.now()-t>24){await breath();t=performance.now();}}};
   try{await breath();t=performance.now();
@@ -35,5 +35,5 @@ async function warm(hide){
         const bs=new THREE.Scene();bs.add(new THREE.DirectionalLight(),new THREE.DirectionalLight(),new THREE.PointLight(),new THREE.HemisphereLight());
         await each([...new Set(Object.values(APEX).map(a=>TYPES[a.model]).filter(Boolean))],1,l=>warmDraw(bs,cam,[l[0].m],to));}
       WARMED.done.add(key);}while(warmAgain&&!WARMED.done.has(warmKey()));
-  }finally{to.dispose();R3.fresh=true;warming=warmAgain=false;WARMED.ms=Math.round(performance.now()-t0);WARMED.programs=ren.info.programs.length;if(hide){v.style.transition='';v.style.opacity='';}}
+  }finally{to.dispose();R3.fresh=true;warming=warmAgain=false;WARMED.ms=Math.round(performance.now()-t0);WARMED.programs=ren.info.programs.length;if(say)say.hidden=true;if(hide){v.style.transition='';v.style.opacity='';}}
 }

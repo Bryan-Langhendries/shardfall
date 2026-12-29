@@ -29,5 +29,7 @@ const CHAINREL=[
   {name:'Fisher of Men',slot:'gloves',base:'Studded Grips',cls:'war',b:'chains',aff:[['pdmg',32],['area',12]],special:'fisher',desc:'Hook throws 2 more hooks'},
 ];
 for(const r of CHAINREL){r.late=1;r.aff=r.aff.map(([id,v])=>[id,AFFBY[id].cap?v:Math.round(v*1.5)]);for(const [id,v] of RELMORE[r.slot]){if(id==='cmul'||id==='crit')continue;const h=r.aff.find(a=>a[0]===id);if(h)h[1]=Math.max(h[1],Math.round(v*1.25));else r.aff.push([id,v]);}}
-RELICS.push(...CHAINREL);['colossus','warlord','sovereign','maw'].forEach((g,i)=>{HOME[CHAINREL[i].name]=g;});
+// the one for heroes who stay close to death on purpose
+const LOWREL2=[{name:'Shroud of the Last Breath',slot:'armor',base:'Wayfarer Robe',late:1,aff:[['es',90],['dmg',55],['ares',10]],special:'lowrobe',desc:'Your Life never rises above 35%, and 60% of what is missing becomes Energy Shield. You always count as being below half Life, and you deal 40% more damage'}];
+RELICS.push(...CHAINREL,...LOWREL2);HOME['Shroud of the Last Breath']='archon';['colossus','warlord','sovereign','maw'].forEach((g,i)=>{HOME[CHAINREL[i].name]=g;});
 SETS.chains={id:'chains',n:'The Drowned Prison',p:['dwarden','jailer','thlinks','fisher'],s2:{area:20},s3:{pdmg:50,lifeP:12},t4:'Two chains whip out at enemies near you every second'};for(const p of SETS.chains.p)SETBY[p]=SETS.chains;

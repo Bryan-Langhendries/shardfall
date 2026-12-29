@@ -49,4 +49,4 @@ function unpackClick(d){const e=tripOf(lampWho);if(!('lshow' in d||'lbox' in d||
 // on a phone a tap on a piece tells what it is, as the mouse does on a computer
 document.addEventListener('click',ev=>{if(!touchOn||!ev.target.closest)return;const t=ev.target.closest('#npc .up [data-item],#npc .ltwo [data-item]'),it=t&&findItem(t.dataset.item);if(!it)return;ev.stopPropagation();ev.preventDefault();if(!tapTip('i'+it.id,()=>showItem(it,ev.clientX,ev.clientY),ev.clientX))hideTip();},true);
 // the chance, on the page where you load the basket
-function jackLine(who,place,far,V){const p=jackOdds(who,place,far,V)*100;return p?`<div class="jline">${paint(PICN.ember)}<span><b>${p<.095?p.toFixed(2):p.toFixed(1)}%</b> for a <b>Dawn Ember</b>${G.maxLevel<60?'':' or better'}<small>Gives a rare item a seventh stat</small></span></div>`:'';}
+function jackLine(who,place,far,V){const p=jackOdds(who,place,far,V)*100;return p?`<div class="jline">${paint(PICN.ember)}<span><b>${p<.095?p.toFixed(2):p.toFixed(1)}%</b> for a <b>Dawn Orb</b>${G.maxLevel<60?'':' or better'}<small>Gives a rare item a seventh stat</small></span></div>`:'';}

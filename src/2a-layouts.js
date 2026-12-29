@@ -50,7 +50,7 @@ function carve(kind,s){
   const C=World.cells;C.fill(0);World.pillars=[];const IN=(x,y)=>x>8&&y>8&&x<GN-9&&y<GN-9,set=(x,y,v)=>{if(IN(x,y))C[y*GN+x]=v;},col=[];
   const each=(x,y,r,f)=>{for(let b=Math.floor(y-r);b<=y+r;b++)for(let a=Math.floor(x-r);a<=x+r;a++)f(a,b,Math.hypot(a-x,b-y));};
   // shapes are drawn around 42,42. Here they get their real place and size
-  const K=kind==='arena'?1:WIDE,M=GN/2,at=v=>M+(v-42)*K;
+  const K=kind==='arena'||kind==='mist'?1:WIDE,M=GN/2,at=v=>M+(v-42)*K;
   const d={disc:(x,y,r)=>each(at(x),at(y),r*K,(a,b,l)=>{if(l<=r*K)set(a,b,1);}),hole:(x,y,r)=>each(at(x),at(y),r*K,(a,b,l)=>{if(l<=r*K)set(a,b,0);}),
     blob:(x,y,r,p,k)=>each(at(x),at(y),r*K*1.3,(a,b,l)=>{const t=Math.atan2(b-at(y),a-at(x));if(l<=r*K*(1+k*Math.sin(3*t+p)+k*.6*Math.sin(5*t+p*2)))set(a,b,1);}),
     box:(x0,y0,x1,y1)=>{for(let y=Math.round(at(y0));y<=at(y1);y++)for(let x=Math.round(at(x0));x<=at(x1);x++)set(x,y,1);},pillar:(x,y)=>col.push([Math.round(at(x)),Math.round(at(y))]),
@@ -60,7 +60,7 @@ function carve(kind,s){
   for(const [x,y] of col){let ok=true;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(C[(y+b)*GN+x+a]!==1)ok=false;if(ok){C[y*GN+x]=2;World.pillars.push({x:(x+.5)*CELL,y:(y+.5)*CELL,h:rnd(.5,1),s:Math.random()});}}
   const P2=r=>({x:(Math.round(r.x)+.5)*CELL,y:(Math.round(r.y)+.5)*CELL,r:r.r*CELL});World.rooms=rooms.map(P2);World.start=World.rooms[0];World.boss=World.rooms[World.rooms.length-1];
   if(!isOpen(World.start.x,World.start.y)||!isOpen(World.boss.x,World.boss.y))return false;const F=new Uint16Array(GN*GN);buildFlow(World.start.x,World.start.y,F);
-  for(let i=0;i<C.length;i++)if(C[i]===1&&F[i]===65535)C[i]=0;return F[ci(World.boss.x,World.boss.y)]>(kind==='arena'?6:24)&&F[ci(World.boss.x,World.boss.y)]<65535;
+  for(let i=0;i<C.length;i++)if(C[i]===1&&F[i]===65535)C[i]=0;return F[ci(World.boss.x,World.boss.y)]>(kind==='arena'||kind==='mist'?6:24)&&F[ci(World.boss.x,World.boss.y)]<65535;
 }
 // ---- side maps: special places at the Waygate, always as hard as the furthest level you reached
 const SIDE={

@@ -17,7 +17,7 @@ const PERKS={
   quant:{n:'Full Pockets',d:'+7% item quantity',i:'multi',f:s=>s.quant+=7},
   giant:{n:'Giant Slayer',d:'10% more damage to leaders and Guardians',i:'spear',f:s=>s.sp.pkGiant=(s.sp.pkGiant||0)+1},
   end: {n:'Finisher',    d:'10% more damage to enemies below 30% Life',i:'cleave',f:s=>s.sp.pkEnd=(s.sp.pkEnd||0)+1},
-  craft:{n:'Scavenger',  d:'Monsters drop 20% more crafting shards',i:'cinder',f:s=>s.sp.pkCraft=(s.sp.pkCraft||0)+1},
+  craft:{n:'Scavenger',  d:'Monsters drop 20% more crafting currencies',i:'cinder',f:s=>s.sp.pkCraft=(s.sp.pkCraft||0)+1},
   // these change how a build works, so each can be taken once
   blade:{n:'Spellblade', d:'Your Melee or Projectile Damage also counts for skills that are neither',i:'sslash',one:1,f:s=>s.sp.pkBlade=true},
   caster:{n:'Caster',    d:'Strong skills hit 25% harder. Left click attacks hit 20% weaker',i:'meteor',one:1,f:s=>s.sp.pkCaster=true},
@@ -48,14 +48,15 @@ const RUNES={
   bul:   {n:'Bulwark',d:'You take 25% less damage below half Life'},
   blast: {n:'Thunderclap',d:'Every 15th kill sets off a blast'},
   heal:  {n:'Leech',  d:'Every 10th kill heals 8% of your Life'},
-  gold:  {n:'Greed',  d:'Monsters drop 40% more crafting shards'},
+  gold:  {n:'Greed',  d:'Monsters drop 40% more crafting currencies'},
   pho:   {n:'Phoenix',d:'Once per map you survive a deadly hit with half your Life'},
   thrift:{n:'Thrift', d:'Your skills cost 25% less mana'},
   big:   {n:'Vastness',d:'+25% area'},
   quick: {n:'Wind',   d:'+15% attack and cast speed and +10% movement speed'},
 };
-const RUNEMIN=8,RUNEP=.06,runeName=it=>it.rune?`${it.name}`:'';
-function maybeRune(it,p=RUNEP){if(it.rarity!=='rare'||(it.ilvl||1)<RUNEMIN||Math.random()>=p)return;it.rune=pick(Object.keys(RUNES));}
+const RUNEMIN=5,runeName=it=>it.rune?`${it.name}`:'';
+// a base with a rune comes from the soul lights and from nowhere else. WARNING: take the soul lights out of the game (ENC.lights in 3z6-encounters.js) and every rune is gone with them. Bryan wants to be warned before anyone does that
+function runeBase(x,y,k){if(G.level<RUNEMIN){drop(x,y,'rare');return;}drop(x,y,'rare');const L=loot[loot.length-1],it=L.item;it.rarity='common';it.affixes=it.affixes.filter(a=>a.imp||a.bd);delete it.req;it.rune=k||pick(Object.keys(RUNES));it.name=L.name=`${it.base} of ${RUNES[it.rune].n}`;L.tier='common';SND.shrine();return L;}
 function runeStats(s){if(s.sp.ru_big)s.area+=25;if(s.sp.ru_quick){s.cast+=15;s.move+=10;}}
 function growMore(m){const s=ST.sp,big=m.rar==='rare'||m.type==='boss',low=m.hp<m.maxhp*.3;let k=1;if(s.ru_giant&&big)k*=1.25;if(s.pkGiant&&big)k*=1+.1*s.pkGiant;if(s.ru_end&&low)k*=1.35;if(s.pkEnd&&low)k*=1+.1*s.pkEnd;if(s.ru_streak)k*=1+Math.min(.3,G.combo*.004);if(s.ru_calm&&G.t-(P.lastHurt??-9)>4)k*=1.3;return k;}
 function growKill(m){const s=ST.sp;if(s.ru_heal&&(P.rhN=(P.rhN||0)+1)>=10){P.rhN=0;healP(.08);}

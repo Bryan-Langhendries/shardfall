@@ -16,7 +16,7 @@ Object.assign(SKILLS,{
   fissure: {n:'Fissure',       el:'steel',tags:['aoe'],      mana:17,cd:3.4,dmg:92, d:'Splits the ground in a line. A moment later it breaks open again.'},
   cata:    {n:'Cataclysm',     el:'steel',tags:['mel','aoe'],mana:26,cd:9,  dmg:96, d:'4 waves of breaking ground, each wider than the last.'},
   warcry:  {n:'War Cry',       el:'steel',tags:['aoe'],      mana:10,cd:8,  dmg:20, d:'Fills your Rage. Enemies around you take 20% more damage for 6 seconds.'},
-  splitter:{n:'Skull Splitter',el:'steel',tags:['mel'],      mana:0, cd:.3, dmg:440,x:.2,wind:.65,d:'One chop from above that splits whoever stands in front of you.'},
+  splitter:{n:'Skull Splitter',el:'steel',tags:['mel'],      mana:0, cd:.3, dmg:440,x:.2,wind:.65,d:'One chop from above that splits whoever stands in front of you. Every chop breaks their armour: they take 8% more Physical Damage, up to 6 times.'},
 });
 Object.assign(MODS,{
   dstrike: [[['Wide Cuts','Area +40%'],['Cross Cut','Every 3rd strike hits with both at once, 2× as hard']],[['Thirst','Hits heal you 2× as much'],STRONGL]],

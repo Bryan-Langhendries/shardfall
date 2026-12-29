@@ -2,7 +2,9 @@
 // every third depth pays on the spot, so going deeper never costs you what you already have
 const FISR=330,FISMAX=30;
 const fisNeed=d=>Math.round(Math.min(32,8+3*d)*early(.6)),fisHard=d=>Math.pow(1.17,d);
-const FISPAY=[['Rare item',e=>drop(e.x,e.y,'rare')],['Void Prism',e=>drop(e.x,e.y,'prism')],['Shard',e=>drop(e.x,e.y,G.level>=SHARD_MIN?'shard':'prism')],['Rare item, maybe a legendary',e=>{drop(e.x,e.y,'rare');if(Math.random()<.08)dropOf(e,'relic');}]];
+// the one place where Fated Orbs drop
+function fated(x,y,n){drop.fated=1;try{for(let i=0;i<n;i++)drop(x,y,'prism');}finally{drop.fated=0;}}
+const FISPAY=[['Fated Orb',e=>fated(e.x,e.y,1)],['2 Fated Orbs',e=>fated(e.x,e.y,2)],['Rare item, and a Fated Orb',e=>{drop(e.x,e.y,'rare');fated(e.x,e.y,1);}],['2 Fated Orbs and a rare, maybe a legendary',e=>{fated(e.x,e.y,2);drop(e.x,e.y,'rare');if(Math.random()<.08)dropOf(e,'relic');}]];
 const fisPay=d=>FISPAY[Math.min(FISPAY.length,d/3)-1],fisNext=d=>(Math.floor(d/3)+1)*3;
 // what can happen on the way down. go runs once, step while that depth lasts
 const FISEV={
@@ -28,8 +30,8 @@ function stepFissure(e,dt,d){
   if(e.left>0)return;
   e.state='done';UI.eventDone('fissure');for(const m of mobs)if(m.ev===e&&!m.dead){m.dead=true;FX.vanish(m);}
   const best=e.deep>=3&&e.deep>(prog.deep||0);SND.boom(.7);FX.blast(e.x,e.y,160,'void',true);payOut(e,(.5+.55*e.deep)*(G.mod.fiss?2:1),1+.1*e.deep);
-  if(best){prog.deep=e.deep;drop(e.x,e.y,'prism');}
-  UI.banner(best?'New record':'Fissure closed',`Depth ${e.deep}, ${e.kills} slain${best?'. A Void Prism for you':prog.deep?`. Your best is ${prog.deep}`:''}`,best?'#ffd98a':'#d890ff',2.4);
+  if(best){prog.deep=e.deep;fated(e.x,e.y,1);}
+  UI.banner(best?'New record':'Fissure closed',`Depth ${e.deep}, ${e.kills} slain${best?'. A Fated Orb for you':prog.deep?`. Your best is ${prog.deep}`:''}`,best?'#ffd98a':'#d890ff',2.4);
 }
 // the strip at the top while a fissure is open: depth, bar, seconds and what the next stop pays
 function drawFissure(c){const e=events.find(e=>e.type==='fissure'&&e.state==='open');if(!e||G.bossAwake)return;const w=Math.min(300,innerWidth*.36),x=innerWidth/2-w/2,y=touchOn?8:14,f=Math.min(1,e.got/fisNeed(e.deep)),n=fisNext(e.deep),low=e.left<3;

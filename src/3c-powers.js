@@ -1,7 +1,7 @@
 // ============================================================ what build powers and the newer Relics do. The simulation calls these at fixed moments
 const SPN=k=>ST.sp[k]?1:0,slotOfSkill=id=>Object.keys(prog.skills).find(k=>prog.skills[k]===id),quicken=(id,s)=>{const k=slotOfSkill(id);if(k&&P.cd[k]>0)P.cd[k]=Math.max(0,P.cd[k]-s);};
 const alight=m=>{m.ign=2.2;m.ignD=Math.max(m.ignD,PD('cinder')*ST.mult.fire*.35);};
-const totemMax=()=>2+(up('totem',0)===1?1:0)+SPN('keeper')+2*SPN('legion')+2*SPN('root'),bladeMax=()=>(up('cyclone',0)===1?12:9)+4*SPN('moreblades')+4*SPN('thirteen');
+const totemMax=()=>2+(up('totem',0)===1?1:0)+SPN('keeper')+2*SPN('legion')+2*SPN('root');
 const smallMeteor=(x,y,dmg,r=78)=>{if(meteors.length<26)meteors.push({x,y,t:0,dur:.34,r:r*ST.areaX,dmg,small:true});};
 const smallWell=(x,y,dmg=40)=>{if(wells.length<5)wells.push({x,y,t:0,dur:.8,r:150*ST.areaX,dmg});};
 function spikeLine(a,n,dmg){const c=Math.cos(a),s=Math.sin(a),set=new Set(),x0=P.x,y0=P.y;for(let i=1;i<=n;i++){const x=x0+c*i*52,y=y0+s*i*52;if(!isOpen(x,y))break;after(i*.03,()=>{FX.spikes(x,y,50*ST.areaX);query(x,y,54*ST.areaX,m=>{if(set.has(m))return;set.add(m);hit(m,dmg,'void',c*110,s*110);});});}}
@@ -18,7 +18,7 @@ function onKill(m,el){const s=ST.sp,near=Math.hypot(m.x-P.x,m.y-P.y);setKill(m);
   if(s.coil&&P.arcN>0&&el==='bolt'&&G.t<P.arcT){P.arcN--;const x=m.x,y=m.y;after(.05,()=>{const t=nearest(x,y,240);if(t)bolt(t,3,SD('arc')*.8,x,y,16);});}
   if(s.breaker&&m.rar==='rare'){P.buffs.haste=Math.max(P.buffs.haste||0,8);P.buffs.wrath=Math.max(P.buffs.wrath||0,8);SND.shrine();}
   if(s.tally&&G.combo>0&&G.combo%75===0)drop(m.x,m.y,'rare');}
-function onHurt(){const s=ST.sp;gTrig('hurt');setHurt();sunHurt();warHurt();P.lastHurt=G.t;if(s.grudge){P.gr=P.grT>0?Math.min(5,P.gr+1):1;P.grT=6;}
+function onHurt(){const s=ST.sp;gTrig('thurt');setHurt();sunHurt();warHurt();P.lastHurt=G.t;if(s.grudge){P.gr=P.grT>0?Math.min(5,P.gr+1):1;P.grT=6;}
   if(s.warden&&!(P.wdT>0)){P.wdT=1;explode(P.x,P.y,180*ST.areaX,PD('cleave')*1.6,'void',300,{big:true});SND.thud();}}
 const takeLess=()=>{const s=ST.sp;let k=1;if(T1('frost.g')){let c=0;query(P.x,P.y,300,m=>{if(m.chill>0||m.frz>0)c=1;});if(c)k*=.8;}if(s.haze)k*=1-.3*Math.min(1,(P.heat||0)/25);if(s.glass)k*=1.4;if(inSmoke())k*=.6;if(s.ravens)k*=1-Math.min(.3,.03*shades.filter(q=>!q.fade).length);if(s.veil){let n=0;query(P.x,P.y,300,m=>{if(m.ign>0)n++;});k*=1-Math.min(.45,n*.03);}return k;};
 function onCast(id,k){const s=ST.sp;setCast(id,k);
@@ -36,7 +36,7 @@ function stepPowers(dt){const s=ST.sp,foe=r=>nearest(P.x,P.y,r);
   if(s.patient&&!P.charged&&(P.paT=(P.paT||0)+dt)>=5){P.charged=true;P.paT=0;FX.ring(P.x,P.y,46,0xffe8b0);}
   P.puT=(P.puT||0)-dt;const beat=P.puT<=0;if(beat)P.puT=.5;
   if(s.aura&&beat){let n=0;query(P.x,P.y,190*ST.areaX,m=>{alight(m);n++;});if(n)FX.ring(P.x,P.y,190*ST.areaX,0xff7a20);}
-  if(s.whirl&&blades.some(b=>!b.perm)&&(P.whT=(P.whT||0)-dt)<=0&&foe(210)){P.whT=1;explode(P.x,P.y,185*ST.areaX,SD('cyclone')*3.2,'fire',120,{big:true});SND.pop();}
+  if(s.whirl&&auras.some(a=>a.id==='cyclone')&&(P.whT=(P.whT||0)-dt)<=0&&foe(210)){P.whT=1;explode(P.x,P.y,185*ST.areaX,SD('cyclone')*3.2,'fire',120,{big:true});SND.pop();}
   if(s.firestorm&&P.heat>=20&&(P.fsT=(P.fsT||0)-dt)<=0){P.fsT=.35;const l=[];query(P.x,P.y,420,m=>l.push(m));if(l.length){const m=pick(l);smallMeteor(m.x,m.y,PD('cinder')*1.8);}}
   if(s.wings&&(P.wiT=(P.wiT||0)-dt)<=0){const m=foe(430);if(m){P.wiT=5;birds.push({x:P.x,y:P.y,a:Math.atan2(m.y-P.y,m.x-P.x),d:0,back:false,hit:new Set(),dmg:SD('phoenix')*.8,w:62*ST.areaX,n:1,tick:0,t:0});SND.phoenix();}}
   if(s.walker&&G.mode==='level'){let w=storms.find(q=>q.own);if(!w){w={x:P.x,y:P.y,own:true,age:0,tick:0,r:220*ST.areaX};storms.push(w);}w.t=9;w.dmg=PD('tempest')*.5;w.x=lerp(w.x,P.x,Math.min(1,dt*4));w.y=lerp(w.y,P.y,Math.min(1,dt*4));}

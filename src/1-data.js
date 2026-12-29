@@ -129,7 +129,7 @@ const RELICS=[
   {name:'Stormstep Sandals',slot:'boots',base:'Soft Wraps',aff:[['move',14],['sdmg',30]],special:'step',desc:'Blink strikes both ends with lightning and recovers 40% faster'},
   {name:'Briar of the Regent',slot:'armor',base:'Scaled Vest',aff:[['life',70],['dr',6]],special:'thorn',desc:'Being hit releases a free Frost Nova, at most every 1.5 seconds'},
   {name:"The Headsman's Hourglass",slot:'amulet',base:'Bone Charm',aff:[['crit',8],['cmul',35]],special:'cull',desc:'Enemies you hit below 15% Life die instantly. Guardians are immune'},
-  {name:'Halo of the Sunwheel',slot:'helm',base:'Seer Circlet',aff:[['mdmg',30],['area',12]],special:'wheel',desc:'Three Fire Blades blades circle you at all times'},
+  {name:'Halo of the Sunwheel',slot:'helm',base:'Seer Circlet',aff:[['mdmg',30],['area',12]],special:'wheel',desc:'Three blades of fire circle you at all times'},
   {name:'Hands of the Hollow Star',slot:'gloves',base:'Channeler Gloves',aff:[['vdmg',35],['cast',10]],special:'hollow',desc:'Black Hole collapses for double damage'},
   {name:'The Bottomless Vial',slot:'ring',base:'Hollow Loop',aff:[['life',35],['lok',3]],special:'vial',desc:'Your flask holds 2 more charges and refills twice as fast'},
 ];
@@ -176,7 +176,7 @@ const SKILLS={
   rain:   {n:'Rain of Fire',    el:'fire', tags:['aoe'],      mana:18,cd:5,  dmg:46, d:'14 burning rocks fall around your cursor.'},
   phoenix:{n:'Phoenix',         el:'fire', tags:['pro'],      mana:20,cd:5,  dmg:120,d:'A bird of fire flies out and comes back.'},
   slash:  {n:'Fire Slash',      el:'fire', tags:['mel'],      mana:0, cd:.38,dmg:50, x:.24,d:'A burning swing at everything in front of you.'},
-  cyclone:{n:'Fire Blades',     el:'fire', tags:['mel'],      mana:14,cd:1.1,dmg:25, d:'3 blades of fire circle around you. Up to 9.'},
+  cyclone:{n:'Walking Pyre',    el:'fire', tags:['mel','aoe'],mana:14,cd:1.1,dmg:25, d:'A ring of fire goes with you for 12 seconds and burns everything near you. It also burns 2% of your Life every second, and it hits harder the more Life you have.'},
   fjump:  {n:'Fire Jump',       el:'fire', tags:['mel','aoe'],mana:12,cd:3.2,dmg:105, d:'Jump to your cursor and land in an explosion.'},
   inferno:{n:'Inferno',         el:'fire', tags:['aoe'],      mana:24,cd:9,  dmg:75, d:'Everything around you burns for 5 seconds.'},
   cleave: {n:'Void Slash',      el:'void', tags:['mel'],      mana:0, cd:.38,dmg:37, x:.24,d:'A wide swing at everything in front of you. Heals you.'},
@@ -201,7 +201,7 @@ const SKILLS={
   tknife: {n:'Throwing Knives', el:'shade', tags:['pro'],     mana:0, cd:.32,dmg:23, x:.3, d:'Throws 3 fast knives.'},
   flash:  {n:'Flash Strike',    el:'shade', tags:['mel'],     mana:3, cd:.24,dmg:42, d:'Hold to flash from enemy to enemy. Cuts and kills give Life.'},
   srush:  {n:'Shadow Rush',     el:'shade', tags:['mel','aoe'],mana:13,cd:2.2,dmg:112,d:'Dash through a whole line of enemies and cut them all.'},
-  frenzy: {n:'Blade Frenzy',    el:'shade', tags:['mel'],     mana:24,cd:9,  dmg:92, d:'14 flashes in one second. Nothing can touch you.'},
+  frenzy: {n:'Blade Frenzy',    el:'shade', tags:['mel'],     mana:24,cd:9,  dmg:92, d:'You whirl with both blades and cut everything around you 14 times in one second, harder with every cut. Nothing can touch you, and you can still walk.'},
 };
 // two choices per skill, at rank 3 and rank 8. Each one changes what the skill does, and can be swapped for free
 const MODRANK=[3,8,5];
@@ -226,7 +226,7 @@ const MODS={
   rain:[[['More Rocks','Rocks 14 → 20'],['Big Rocks','Rock size +35%']],[['Moving Rain','Follows your cursor'],['Heavy Rocks','Damage +35%']]],
   phoenix:[[['Second Flight','Flies 1 → 2 times'],['Great Wings','Size +50%']],[['Rebirth','Explodes and heals you 10%'],['Burning Trail','Leaves fire behind it']]],
   slash:[[['Full Circle','Hits all around you'],['Long Reach','Range +40%']],[['Fireball','Every 3rd swing throws a fireball'],['Life Fire','Heals you on every hit']]],
-  cyclone:[[['More Blades','Blades 3 → 5, up to 12'],['Wide Circle','Bigger blades, wider circle']],[['Fire Throw','Blades throw fire'],['Life Fire','Heals you on every hit']]],
+  cyclone:[[['White Fire','35% more damage, but it burns 3% of your Life'],['Wide Pyre','Area +35%']],[['Fire Throw','Throws fire at 2 enemies every second'],['Life Fire','Gives back 0.3% Life for every enemy it burns']]],
   fjump:[[['Quick Jump','Ready 35% sooner'],['Big Landing','Area +35%']],[['Burning Ground','Leaves a burning crater'],['Double Blast','Also explodes where you jump off']]],
   inferno:[[['Wide Inferno','Area +30%'],['Long Inferno','Lasts 5 → 8 seconds']],[['Hotter','Damage +40%'],['Life Fire','Heals you while it burns']]],
   cleave:[[['Full Circle','Hits all around you'],['Long Reach','Range +40%']],[['Third Strike','Every 3rd swing hits twice as hard'],['Drain','Heals 2× as much']]],
@@ -251,7 +251,7 @@ const MODS={
   tknife:[[['More Knives','Knives 3 → 5'],['Return','Knives fly back to you']],[['Bounce','Knives jump on to 2 more enemies'],['Pierce','Pierces 1 → 5 enemies']]],
   flash:[[['Wide Cut','Area +40%'],['Double Cut','Cuts twice, 65% damage each']],[['Drain','Cuts and kills give twice as much Life'],['Killer Step','A kill makes your next Flash Strike free']]],
   srush:[[['Long Rush','Range +50%'],['Quick Rush','Ready 40% sooner']],[['And Back','Your shadow runs the same line again'],['Bleed','Enemies you cut take 30% more damage']]],
-  frenzy:[[['Longer Frenzy','Flashes 14 → 22'],['Wide Cuts','Area +40%']],[['Finisher','Ends in an explosion'],['Drain','Every flash gives Life and mana']]],
+  frenzy:[[['Longer Frenzy','Cuts 14 → 22'],['Wide Cuts','Area +40%']],[['Finisher','Ends in an explosion'],['Drain','Every cut gives Life and mana']]],
 };
 const RANKMAX=20,rankCost=n=>Math.round(12+7*n+.6*n*n); // Glimmer for the next rank, each worth +8% damage
 const SKILL_SLOTS=[{id:'l'},{id:'r'},{id:'e'},{id:'f'}];
