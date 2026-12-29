@@ -1079,7 +1079,7 @@ button.ecard:hover:not(:disabled){background:linear-gradient(#22302f,#131b1b)}bu
 </head>
 <body>
 <canvas id="gl"></canvas><div id="dark" hidden></div><canvas id="ov"></canvas>
-<div id="fade" aria-hidden="true"></div><div id="prep" role="status" hidden>Preparing the picture</div><div id="ver">v150, 29 Dec</div><button id="snd" class="btn" data-unmute="1" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Sound is off</button>
+<div id="fade" aria-hidden="true"></div><div id="prep" role="status" hidden>Preparing the picture</div><div id="ver">v153, 29 Dec</div><button id="snd" class="btn" data-unmute="1" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Sound is off</button>
 <div id="hud" class="off">
   <div id="rift"><h2 id="rName"></h2><div class="t" id="rInfo"></div><div id="lives" class="lives" title="Lives left on this map"></div><div id="hoardH" hidden></div><div id="buffs"></div><button id="jobB" data-hud="jobs" aria-label="Bounties" title="Bounties" hidden><svg viewBox="0 0 48 48"><path class="f" d="M12 7h24v34l-4-3-4 3-4-3-4 3-4-3-4 3z"/><path d="M18 16h12M18 23h12M18 30h7"/></svg><mark hidden></mark></button><div id="track" hidden></div></div>
   <div id="boss" hidden><h3></h3><div><s></s><i></i></div><p></p></div>
@@ -2777,8 +2777,8 @@ const learn=()=>G.mode==='level'&&G.level<7?[.42,.52,.64,.77,.88,.95][G.level-1]
 const tough=()=>{const L=G.level;return L<5?1.6+.1*L:L<15?2.05:Math.max(1.3,2.05-.075*(L-15));}; // the first six levels teach the game, so monsters hit softer there
 // armour tiers run out around level 40, so monster damage rises slower from there
 const xpX=L=>Math.pow(1.09,L-1);
-// what a level costs, in whole maps of your own level: one map at first, two by level 15, six at 60, and about forty for the last one
-const MAPSLV=[[1,1],[6,1.4],[15,2],[30,3.2],[45,4.6],[60,6.4],[75,12],[90,24],[100,40]];
+// what a level costs, in whole maps of your own level: one map at first, two by level 15, six at 60. The late ones are counted in full clears on Insane with swarming packs, on a map as high as the hero (90 at most): 5 at level 85, 10 at 90, 35 at 95, 100 at 98 and 200 for level 100. On normal it takes about 1.7 times as many
+const MAPSLV=[[1,1],[6,1.4],[15,2],[30,3.2],[45,4.6],[60,6.4],[75,12],[80,25],[85,79],[88,102],[90,280],[91,332],[92,405],[93,504],[94,634],[95,824],[96,1092],[97,1538],[98,2123],[99,4102],[100,4102]];
 const mapsFor=l=>{const i=Math.max(1,MAPSLV.findIndex(a=>a[0]>=l)),[a,x]=MAPSLV[i-1],[b,y]=MAPSLV[i];return x+(y-x)*(l-a)/(b-a);};
 const xpNeed=l=>Math.round((l<6?420+216*l:1700)*mapsFor(l)*xpX(l<=60?l:60+(l-60)*.4)); // past 60 the maps you run rise slower than you do
 // ranks you bought plus ranks from gear, and damage from the tags of the spell. The second counts together with element damage
@@ -2986,7 +2986,7 @@ function kill(m,el,kx=0,ky=0,over=0){
   G.combo++;G.comboT=3.2;if(G.combo>G.comboBest)G.comboBest=G.combo;const mi=[25,50,100,200,400,800].indexOf(G.combo);if(mi>=0){UI.streak(mi,G.combo);SND.streak(mi);}
   P.life=Math.min(ST.maxLife,P.life+.8+ST.lok);if(ST.lok||ST.mok||ST.sp.lvdrink)P.mana=Math.min(ST.manaCap,P.mana+ST.lok*.5+ST.mok+(ST.sp.lvdrink?4:0));
   P.flaskP+=(m.rar==='rare'?8:m.rar==='magic'?2.5:1)*(ST.sp.vial?2:1);while(P.flaskP>=28){P.flaskP-=28;P.flask=Math.min(ST.flaskMax,P.flask+1);}
-  gainXp(MT[m.type].xp*(m.rar==='rare'?9:m.rar==='magic'?2.5:1)*xpX(G.level)*(m.champ?3:1));
+  gainXp(MT[m.type].xp*(m.rar==='rare'?9:m.rar==='magic'?2.5:1)*xpX(xpLv(G.level))*(m.champ?3:1));
   if(ST.sp.corpse&&booms.length<90)booms.push({x:m.x,y:m.y,d:m.maxhp*.12,r:80*ST.areaX,t:rnd(.05,.14)});
   if(ST.sp.zero&&m.frz>0&&booms.length<90)booms.push({x:m.x,y:m.y,d:m.maxhp*.2,r:90*ST.areaX,t:.06,el:'frost'});
   if(ST.sp.pyre&&m.ign>0)query(m.x,m.y,110,o=>{if(o!==m){o.ign=2.2;o.ignD=Math.max(o.ignD,m.ignD*.8);}});
@@ -3000,8 +3000,11 @@ function kill(m,el,kx=0,ky=0,over=0){
   gTrig('tkill',m);rollLoot(m);twistKill(m);if(m.type==='boss')bossDeath(m);else if(m.champ)champDeath(m);
 }
 function rawDmg(m,d,el){if(m.dead||m.type==='boss'&&!(d=bossTake(m,d)))return;m.hp-=d;m.flash=1;m.awake=true;if(m.hp<=0)kill(m,el);} // already-scaled damage: burns, corpse blasts
+// what a monster is worth: past level 60 it follows the number of the map, not how strong the monsters are, or a level would take half a map up there.
+// Monsters up to 15 levels below you give everything, and for every level more it is a fifth less
+const XPNEAR=15,xpLv=L=>L>LAST?LAST+(mapNo(L)-LAST)*1.3:L,xpFar=L=>Math.pow(.8,Math.max(0,prog.level-mapNo(L)-XPNEAR));
 // up to level 20 you level 1.5 times as fast, and that fades out until level 25
-function gainXp(x){if(prog.level>=MAXLV)return;if(ST.sp.lvlearn)x*=1.2;x*=1+.5*clamp((25-prog.level)/5,0,1);{const over=Math.max(0,prog.level-G.level-(prog.level<20?5:3));x*=G.level>=60?Math.pow(.97,over):Math.pow(.8,over);}x/=early(.5);prog.xp+=x;while(prog.xp>=xpNeed(prog.level)&&prog.level<MAXLV){prog.xp-=xpNeed(prog.level);prog.level++;refresh();P.life=ST.maxLife;P.mana=ST.manaCap;FX.levelUp();SND.levelUp();UI.levelUp();}}
+function gainXp(x){if(prog.level>=MAXLV)return;if(ST.sp.lvlearn)x*=1.2;x*=1+.5*clamp((25-prog.level)/5,0,1);x*=xpFar(G.level);x/=early(.5);prog.xp+=x;while(prog.xp>=xpNeed(prog.level)&&prog.level<MAXLV){prog.xp-=xpNeed(prog.level);prog.level++;refresh();P.life=ST.maxLife;P.mana=ST.manaCap;FX.levelUp();SND.levelUp();UI.levelUp();}}
 // nobody blocks a great boss completely: half of the blow comes through
 const BIGHIT=.5;
 function hurt(d,el){
@@ -3144,7 +3147,7 @@ function hoard(b,n,w){n=Math.max(1,few(n));w=w.map(q=>q[0]==='rare'?['rare',q[1]
 function areaDone(b,t){ // the way onward opens
   if(!G.info.side&&prog.maps)prog.maps.l=null;
   G.cleared=true;G.runEnd=G.runTime;logAdd('done');logAdd('time',G.runTime);const L=G.level,top0=topL();
-  if(G.info.side);else if(L<LAST)G.maxLevel=Math.max(G.maxLevel,L+1);else if(L===LAST){G.maxLevel=LAST;if(!G.riftMax&&(!G.info.card||G.info.boss===REALMS[5].boss))G.riftMax=1;}else G.riftMax=Math.max(G.riftMax,G.info.rift+1);
+  if(G.info.side);else if(L<LAST)G.maxLevel=Math.max(G.maxLevel,L+1);else if(L===LAST){G.maxLevel=LAST;if(!G.riftMax&&(!G.info.card||G.info.boss===REALMS[5].boss))G.riftMax=1;}else G.riftMax=Math.min(RIFTTOP,Math.max(G.riftMax,G.info.rift+1));
   const done=Math.min(1,(G.kills-1)/Math.max(1,G.mapTotal));
   after(t,()=>{G.portal={x:World.boss.x,y:World.boss.y,t:0};G.portalLatch=false; // beside the spoils, never on top of them, so picking up loot does not open it
     for(let i=0,ok=false;i<24&&!ok;i++){const a=-Math.PI/2+(i%2?1:-1)*Math.ceil(i/2)*.26,d=i<12?230:170,x=b.x+Math.cos(a)*d,y=b.y+Math.sin(a)*d;if([[0,0],[40,0],[-40,0],[0,40],[0,-40]].every(([p,q])=>isOpen(x+p,y+q))&&los(b.x,b.y,x,y)){G.portal.x=x;G.portal.y=y;ok=true;}}
@@ -3439,7 +3442,7 @@ function stepTown(dt){
 }
 
 // ============================================================ maps, once all six acts are done: three random ones at a time, one of them always in the place you like best
-const mapNo=L=>L>LAST?LAST+Math.round((L-LAST)/2):L,topL=()=>G.riftMax?LAST+2*G.riftMax:G.maxLevel,placesOpen=()=>Math.min(REALMS.length,1+Math.floor((G.maxLevel-1)/10));
+const mapNo=L=>L>LAST?LAST+Math.round((L-LAST)/2):L,MAPTOP=90,RIFTTOP=MAPTOP-60,topL=()=>G.riftMax?LAST+2*Math.min(G.riftMax,RIFTTOP):G.maxLevel,placesOpen=()=>Math.min(REALMS.length,1+Math.floor((G.maxLevel-1)/10));
 const stepL=(L,d)=>clamp(L+d*2,LAST,topL());
 const TWISTS=['swarm','hard','vicious','haste','elite','fracture'],HARDER=['h1','h2','h3'];
 function newCard(r=null){const n=placesOpen(),k=r??(Math.random()<.35?n-1:ri(0,n-1)),b=G.maxLevel<5?0:Math.random()<.28?1:Math.random()<.24?2:0;return{r:k,n:b===2?9:b===1?4:pick([0,1,2,3,5,6,7,8]),b,tw:G.maxLevel>=8&&Math.random()<.85?pick(TWISTS):null,ev:drawMix(lastMix)};}
@@ -4804,7 +4807,6 @@ function rewardsFor(t){
   const g=t===3&&Math.random()<.3?[pick(top),1]:Math.random()<.25+.2*t?[pick(good),t]:[pick(common),G.maxLevel<30?1+t:2+2*t];
   o.push(G.maxLevel>=SHARD_MIN?{k:'shard',id:g[0],n:g[1]}:o[0].k==='prism'?{k:'glim',n:Math.round((35+30*t)*s/5)*5}:{k:'prism',n:1+t});
   o.push(Math.random()<[0,0,.05,.15][t]?{k:'relic'}:{k:'item',slot:pick(SLOTS),b:t});
-  if(t>1&&keyDeep())o[0]=keyRw(t);
   return o;}
 function newBounty(t){
   const L=G.maxLevel,have=prog.bounties.map(b=>b.k+(b.arg||''));let o;
@@ -4822,7 +4824,8 @@ function newBounty(t){
   else{const mix=Object.entries(realmNow().mix),m=wpick(mix),w=mix.find(e=>e[0]===m)[1];
     o=pick([{k:'kill',arg:m,n:Math.max(15,Math.round(w*ri(5,8)/5)*5),txt:'Slay '+PLUR[m]},{k:'elite',n:ri(8,14),txt:'Slay rare monsters'},...L>=5?[{k:'boss',n:1,txt:'Defeat a Guardian'}]:[],{k:'clear',n:3,txt:'Clear maps'},...L>=4?[{k:'cache',n:2,txt:'Open Cursed Reliquaries'},{k:'fissure',n:2,txt:'Close Fissures'}]:[]].filter(b=>!have.includes(b.k+(b.arg||''))));o.d='Counts on every map';}
   return{...o,t,have:0,nw:1,rw:rewardsFor(t)};}
-function fillBounties(){prog.bounties=prog.bounties.filter(b=>b.rw&&b.t);for(const t of G.maxLevel>=2?[3,2,1]:[2,1])if(!prog.bounties.some(b=>b.t===t))prog.bounties.push(newBounty(t));if(keyDeep())for(const b of prog.bounties)if(b.t>1&&!b.rw.some(r=>r.k==='key'))b.rw[0]=keyRw(b.t);prog.bounties.sort((a,b)=>b.t-a.t);}
+function fillBounties(){prog.bounties=prog.bounties.filter(b=>b.rw&&b.t);for(const t of G.maxLevel>=2?[3,2,1]:[2,1])if(!prog.bounties.some(b=>b.t===t))prog.bounties.push(newBounty(t));for(const b of prog.bounties)if(!(b.have>=b.n)&&b.rw.some(r=>r.k==='key'))b.rw=rewardsFor(b.t); // key pieces are in the chest now. A job that was done already still pays one
+  prog.bounties.sort((a,b)=>b.t-a.t);}
 function bounty(k,arg,n=1){for(const b of prog.bounties)if(b.k===k&&(!b.arg||b.arg===arg)&&b.have<b.n){b.have=Math.min(b.n,b.have+n);if(b.have>=b.n){toast(`<b>${esc(b.txt)}</b>. Done! Pick your reward from Captain Toll`,5000);SND.rank();}}}
 // what the captain watches while you play
 function jobSlain(m){bounty('kill',m.type);if(m.rar==='rare')bounty('elite');if(m.type==='boss')bounty('boss');if(m.wanted)wantedDown(m);
@@ -4842,8 +4845,8 @@ function bestRare(slot,n){huntSlot=slot;let b=null,v=-1;for(let i=0;i<n;i++){con
 function claim(b,i){const r=b&&b.have>=b.n&&b.rw[i];if(!r)return{ok:false,msg:''};if((r.k==='item'||r.k==='relic')&&inv.bag.length>=BAG)return{ok:false,msg:'Make room in your bag first'};
   let it=null;if(r.k==='key'){prog.keys=prog.keys||{};prog.keys[r.id]=keyN(r.id)+r.n;}else if(r.k==='glim')inv.glimmer+=r.n;else if(r.k==='prism')inv.prism+=r.n;else if(r.k==='shard')inv.shards[r.id]+=r.n;else{it=r.k==='relic'?makeItem('relic',rewardIl()):bestRare(r.slot,4+4*r.b);inv.bag.push(it);G.newBag++;if(r.k==='relic')G.relicsFound++;}
   prog.stamps=(prog.stamps||0)+b.t;prog.bounties.splice(prog.bounties.indexOf(b),1);fillBounties();return{ok:true,it,msg:`You got ${it?it.name:rwText(r)}, and ${b.t} stamp${b.t>1?'s':''}`};}
-// the chest also holds a whole key, or shards as long as the great bosses still sleep
-function chestExtra(){if(keyDeep()){const k=keyRw(1).id;prog.keys[k]=keyN(k)+KEYNEED;later(2.2,()=>toast(`The chest also held a whole key for <b>${APEX[k].name}</b>`,6000));}else{const a=pick(['crown','whet','anchor']),b=pick(['zenith','soul']);const n3=G.maxLevel<30?1:3;inv.shards[a]+=n3;inv.shards[b]++;later(2.2,()=>toast(`The chest also held ${n3} ${curName(a,n3)} and a ${SHARDS[b].n}`,6000));}}
+// the chest also holds a piece of a key, or shards as long as the great bosses still sleep
+function chestExtra(){if(keyDeep()){const k=keyRw(1).id;prog.keys=prog.keys||{};prog.keys[k]=keyN(k)+1;later(2.2,()=>toast(`The chest also held a key piece for <b>${APEX[k].name}</b>`,6000));}else{const a=pick(['crown','whet','anchor']),b=pick(['zenith','soul']);const n3=G.maxLevel<30?1:3;inv.shards[a]+=n3;inv.shards[b]++;later(2.2,()=>toast(`The chest also held ${n3} ${curName(a,n3)} and a ${SHARDS[b].n}`,6000));}}
 function openChest(){if((prog.stamps||0)<STAMPS)return{ok:false,msg:''};if(inv.bag.length>=BAG)return{ok:false,msg:'Make room in your bag first'};prog.stamps-=STAMPS;chestExtra();const it=makeItem('relic',rewardIl());inv.bag.push(it);G.newBag++;G.relicsFound++;return{ok:true,it,msg:''};}
 
 // ============================================================ what a level gives you, and rare items with a power of their own
@@ -5224,7 +5227,7 @@ function chainSet(){const S=new Set();for(let i=0;i<2;i++){const m=nearest(P.x,P
 const keyN=k=>prog.keys&&prog.keys[k]||0,sealN=k=>prog.seals&&prog.seals[k]||0;
 // they wake once the acts are done. Keys and T1 stats start at the same map level, and that is also how strong the great bosses are
 const BOSSLV=TIERLV[1],SKYLV=BOSSLV+10,apLevel=k=>APEX[k].last?SKYLV:BOSSLV,apAwake=()=>G.riftMax>0,apReady=k=>apAwake()&&(APEX[k].last?GREAT.every(q=>sealN(q)>0):keyN(k)>=KEYNEED);
-// from that map level on a guardian sometimes carries a piece of a key. Most of them come from the captain's bounties. Three pieces open the way
+// from that map level on a guardian sometimes carries a piece of a key. The captain's chest always holds one. Three pieces open the way
 function keyDrop(b){if(G.level<BOSSLV||G.info.apex||Math.random()>.4)return;const l=[...GREAT].sort(()=>Math.random()-.5).sort((a,b)=>Math.min(KEYNEED,keyN(a))-Math.min(KEYNEED,keyN(b)));const k=Math.random()<.6?l[0]:pick(l);prog.keys=prog.keys||{};prog.keys[k]=keyN(k)+1;
   after(1.6,()=>{pushFeed(`<span style="color:${APEX[k].c}">Key piece for ${APEX[k].n}</span>`);SND.coin(1);});}
 // a rare with a stat that only this boss can give. If that side of the item is full, one stat makes room
@@ -9156,7 +9159,7 @@ const mapHard=L=>{const x=v=>v<10?v.toFixed(1).replace('.0',''):Math.round(v),f=
 const cardRow=small=>`<div class="mapcs">${cardsNow().map((c,i)=>mapCard(c,i,small)).join('')}</div>`;
 function mapsPage(){const top=topL(),n=placesOpen();
   return `<div class="lvrow"><div><span class="lab">Map level</span><div class="stepl"><button class="btn" data-lvstep="-1" aria-label="Lower" ${selL<=LAST?'disabled':''}>−</button><b class="num">${mapNo(selL)}</b><button class="btn" data-lvstep="1" aria-label="Higher" ${selL>=top?'disabled':''}>+</button>${selL<top?'<button class="btn" data-lvstep="top">Highest</button>':''}</div></div>
-    <p class="lab">${selL===top?'This is your highest. Clear any map here to open the next level.':'An easier level. Higher ones give better items.'} ${mapHard(selL)} ${prog.level<selL-20?`<b class="bad">You are level ${prog.level}, so this will hurt.</b>`:''}</p>
+    <p class="lab">${selL===top?mapNo(top)>=MAPTOP?`Map ${MAPTOP} is the highest there is.`:'This is your highest. Clear any map here to open the next level.':'An easier level. Higher ones give better items.'} ${mapHard(selL)} ${prog.level<selL-20?`<b class="bad">You are level ${prog.level}, so this will hurt.</b>`:xpFar(selL)<1?`<b class="bad">You are level ${prog.level}. Monsters here give ${Math.round(100*(1-xpFar(selL)))}% less experience.</b>`:''}</p>
     <button class="btn" data-card="any">Random map${diffPay()}</button></div>
   ${diffRow()}${cardRow()}<div class="rowx" style="justify-content:space-between;margin:8px 0 16px"><span class="lab">${bdOf().on.length?'Each map you clear brings three new ones.':'New: the <b>Board</b> above lets you choose what your maps are about.'}</span><button class="btn" data-shuffle="1" ${inv.glimmer>=shuffleCost()?'':'disabled'}>Show me other maps ${cost(shuffleCost(),'glimmer')}</button></div>
   ${n>1?`<h3 class="varh">Your preferred place <small>one of the three maps is always there</small></h3><div class="favs">${REALMS.slice(0,n).map((r,i)=>`<button data-fav="${i}" class="${prog.maps.fav===i?'on':''}" style="--c:${hexc(r.acc)}"><b>${r.name}</b><small>${BOSSES[r.mid].name.split(',')[0]} and ${BOSSES[r.boss].name.split(',')[0]}</small></button>`).join('')}</div>`:''}`;}
@@ -9165,7 +9168,7 @@ const diffRow=()=>{if(G.maxLevel<8)return '<p class="lab dsn">From level 8 you c
 // the six acts, ten levels each, with a boss halfway and one at the end
 function actsPage(){const I=levelInfo(selA),b=prog.best[selA],c=diffCost(),el=levelEls(I);
   return `${diffRow()}<div class="acts">${REALMS.map((r,a)=>{const off=G.maxLevel<=a*10;return `<div class="act ${off?'off':''}"><div><h3>${off?'Unknown':r.name}</h3><span class="lab">Act ${ROMAN[a]}</span></div><div class="lv num">${Array.from({length:10},(_,i)=>{const L=a*10+i+1,X=levelInfo(L),open=L<=G.maxLevel;return `<button data-lv="${L}" ${open?'':'disabled'} class="${open&&actTwist(L)?'twl ':''}${L<G.maxLevel||G.riftMax?'done':open?'now':''} ${X.boss?'bs':''} ${L===selA?'on':''}" title="${open?X.name+(actTwist(L)?'. '+sigBy(actTwist(L)).name:''):'Not open yet'}">${L}</button>`;}).join('')}</div></div>`;}).join('')}</div>
-  <div class="go one"><section><div class="lab">Level ${I.L}, ${I.realm.name}</div><h3 style="font-size:25px;line-height:1.15">${I.name}</h3><p style="margin:6px 0 4px">${I.boss?`Guarded by <b style="color:#ff9a8a">${BOSSES[I.boss].name}</b>`:'A champion holds the way out'}. ${SHAPEN[shapeOf(I)]}</p>${actTwist(I.L)?`<p style="margin:0 0 4px"><b style="color:#ffc95a">${sigBy(actTwist(I.L)).name}.</b> ${sigBy(actTwist(I.L)).d}</p>`:''}<p style="margin:4px 0">${mixHtml(I)}</p><p class="lab">${b?`Your best time ${mmss(b)}. `:''}${prog.level<I.L-15?`You are level ${prog.level}. This will hurt, so grow a little in the levels before it.`:prog.level>I.L+3?'You have outgrown this level, so it gives less experience.':'The more you slay, the richer the final hoard.'}${el.length?` Expect ${el.map(e=>`${resDot(e)} damage, you resist ${resAt(e,I)}%`).join('. ')}.`:''}</p></section><button class="btn pri" data-enter>Enter${c?`, ${c} ${curName('prism',c)}`:''}</button></div>${G.riftMax?'':'<p class="lab" style="margin-top:12px">Finish all six acts to open maps: endless random places with better and better items.</p>'}`;}
+  <div class="go one"><section><div class="lab">Level ${I.L}, ${I.realm.name}</div><h3 style="font-size:25px;line-height:1.15">${I.name}</h3><p style="margin:6px 0 4px">${I.boss?`Guarded by <b style="color:#ff9a8a">${BOSSES[I.boss].name}</b>`:'A champion holds the way out'}. ${SHAPEN[shapeOf(I)]}</p>${actTwist(I.L)?`<p style="margin:0 0 4px"><b style="color:#ffc95a">${sigBy(actTwist(I.L)).name}.</b> ${sigBy(actTwist(I.L)).d}</p>`:''}<p style="margin:4px 0">${mixHtml(I)}</p><p class="lab">${b?`Your best time ${mmss(b)}. `:''}${prog.level<I.L-15?`You are level ${prog.level}. This will hurt, so grow a little in the levels before it.`:prog.level>I.L+XPNEAR?`The monsters are more than ${XPNEAR} levels below you, so they give ${Math.round(100*(1-xpFar(I.L)))}% less experience.`:'The more you slay, the richer the final hoard.'}${el.length?` Expect ${el.map(e=>`${resDot(e)} damage, you resist ${resAt(e,I)}%`).join('. ')}.`:''}</p></section><button class="btn pri" data-enter>Enter${c?`, ${c} ${curName('prism',c)}`:''}</button></div>${G.riftMax?'':'<p class="lab" style="margin-top:12px">Finish all six acts to open maps: endless random places with better and better items.</p>'}`;}
 const sidePage=()=>`<p class="lab" style="margin:0 0 10px">Always as hard as your highest level, and paid for with Fated Orbs. You have ${inv.prism}.</p><div class="sidemaps">${Object.entries(SIDE).map(([k,s])=>{const o=G.maxLevel>=s.lv;return `<button data-side="${k}" ${o&&inv.prism>=s.cost?'':'disabled'}><b>${s.n}</b><span>${o?s.d:`Opens at level ${s.lv}`}</span>${o?cost(s.cost,'prism'):''}</button>`;}).join('')}</div>`;
 function renderWay(){const D=$('#dev');D.classList.toggle('themed',wayTab==='boss');D.dataset.boss=wayTab==='boss'?apSel:'';D.style.setProperty('--c',APEX[apSel].c);const T={...(G.riftMax?{maps:'Maps',board:'Board'}:{}),acts:'Acts',boss:'Great bosses',side:'Special maps'};if(!T[wayTab])wayTab='acts';
   $('#dev').innerHTML=`<div class="hd wayh"><h2>The Waygate</h2><nav>${Object.entries(T).map(([k,n])=>`<button data-way="${k}" class="${k===wayTab?'on':''}">${n}${k==='boss'&&Object.keys(APEX).some(apReady)||k==='board'&&bdTodo()?'<i></i>':''}</button>`).join('')}</nav>${XB}</div>${away?'<p class="lab" style="margin:-4px 0 10px">This closes the portal to the place you left.</p>':''}${wayTab==='board'?boardPage():wayTab==='boss'?bossPage():wayTab==='side'?sidePage():wayTab==='acts'?actsPage():mapsPage()}`;}
@@ -9229,7 +9232,7 @@ function bossPage(){const k=apSel,A=APEX[k],won=prog.apex[k]||0,I=apItems(k),od=
   return `<canvas id="apair" aria-hidden="true"></canvas><div class="apexs">${Object.entries(APEX).map(([q,B])=>`<button data-apex="${q}" class="${k===q?'on':''} ${B.last?'last':''}" style="--c:${B.c}"><b>${shortBoss(q)}</b>${B.last?sealRow():kps(q)}<small>${prog.apex[q]?`Beaten ${prog.apex[q]}×`:'Not beaten yet'}</small></button>`).join('')}</div>
   <div class="go apgo"><div class="apv"><canvas id="apv" width="520" height="640" role="img" aria-label="${BOSSES[k].name}"></canvas></div>
   <section class="apt"><div class="lab">${A.at}, map level ${mapNo(apLevel(k))}</div><h3>${BOSSES[k].name}</h3>
-   ${A.last?`<p>He broke the sky, and took the power of all five. In every phase he fights with another one, and at the end with all of them.</p><p>Each fight takes one Seal of every great boss. You win a Seal each time you beat one.</p>`:`<p>Takes half damage from <b>${EL[A.el].n}</b>, and a third more from <b>${EL[A.weak].n}</b>.</p><p>A fight takes ${KEYNEED} key pieces. The captain pays them for bounties and Guardians sometimes drop them, both from map level ${mapNo(BOSSLV)}.</p>`}
+   ${A.last?`<p>He broke the sky, and took the power of all five. In every phase he fights with another one, and at the end with all of them.</p><p>Each fight takes one Seal of every great boss. You win a Seal each time you beat one.</p>`:`<p>Takes half damage from <b>${EL[A.el].n}</b>, and a third more from <b>${EL[A.weak].n}</b>.</p><p>A fight takes ${KEYNEED} key pieces. Guardians drop them from map ${mapNo(BOSSLV)} on, and the captain's chest always holds one.</p>`}
    <p class="lab">${won?`Beaten ${won} time${won>1?'s':''}.`:`The first victory gives a talent point and at least one of ${A.last?'his':'these'} items.`} You have ${LIVES} lives.</p><button class="btn pri" data-fight="${k}" ${ok?'':'disabled'}>${why||'Fight'}</button></section>
   <section><h3 class="apo">Only here</h3>${I.map((r,i)=>`<div class="mini">${paint(PICN[r.name])}<span><b>${r.name}</b>${r.desc}. <i>${od[i]}% chance</i></span></div>`).join('')}
    <div class="mini">${paint(PICN.crown)}<span><b>${A.last?'Two rares':'A rare'} with a stat of ${A.last?'the bosses':shortBoss(k)}</b>${BX[k].map(b=>fmtAff(b,BXR[b].join(' to '))).join(', or ')}. <i>${A.last?100:60}% chance</i></span></div>
@@ -9371,7 +9374,7 @@ let swapArm=null;
 // finished jobs stand first and look like a prize. A job you have not seen yet carries a ribbon
 function captPage(){const n=prog.stamps||0,full=n>=STAMPS,L=prog.bounties.map((b,i)=>[b,i]).sort((a,b)=>jobDone(b[0])-jobDone(a[0])),ready=L.filter(([b])=>jobDone(b)).length;
   const rw=(b,i,d)=>b.rw.map((r,k)=>`<${d?`button data-claim="${i}:${k}"`:'div'} class="${r.k==='relic'?'r-relic':r.k==='item'?'r-rare':''}">${rwPic(r)}<span>${rwText(r)}${r.k==='shard'?`<small>${SHARDS[r.id].s}</small>`:''}</span></${d?'button':'div'}>`).join('');
-  const out=`<div class="card12 ${full?'full':''}"><div><h3>The captain's chest</h3><p class="lab">All jobs count at once and earn stamps. ${STAMPS} stamps open the chest: a legendary, and ${keyDeep()?'a whole key for a great boss':'rare currencies'}.</p></div><div class="stamps">${Array.from({length:STAMPS},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>${full?'<button class="btn pri" data-chest>Open the chest</button>':`<b class="num">${n} of ${STAMPS}</b>`}</div>
+  const out=`<div class="card12 ${full?'full':''}"><div><h3>The captain's chest</h3><p class="lab">All jobs count at once and earn stamps. ${STAMPS} stamps open the chest: a legendary, and ${keyDeep()?'a key piece for a great boss':'rare currencies'}.</p></div><div class="stamps">${Array.from({length:STAMPS},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>${full?'<button class="btn pri" data-chest>Open the chest</button>':`<b class="num">${n} of ${STAMPS}</b>`}</div>
   ${ready?`<p class="jready">${ready>1?ready+' jobs are':'One job is'} done. Pick your reward</p>`:''}<div class="jobs">${L.map(([b,i])=>{const d=jobDone(b);return d?`<article class="fin"><header>${jobIcon(b)}<span>Done</span><span class="st">${'<i class="on"></i>'.repeat(b.t)}</span></header><h3>${esc(b.k==='wanted'?b.arg:b.txt)}</h3><h4>Pick one</h4><div class="rws">${rw(b,i,1)}</div></article>`:
    `<article class="j${b.t} ${b.nw?'fresh':''}"><header>${jobIcon(b)}<span>${JOBN[b.t]}</span>${b.nw?'<em>New</em>':''}<span class="st">${'<i class="on"></i>'.repeat(b.t)}</span></header><h3>${esc(b.k==='wanted'?b.arg:b.txt)}</h3><p>${b.d}.</p><div class="jb"><div class="bar"><i style="transform:scaleX(${clamp(b.have/b.n,0,1)})"></i></div><b class="num">${b.have} of ${b.n}</b></div><h4>Reward, one of these</h4><div class="rws">${rw(b,i,0)}</div><button class="btn swap ${swapArm===b?'bad':''}" data-swap="${i}" ${inv.glimmer>=5?'':'disabled'}>${swapArm===b?`Lose ${b.have} of ${b.n}?`:'Other job'} ${cost(5,'glimmer')}</button></article>`;}).join('')}</div>`;
   for(const b of prog.bounties)b.nw=0;return out;}
@@ -9832,7 +9835,7 @@ async function giftHero(i){const f=NAMED[cleanName(typedName).toLowerCase()];if(
 // tester2 is level 100 with every map open and twice the currency
 const TESTGLIM=40000;let TESTLV=50;
 function testPiece(slot,kind,n=4){let b=null,v=-1;const worn=['helm','armor','gloves','boots'].includes(slot);for(let i=0,k=0;i<60&&k<n;i++){huntSlot=slot;kindForce=kind||null;const it=makeItem('rare',TESTLV);huntSlot=kindForce=null;if(!canWear(it)||worn&&i<40&&weightOf(it)!==LIKES[prog.look])continue;k++;delete it.rune;const s=spotsOf(it)[0];if(!s)continue;const x=rate(calcStats(tryOn(it,s))).all;if(!b||x>v){b=it;v=x;}}return b;}
-function testKit(lv=50){TESTLV=lv;const X=lv>50?2:1;prog.name=(X>1?'Test 2 ':'Test ')+CLASSES[prog.look].n;prog.level=lv;G.maxLevel=Math.min(LAST,lv);if(X>1)G.riftMax=40;prog.exp.fast=1;prog.xp=0;const r=prog.skills.r,l0=prog.skills.l;buildBarFor(STY());if(prog.asc&&ASC[prog.asc].r)prog.skills.r=r;if(prog.asc&&ASC[prog.asc].l)prog.skills.l=l0;for(const s in prog.skills){const F=prog.skills[s]&&famOf(prog.skills[s]);if(F&&F.shard)prog.skills[s]=F.shard;}
+function testKit(lv=50){TESTLV=lv;const X=lv>50?2:1;prog.name=(X>1?'Test 2 ':'Test ')+CLASSES[prog.look].n;prog.level=lv;G.maxLevel=Math.min(LAST,lv);if(X>1)G.riftMax=RIFTTOP;prog.exp.fast=1;prog.xp=0;const r=prog.skills.r,l0=prog.skills.l;buildBarFor(STY());if(prog.asc&&ASC[prog.asc].r)prog.skills.r=r;if(prog.asc&&ASC[prog.asc].l)prog.skills.l=l0;for(const s in prog.skills){const F=prog.skills[s]&&famOf(prog.skills[s]);if(F&&F.shard)prog.skills[s]=F.shard;}
   for(const s of WORN)inv.equip[s]=null;refresh();const k=typeOfB(BU());for(const s of ['weapon','off','helm','armor','gloves','boots','ring','ring2','amulet']){if(s==='off'&&twoH(inv.equip.weapon)&&!usesQuiver())continue;const it=s==='off'&&['dagger','dual'].includes(k)?testPiece('weapon',k):testPiece(s==='ring2'?'ring':s,s==='weapon'?k:null);if(it){inv.equip[s]=it;refresh();}}
   inv.bag=[];inv.glimmer=TESTGLIM*X;inv.prism=100*X;for(const q in inv.shards)inv.shards[q]=DEEPONLY.includes(q)||SHARDS[q]&&SHARDS[q].core?0:['crown','zenith','soul','ruin'].includes(q)?5*X:40*X;
   for(const g in GEMS)prog.gems[g]=rollGem(g);
@@ -9965,7 +9968,7 @@ function load(i){
   G.needLeft=!(d.inv.equip&&'off' in d.inv.equip);for(const s of WORN)inv.equip[s]=ok(d.inv.equip&&d.inv.equip[s])?fix(d.inv.equip[s]):null;inv.bag=(d.inv.bag||[]).filter(ok).map(fix);
   for(const k of ['glimmer','prism','mastery','attune'])inv[k]=Math.max(0,Math.floor(+d.inv[k]||0));
   for(const k in SHARDS)inv.shards[k]=Math.max(0,Math.floor(+(d.inv.shards||{})[k]||0));
-  const p=d.prog||{},open=old?oldLevel(Math.max(1,d.maxTier||1)):d.maxLevel||1;G.maxLevel=clamp(open,1,LAST);G.riftMax=old?(open>LAST?1:0):d.riftMax||0;G.totalKills=d.totalKills||0;G.relicsFound=d.relicsFound||0;G.starsFound=d.starsFound||0;G.comboBest=d.comboBest||0;
+  const p=d.prog||{},open=old?oldLevel(Math.max(1,d.maxTier||1)):d.maxLevel||1;G.maxLevel=clamp(open,1,LAST);G.riftMax=old?(open>LAST?1:0):Math.min(RIFTTOP,d.riftMax||0);G.totalKills=d.totalKills||0;G.relicsFound=d.relicsFound||0;G.starsFound=d.starsFound||0;G.comboBest=d.comboBest||0;
   const all=[...inv.bag,...Object.values(inv.equip)].filter(Boolean);uid=Math.max(d.uid||1,1,...[...all,...(d.inv.stash||[]).filter(Boolean)].map(i=>(i.id||0)+1));for(const it of all)if(!it.id)it.id=uid++;
   if(d.opt)for(const k in opt)if(k!=='mute'&&k!=='pad'&&typeof d.opt[k]===typeof opt[k])opt[k]=d.opt[k]; // sound off lasts until you close the page, so a stray key never keeps a hero silent
   prog.level=clamp(p.level|0,1,MAXLV);if(old){prog.level=clamp(Math.max(prog.level,Math.round(G.maxLevel*.9)),1,MAXLV);G.migrated=G.maxLevel>1||prog.level>1;}else prog.xp=+p.xp||0;
@@ -10032,7 +10035,7 @@ function playHero(i){titleSay='';
   if(d)LS.set(bak(i),JSON.stringify(d));const had=load(i);let back=-1,moved=false;if(!had){const test=isTester();prog.look=newLook;prog.name=cleanName(typedName);typedName='';prog.skin=newLook==='storm'?newSkin:null;prog.asc=ASC[newAsc]&&ASC[newAsc].cls===newLook?newAsc:null;prog.build=newBuild;buildBarFor(STY());if(prog.asc&&ASC[prog.asc].r)prog.skills.r=ASC[prog.asc].r;if(prog.asc&&ASC[prog.asc].l)prog.skills.l=ASC[prog.asc].l;for(const s in prog.skills){const F=prog.skills[s]&&famOf(prog.skills[s]);if(F&&F.shard)prog.skills[s]=F.shard;}hid=newId();starter();if(test)testKit(test);}else if(!(d.v>=5)){back=toClass(newLook);prog.build=newBuild;buildBarFor(STY());prog.shop=[];}else if(d.v<7){LS.set('shardfall-before-kits-'+hid,JSON.stringify(d));if(d.v<6)prog.build=guessBuild();moved=true;}if(had&&!(d.v>=7))toKits();
   let wmsg='';prog.seen.tal2=1;refresh();if(!had)prog.seen.kinds=1;else if(!prog.seen.kinds)wmsg=oldWeapon();if(had&&G.needLeft){G.needLeft=false;if(leftBlade('magic')){refresh();wmsg=`You can hold two weapons and wear two rings now. Your left blade is an item of its own${wmsg?`. ${wmsg}`:''}`;}else wmsg=wmsg||'You can wear two rings now';}
   pickNew=-1;pickAuto=false;G.title=false;R3.shot=null;refresh();setCursors();applyQuality();setVolumes();newStock(true);fillBounties();$('#title').classList.remove('on');$('#heroes').innerHTML='';$('#hud').classList.remove('off');G.paused=false;enterTown();save();Cloud.queue(hid,true);if(G.lampAway)setTimeout(()=>{if(G.lampAway&&!G.title&&G.mode==='town'&&!$('.veil.on'))openNpc(npcs.find(n=>n.id==='lamp'));},700);
-  if(G.perkNote&&back<0&&!moved){G.perkNote=false;toast('Perks are gone. Loot is rarer now, and the captain in the barracks pays with currencies and, after the acts, with key pieces for the great bosses',12000);}
+  if(G.perkNote&&back<0&&!moved){G.perkNote=false;toast('Perks are gone. Loot is rarer now, and the captain in the barracks pays with currencies. His chest holds a key piece for a great boss once your maps are high enough',12000);}
   else if(back>=0)toast(`You are a ${CL().n} now.${back?` ${back} Glimmer came back from skills you no longer have`:''}`,10000);
   else if(moved){openBook('skills');toast(`Every build has four spells of its own now. You are a ${BU().n}. All your spell ranks moved along, and your old spells are further down`,14000);}
   else if(G.hidNote){G.hidNote=false;toast(`Common items are now hidden and turn into Glimmer when you walk over them. Press ${kb('filter')} to change that`,9000);}

@@ -2,7 +2,7 @@
 const keyN=k=>prog.keys&&prog.keys[k]||0,sealN=k=>prog.seals&&prog.seals[k]||0;
 // they wake once the acts are done. Keys and T1 stats start at the same map level, and that is also how strong the great bosses are
 const BOSSLV=TIERLV[1],SKYLV=BOSSLV+10,apLevel=k=>APEX[k].last?SKYLV:BOSSLV,apAwake=()=>G.riftMax>0,apReady=k=>apAwake()&&(APEX[k].last?GREAT.every(q=>sealN(q)>0):keyN(k)>=KEYNEED);
-// from that map level on a guardian sometimes carries a piece of a key. Most of them come from the captain's bounties. Three pieces open the way
+// from that map level on a guardian sometimes carries a piece of a key. The captain's chest always holds one. Three pieces open the way
 function keyDrop(b){if(G.level<BOSSLV||G.info.apex||Math.random()>.4)return;const l=[...GREAT].sort(()=>Math.random()-.5).sort((a,b)=>Math.min(KEYNEED,keyN(a))-Math.min(KEYNEED,keyN(b)));const k=Math.random()<.6?l[0]:pick(l);prog.keys=prog.keys||{};prog.keys[k]=keyN(k)+1;
   after(1.6,()=>{pushFeed(`<span style="color:${APEX[k].c}">Key piece for ${APEX[k].n}</span>`);SND.coin(1);});}
 // a rare with a stat that only this boss can give. If that side of the item is full, one stat makes room

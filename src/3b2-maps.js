@@ -1,5 +1,5 @@
 // ============================================================ maps, once all six acts are done: three random ones at a time, one of them always in the place you like best
-const mapNo=L=>L>LAST?LAST+Math.round((L-LAST)/2):L,topL=()=>G.riftMax?LAST+2*G.riftMax:G.maxLevel,placesOpen=()=>Math.min(REALMS.length,1+Math.floor((G.maxLevel-1)/10));
+const mapNo=L=>L>LAST?LAST+Math.round((L-LAST)/2):L,MAPTOP=90,RIFTTOP=MAPTOP-60,topL=()=>G.riftMax?LAST+2*Math.min(G.riftMax,RIFTTOP):G.maxLevel,placesOpen=()=>Math.min(REALMS.length,1+Math.floor((G.maxLevel-1)/10));
 const stepL=(L,d)=>clamp(L+d*2,LAST,topL());
 const TWISTS=['swarm','hard','vicious','haste','elite','fracture'],HARDER=['h1','h2','h3'];
 function newCard(r=null){const n=placesOpen(),k=r??(Math.random()<.35?n-1:ri(0,n-1)),b=G.maxLevel<5?0:Math.random()<.28?1:Math.random()<.24?2:0;return{r:k,n:b===2?9:b===1?4:pick([0,1,2,3,5,6,7,8]),b,tw:G.maxLevel>=8&&Math.random()<.85?pick(TWISTS):null,ev:drawMix(lastMix)};}

@@ -43,7 +43,6 @@ function rewardsFor(t){
   const g=t===3&&Math.random()<.3?[pick(top),1]:Math.random()<.25+.2*t?[pick(good),t]:[pick(common),G.maxLevel<30?1+t:2+2*t];
   o.push(G.maxLevel>=SHARD_MIN?{k:'shard',id:g[0],n:g[1]}:o[0].k==='prism'?{k:'glim',n:Math.round((35+30*t)*s/5)*5}:{k:'prism',n:1+t});
   o.push(Math.random()<[0,0,.05,.15][t]?{k:'relic'}:{k:'item',slot:pick(SLOTS),b:t});
-  if(t>1&&keyDeep())o[0]=keyRw(t);
   return o;}
 function newBounty(t){
   const L=G.maxLevel,have=prog.bounties.map(b=>b.k+(b.arg||''));let o;
@@ -61,7 +60,8 @@ function newBounty(t){
   else{const mix=Object.entries(realmNow().mix),m=wpick(mix),w=mix.find(e=>e[0]===m)[1];
     o=pick([{k:'kill',arg:m,n:Math.max(15,Math.round(w*ri(5,8)/5)*5),txt:'Slay '+PLUR[m]},{k:'elite',n:ri(8,14),txt:'Slay rare monsters'},...L>=5?[{k:'boss',n:1,txt:'Defeat a Guardian'}]:[],{k:'clear',n:3,txt:'Clear maps'},...L>=4?[{k:'cache',n:2,txt:'Open Cursed Reliquaries'},{k:'fissure',n:2,txt:'Close Fissures'}]:[]].filter(b=>!have.includes(b.k+(b.arg||''))));o.d='Counts on every map';}
   return{...o,t,have:0,nw:1,rw:rewardsFor(t)};}
-function fillBounties(){prog.bounties=prog.bounties.filter(b=>b.rw&&b.t);for(const t of G.maxLevel>=2?[3,2,1]:[2,1])if(!prog.bounties.some(b=>b.t===t))prog.bounties.push(newBounty(t));if(keyDeep())for(const b of prog.bounties)if(b.t>1&&!b.rw.some(r=>r.k==='key'))b.rw[0]=keyRw(b.t);prog.bounties.sort((a,b)=>b.t-a.t);}
+function fillBounties(){prog.bounties=prog.bounties.filter(b=>b.rw&&b.t);for(const t of G.maxLevel>=2?[3,2,1]:[2,1])if(!prog.bounties.some(b=>b.t===t))prog.bounties.push(newBounty(t));for(const b of prog.bounties)if(!(b.have>=b.n)&&b.rw.some(r=>r.k==='key'))b.rw=rewardsFor(b.t); // key pieces are in the chest now. A job that was done already still pays one
+  prog.bounties.sort((a,b)=>b.t-a.t);}
 function bounty(k,arg,n=1){for(const b of prog.bounties)if(b.k===k&&(!b.arg||b.arg===arg)&&b.have<b.n){b.have=Math.min(b.n,b.have+n);if(b.have>=b.n){toast(`<b>${esc(b.txt)}</b>. Done! Pick your reward from Captain Toll`,5000);SND.rank();}}}
 // what the captain watches while you play
 function jobSlain(m){bounty('kill',m.type);if(m.rar==='rare')bounty('elite');if(m.type==='boss')bounty('boss');if(m.wanted)wantedDown(m);
@@ -81,6 +81,6 @@ function bestRare(slot,n){huntSlot=slot;let b=null,v=-1;for(let i=0;i<n;i++){con
 function claim(b,i){const r=b&&b.have>=b.n&&b.rw[i];if(!r)return{ok:false,msg:''};if((r.k==='item'||r.k==='relic')&&inv.bag.length>=BAG)return{ok:false,msg:'Make room in your bag first'};
   let it=null;if(r.k==='key'){prog.keys=prog.keys||{};prog.keys[r.id]=keyN(r.id)+r.n;}else if(r.k==='glim')inv.glimmer+=r.n;else if(r.k==='prism')inv.prism+=r.n;else if(r.k==='shard')inv.shards[r.id]+=r.n;else{it=r.k==='relic'?makeItem('relic',rewardIl()):bestRare(r.slot,4+4*r.b);inv.bag.push(it);G.newBag++;if(r.k==='relic')G.relicsFound++;}
   prog.stamps=(prog.stamps||0)+b.t;prog.bounties.splice(prog.bounties.indexOf(b),1);fillBounties();return{ok:true,it,msg:`You got ${it?it.name:rwText(r)}, and ${b.t} stamp${b.t>1?'s':''}`};}
-// the chest also holds a whole key, or shards as long as the great bosses still sleep
-function chestExtra(){if(keyDeep()){const k=keyRw(1).id;prog.keys[k]=keyN(k)+KEYNEED;later(2.2,()=>toast(`The chest also held a whole key for <b>${APEX[k].name}</b>`,6000));}else{const a=pick(['crown','whet','anchor']),b=pick(['zenith','soul']);const n3=G.maxLevel<30?1:3;inv.shards[a]+=n3;inv.shards[b]++;later(2.2,()=>toast(`The chest also held ${n3} ${curName(a,n3)} and a ${SHARDS[b].n}`,6000));}}
+// the chest also holds a piece of a key, or shards as long as the great bosses still sleep
+function chestExtra(){if(keyDeep()){const k=keyRw(1).id;prog.keys=prog.keys||{};prog.keys[k]=keyN(k)+1;later(2.2,()=>toast(`The chest also held a key piece for <b>${APEX[k].name}</b>`,6000));}else{const a=pick(['crown','whet','anchor']),b=pick(['zenith','soul']);const n3=G.maxLevel<30?1:3;inv.shards[a]+=n3;inv.shards[b]++;later(2.2,()=>toast(`The chest also held ${n3} ${curName(a,n3)} and a ${SHARDS[b].n}`,6000));}}
 function openChest(){if((prog.stamps||0)<STAMPS)return{ok:false,msg:''};if(inv.bag.length>=BAG)return{ok:false,msg:'Make room in your bag first'};prog.stamps-=STAMPS;chestExtra();const it=makeItem('relic',rewardIl());inv.bag.push(it);G.newBag++;G.relicsFound++;return{ok:true,it,msg:''};}

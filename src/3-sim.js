@@ -25,8 +25,8 @@ const learn=()=>G.mode==='level'&&G.level<7?[.42,.52,.64,.77,.88,.95][G.level-1]
 const tough=()=>{const L=G.level;return L<5?1.6+.1*L:L<15?2.05:Math.max(1.3,2.05-.075*(L-15));}; // the first six levels teach the game, so monsters hit softer there
 // armour tiers run out around level 40, so monster damage rises slower from there
 const xpX=L=>Math.pow(1.09,L-1);
-// what a level costs, in whole maps of your own level: one map at first, two by level 15, six at 60, and about forty for the last one
-const MAPSLV=[[1,1],[6,1.4],[15,2],[30,3.2],[45,4.6],[60,6.4],[75,12],[90,24],[100,40]];
+// what a level costs, in whole maps of your own level: one map at first, two by level 15, six at 60. The late ones are counted in full clears on Insane with swarming packs, on a map as high as the hero (90 at most): 5 at level 85, 10 at 90, 35 at 95, 100 at 98 and 200 for level 100. On normal it takes about 1.7 times as many
+const MAPSLV=[[1,1],[6,1.4],[15,2],[30,3.2],[45,4.6],[60,6.4],[75,12],[80,25],[85,79],[88,102],[90,280],[91,332],[92,405],[93,504],[94,634],[95,824],[96,1092],[97,1538],[98,2123],[99,4102],[100,4102]];
 const mapsFor=l=>{const i=Math.max(1,MAPSLV.findIndex(a=>a[0]>=l)),[a,x]=MAPSLV[i-1],[b,y]=MAPSLV[i];return x+(y-x)*(l-a)/(b-a);};
 const xpNeed=l=>Math.round((l<6?420+216*l:1700)*mapsFor(l)*xpX(l<=60?l:60+(l-60)*.4)); // past 60 the maps you run rise slower than you do
 // ranks you bought plus ranks from gear, and damage from the tags of the spell. The second counts together with element damage
@@ -234,7 +234,7 @@ function kill(m,el,kx=0,ky=0,over=0){
   G.combo++;G.comboT=3.2;if(G.combo>G.comboBest)G.comboBest=G.combo;const mi=[25,50,100,200,400,800].indexOf(G.combo);if(mi>=0){UI.streak(mi,G.combo);SND.streak(mi);}
   P.life=Math.min(ST.maxLife,P.life+.8+ST.lok);if(ST.lok||ST.mok||ST.sp.lvdrink)P.mana=Math.min(ST.manaCap,P.mana+ST.lok*.5+ST.mok+(ST.sp.lvdrink?4:0));
   P.flaskP+=(m.rar==='rare'?8:m.rar==='magic'?2.5:1)*(ST.sp.vial?2:1);while(P.flaskP>=28){P.flaskP-=28;P.flask=Math.min(ST.flaskMax,P.flask+1);}
-  gainXp(MT[m.type].xp*(m.rar==='rare'?9:m.rar==='magic'?2.5:1)*xpX(G.level)*(m.champ?3:1));
+  gainXp(MT[m.type].xp*(m.rar==='rare'?9:m.rar==='magic'?2.5:1)*xpX(xpLv(G.level))*(m.champ?3:1));
   if(ST.sp.corpse&&booms.length<90)booms.push({x:m.x,y:m.y,d:m.maxhp*.12,r:80*ST.areaX,t:rnd(.05,.14)});
   if(ST.sp.zero&&m.frz>0&&booms.length<90)booms.push({x:m.x,y:m.y,d:m.maxhp*.2,r:90*ST.areaX,t:.06,el:'frost'});
   if(ST.sp.pyre&&m.ign>0)query(m.x,m.y,110,o=>{if(o!==m){o.ign=2.2;o.ignD=Math.max(o.ignD,m.ignD*.8);}});
@@ -248,8 +248,11 @@ function kill(m,el,kx=0,ky=0,over=0){
   gTrig('tkill',m);rollLoot(m);twistKill(m);if(m.type==='boss')bossDeath(m);else if(m.champ)champDeath(m);
 }
 function rawDmg(m,d,el){if(m.dead||m.type==='boss'&&!(d=bossTake(m,d)))return;m.hp-=d;m.flash=1;m.awake=true;if(m.hp<=0)kill(m,el);} // already-scaled damage: burns, corpse blasts
+// what a monster is worth: past level 60 it follows the number of the map, not how strong the monsters are, or a level would take half a map up there.
+// Monsters up to 15 levels below you give everything, and for every level more it is a fifth less
+const XPNEAR=15,xpLv=L=>L>LAST?LAST+(mapNo(L)-LAST)*1.3:L,xpFar=L=>Math.pow(.8,Math.max(0,prog.level-mapNo(L)-XPNEAR));
 // up to level 20 you level 1.5 times as fast, and that fades out until level 25
-function gainXp(x){if(prog.level>=MAXLV)return;if(ST.sp.lvlearn)x*=1.2;x*=1+.5*clamp((25-prog.level)/5,0,1);{const over=Math.max(0,prog.level-G.level-(prog.level<20?5:3));x*=G.level>=60?Math.pow(.97,over):Math.pow(.8,over);}x/=early(.5);prog.xp+=x;while(prog.xp>=xpNeed(prog.level)&&prog.level<MAXLV){prog.xp-=xpNeed(prog.level);prog.level++;refresh();P.life=ST.maxLife;P.mana=ST.manaCap;FX.levelUp();SND.levelUp();UI.levelUp();}}
+function gainXp(x){if(prog.level>=MAXLV)return;if(ST.sp.lvlearn)x*=1.2;x*=1+.5*clamp((25-prog.level)/5,0,1);x*=xpFar(G.level);x/=early(.5);prog.xp+=x;while(prog.xp>=xpNeed(prog.level)&&prog.level<MAXLV){prog.xp-=xpNeed(prog.level);prog.level++;refresh();P.life=ST.maxLife;P.mana=ST.manaCap;FX.levelUp();SND.levelUp();UI.levelUp();}}
 // nobody blocks a great boss completely: half of the blow comes through
 const BIGHIT=.5;
 function hurt(d,el){
@@ -392,7 +395,7 @@ function hoard(b,n,w){n=Math.max(1,few(n));w=w.map(q=>q[0]==='rare'?['rare',q[1]
 function areaDone(b,t){ // the way onward opens
   if(!G.info.side&&prog.maps)prog.maps.l=null;
   G.cleared=true;G.runEnd=G.runTime;logAdd('done');logAdd('time',G.runTime);const L=G.level,top0=topL();
-  if(G.info.side);else if(L<LAST)G.maxLevel=Math.max(G.maxLevel,L+1);else if(L===LAST){G.maxLevel=LAST;if(!G.riftMax&&(!G.info.card||G.info.boss===REALMS[5].boss))G.riftMax=1;}else G.riftMax=Math.max(G.riftMax,G.info.rift+1);
+  if(G.info.side);else if(L<LAST)G.maxLevel=Math.max(G.maxLevel,L+1);else if(L===LAST){G.maxLevel=LAST;if(!G.riftMax&&(!G.info.card||G.info.boss===REALMS[5].boss))G.riftMax=1;}else G.riftMax=Math.min(RIFTTOP,Math.max(G.riftMax,G.info.rift+1));
   const done=Math.min(1,(G.kills-1)/Math.max(1,G.mapTotal));
   after(t,()=>{G.portal={x:World.boss.x,y:World.boss.y,t:0};G.portalLatch=false; // beside the spoils, never on top of them, so picking up loot does not open it
     for(let i=0,ok=false;i<24&&!ok;i++){const a=-Math.PI/2+(i%2?1:-1)*Math.ceil(i/2)*.26,d=i<12?230:170,x=b.x+Math.cos(a)*d,y=b.y+Math.sin(a)*d;if([[0,0],[40,0],[-40,0],[0,40],[0,-40]].every(([p,q])=>isOpen(x+p,y+q))&&los(b.x,b.y,x,y)){G.portal.x=x;G.portal.y=y;ok=true;}}
