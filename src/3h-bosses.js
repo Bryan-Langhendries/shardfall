@@ -21,7 +21,7 @@ function bossTake(b,d){
   const cap=b.maxhp*(b.x2.marks.length>1?.8:1)*(b.def.apex==='sky'?.42:b.def.apex==='snuffer'?1.15:b.def.apex?.75:1)*BOSSCAP*(opened(b)?b.def.apex?1.35:1.8:1)*(b.dizzy>0?1.7:1);if(b.dizzy>0)d*=1.5;if(b.flag&&Math.hypot(b.x-b.flag.x,b.y-b.flag.y)<b.flag.r)d*=.2;if(b.dw>cap)d*=(cap/b.dw)**2;d=Math.min(d,b.maxhp*(b.def.apex==='sky'?.007:b.def.apex?.012:.02));b.dw+=d;
   const mark=b.x2.marks[b.phase];if(mark&&b.hp-d<=b.maxhp*mark){d=Math.max(.01,b.hp-b.maxhp*mark);nextPhase(b);}
   return d;}
-function nextPhase(b){const k=b.x2.turn[b.phase++];b.immune=2;b.rage=b.phase>=b.x2.marks.length;if(b.def.apex==='sky')skyForm(b,b.phase);b.dash=null;b.pull=0;b.ign=0;mechOff(b);b.rocks=null;shots=[];teles=teles.filter(t=>t.k==='p');
+function nextPhase(b){const k=b.x2.turn[b.phase++];b.immune=2;b.rage=b.phase>=b.x2.marks.length;if(b.def.apex==='sky')skyForm(b,b.phase);b.dash=null;b.pull=0;b.ign=0;mechOff(b);b.rocks=null;shots=[];teles=teles.filter(t=>t.k==='p');if(b.def.apex==='snuffer'){P.flask=Math.min(ST.flaskMax,P.flask+1);if(G.tw)G.tw.see=LAIRSEE;}
   G.trauma=.8;SND.horn();FX.blast(b.x,b.y,240,'void',true);const dx=P.x-b.x,dy=P.y-b.y,d=Math.hypot(dx,dy)||1;if(d<260&&!P.leap){b.push={t:.18,x:dx/d*850,y:dy/d*850};P.ifr=Math.max(P.ifr,.35);}
   after(.9,()=>{if(!b.dead)bossDo(b,k);});b.atkT=k==='guards'||k==='nest'?3.4:4.6;b.sigT=11;}
 function bossDo(b,k){b.last=k;if(BSAY[k]){const seen=G.bossSaid||(G.bossSaid={}),n=seen[k]=(seen[k]||0)+1;if(n<4||k==='guards'||k==='nest')UI.banner(BSAY[k][0],'',BSAY[k][1],1.7);}BOSS_ATK[k](b);}

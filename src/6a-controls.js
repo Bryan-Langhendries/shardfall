@@ -18,7 +18,7 @@ const KEYN={' ':'Space',arrowup:'↑',arrowdown:'↓',arrowleft:'←',arrowright
 const nameKey=(k,short)=>short&&k==='m0'?'Left':short&&k==='m2'?'Right':KEYN[k]||(k.length===1?k.toUpperCase():k[0].toUpperCase()+k.slice(1));
 // the key to show: on a QWERTY keyboard W and A come first, on AZERTY Z and Q
 const TOUCHN={l:'Big button',r:'Second button',e:'Aura button',f:'Top button',dash:'Dash',flask:'Flask',use:'the gold button',portal:'Town',bag:'Bag',skills:'Spells',build:'Talents',codex:'Codex',up:'the stick',left:'',down:'',right:'',map:'Travel',next:'Leave',salvage:'',drop:'',filter:'',mute:'',cmp:''};
-const keyOf=(a,short)=>{if(typeof stickT==='object'&&touchOn&&a in TOUCHN)return TOUCHN[a];const l=keysOf(a);let k=l[0];if(!binds[a]&&!azerty)k={up:'w',left:'a'}[a]&&l.includes({up:'w',left:'a'}[a])?{up:'w',left:'a'}[a]:k;return k?nameKey(k,short):'';};
+const keyOf=(a,short)=>{if(typeof stickT==='object'&&touchOn&&a in TOUCHN)return a==='e'&&prog&&!hasPair()?'Third button':TOUCHN[a];const l=keysOf(a);let k=l[0];if(!binds[a]&&!azerty)k={up:'w',left:'a'}[a]&&l.includes({up:'w',left:'a'}[a])?{up:'w',left:'a'}[a]:k;return k?nameKey(k,short):'';};
 const kb=(a,short)=>`<span class="kb" data-kb="${a}"${short?' data-sh="1"':''}>${keyOf(a,short)}</span>`,walkKeys=()=>['up','left','down','right'].map(a=>kb(a)).join(' ');
 const keyName=e=>/^(Digit|Numpad)\d$/.test(e.code||'')?e.code.slice(-1):(e.key||'').toLowerCase(); // digits read the same with and without Shift
 function learnLayout(a){if(a!==azerty){azerty=a;mapKeys();}}

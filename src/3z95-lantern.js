@@ -56,8 +56,8 @@ const lampPart=(l,f=.35)=>{const o=[],R=l.filter(q=>q.k==='item'&&q.it.rarity===
 const lampG=t=>Math.round(Math.max(FARS[t.far].g*(1+topL()/40),(t.val||0)*.2)/5)*5,lampP=t=>FARS[t.far].p;
 function lampSend(who,place,far,l){const e=prog.exp,v=loadVal(l),items=loadItems(l);if(tripOf(who)||e.trips.length>=lampSlots()||!lampOpen()||v<roadMin(who,far)||v>roadCap(who,far)||l.glim>inv.glimmer||Object.entries(l.sh).some(([id,n])=>n>shardN(id)))return false;
   const met=askMet(place,l),val=packVal(who,far,v,met),safe=roadSafe(who,far,v),ok=Math.random()*100<safe,free=ok?0:outfitFree(who);inv.glimmer-=l.glim;for(const id in l.sh)if(id==='prism')inv.prism-=l.sh[id];else inv.shards[id]-=l.sh[id];inv.bag=inv.bag.filter(i=>!items.includes(i));
-  e.trips.push({st:'away',who,place,far,safe,val:Math.round(val),L:Math.max(LAMPFROM,topL()),dur:roadMs(who,far),end:Date.now()+roadMs(who,far),ok:ok||!!free,free,load:{glim:l.glim,sh:{...l.sh}},loot:lampLoot(place,val,who,far),esc:0,full:0,part:0,met:0});
-  if(met)e.asks[place]={k:'',until:Date.now()+36e5};e.last={place,far,glim:l.glim,sh:{...l.sh}};e.n++;save();return true;}
+  e.trips.push({st:'away',who,place,far,safe,val:Math.round(val),L:Math.max(LAMPFROM,topL()),dur:roadMs(who,far),end:Date.now()+roadMs(who,far),ok:ok||!!free,free,load:{glim:l.glim,sh:{...l.sh},size:l.size},loot:lampLoot(place,val,who,far),esc:0,full:0,part:0,met:0});
+  if(met)e.asks[place]={k:'',until:Date.now()+36e5};e.last={place,far,glim:l.glim,sh:{...l.sh},size:l.size};e.n++;save();return true;}
 // what the clock did since the last look. Gives the trips that ended. A clock set back moves every end back with it, so nobody is ever stuck out there
 let lampNews=[];
 function lampTick(){const e=prog.exp,n=Date.now(),d=e.seen&&n<e.seen-5000?n-e.seen:0,over=[],A=e.asks;e.seen=n;if(d){for(const t of e.trips)if(t.st==='away')t.end+=d;for(const k in A)A[k].until+=d;}
@@ -78,20 +78,23 @@ function lampLose(){const t=huntTrip();if(!t||t.st!=='fight')return;const r=crew
 function lampTake(t){if(!t||t.st!=='home')return true;const keep=[];for(const q of t.loot){if(q.k==='glim')inv.glimmer+=q.n;else if(q.k==='prism')inv.prism+=q.n;else if(q.k==='shard')inv.shards[q.id]=(inv.shards[q.id]||0)+q.n;else if(q.k==='key'){prog.keys=prog.keys||{};prog.keys[q.id]=keyN(q.id)+q.n;}
     else if(inv.bag.length<BAG){q.it.id=uid++;inv.bag.push(q.it);G.newBag++;if(q.it.rarity==='relic'){G.relicsFound++;prog.codex[q.it.name]=(prog.codex[q.it.name]||0)+1;}}else keep.push(q);}
   t.loot=keep;if(keep.length){save();return false;}const up=lampXp(t.who,FARXP[t.far]*(t.full?3:1));endTrip(t);G.lampUp=up?t.who:null;refresh();save();return true;}
+const sizeOk=n=>[0,1,2].includes(n)?n:-1; // how full: a little, half, all that fits, or -1 when you chose it yourself
 function loadTrip(x,d){if(!x||!['away','home','lost','trail','ready','fight'].includes(x.st)||!CREW[x.who]||!ROADS[x.place]||!FARS[x.far]||!Array.isArray(x.loot))return null;
   return{st:x.st==='trail'?'ready':x.st, // up to version 125 there were signs to find first
-    who:x.who,place:x.place,far:x.far,safe:x.safe|0,val:Math.max(0,x.val|0),L:clamp(x.L|0,LAMPFROM,999),dur:+x.dur>0?+x.dur:3e5*clamp(x.left|0,1,2),end:+x.end>0?+x.end:Date.now()+3e5*clamp(x.left|0,1,2),ok:!!x.ok,free:x.free?1:0,esc:x.esc|0,full:x.full?1:0,part:x.part?1:0,met:0,load:{glim:Math.max(0,(x.load||{}).glim|0),sh:Object.fromEntries(Object.entries((x.load||{}).sh||{}).filter(([id,n])=>(askN[id]||SHT.includes(id))&&n>0))},
+    who:x.who,place:x.place,far:x.far,safe:x.safe|0,val:Math.max(0,x.val|0),L:clamp(x.L|0,LAMPFROM,999),dur:+x.dur>0?+x.dur:3e5*clamp(x.left|0,1,2),end:+x.end>0?+x.end:Date.now()+3e5*clamp(x.left|0,1,2),ok:!!x.ok,free:x.free?1:0,esc:x.esc|0,full:x.full?1:0,part:x.part?1:0,met:0,load:{size:sizeOk((x.load||{}).size),glim:Math.max(0,(x.load||{}).glim|0),sh:Object.fromEntries(Object.entries((x.load||{}).sh||{}).filter(([id,n])=>(askN[id]||SHT.includes(id))&&n>0))},
     loot:x.loot.filter(q=>q&&(q.k==='item'?okItem(q.it):q.n>0&&(q.k==='shard'?SHARDS[q.id]:q.k==='key'?APEX[q.id]:['glim','prism'].includes(q.k)))).map(q=>q.k==='item'?{k:'item',it:fixItem(q.it,d)}:q)};}
 function loadExp(p,d){const e=newExp(),x=p.exp;if(x&&typeof x==='object'){for(const k in CREW)if(x.crew&&x.crew[k]>0)e.crew[k]=x.xv===2?Math.min(999,x.crew[k]|0):RANKAT[[1,3,6,10,15].filter(q=>x.crew[k]>=q).length];e.seen=+x.seen||0;e.fast=x.fast||/^Test /.test(p.name||'')?1:0;e.n=x.n|0;e.won=x.won|0;
     for(const q of Array.isArray(x.trips)?x.trips:[x]){const t=loadTrip(q,d);if(t&&!e.trips.some(o=>o.who===t.who))e.trips.push(t);} // up to version 124 there was one trip, and it was the whole record
     for(const k in ROADS){const a=x.asks&&x.asks[k];if(a&&(a.t>0||a.until>0)&&(a.k===''||a.k==='slot'&&SLOTS.includes(a.id)||a.k==='sh'&&askN[a.id]))e.asks[k]={k:a.k,id:a.id,n:a.k==='slot'?2:clamp(a.n|0,askN[a.id],askN[a.id]*6),until:+a.until||Date.now()+a.t*12e5};}if(Object.keys(e.asks).length<3)e.asks={};
-    const l=x.last;if(l&&ROADS[l.place]&&FARS[l.far]){e.last={place:l.place,far:l.far,glim:Math.max(0,l.glim|0),sh:{}};for(const id in l.sh||{})if(askN[id]||SHT.includes(id))e.last.sh[id]=Math.max(0,l.sh[id]|0);}}
+    const l=x.last;if(l&&ROADS[l.place]&&FARS[l.far]){e.last={size:sizeOk(l.size),place:l.place,far:l.far,glim:Math.max(0,l.glim|0),sh:{}};for(const id in l.sh||{})if(askN[id]||SHT.includes(id))e.last.sh[id]=Math.max(0,l.sh[id]|0);}}
   loadOutfit(e,x,d);e.cart=clamp((x&&x.cart)|0,0,9);
   prog.exp=e;{const was=e.seen;G.lampAway=lampTick().length&&Date.now()-was>12e4?Date.now()-was:0;}const f=e.trips.find(t=>t.st==='fight');if(f){if(f.esc<1){f.esc++;f.st='ready';}else{lampLose();G.lairLost=null;}}} // the page closed during the fight: once the door is still open, the second time it counts as lost
 // ---- the lair: one life, no way back, and whoever is in the cage watches
-const inLair=()=>G.mode==='level'&&G.info&&G.info.apex==='snuffer',LAIRSEE=430;
-function startLair(e){if(!e||e.st!=='ready'||huntTrip())return;e.st='fight';save();const F=FARS[e.far];BOSSES.snuffer.hp=F.hp;APEX.snuffer.hard=F.hard;APEX.snuffer.marks=e.far?[.75,.5,.25]:[.66,.33];G.modIds=[];computeMod();forgetLevel();closeAll(true);G.portalLatch=false;genRift(e.L,'snuffer');G.lives=1;G.tw={see:LAIRSEE};
-  const [cx,cy,R]=arena(),q=openNear(cx-R*.55,cy-R*.55,cx,cy);G.cage={m:CREW[e.who].m,x:q[0],y:q[1],face:Math.PI/4,s:.3,walk:0,go:null};SND.portal();after(1.5,()=>toast(`${CREW[e.who].n} is in the cage. You have <b>one life</b>, and there is no way back`,6000));}
+const inLair=()=>G.mode==='level'&&G.info&&G.info.apex==='snuffer',LAIRSEE=520,lairCap=()=>[.35,.42,.5][(huntTrip()||{far:1}).far]; // one mistake is never the end
+// whoever sits in the cage lifts you up once
+function lairHold(){const t=huntTrip(),b=G.boss;if(!t||!inLair()||G.lairUp||!b||b.dead)return false;G.lairUp=1;P.life=ST.maxLife*.6;P.es=ST.maxEs;P.ifr=3;P.flask=Math.max(1,P.flask);teles=[];shots=[];FX.pillar(P.x,P.y,170);if(G.cage)FX.pillar(G.cage.x,G.cage.y,110);SND.phoenix();G.slowT=.8;G.slowTo=.3;UI.banner(`${CREW[t.who].n} holds up a light for you`,'That works only once','#ffd890',3);return true;}
+function startLair(e){if(!e||e.st!=='ready'||huntTrip())return;e.st='fight';save();const F=FARS[e.far];BOSSES.snuffer.hp=F.hp;APEX.snuffer.hard=F.hard;APEX.snuffer.marks=e.far?[.75,.5,.25]:[.66,.33];G.modIds=[];computeMod();forgetLevel();closeAll(true);G.portalLatch=false;genRift(e.L,'snuffer');G.lives=1;G.lairUp=0;G.tw={see:LAIRSEE};
+  const [cx,cy,R]=arena(),q=openNear(cx-R*.55,cy-R*.55,cx,cy);G.cage={m:CREW[e.who].m,x:q[0],y:q[1],face:Math.PI/4,s:.3,walk:0,go:null};SND.portal();after(1.5,()=>toast(`${CREW[e.who].n} sits in the cage and can lift you up <b>once</b>. There is no way back`,5000));}
 function lairWon(b){const e=huntTrip(),X=prog.exp,N=CREW[e.who].n,I=LAMPREL,odds=[40,22,7].map(v=>v*[.8,1,1.6][e.far]);G.boss=null;G.slowT=1.8;G.slowTo=.15;G.trauma=1;G.flash=.9;G.flashC=[1,.8,.4];SND.bossDie();shots=[];teles=[];G.tw={};for(const m of mobs)if(!m.dead&&m.extra)after(rnd(.05,.5),()=>rawDmg(m,1e12,'void'));
   if(G.cage){G.cage.open=1;FX.pillar(G.cage.x,G.cage.y,90);}hoard(b,10,[['rare',40],['glimmer',30],['prism',14],['magic',10]]);
   const first=!X.won;X.won++;let any=false;after(2.1,()=>{I.forEach((q,i)=>{if(Math.random()*100<odds[i]||first&&i===0||i===1&&!any&&X.won%4===0){any=true;after(.35*i,()=>dropThe(b,q));}});if(Math.random()<[.35,.6,1][e.far])after(1.2,()=>dropBx(b,'snuffer'));if(Math.random()<[0,.01,.03][e.far])after(1.6,()=>dropShardOf(b,'eternal'));});
@@ -100,25 +103,27 @@ const FLAMEC=[2.6,1.4,.35];
 Object.assign(BSAY,{flame:['Carry the flame to the cage','#ffcf80'],lit:['Stay in the light','#ffcf80']});
 Object.assign(BOSS_ATK,{
   // he drinks the light of the hall. The last flame lies on the far side, and only the cage can hold it
-  flame(b){const [cx,cy,R]=arena(),C=G.cage||{x:cx,y:cy},a=Math.atan2(cy-C.y,cx-C.x)+rnd(-.5,.5),f=openNear(cx+Math.cos(a)*R*.62,cy+Math.sin(a)*R*.62,cx,cy),T=b.rage?8:9.5;let has=0,next=1.3;goMid(b);SND.windup('void',2);
+  flame(b){const [cx,cy,R]=arena(),C=G.cage||{x:cx,y:cy},a=Math.atan2(cy-C.y,cx-C.x)+rnd(-.5,.5),f=openNear(cx+Math.cos(a)*R*.62,cy+Math.sin(a)*R*.62,cx,cy),T=b.rage?10:12;let has=0,next=1.8;goMid(b);SND.windup('void',2);
     const over=()=>{if(G.tw)G.tw.see=LAIRSEE;};
-    mech(b,{step(){const t=this.t;if(G.tw)G.tw.see=lerp(LAIRSEE,has?190:135,Math.min(1,t/(T*.75)));if(!has&&Math.hypot(P.x-f[0],P.y-f[1])<50){has=1;SND.shrine();FX.ring(P.x,P.y,70,0xffc060);}
-        if(t>=next&&t<T-.7){next=t+(b.rage?.72:.95);const q=lead(.5);tele({k:'c',x:q[0],y:q[1],r:70,dur:.85,dmg:b.dmg*1.2,c:b.def.glow});}
+    mech(b,{hold:1,want:()=>has?[C.x,C.y]:f,step(){const t=this.t;if(t<2)shots=[];if(G.tw)G.tw.see=lerp(LAIRSEE,has?330:260,Math.min(1,t/(T*.75)));if(!has&&Math.hypot(P.x-f[0],P.y-f[1])<50){has=1;SND.shrine();FX.ring(P.x,P.y,70,0xffc060);}
+        if(t>=next&&t<T-.7){next=t+(b.rage?1:1.35);const q=lead(.5);tele({k:'c',x:q[0],y:q[1],r:64,dur:1,dmg:b.dmg*.9,c:b.def.glow});}
         if(has&&Math.hypot(P.x-C.x,P.y-C.y)<78){over();FX.pillar(C.x,C.y,150);G.flash=.5;G.flashC=[1,.8,.4];daze(b,3.4,'The light burns his eyes');return false;}
         if(t<T)return;over();G.flash=.4;G.flashC=[.3,.2,.5];SND.boom(1);G.trauma=.9;FX.blast(P.x,P.y,170,'void',true);hurt(b.dmg*1.6,'dark');return false;},
       draw(put,ground,t){const x=(has?P.x:f[0])*U,z=(has?P.y:f[1])*U,y=has?3.1:1.1,w=Math.sin(t*13)*.1;put({bA:[x,y-.5,z],bB:[x+w,y+.8,z],bC:[...FLAMEC,2],bW:[.9,1]});if(!has){ground(f[0],f[1],50,50,7,0,FLAMEC,1.6);put({bA:[x,0,z],bB:[x,9,z],bC:[1.5,.8,.2,.7],bW:[1.1,1]});}
-        ground(C.x,C.y,78,78,7,0,has?SAFEC:[.8,.6,.3],has?1.8:.7);if(has)put({bA:[C.x*U,0,C.y*U],bB:[C.x*U,9,C.y*U],bC:[.3,1.5,.8,.8],bW:[1.2,1]});const k=this.t/T;ground(cx,cy,R*1.2*(1-k)+40,R*1.2*(1-k)+40,7,0,[1.2,.5,.1],.6);}});b.cast=.6;},
+        ground(C.x,C.y,78,78,7,0,has?SAFEC:[.8,.6,.3],has?1.8:.7);if(has)put({bA:[C.x*U,0,C.y*U],bB:[C.x*U,9,C.y*U],bC:[.3,1.5,.8,.8],bW:[1.2,1]});{const a=Math.atan2((has?C.y:f[1])-P.y,(has?C.x:f[0])-P.x),d=Math.hypot((has?C.y:f[1])-P.y,(has?C.x:f[0])-P.x);if(d>150)lampArrow(put,P.x,P.y,a,62+6*Math.sin(t*7),has?[.4,1.9,1]:FLAMEC);}const k=this.t/T;ground(cx,cy,R*1.2*(1-k)+40,R*1.2*(1-k)+40,7,0,[1.1,.12,.08],.4);}});b.cast=.6;},
   // he puts out every light but one, and that one wanders. It starts where you stand. Outside it the dark bites, a little at a time
-  lit(b){const [cx,cy,R]=arena(),T=b.rage?9:8,r=b.rage?112:132,sp=b.rage?135:112;let x=P.x,y=P.y,to=null,out=0,bite=0,wait=1.3;b.hide=true;teles=[];shots=[];FX.vanish(b);SND.shade(1);if(G.tw)G.tw.see=620;
+  lit(b){const [cx,cy,R]=arena(),T=b.rage?8.5:8,r=b.rage?130:150,sp=b.rage?122:100;let x=P.x,y=P.y,to=null,out=0,bite=0,wait=1.3;b.hide=true;teles=[];shots=[];FX.vanish(b);SND.shade(1);if(G.tw)G.tw.see=640;
     const next=()=>{const a=Math.atan2(y-cy,x-cx)+Math.PI+rnd(-1.1,1.1),d=R*rnd(.2,.6);to=openNear(cx+Math.cos(a)*d,cy+Math.sin(a)*d,cx,cy);};
-    mech(b,{hold:1,lit:1,pos:()=>[x,y],step(dt){const t=this.t;if(t<1.6&&teles.length)teles=teles.filter(q=>q.k==='p'); // nothing he started before this may land in the light
+    mech(b,{hold:1,lit:1,pos:()=>[x,y],step(dt){const t=this.t;b.dash=null;if(t<3.4){shots=[];if(teles.length)teles=teles.filter(q=>q.k==='p');} // nothing he started before this may land in the light
         b.immune=Math.max(b.immune,.15);
         if((wait-=dt)<=0){if(!to)next();const dx=to[0]-x,dy=to[1]-y,l=Math.hypot(dx,dy);if(l<6){to=null;wait=.45;}else{const s=Math.min(l,sp*dt);x+=dx/l*s;y+=dy/l*s;}}
-        if(t>1.3&&Math.hypot(P.x-x,P.y-y)>r+8){out+=dt;if((bite-=dt)<=0){bite=.6;hurt(b.dmg*.22,'dark');FX.ring(P.x,P.y,46,0x9a50ff);}}
+        if(t>1.3&&Math.hypot(P.x-x,P.y-y)>r+8){out+=dt;if((bite-=dt)<=0){bite=.7;hurt(b.dmg*.22,'dark');FX.ring(P.x,P.y,46,0x9a50ff);}}
         if(t<T)return;if(G.tw)G.tw.see=LAIRSEE;const q=openNear(x+60,y,cx,cy);b.x=q[0];b.y=q[1];b.hide=false;b.immune=0;FX.pillar(x,y,90);if(out<1.2)daze(b,3.2,'The light finds him');return false;},
       draw(put,ground,t){const k=1+.02*Math.sin(t*5),X=x*U,Z=y*U;ground(x,y,r,r,0,0,[1,.62,.2],.34);ground(x,y,r*k,r*k,7,0,FLAMEC,2.2);put({bA:[X,0,Z],bB:[X,10,Z],bC:[1.5,.85,.25,.55],bW:[1.6,1.2]});if(to){const d=Math.hypot(to[0]-x,to[1]-y);for(let i=1;i<4;i++){const f=Math.min(1,(r+26*i)/(d||1));if(d>r+26*i)ground(x+(to[0]-x)*f,y+(to[1]-y)*f,9,9,0,0,FLAMEC,.9-.2*i);}}}});b.cast=.6;},
 });
-function drawCage(put,ground,t){const c=G.cage;if(c.open||!inLair())return;const x=c.x*U,z=c.y*U,w=1.5;for(let i=0;i<8;i++){const a=i*TAU/8,X=x+Math.cos(a)*w,Z=z+Math.sin(a)*w;put({bA:[X,0,Z],bB:[X,3.9,Z],bC:[.62,.5,.36,1.6],bW:[.16,2]});const A=a+TAU/8;for(const h of [.15,3.9])put({bA:[X,h,Z],bB:[x+Math.cos(A)*w,h,z+Math.sin(A)*w],bC:[.62,.5,.36,1.6],bW:[.18,2]});put({bA:[X,3.9,Z],bB:[x,5,z],bC:[.5,.4,.3,1.4],bW:[.14,2]});}}
+// a bright arrow on the ground that starts at you
+function lampArrow(put,x,y,a,d,c){const C=Math.cos(a),S=Math.sin(a),at=(l,s)=>[(x+C*l-S*s)*U,.35,(y+S*l+C*s)*U],tip=at(d+46,0);for(const [A,w] of [[at(d,0),.2],[at(d+24,18),.24],[at(d+24,-18),.24]])put({bA:A,bB:tip,bC:[...c,2],bW:[w,2]});}
+function drawCage(put,ground,t){const c=G.cage;if(c.open||!inLair())return;const x=c.x*U,z=c.y*U,w=1.5;put({bA:[x,3,z],bB:[x,12,z],bC:[1.3,.75,.25,.4],bW:[.8,1]});for(let i=0;i<8;i++){const a=i*TAU/8,X=x+Math.cos(a)*w,Z=z+Math.sin(a)*w;put({bA:[X,0,Z],bB:[X,3.9,Z],bC:[.62,.5,.36,1.6],bW:[.16,2]});const A=a+TAU/8;for(const h of [.15,3.9])put({bA:[X,h,Z],bB:[x+Math.cos(A)*w,h,z+Math.sin(A)*w],bC:[.62,.5,.36,1.6],bW:[.18,2]});put({bA:[X,3.9,Z],bB:[x,5,z],bC:[.5,.4,.3,1.4],bW:[.14,2]});}}
 // ---- what his things do
 const nearFoe=()=>P.lnN>0;
 function lampMore(m){const s=ST.sp;let k=1;if((s.lnlight||ST.bxsee)&&Math.hypot(m.x-P.x,m.y-P.y)<260+(m.r||0))k*=(s.lnlight?1.25:1)*(1+(ST.bxsee||0)/100);if(s.lnwick&&P.wkT>G.t)k*=1+.02*(P.wk||0);return k;}

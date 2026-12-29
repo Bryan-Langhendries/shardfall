@@ -28,9 +28,9 @@ function forgePage(){const it=sel,bag=[...inv[fSrc]].sort((a,b)=>RK[b.rarity]-RK
    ${touchOn?'':tray}</section>
   <section class="fdo">${right}</section></div>`;}
 // what you are now, and what the item on the anvil would make of you
-function forgeStats(it){const at=it&&bestSpot(it),worn=!it||!at||!!spotOf(it),A=ST,B=worn?ST:calcStats(tryOn(it,at)),a=rate(A),b=worn?a:rate(B),l=[['Damage',a.off*100,b.off*100],['Toughness',a.def,b.def],['Life',A.maxLife,B.maxLife],['Shield',A.maxEs,B.maxEs],['Mana',A.maxMana,B.maxMana],['Crit',A.crit,B.crit,'%'],['Speed',A.cast,B.cast,'%'],['Area',A.area,B.area,'%'],...Object.keys(RES).map(e=>[RES[e].n,resOf(e,A),resOf(e,B),'%',RES[e].c])];
+function forgeStats(it){const sp=mySpd()==='cast'?'castP':'atkP',at=it&&bestSpot(it),worn=!it||!at||!!spotOf(it),A=ST,B=worn?ST:calcStats(tryOn(it,at)),a=rate(A),b=worn?a:rate(B),l=[['Damage',a.off*100,b.off*100],['Toughness',a.def,b.def],['Life',A.maxLife,B.maxLife],['Shield',A.maxEs,B.maxEs],['Mana',A.maxMana,B.maxMana],['Crit',A.crit,B.crit,'%'],['Speed',A[sp],B[sp],'%'],['Area',A.area,B.area,'%'],...Object.keys(RES).map(e=>[RES[e].n,resOf(e,A),resOf(e,B),'%',RES[e].c])];
   return `<div class="fstats"><h4>${worn?'Your stats':'If you wear it'}</h4><dl>${l.map(([n,x,y,u='',c])=>{const d=Math.round(y)-Math.round(x);return `<div><dt ${c?`style="color:${c}"`:''}>${n}</dt><dd class="num ${d>0?'good':d<0?'badc':''}">${num(y).replace('-','−')}${u}</dd></div>`;}).join('')}</dl></div>`;}
-function forgeClick(d){let r=null;if(d.fsrc){fSrc=d.fsrc;SND.ui();renderBook();return true;}if(d.ftab){fTab=d.ftab;cutting=false;SND.ui();renderBook();return true;}
+function forgeClick(d){let r=null;if(d.fsrc){fSrc=d.fsrc;SND.ui();renderBook();const b=$('.fbag');if(b)b.scrollTop=0;return true;}if(d.ftab){fTab=d.ftab;cutting=false;SND.ui();renderBook();return true;}
   if(d.forge){cutting=false;if(d.forge==='soul'){askSoul=!askSoul;SND.ui();renderBook();return true;}askSoul=false;r=useShard(d.forge,sel);}
   else if(d.soul){r=useShard('soul',sel,+d.soul);askSoul=false;}
   else if(d.bench){if(d.bench==='strip'){cutting=!cutting;SND.ui();msg='';renderBook();return true;}cutting=false;r=bench(d.bench,sel);}

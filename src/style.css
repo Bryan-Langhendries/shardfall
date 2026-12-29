@@ -895,6 +895,12 @@ body.touch{position:fixed;inset:0;overscroll-behavior:none;-webkit-touch-callout
 .tmap .nd.on :is(circle,rect):not(.in){fill:color-mix(in srgb,var(--c) 55%,#1a1712);stroke:#fff6dc;stroke-width:5}.tmap .nd.bs.on circle{fill:var(--c);stroke-width:3}body:not(.touch) .tmap .nd.on{filter:drop-shadow(0 0 7px var(--c))}
 .tmap .nd:not(.on):hover :is(circle,rect):not(.in){stroke:#fff!important}
 
+/* gem sockets */
+.tmap .nd .hole{fill:none;stroke:#8b867b;stroke-width:2}.tmap .nd.on .hole{stroke:#fff6dc}.gem{fill:var(--gc);stroke:#0b0a08;stroke-width:1.5;pointer-events:none}.gemf{fill:#fff;opacity:.45;pointer-events:none}.hole{pointer-events:none}
+.tmap .nd.plan.late :is(circle,rect){stroke:#8f8569!important;stroke-dasharray:3 5}.tmap .nd.plan.late .ico{opacity:.65!important}
+.gembox{margin-top:10px;padding:12px;background:#1a1815;box-shadow:var(--up)}.gembox h3{font:600 19px var(--head);margin:0 0 8px}.gembox h3 small{font:500 14px var(--body);color:var(--dim)}.gembox p{margin:0;line-height:1.3}
+.gembox button[data-gem]{display:flex;gap:10px;align-items:center;text-align:left;width:100%;padding:7px 9px;margin-bottom:5px;background:#24211c;line-height:1.25;font-size:15px}.gembox button[data-gem]:hover{background:#2e2a23}.gembox button.on{box-shadow:inset 0 0 0 2px var(--c)}.gembox b{display:block;color:var(--c);font-size:16px}.gembox u{display:block;text-decoration:none;color:var(--dim);font-size:14px}.gemp{width:34px;height:34px;flex:none}.gemp circle{fill:none}
+
 /* the Lantern Expedition */
 #npc[data-at=lamp]{width:min(1180px,calc(100vw - 24px));background:radial-gradient(ellipse 50% 55% at 50% 40%,#3a2609 0,#14110c 55%,#0c0d0f 100%);box-shadow:inset 0 0 0 1px #5a4420,0 20px 70px #000}
 .lamp{display:grid;grid-template-columns:430px minmax(0,1fr);gap:18px}.lamp h4,.lh4{font:600 16px var(--head);color:#e8c080;margin:0 0 7px}.lgo h4:not(:first-child){margin-top:12px}
@@ -927,3 +933,67 @@ body.touch{position:fixed;inset:0;overscroll-behavior:none;-webkit-touch-callout
 .land #npc[data-at=lamp] .msg{position:fixed;z-index:5;top:6px;left:14px;right:290px;height:38px;margin:0;padding:0;display:flex;align-items:center;background:#1a1815;box-shadow:none;line-height:1.1}
 .land #npc .lcup:has(.btn:disabled){order:8}.land .lcrew .ogo::after{content:"";position:absolute;inset:-4px -4px -4px -6px}.land #npc .lshs button,.land #npc .lshs .lall,.land #npc .lgl .lall{height:40px}
 .land .lhv{display:none}@media(max-height:375px){.land .lwait .lsvg{width:58px;height:74px}.land .lwait{gap:8px}}
+.mvk{cursor:pointer}.mvk i{font-style:normal;margin-left:6px;opacity:.6}.mvk:hover{box-shadow:0 0 0 2px var(--brass)!important}.touch .spell .top .mvk{display:block;font-size:14px;padding:3px 10px}
+.mvr{position:absolute;inset:0;z-index:3;background:#100f0df2;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;align-content:center}.mvr span,.mvr small{flex:0 0 100%;font-size:15px;color:var(--bone);line-height:1.2}.mvr small{font-size:13px;color:var(--dim)}.mvr span{display:flex;justify-content:space-between;align-items:center}.mvx{padding:2px 8px;color:var(--bone);font-size:16px}.mvr .btn{flex:1 1 0;display:grid;justify-items:center;align-content:start;gap:3px;padding:6px 2px;font-size:13px;line-height:1.1;min-width:0}.mvr .photo{width:44px!important;height:44px!important;aspect-ratio:1!important;margin:0}.land .mvr{padding:4px 6px;gap:4px}.land .mvr small{display:none}.land .mvr .photo{width:30px!important;height:30px!important}.land .mvr .btn{font-size:12px;padding:3px 1px}.keyb{margin-left:10px;font-size:14px;padding:3px 10px}
+/* ---- menus, round two */
+.resh{font:600 18px var(--head);color:#e6c98c;margin:12px 0 6px;padding-bottom:3px;border-bottom:1px solid #ffffff17!important}.stats .full .resh{font:600 18px var(--head);color:#e6c98c}.resh small{display:block;font:500 14px/1.25 var(--body);color:var(--dim);letter-spacing:0}
+.bookh{align-items:center}
+body:not(.touch) #book:not(.forging):not([data-at=tree]){width:min(1290px,100%);height:min(790px,100%)}
+body:not(.touch) #book[data-at=tree] #tabs{padding-left:calc(40px + max(0px,(100% - 1266px)/2));padding-right:calc(26px + max(0px,(100% - 1266px)/2))}
+/* the buttons under the bag show what they would break */
+.items section:has([data-do=junk]:hover) .cell:not(.goj):not(.undo),.items section:has([data-do=weak]:hover) .cell:not(.gone):not(.undo){opacity:.28}.items section:has([data-do=junk]:hover) .goj,.items section:has([data-do=weak]:hover) .gone{outline:2px solid #ff8a6a;outline-offset:-2px}
+.good1 em{display:block;font-style:normal;font-size:14px;color:var(--dim)}
+.rws small{display:block;font:500 13.5px/1.2 var(--body);opacity:.8}.jb{display:flex;align-items:center;gap:10px;font-size:15px}.jobs .jb .bar{flex:1;margin:0}.jobs .swap.bad{box-shadow:0 0 0 2px #ffb0a0}
+.mapc .els{font-size:14px;color:#c9c0ae}.mapc u{background:var(--brass);color:#1a1208}
+body:not(.touch) #dev{width:min(1180px,100%);align-self:start;margin-top:max(0px,calc((100vh - 832px)/2))}
+.tzoom button{display:grid;place-items:center;padding:0;text-align:center}
+[data-follow]{width:100%;margin:0 0 10px}
+.tmap .nd.plan.now :is(circle,rect):not(.in){stroke:#ffe3a0!important;stroke-width:5!important;stroke-dasharray:none!important}
+.tmap .nd.way :is(circle,rect):not(.in){stroke:#fff!important;stroke-width:5!important;stroke-dasharray:none!important}.tmap .nd.way .ico{opacity:1!important}.tmap line.way{stroke:#fff!important;stroke-width:5}
+.lwait .btn.pri{min-width:180px}
+/* and on a phone */
+.land .fmsg{order:-1}.land .fmsg:empty{display:none}
+.land .reveal{overflow:clip}.land .reveal .rowx{position:sticky;bottom:-14px;z-index:2;align-self:stretch;justify-content:center;padding:8px;background:#1a1916;box-shadow:0 -8px 14px #000a}
+.land .card12:has(.stamps){padding:3px 12px;margin-bottom:5px}.land .card12 .stamps{display:flex;gap:4px}.land .stamps i{width:15px;height:15px}.land .jready{display:none}
+.land .jobs article{padding:6px 10px}.land .jobs h3{font-size:16px}.land .jobs p{font-size:14px;line-height:1.2;margin:2px 0 4px}.land .jobs header{margin-bottom:2px}.land .jobs h4{padding-top:3px;margin-bottom:3px}.land .jobs .fin h4{margin-top:3px}.land .jobs .fin .rws>*{padding:3px 8px;min-height:44px}
+.land .jobs article:not(.fin) .rws{gap:3px}.land .jobs article:not(.fin) .rws>*{grid-template-columns:24px 1fr;padding:1px 6px;font-size:14px}.land .jobs article:not(.fin) :is(.pic,.q){width:24px;height:24px}.land .jobs article:not(.fin) .rws small{display:inline;margin-left:5px;font-size:13px}.land .jb{font-size:14px;line-height:1}.land .jobs .swap{margin-top:5px;min-height:36px;padding:3px 10px}
+.land .aodds{gap:4px}.land .aodds h4{margin:0 0 3px}.land .aodds>div{grid-template-columns:44px 1fr;gap:8px;padding:3px 8px;font-size:13px;line-height:1.15}.land .aodds span b{font-size:15px}
+.land .spell>.nums~*{order:2}.land .spell>.swapb{order:1!important;margin:4px 0 0}
+.touch .spell .top .mvk{font-size:13px;white-space:nowrap;padding:3px 7px}
+.land .cxn{position:sticky;top:0;max-height:calc(100dvh - 114px);overflow:auto;scrollbar-width:none}
+.land #set>.rowx{position:sticky;bottom:-14px;z-index:2;margin:0 -22px;padding:8px 22px 12px;background:#1a1916}
+.land .go.one{background:#1a1916}.touch .mapc .where{padding-right:122px}.touch .mapc u{white-space:nowrap}
+.land .lwait .btn.pri{padding:8px 16px}.land .lwait:has(.btn.pri){gap:5px;padding:0}.land .lwait:has(.btn.pri) .lsvg{width:46px;height:58px}
+.touch.tall #book[data-at=tree] .talp{grid-template-columns:minmax(0,1fr);height:auto}.land .lwait:has(.btn.pri) .lab{display:none}
+/* ---- search bars */
+.findr{display:flex;align-items:center;gap:8px;margin:0 0 10px;min-width:0}
+.find{position:relative;flex:0 1 380px;min-width:0;display:block}.find svg{position:absolute;left:10px;top:50%;width:17px;height:17px;margin-top:-8.5px;fill:none;stroke:#b5a88a;stroke-width:2;stroke-linecap:round;pointer-events:none}
+.find input{width:100%;height:36px;padding:0 34px;border:0;border-radius:4px;background:#0f0e0c;box-shadow:var(--in),0 0 0 1px #5c4f36;color:#f3ead6;font:inherit;font-size:16px;box-sizing:border-box;user-select:text;-webkit-user-select:text}
+.find input::placeholder{color:#98907f}.find input:focus{outline:0;box-shadow:var(--in),0 0 0 2px #c9a35c}
+.find button{position:absolute;right:0;top:0;width:34px;height:36px;padding:0;background:none;color:#c9bda3;font-size:15px}.find button[hidden]{display:none}
+.fkinds{display:flex;gap:4px;min-width:0}.fkinds button{padding:0 9px;height:36px;font-size:14.5px;white-space:nowrap;background:#211f1a;color:#c9bda3;box-shadow:var(--up)}.fkinds button:hover{color:#fff}.fkinds button.on{background:#c08f3e;color:#17120a;font-weight:600}
+.fcount{font-size:15px;color:#e6c98c;white-space:nowrap}.fcount:empty{display:none}
+body:not(.touch) #npc[data-at=stash]{height:min(800px,calc(100dvh - 24px))}body:not(.touch) .items .grid .cell{aspect-ratio:1/.85}.touch .fkinds .on{order:-1}
+.stash .cell.nof{display:none}.items .cell.nof{opacity:.16}
+#npc[data-at=stash] .findr{flex-wrap:wrap}
+.fhit{color:#ffe08a!important;text-decoration:underline;text-decoration-color:#ffe08a80;text-underline-offset:3px}
+.tside .find{flex:1}
+.tmap.finding .nd:not(.hit):not(.way){opacity:.28}.tmap.finding :is(text:not(.hubn):not(.hubt),line:not(.way)){opacity:.4}
+.tmap.finding .nd.hit :is(circle,rect):not(.in){stroke:#ffd45e!important;stroke-width:6!important;stroke-dasharray:none!important}.tmap.finding .nd.hit .ico{opacity:1!important}
+.tmap .nd.pick.hit :is(circle,rect):not(.in){stroke:#fff!important}
+#talinfo h3 small{font:400 15px var(--body);letter-spacing:0;color:var(--dim)}
+.flist{display:grid;gap:3px;max-height:min(300px,40vh);overflow:auto;margin:8px -8px 0;scrollbar-width:thin;scrollbar-color:#5c4f36 transparent}
+.flist button{display:block;text-align:left;padding:6px 9px;background:#26231d;border-left:3px solid #57524a;line-height:1.25;color:#c9bda3;font-size:14.5px}.flist button b{display:block;color:#f3ead6;font-size:16px}.flist button.on{border-color:var(--c)}.flist button.on b{color:var(--c)}.flist button:hover{background:#39332a}
+.land .findr{margin-bottom:7px}.land .find{flex:0 1 250px}.land .tside .find,.land .items .find{flex:1}
+.land #npc[data-at=stash] .findr{flex-wrap:nowrap}.touch .fkinds{overflow-x:auto;scrollbar-width:none;touch-action:pan-x;flex:1}.touch.tall #npc[data-at=stash] .fkinds{flex:1 0 100%}
+.land .two.stash{height:calc(100dvh - 115px)}.touch .flist{max-height:none}
+/* Hessa's window keeps its top edge where it is, so nothing jumps under the pointer from one page to the next */
+body:not(.touch) #npc[data-at=lamp]{align-self:start;margin-top:max(4px,calc((100vh - 802px)/2))}
+/* the Lantern Expedition, the short way: choices on the left, what comes of them on the right */
+#npc .lamp.easy{grid-template-columns:minmax(0,1fr) 440px}#npc .easy .lout{min-width:0}#npc .easy #lcart{position:relative;top:0;margin:0 0 8px;box-shadow:inset 0 0 0 1px #3a2d18}#npc .easy .lsumt>.lsvg{display:none}#npc .easy #lsum{margin-top:0}#npc .easy .lsend .btn{padding:12px 16px}
+.lnew{margin:0 0 12px;font-size:16px;color:var(--bone)}.lgo h4+.l3{margin-top:0}.lgo [data-lplace]{position:relative;padding-right:46px}.lgo [data-lplace] .pic{position:absolute;right:6px;top:6px;width:36px;height:36px}.l3 button:disabled{opacity:.45}
+.lhas{display:flex;flex-wrap:wrap;gap:5px 14px;margin:10px 0 12px;font-size:15px;color:#cdbb98}.lhas span{display:flex;align-items:center;gap:6px}.lhas .pic{width:24px;height:24px}.easy .lbtn .btn{font-size:15px;flex:0 1 auto;padding:8px 14px}.lask{box-shadow:inset 0 0 0 1px #8fe0a0;color:#b8f0c4}
+.lcrew.fresh [data-lwho]{padding-right:11px}.upb{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+.land #npc .lamp.easy{grid-template-columns:minmax(0,1fr) 340px}.land #npc .easy #lcart{margin:0 0 5px}.land .lnew{font-size:13.5px;margin:0 0 5px;line-height:1.2}.land .lgo [data-lplace]{padding-right:34px}.land .lgo [data-lplace] .pic{width:26px;height:26px;right:4px;top:4px}.land .lhas{font-size:13px;gap:2px 10px;margin:5px 0 6px}.land .lhas .pic{width:20px;height:20px}.land .easy .l3 button{min-height:42px}
+@media(max-width:800px){body:not(.land) #npc .lamp.easy{grid-template-columns:1fr}}
+.land .lgo [data-lplace]{padding-right:9px}.land .lgo [data-lplace] .pic{top:auto;bottom:3px;width:24px;height:24px}.land #npc .easy .lcup:has(.btn:disabled){display:none}

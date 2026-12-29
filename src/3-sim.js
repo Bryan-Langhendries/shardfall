@@ -36,7 +36,7 @@ const MAXLV=100;
 const up=(id,t)=>(prog.ranks[id]||0)>=MODRANK[t]&&prog.mods[id]?prog.mods[id][t]||0:0; // 0 none, 1 or 2 for the chosen upgrade
 // upgrades you could choose and have not been shown yet. Looking into the Spellbook once is enough, the mark on its button then waits for the next one
 // only the skills on your bar count: the book shows no others, so a trained skill you put away would keep the mark on forever
-const upNews=()=>[...new Set(Object.values(prog.skills))].filter(id=>id&&MODS[id]&&!auraOf1(id)).flatMap(id=>(MODS[id]||[]).map((_,t)=>(prog.ranks[id]||0)>=MODRANK[t]&&!up(id,t)&&!prog.seen['up_'+id+t]?'up_'+id+t:0).filter(Boolean));
+const upNews=()=>[...new Set(Object.values(prog.skills))].filter(id=>id&&MODS[id]).flatMap(id=>(MODS[id]||[]).map((_,t)=>(prog.ranks[id]||0)>=MODRANK[t]&&!up(id,t)&&!prog.seen['up_'+id+t]?'up_'+id+t:0).filter(Boolean));
 function bookSeen(){G.newSkill=G.newGl=false;for(const k of upNews())prog.seen[k]=1;if(prog.level>=AURALV)prog.seen.aura=1;}
 const ownKit=()=>prog.look==='hunt'||prog.look==='rogue'||prog.look==='sun'||prog.look==='war'||prog.look==='necro'; // heroes whose powers follow the buttons and not one skill
 const heat=()=>P&&P.heat>0?1+P.heat*.01:1;
@@ -250,11 +250,11 @@ function hurt(d,el){
   P.esT=(ST.sp.cglass?.8:2.5)*(T1('mind.u')?.5:1);if(ST.mom&&P.mana>0){const k=Math.min(P.mana,d*.4);P.mana-=k;d-=k;}if(ST.ci)d=Math.min(d,ST.maxEs*.5);if(P.es>0&&d>0){const k=Math.min(P.es,d);P.es-=k;d-=k;FX.ring(P.x,P.y,44,0x8fd8ff);if(P.es<=0){SND.shatter();shieldBroke();}if(d<=0){P.hurt=Math.max(P.hurt,.25);SND.shield();return;}}
   if(ST.sp.pkMind&&P.mana>0){const k=Math.min(P.mana,d*.25);P.mana-=k;d-=k;}
   if(P.buffs.stone>0)d*=.5;
-  d=Math.min(d,ST.maxLife*(G.boss&&G.bossAwake?G.boss.def.apex?.85:.72:.55)); // nothing takes a full life in one blow
+  d=Math.min(d,ST.maxLife*(G.boss&&G.bossAwake?inLair()?lairCap():G.boss.def.apex?.85:.72:.55)); // nothing takes a full life in one blow
   P.life-=d;P.hurt=1;P.hitBy=el||null;resHint(el,d);if(d>ST.maxLife*.25)G.trauma=Math.max(G.trauma,clamp(d/ST.maxLife,.3,.6));SND.hurt(d/ST.maxLife);FX.playerHit(d);
   if(ST.sp.thorn&&P.thornT<=0){P.thornT=1.5;classBurst();}
   if(P.life<=0){
-    if(lastLight())return;
+    if(lastLight()||lairHold())return;
     if(ST.sp.axdawn&&!(P.axD>G.t)){P.axD=G.t+90;P.life=ST.maxLife;P.es=ST.maxEs;P.ifr=2;FX.pillar(P.x,P.y,220);UI.banner('A new dawn','The Mantle brought you back','#ff9a8a',2.4);SND.phoenix();G.slowT=.8;G.slowTo=.3;return;}
     if(ST.sp.ru_pho&&!G.pho){G.pho=1;P.life=ST.maxLife*.5;P.ifr=2;explode(P.x,P.y,300,160,CL().el,600,{big:true});UI.banner('Not yet','The rune of the Phoenix burned for you','#ffb060',2.4);SND.phoenix();G.slowT=.8;G.slowTo=.3;return;}
     if(ST.sp.dark&&P.darkT<=0){P.darkT=60;P.life=ST.maxLife*.5;P.ifr=2;explode(P.x,P.y,330,260,'void',700,{big:true});UI.banner('Death denied','Mantle of the First Dark','#d890ff',2.4);SND.boom(1);G.slowT=.8;G.slowTo=.3;return;}
@@ -268,7 +268,7 @@ const castTime=id=>{const cd=skCd(id);return cd<=.8/spX(id)+.001||cd<.3?cd:Math.
 function trySkill(slot,ready){
   const id=prog.skills[slot];if(!id||P.cd[slot]>0||P.dashT>0||P.leap||P.fz||P.rush||P.wind||handsBusy(slot,id))return;if(!canUse(id)){noWeapon(id);return;}const paid=SKILLS[id].mana>0&&id!=='cyclone',k={...SKILLS[id],dmg:SD(id)*(id===prog.borrow&&ST.sp.hand?1.4:1)*(P.charged&&paid?2:1)*(isHeavy(id)&&up(id,1)===1?1.4:1)};
   const free=P.buffs.flow>0;let cost=free?0:skCost(id);
-  if(ST.sp.blood){if(P.life<=cost*.8+1)return;}else if(P.mana<cost){if(slot!=='l')UI.noMana();return;}
+  if(ST.sp.blood){if(P.life<=cost*.8+1)return;}else if(P.mana<cost){if(!isFree(id))UI.noMana();return;}
   if(!ready&&windOf(id)>0){startWind(slot,id);return;}
   if(ST.sp.hollow&&ownKit()&&id===BU().k[3])k.dmg*=2;if(gCast(id,k)===false)return;onCast(id,k);apexCast(id,k);if(isRogue()||isHunt())rogueCast(id,k);else if(prog.look==='sun')sunCast(id,k);else if(prog.look==='war')warCast(id,k);else if(prog.look==='necro')necCast(id,k);castAt();if(P.charged&&paid)P.charged=false;
   if(ST.sp.blood)P.life-=cost*.8;else P.mana-=cost;
@@ -356,7 +356,7 @@ function riseAgain(){if(G.state!=='dead'||G.lives<1)return false;bloodOut();Obje
   G.state='play';G.slowT=0;G.timeScale=1;buildFlow(P.x,P.y);FX.ring(P.x,P.y,330,0xffe0a0);FX.nova&&FX.ring(P.x,P.y,190,0xffffff);SND.shrine();return true;}
 function pickup(L){
   if(L.done||!L.landed)return;
-  if(L.gly){L.done=true;gotGlyph(L.gly);return;}
+  if(L.gly){L.done=true;L.gem?gotGem(L.gem):gotGlyph(L.gly);return;}
   if(L.shard){L.done=true;inv.shards[L.shard]+=L.amt;SND.coin(1);UI.shard(L.shard,L.amt);return;}
   if(!L.item){inv[L.tier]+=L.amt;L.done=true;SND.coin(L.tier==='prism');UI.got(L.name,L.tier);return;}
   const it=L.item;

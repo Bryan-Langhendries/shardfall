@@ -1,7 +1,7 @@
 // ============================================================ the gear villagers wear, and what it does on the road
 // prog.exp.gear: {tobin:{weapon,armor,boots,trinket}}, each a whole item, exactly as you gave it. Any item of any class will do: they are not picky
 const OUTKIND=it=>it.slot==='weapon'||isQuiver(it)?'weapon':it.slot==='boots'?'boots':it.slot==='ring'||it.slot==='amulet'?'trinket':'armor';
-const OUTS={weapon:{n:'Weapon',i:'weapon'},armor:{n:'Armor',i:'armor',d:'body armor, helm, gloves or shield'},boots:{n:'Boots',i:'boots'},trinket:{n:'Trinket',i:'ring',d:'ring or amulet'}};
+const OUTS={weapon:{n:'Weapon',i:'weapon'},armor:{n:'Armour',i:'armor',d:'body armour, helm, gloves or shield'},boots:{n:'Boots',i:'boots'},trinket:{n:'Trinket',i:'ring',d:'ring or amulet'}};
 const outfitOf=k=>prog.exp.gear[k]||{},crewWorn=()=>Object.values(prog.exp.gear).flatMap(g=>Object.values(g)).filter(Boolean);
 // ---- how good a piece is on the road: 1 is a great rare from deep down. Its level, its rarity, and how many good stats it has
 const OUTT=[.5,1,.95,.8,.55,.35];

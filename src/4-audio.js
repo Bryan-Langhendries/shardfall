@@ -84,7 +84,8 @@ const Synth={
   death(){duck(.1,2.5);clip('mand',.7,{fix:1,rev:.4});clip('thump',.6,{at:.5,rate:.8});clip('drumX',.6,{at:.15,rate:.8});},
   boom(v=1){if(!gate('boom',.06))return;clip('quake',.62*v,{rate:rnd(1,1.2),len:1.1});clip('rock',.5*v,{rate:.7});clip('fire',.42*v,{rate:.8,pan:side()});},
   nova(){clip('ice',.55,{rate:1.05});clip('shard',.22,{at:.05,rate:.8});clip('soft',.25,{rate:.8});},
-  spark(){if(gate('spark',.05))clip('shock',.42,{rate:rnd(1.5,1.8),len:.2,pan:side(),hp:300});},
+  // three parts of one spark: the snap with body, a bright crackle on top, and now and then a last fizz after it
+  spark(){if(!gate('spark',.05))return;const p=side();clip('shock',.62,{rate:rnd(1.05,1.25),len:.3,pan:p,hp:160,rev:.1});clip('shock',.34,{rate:rnd(1.9,2.3),len:.2,at:.035,pan:-p,hp:1400,rev:.05});if(gate('sparkF',.16)){clip('elL',.3,{rate:rnd(1.15,1.35),len:.34,pan:p,rev:.08});clip('shock',.22,{rate:rnd(1.6,2),from:.08,len:.16,at:.12,pan:p,hp:1800,rev:.05});}},
   meteorFall(){clip('fire',.4,{rate:.65,a:.25});},
   arc(){if(!gate('arc',.05))return;clip('shock',.5,{rate:rnd(1,1.25),len:.4,pan:side()});if(gate('arcT',.5))clip('thunder',.18,{rate:1.4,len:.7});},
   cyclone(){clip('burn',.4,{rate:.9});clip('swing',.4,{rate:.7});},
@@ -199,7 +200,7 @@ const Synth={
   barEnd(){clip('glassH',.4,{rate:.9});clip('ward',.45,{rate:.8,len:.8,rev:.3});clip('thump',.55,{rate:.85});},
   halo(){clip('swing',.4,{rate:1.05,pan:side()});clip('metalH',.12,{rate:.8,len:.4,rev:.3});},
   wrath(){duck(.5,1);clip('drumX',.6,{rate:.9});clip('ward',.55,{rate:.7,rev:.4});clip('thunder',.3,{rate:.8,len:1.1});clip('slam',.35,{rate:.9,len:.7});},
-  sspark(){if(gate('sspark',.08)){clip('shock',.3,{rate:rnd(1.35,1.6),len:.24,pan:side(),hp:260});clip('shoot',.1,{rate:rnd(1.2,1.4),len:.2,pan:side()});}},
+  sspark(){if(!gate('sspark',.08))return;const p=side();clip('shock',.44,{rate:rnd(1.1,1.3),len:.28,pan:p,hp:180});clip('shock',.24,{rate:rnd(1.9,2.3),len:.18,at:.035,pan:-p,hp:1400,rev:.05});if(gate('ssparkF',.2))clip('elL',.2,{rate:rnd(1.2,1.4),len:.3,pan:p,rev:.08});clip('shoot',.1,{rate:rnd(1.2,1.4),len:.2,pan:p});},
   sbolt(){if(gate('sbolt',.07))clip('cloth',.26,{rate:rnd(1.4,1.7),len:.25,pan:side()});if(gate('sbolt2',.25))clip('blink',.13,{rate:1.4,len:.3});},
   corpse(i=0){if(!gate('corpse',.05))return;clip('slamB',.62-.05*Math.min(6,i),{rate:rnd(1.12,1.34),len:.6,pan:side()});clip('soft',.5,{rate:rnd(.62,.8),pan:side()});},
   ghostBolt(){if(gate('gbolt',.09))clip('blink',.13,{rate:rnd(1.5,1.8),pan:side()});},

@@ -10,17 +10,20 @@ const LINES={
 };
 const head=(n,line)=>`<div class="hd"><div><h2>${n.name}</h2><p>${line}</p></div><div class="rowx num" style="flex:none"><span class="cost g">${inv.glimmer} Glimmer</span><span class="cost p">${inv.prism} Prism${inv.prism===1?'':'s'}</span>${XB}</div></div>`;
 let who=null,line='',note='',selL=1;
-function openNpc(n){who=n;note='';revealed=altIt=altRes=altRun=null;altArm=false;line=LINES[n.id]?pick(LINES[n.id]):'';P.goal=null;SND.talk(n.id);if(n.id==='stash'){syncStash();Cloud.fresh();}
+function openNpc(n){clearFind();who=n;note='';revealed=altIt=altRes=altRun=null;altArm=false;line=LINES[n.id]?pick(LINES[n.id]):'';P.goal=null;SND.talk(n.id);if(n.id==='stash'){syncStash();Cloud.fresh();}
   if(n.id==='way'){openWay();return;}
   if(n.id==='smith'){atSmith=true;if(touchOn)fTab='H';msg='';openBook('items');
     sel=null;cutting=askSoul=false;renderBook();if(!prog.seen.orsa2)toast('Orsa: Put it on the anvil. Shards are luck, my bench is not',6000);prog.seen.orsa2=1;prog.seen.orsa=1;save();return;}
   if(n.id==='capt'){fillBounties();const a=clamp(Math.floor((G.maxLevel-1)/10),0,5);if(prog.told!==a){prog.told=a;line=REALMS[a].story;}}
   if(n.id==='lamp')lampOpenNow();openVeil('#vNpc');renderNpc();}
-function renderNpc(){hideTip();$('#npc').dataset.at=who.id;$('#npc').innerHTML=head(who,line)+({trade:tradePage,sage:sagePage,capt:captPage,stash:stashPage,light:lightPage,inn:innPage,altar:altarPage,lamp:lampPage}[revealed?'x':who.id]||revealPage)()+(note&&!revealed?`<div class="msg" role="status">${esc(note)}</div>`:'');if(who.id==='lamp')$('#npc').scrollTop=0;}
+// a list you scrolled stays where it was after every click, as long as you are in the same window
+const keepLists=(box,q,f)=>{const at=box.dataset.at,Y=[...box.querySelectorAll(q)].map(e=>e.scrollTop);f();if(box.dataset.at===at)box.querySelectorAll(q).forEach((e,i)=>{if(Y[i])e.scrollTop=Y[i];});};
+function renderNpc(){keepTyping(()=>keepLists($('#npc'),'.stash section,.agear',()=>{renderNpc1();applyFind();}));}
+function renderNpc1(){hideTip();$('#npc').dataset.at=who.id;$('#npc').innerHTML=head(who,line)+({trade:tradePage,sage:sagePage,capt:captPage,stash:stashPage,light:lightPage,inn:innPage,altar:altarPage,lamp:lampPage}[revealed?'x':who.id]||revealPage)()+(note&&!revealed?`<div class="msg" role="status">${esc(note)}</div>`:'');if(who.id==='lamp')$('#npc').scrollTop=0;}
 
 // ---- trader: stock changes with every level you clear
 function offerBtn(o,i){const c=`${o.was?`<s>${o.was}</s> `:''}${cost(o.p,'glimmer')}`,off=inv.glimmer>=o.p?'':'disabled';
-  if(!o.it)return `<button class="good1 r-shard" data-buy="${i}" title="${esc(SHARDS[o.id].d)}" ${off} style="--r:${SHARDS[o.id].c}"><span class="cell">${paint(PICN[o.id])}</span><span><b>${o.n} ${SHARDS[o.id].n}${o.n>1?'s':''}</b>${c}</span></button>`;
+  if(!o.it)return `<button class="good1 r-shard" data-buy="${i}" title="${esc(SHARDS[o.id].d)}" ${off} style="--r:${SHARDS[o.id].c}"><span class="cell">${paint(PICN[o.id])}</span><span><b>${o.n} ${SHARDS[o.id].n}${o.n>1?'s':''}</b><em>${SHARDS[o.id].s}</em>${c}</span></button>`;
   return `<button class="good1 r-${o.it.rarity}" data-buy="${i}" data-shop="${i}" ${off}>${cell(o.it,null,{up:true}).replace(/<(\/?)button/g,'<$1span').replace(/data-item="\d+"/,'')}<span><b>${esc(o.it.name)}</b><em>${o.it.rune?`${o.it.slot==='weapon'?typeTxt(o.it)+', ':''}Rune of ${RUNES[o.it.rune].n}`:o.g==='base'?`${o.it.slot==='weapon'?typeTxt(o.it):SLOTN[o.it.slot]}, 4 free stats`:o.it.slot==='weapon'?typeTxt(o.it):SLOTN[o.it.slot]}</em>${c}</span></button>`;}
 function tradePage(){const part=(g,t,d)=>{const l=prog.shop.map((o,i)=>[o,i]).filter(([o])=>o.g===g);return l.length?`<section><h3>${t}</h3><p class="lab">${d}</p>${l.map(([o,i])=>offerBtn(o,i)).join('')}</section>`:'';};
   return `<div class="shelf">${part('weap','Weapons','Any kind, for any hero')||'<section></section>'}${part('best','For you',`Picked for ${BU().n}`)}${part('base','To craft on','Two top stats, the rest is up to you')}${part('shard','Shards','Cheaper than hunting for them')||'<section></section>'}</div>
@@ -35,26 +38,29 @@ function innPage(){const c=huntCost();return `<p class="lab" style="margin-botto
 // ---- stash
 const STASH=240;
 function stashPage(){const srt=l=>[...l].sort((a,b)=>RK[b.rarity]-RK[a.rarity]||SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot));const B=srt(inv.bag),S=srt(inv.stash);
-  return `<div class="two stash"><section><h3 style="margin-bottom:8px">Your bag, ${B.length} of ${BAG}</h3><div class="grid" data-side="bag">${Array.from({length:BAG},(_,i)=>cell(B[i])).join('')}</div></section><section><h3 style="margin-bottom:8px">Stash of all heroes, ${S.length} of ${STASH}</h3><div class="grid" data-side="stash">${Array.from({length:Math.max(120,Math.min(STASH,Math.ceil(S.length/10+2)*10),S.length)},(_,i)=>cell(S[i])).join('')}</div></section></div><p class="lab" style="margin-top:10px">Click an item to move it across.</p>`;}
+  return findBar('stash',touchOn?'Search your items':'Search, such as extra or fire damage',true)+`<div class="two stash"><section><h3 style="margin-bottom:8px">Your bag, ${B.length} of ${BAG}</h3><div class="grid" data-side="bag">${Array.from({length:BAG},(_,i)=>cell(B[i])).join('')}</div></section><section><h3 style="margin-bottom:8px">Stash of all heroes, ${S.length} of ${STASH}</h3><div class="grid" data-side="stash">${Array.from({length:Math.max(120,Math.min(STASH,Math.ceil(S.length/10+2)*10),S.length)},(_,i)=>cell(S[i])).join('')}</div></section></div><p class="lab" style="margin-top:10px">Click an item to move it across.</p>`;}
 
 // ---- waygate: the acts, great bosses and special maps, each on a page of its own. Maps join them once the acts are done
 let apSel=null,wayTab='acts',mapDiff=0,selA=1;
 const inAct=I=>!I.card&&!I.rift&&!I.side;
 const hexc=n=>'#'+n.toString(16).padStart(6,'0'),diffOf=()=>SIGILS.find(s=>s.df===mapDiff)||null,diffCost=()=>mapDiff?diffOf().cost:0;
-function openWay(){apSel=apSel||Object.keys(APEX)[0];selL=topL();selA=G.maxLevel;wayTab=G.riftMax?'maps':wayTab==='maps'?'acts':wayTab;while(diffCost()>inv.prism)mapDiff--;openVeil('#vDev');renderWay();}
+function openWay(){apSel=apSel||Object.keys(APEX)[0];selL=topL();selA=G.maxLevel;wayTab=G.riftMax?'maps':wayTab==='maps'?'acts':wayTab;while(diffCost()>inv.prism)mapDiff--;openVeil('#vDev');renderWay();showLv();}
+// on a phone the level you picked can lie behind the bar at the bottom
+const showLv=()=>{const b=touchOn&&wayTab==='acts'&&$('#dev .lv .on'),g=b&&$('#dev .go.one');if(!g)return;const d=b.getBoundingClientRect().bottom+12-g.getBoundingClientRect().top;if(d>0)$('#dev').scrollTop+=d;};
+const diffPay=()=>{const c=diffCost();return c?`, ${c} Prism${c>1?'s':''}`:'';};
 // one map on offer: where it is, who waits at the end, and what is different about it
 function mapCard(c,i,small){const I=cardInfo(c,selL),R=REALMS[c.r],t=c.tw&&sigBy(c.tw),hunt=I.boss?relicPool().filter(r=>HOME[r.name]===I.boss&&!r.apex):[],miss=hunt.filter(r=>!prog.codex[r.name]);
   return `<button class="mapc" data-card="${i}" style="--c:${hexc(R.acc)};--f:${hexc(R.floor)}"><span class="where">${prog.maps.fav===c.r&&i===0?'★ ':''}${R.name}</span><h3>${I.name}</h3><span class="lab">${SHAPEN[shapeOf(I)]}</span>
-  <span class="who ${I.boss?'boss':''}">${I.boss?`Guardian: <b>${BOSSES[I.boss].name}</b>`:'A champion waits at the end'}</span>
-  ${t?`<span class="tw">${t.say?`<strong>${t.name}</strong>`:''}<b>${t.d}</b><em>${t.b}</em></span>`:small?'':'<span class="tw plain">An ordinary map</span>'}${mixHtml(I)}${!small&&hunt.length?`<span class="gives">${hunt.slice(0,5).map(r=>`<i class="${prog.codex[r.name]?'':'no'}" title="${esc(r.name)}">${paint(PICN[r.name])}</i>`).join('')}<small>${miss.length?`${miss.length} legendar${miss.length>1?'ies':'y'} here you never found`:'Its own legendaries'}</small></span>`:''}<u>Start</u></button>`;}
+  <span class="who ${I.boss?'boss':''}">${I.boss?`Guardian: <b>${BOSSES[I.boss].name}</b>`:'A champion waits at the end'}</span>${levelEls(I).map(e=>`<span class="els">${resDot(e)} damage, you resist ${resAt(e,levelInfo(selL))}%</span>`).join('')}
+  ${t?`<span class="tw">${t.say?`<strong>${t.name}</strong>`:''}<b>${t.d}</b><em>${t.b}</em></span>`:small?'':'<span class="tw plain">An ordinary map</span>'}${mixHtml(I)}${!small&&hunt.length?`<span class="gives">${hunt.slice(0,5).map(r=>`<i class="${prog.codex[r.name]?'':'no'}" title="${esc(r.name)}">${paint(PICN[r.name])}</i>`).join('')}<small>${miss.length?`${miss.length} legendar${miss.length>1?'ies':'y'} here you never found`:'Its own legendaries'}</small></span>`:''}<u>Start${diffPay()}</u></button>`;}
 const cardsNow=()=>mapCards();
 // how much stronger the monsters are than on the first map
 const mapHard=L=>{const x=v=>v<10?v.toFixed(1).replace('.0',''):Math.round(v),f=(g,m)=>g(PW(L))*m(L)/(g(PW(LAST))*m(LAST));return L>LAST?`Monsters here: Life ×${x(f(hpScale,mapHpAt))}, damage ×${x(f(dmgScale,mapDmgAt))} compared to map ${LAST}. ${mapNo(L)>=MAPHARD-2?`From ${MAPHARD} on they grow much faster.`:''}`:'';};
 const cardRow=small=>`<div class="mapcs">${cardsNow().map((c,i)=>mapCard(c,i,small)).join('')}</div>`;
-function mapsPage(){const top=topL(),n=placesOpen(),c=diffCost(),el=[...new Set(cardsNow().flatMap(c=>levelEls(cardInfo(c,selL))))];
+function mapsPage(){const top=topL(),n=placesOpen();
   return `<div class="lvrow"><div><span class="lab">Map level</span><div class="stepl"><button class="btn" data-lvstep="-1" aria-label="Lower" ${selL<=LAST?'disabled':''}>−</button><b class="num">${mapNo(selL)}</b><button class="btn" data-lvstep="1" aria-label="Higher" ${selL>=top?'disabled':''}>+</button>${selL<top?'<button class="btn" data-lvstep="top">Highest</button>':''}</div></div>
-    <p class="lab">${selL===top?'This is your highest. Clear any map here to open the next level.':'An easier level. Higher ones give better items.'} ${mapHard(selL)} ${prog.level<selL-20?`<b class="bad">You are level ${prog.level}, so this will hurt.</b>`:''}${el.length?` Expect ${el.map(e=>`${resDot(e)} damage, you resist ${resAt(e,levelInfo(selL))}%`).join('. ')}.`:''}</p>
-    <button class="btn pri" data-card="any">Random map</button></div>
+    <p class="lab">${selL===top?'This is your highest. Clear any map here to open the next level.':'An easier level. Higher ones give better items.'} ${mapHard(selL)} ${prog.level<selL-20?`<b class="bad">You are level ${prog.level}, so this will hurt.</b>`:''}</p>
+    <button class="btn" data-card="any">Random map${diffPay()}</button></div>
   ${diffRow()}${cardRow()}<div class="rowx" style="justify-content:space-between;margin:8px 0 16px"><span class="lab">${bdOf().on.length?'Each map you clear brings three new ones.':'New: the <b>Board</b> above lets you choose what your maps are about.'}</span><button class="btn" data-shuffle="1" ${inv.glimmer>=shuffleCost()?'':'disabled'}>Show me other maps ${cost(shuffleCost(),'glimmer')}</button></div>
   ${n>1?`<h3 class="varh">Your preferred place <small>one of the three maps is always there</small></h3><div class="favs">${REALMS.slice(0,n).map((r,i)=>`<button data-fav="${i}" class="${prog.maps.fav===i?'on':''}" style="--c:${hexc(r.acc)}"><b>${r.name}</b><small>${BOSSES[r.mid].name.split(',')[0]} and ${BOSSES[r.boss].name.split(',')[0]}</small></button>`).join('')}</div>`:''}`;}
 // how hard: one row of buttons beside the map level, with a line about the one you picked
@@ -91,7 +97,7 @@ function townClick(d,t){
   else if(d.hunt){const c=huntCost();if(inv.glimmer>=c){inv.glimmer-=c;prog.hunt=d.hunt;SND.coin();note=`Good. The next boss carries what you want: ${SLOTN[d.hunt].toLowerCase()}`;UI.town1();}renderNpc();}
   else if(d.place){const n=npcs.find(n=>n.id===d.place);if(n&&P&&G.mode==='town'&&!anyOpen()){P.goal=n;SND.ui();}}
   else if(boardClick(d)){}
-  else if(d.way){wayTab=d.way;SND.ui();renderWay();}
+  else if(d.way){wayTab=d.way;SND.ui();renderWay();showLv();}
   else if(d.apex){apSel=d.apex;SND.ui();renderWay();}
   else if(d.fight)startApex(d.fight);
   else if(d.lv){selA=+d.lv;SND.ui();renderWay();}

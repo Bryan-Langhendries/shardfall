@@ -36,7 +36,7 @@ const GLMANA={el:.1,shape:.35,fx:.2};
 const GLSELF=['pblades','leap','fjump','srush','flash','frenzy','eleap','rush','cyclone','totem','colossus','guardian','field','inferno','barrier','wrath','bburst','swall','warcry','guard','vburst','grip','wwind','smoke','swarm','serve','prey','mark','halo','dawn','assn','splitter','host','tempest','blizzard','gas','hground','raise','golem','smages','wither'];
 const GLNONE=['bless','rampage','pact'],GLHERE=['nova','knives','quake','hnova','fslam','cata','myriad','blizzard'].filter(k=>k!=='blizzard');
 const glFits=id=>!!SKILLS[id]&&!SKILLS[id].aura&&!GLNONE.includes(id);
-const glSlots=()=>GLSLOT.filter(l=>prog.level>=l).length,triOn=()=>!!(prog.gly&&prog.gly.prism&&hasTal(GEMAT)),GEMAT='bolt.G',glLv=g=>g==='prism'?(triOn()?Math.max(1,Math.min(...TRI.map(glLv))):0):(prog.gly&&prog.gly[g])?glLevel(prog.gly[g]):0;
+const glSlots=()=>GLSLOT.filter(l=>prog.level>=l).length,triOn=()=>!!(prog.gly&&prog.gly.prism&&gemOn('prism')),glLv=g=>g==='prism'?(triOn()?Math.max(1,Math.min(...TRI.map(glLv))):0):(prog.gly&&prog.gly[g])?glLevel(prog.gly[g]):0;
 // how many you found decides the level: the 2nd copy makes it level 2, then 2, 3 and 4 more
 const GLNEED=[0,1,2,4,7,11],glLevel=n=>{let l=0;for(let i=1;i<=GLMAX;i++)if(n>=GLNEED[i])l=i;return l;};
 const glRaw=id=>{const l=prog.gl&&prog.gl[id];return l&&glFits(id)?l.includes('prism')&&!triOn()?l.filter(g=>g!=='prism'):l:null;},glOf=id=>{const l=glRaw(id);return toothOn(id)?[...(l||[]),'split']:l;},glKind=(id,k)=>{const l=glOf(id);return l&&l.find(g=>GLYPHS[g].k===k)||null;};
@@ -48,7 +48,7 @@ function glSay(id){const l=glOf(id);if(!l||!l.length)return'';const s=['el','sha
 // the element a skill really has: that of its shard, or its own
 // a skill with all three elements wears another one with every cast, and every hit is all three
 const TRI=['fire','frost','bolt'],isTri=id=>!!id&&glKind(id,'el')==='prism',isSteel=id=>!!id&&glKind(id,'el')==='steel',glCol=g=>GLYPHS[g].el==='tri'?'#f3e6c4':GLYPHS[g].el?EL[GLYPHS[g].el].c:GLK[GLYPHS[g].k].c;
-const shardEl=id=>{const g=glKind(id,'el');return !g?null:g==='prism'?GC&&GC.id===id&&GC.el||TRI[(P&&P.triN||0)%3]:GLYPHS[g].el;},pEl=el=>GC&&GC.el&&EL[el]?GC.el:el,skEl=id=>shardEl(id)||SKILLS[id].el;
+const shardEl=id=>{const g=glKind(id,'el');return !g?gemEl(id):g==='prism'?GC&&GC.id===id&&GC.el||TRI[(P&&P.triN||0)%3]:GLYPHS[g].el;},pEl=el=>GC&&GC.el&&EL[el]?GC.el:el,skEl=id=>shardEl(id)||SKILLS[id].el;
 // a shard of the element a skill already has makes it stronger instead
 const elX=id=>{const g=glKind(id,'el');return g?1+.06*((glLv(g)||1)-1)+(GLYPHS[g].el===SKILLS[id].el?.12:0):1;};
 const elOn=e=>Object.values(prog.skills).some(id=>id&&SKILLS[id]&&!SKILLS[id].aura&&(skEl(id)===e||isTri(id)&&TRI.includes(e))); // is there a skill on your bar with this element?

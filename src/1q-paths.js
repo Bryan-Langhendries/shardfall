@@ -22,7 +22,7 @@ const ASC={
   gwitch: {cls:'necro',b:'grave',i:'cexp',n:'Grave Witch',s:'One corpse is enough',t:['Corpse Explosion hits 35% harder and uses 2 more corpses','Everything you kill has a 20% chance to blow up','Withered enemies take another 20% more damage']},
   soul:   {cls:'necro',b:'binder',i:'golem',n:'Soul Binder',s:'What hurts you, hurts your Golem',t:['Your Golem hits 50% harder and takes a quarter of the damage you take','+20% Life','You can have 2 Golems']},
   auto:   {cls:'sun',b:'spirit',i:'sbolt',n:'Oracle',s:'Her spells cast themselves',t:['Your skills cast themselves and lead their shots. Hold a button to aim that one yourself. They cost 40% more mana','+12% Attack and Cast Speed','+18% Area of Effect, and your skills cost no extra mana any more']},
-  high:   {cls:'sun',b:'choir',i:'halo',n:'High Priestess',s:'A choir of auras',t:['Your auras are 20% stronger','Your auras reserve 25% less, and every aura that is on makes your spells cost 8% less mana','One more aura, and 2% more damage for each one that is on']},
+  high:   {cls:'sun',b:'choir',i:'halo',n:'High Priestess',s:'A choir of auras',t:['Your auras are 20% stronger','+15% Aura Efficiency, so your auras reserve less, and every aura that is on makes your spells cost 8% less mana','Your auras are another 10% stronger, and you deal 2% more damage for each one that is on']},
   saint:  {cls:'sun',b:'light',i:'dawn',n:'Saint',s:'Cannot be put down',t:['Healing is 40% stronger, and +30% Energy Shield','You take 10% less damage','Once in every level you get back up with half your Life']},
 };
 const ascsOf=c=>Object.keys(ASC).filter(k=>ASC[k].cls===c),ascNow=()=>ASC[prog.asc]&&ASC[prog.asc].cls===prog.look?ASC[prog.asc]:null;
