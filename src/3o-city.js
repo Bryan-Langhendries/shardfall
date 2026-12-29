@@ -91,7 +91,7 @@ function genTown(){
   const open=new Set(),go=[Math.floor(st[1]/CELL)*GN+Math.floor(st[0]/CELL)];while(go.length){const i=go.pop();if(C[i]!==1||open.has(i))continue;open.add(i);go.push(i+1,i-1,i+GN,i-GN);}
   for(let i=0;i<C.length;i++)if(C[i]===1&&!open.has(i))C[i]=2;
   World.seen.fill(1);G.yard=false;G.dl=[];G.dps=G.dpsTop=0;
-  mobs=World.dummies.map((p,i)=>({id:uid++,type:'dummy',dummy:true,x:p[0],y:p[1],x0:p[0],y0:p[1],vx:0,vy:0,face:DOWN,r:20,scale:1,maxhp:1e15,hp:6e14,sp:0,dmg:0,rar:'normal',pack:null,awake:true,flash:0,wob:0,atk:0,wind:0,cd:9,chill:0,frz:0,shk:0,ign:0,ignD:0,walk:0,dead:false,mods:[],los:true,losT:9,ward:0,born:9,lunge:0}));
+  mobs=World.dummies.map((p,i)=>newMob({id:uid++,type:'dummy',dummy:true,x:p[0],y:p[1],x0:p[0],y0:p[1],vx:0,vy:0,face:DOWN,r:20,scale:1,maxhp:1e15,hp:6e14,sp:0,dmg:0,rar:'normal',pack:null,awake:true,flash:0,wob:0,atk:0,wind:0,cd:9,chill:0,frz:0,shk:0,ign:0,ignD:0,walk:0,dead:false,mods:[],los:true,losT:9,ward:0,born:9,lunge:0}));
 }
 
 // ---- the training yard: skills work here and the straw men count the damage

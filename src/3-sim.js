@@ -148,10 +148,16 @@ const mild=(type,cut)=>type==='boss'||G.mode!=='level'?1:1-cut*clamp((14-G.level
 const brisk=a=>G.mode==='level'?a+(1-a)*clamp((G.level-10)/5,0,1):1;
 // the first levels are calmer: smaller and slower packs, further apart. By level n it is all there
 const early=(a,n=14)=>a+(1-a)*clamp((G.level-1)/(n-1),0,1);
+// every monster is born with all the fields it can ever get, in the same order. The browser then sees one kind of object, and every loop over the monsters is about twice as fast. A field that something new sets on monsters belongs in here too
+const newMob=o=>Object.assign({id:0,type:'',x:0,y:0,vx:0,vy:0,face:0,r:0,scale:1,hp:0,sp:0,dmg:0,rar:'',pack:null,awake:false,flash:0,atk:0,wind:0,cd:0,chill:0,frz:0,shk:0,ign:0,ignD:0,walk:0,dead:false,mods:null,los:false,losT:0,ward:0,born:0,lunge:0,maxhp:0,nap:false,
+  psnT:0,psnD:0,psnN:0,bldT:0,bldD:0,rush:0,rushW:0,leap:0,leapW:0,lx:0,ly:0,wx:0,wy:0,wl:0,wa:0,
+  rushC:undefined,fl:undefined,foe:undefined,foT:undefined,eT:undefined,wT:undefined,name:undefined,extra:undefined,champ:undefined,ev:undefined,def:undefined,atkT:undefined,weak:undefined,fogT:undefined,preyT:undefined,juT:undefined,wiT:undefined,hexT:undefined,hexed:undefined,
+  webT:undefined,openT:undefined,sunT:undefined,trT:undefined,utT:undefined,cbT:undefined,cryT:undefined,gangT:undefined,brkN:undefined,brkT:undefined,brgT:undefined,impN:undefined,impT:undefined,impA:undefined,pyred:undefined,hide:undefined,wob:undefined,red:undefined,void:undefined,
+  run:undefined,runT:undefined,hunter:undefined,wanted:undefined,warden:undefined,keeper:undefined,duel:undefined,circ:undefined,dummy:undefined,x0:undefined,y0:undefined},o);
 function spawnMob(type,x,y,rar='normal',pack=null){
   const t=MT[type],hs=hpScale(G.pw)*mapHp()*G.mod.hp*(type==='boss'?1:tough())*mild(type,.15),hm=rar==='magic'?2.4:rar==='rare'?7:1;
-  const m={id:uid++,type,x,y,vx:0,vy:0,face:rnd(0,TAU),r:t.r*(rar==='rare'?1.4:rar==='magic'?1.15:1),scale:rar==='rare'?1.4:rar==='magic'?1.15:rnd(.92,1.08),hp:t.hp*hs*hm,sp:t.sp*(rar==='normal'?1:1.1)*rnd(.9,1.1)*G.mod.spd*early(.72)*(type==='boss'?1:brisk(.82)),
-    dmg:t.dmg*dmgScale(G.pw)*mapDmg()*learn()*mild(type,.2)*1.08*G.mod.dmg*(rar==='rare'?1.5:rar==='magic'?1.2:1)*(ST.sp&&ST.sp.gilded?1.4:1),rar,pack,awake:false,flash:0,atk:0,wind:0,cd:rnd(.5,2),chill:0,frz:0,shk:0,ign:0,ignD:0,walk:rnd(0,9),dead:false,mods:[],los:false,losT:rnd(0,.3),ward:0,born:0,lunge:0};
+  const m=newMob({id:uid++,type,x,y,vx:0,vy:0,face:rnd(0,TAU),r:t.r*(rar==='rare'?1.4:rar==='magic'?1.15:1),scale:rar==='rare'?1.4:rar==='magic'?1.15:rnd(.92,1.08),hp:t.hp*hs*hm,sp:t.sp*(rar==='normal'?1:1.1)*rnd(.9,1.1)*G.mod.spd*early(.72)*(type==='boss'?1:brisk(.82)),
+    dmg:t.dmg*dmgScale(G.pw)*mapDmg()*learn()*mild(type,.2)*1.08*G.mod.dmg*(rar==='rare'?1.5:rar==='magic'?1.2:1)*(ST.sp&&ST.sp.gilded?1.4:1),rar,pack,awake:false,flash:0,atk:0,wind:0,cd:rnd(.5,2),chill:0,frz:0,shk:0,ign:0,ignD:0,walk:rnd(0,9),dead:false,mods:[],los:false,losT:rnd(0,.3),ward:0,born:0,lunge:0});
   m.maxhp=m.hp;
   if(rar==='rare'){const ks=Object.keys(ELITE).sort(()=>Math.random()-.5);m.mods=ks.slice(0,G.level<8?1:G.level<25?2:3);m.name=`${pick(RP)}${pick(['maw','claw','gut','spine','fang','hide'])} the ${pick(['Ravenous','Unbroken','Vile','Endless','Bitter','Hollow'])}`;if(m.mods.includes('frenzied'))m.sp*=1.45;}
   mobs.push(m);return m;
@@ -165,7 +171,7 @@ function spawnPack(x,y,awake,sizeX=1){
     const m=spawnMob(type,mx,my,rar,pack);if(awake)m.awake=true;collide(m,m.r);c++;}
   return c;
 }
-function clearLists(){G.cage=null;whips=[];gangs=[];if(P){P.chn=null;P.ball=null;}if(!G.leaving)gather(loot);keepMins();hgrid.clear();boxes=[];lights=new Kept();guards=new Kept();traps=new Kept();servs=new Kept();storms=new Kept();birds=new Kept();falls=new Kept();marks=new Kept();mobs=[];projs=new Kept();shots=[];novas=new Kept();meteors=new Kept();blades=new Kept();wells=new Kept();totems=new Kept();stars=[];balls=new Kept();auras=new Kept();shades=new Kept();gases=new Kept();fires=new Kept();booms=new Kept();orbs=new Kept();waves=new Kept();npcs=[];teles=[];loot=[];events=[];timers=[];}
+function clearLists(){G.cage=null;whips=[];gangs=[];if(P){P.chn=null;P.ball=null;}if(!G.leaving)gather(loot);keepMins();clearGrid();boxes=[];lights=new Kept();guards=new Kept();traps=new Kept();servs=new Kept();storms=new Kept();birds=new Kept();falls=new Kept();marks=new Kept();mobs=[];projs=new Kept();shots=[];novas=new Kept();meteors=new Kept();blades=new Kept();wells=new Kept();totems=new Kept();stars=[];balls=new Kept();auras=new Kept();shades=new Kept();gases=new Kept();fires=new Kept();booms=new Kept();orbs=new Kept();waves=new Kept();npcs=[];teles=[];loot=[];events=[];timers=[];}
 function genRift(L=G.level,side=null,card=null){G.flash=0;
   const I=side?levelInfo(L):cardInfo(card,L),AX=APEX[side],S=AX?null:SIDE[side];if(AX)Object.assign(I,{side,apex:side,rift:0,name:AX.at,shape:'arena',boss:side,realm:REALMS[AX.r]});if(S){Object.assign(I,{side,name:S.n,shape:S.shape,boss:null});for(const k in S.m)G.mod[k]=k==='quant'||k==='rar'||k==='fiss'?G.mod[k]+S.m[k]:G.mod[k]*S.m[k];}Object.assign(G,{level:L,pw:PW(L),info:I,realm:I.realm,mode:'level',roam:16,roamN:0,quiet:0,lives:LIVES,runKills:0,find:null,runEnd:0});G.run++;logAdd('n');boonStart();clearLists();genMap(L<=2?4:Math.min(8,5+Math.floor(L/9)),shapeOf(I));refresh();
   P=newPlayer();P.flask=ST.flaskMax;P.x=World.start.x;P.y=World.start.y;P.ifr=2;buildFlow(P.x,P.y);reveal(P.x,P.y);
@@ -186,11 +192,16 @@ function genRift(L=G.level,side=null,card=null){G.flash=0;
 }
 
 // ============================================================ spatial grid
-const HS=64,hgrid=new Map();
-function buildGrid(){hgrid.clear();for(const m of mobs){if(m.dead)continue;const k=(Math.floor(m.x/HS)<<9)|Math.floor(m.y/HS);const a=hgrid.get(k);if(a)a.push(m);else hgrid.set(k,[m]);}}
-function query(x,y,r,cb){const p=r+46,x0=Math.floor((x-p)/HS),x1=Math.floor((x+p)/HS),y0=Math.floor((y-p)/HS),y1=Math.floor((y+p)/HS);
-  for(let a=x0;a<=x1;a++)for(let b=y0;b<=y1;b++){const c=hgrid.get((a<<9)|b);if(c)for(const m of c){if(m.dead)continue;const dx=m.x-x,dy=m.y-y,rr=r+m.r,d=dx*dx+dy*dy;if(d<rr*rr)cb(m,Math.sqrt(d));}}}
-function nearest(x,y,r,skip){let b=null,bd=r;query(x,y,r,(m,d)=>{if(d<bd&&!(skip&&skip.has(m))){bd=d;b=m;}});return b;}
+// each cell of 64 is a chain of monsters: gHead holds the first, gTail the last and gNext who comes after, as numbers in gMob. Building it makes no new objects
+const HS=64,GW=96,gHead=new Int32Array(GW*GW).fill(-1),gTail=new Int32Array(GW*GW),gMob=[],gCell=v=>{v=Math.floor(v/HS);return v<0?0:v>GW-1?GW-1:v;};
+let gNext=new Int32Array(2048);
+function clearGrid(){gHead.fill(-1);gMob.length=0;}
+function buildGrid(){gHead.fill(-1);let n=0;if(mobs.length>gNext.length)gNext=new Int32Array(mobs.length*2);
+  for(const m of mobs){if(m.dead)continue;const k=gCell(m.x)*GW+gCell(m.y);gMob[n]=m;gNext[n]=-1;if(gHead[k]<0)gHead[k]=n;else gNext[gTail[k]]=n;gTail[k]=n++;}gMob.length=n;}
+function query(x,y,r,cb){const p=r+46,x0=gCell(x-p),x1=gCell(x+p),y0=gCell(y-p),y1=gCell(y+p);
+  for(let a=x0;a<=x1;a++)for(let b=y0;b<=y1;b++)for(let i=gHead[a*GW+b];i>=0;i=gNext[i]){const m=gMob[i];if(!m)return;if(m.dead)continue;const dx=m.x-x,dy=m.y-y,rr=r+m.r,d=dx*dx+dy*dy;if(d<rr*rr)cb(m,Math.sqrt(d));}}
+function nearest(x,y,r,skip){let b=null,bd=r;const p=r+46,x0=gCell(x-p),x1=gCell(x+p),y0=gCell(y-p),y1=gCell(y+p);
+  for(let a=x0;a<=x1;a++)for(let c=y0;c<=y1;c++)for(let i=gHead[a*GW+c];i>=0;i=gNext[i]){const m=gMob[i];if(m.dead)continue;const dx=m.x-x,dy=m.y-y,d=dx*dx+dy*dy;if(d<bd*bd&&!(skip&&skip.has(m))){bd=Math.sqrt(d);b=m;}}return b;}
 
 // ============================================================ damage
 // poison skills hit softly and do their work over time: this much of a hit lands at once, and ROTK of it becomes poison. o.front: a heavy blow that keeps its full hit
@@ -425,14 +436,14 @@ function step1(dt){
   if(frameKills){SND.kill(frameKills,lastDead,lastBig);lastBig=false;if(frameKills>=9)G.hitstop=Math.max(G.hitstop,.055);frameKills=0;}
   if(mobs.some(m=>m.dead))mobs=mobs.filter(m=>!m.dead);
   if(G.comboT>0){G.comboT-=dt;if(G.comboT<=0)G.combo=0;}
-  stepPortal(dt);stepBoxes();
+  stepPortal(dt);stepBoxes(dt);
 }
 function stepPlayer(dt){
   for(const k in P.cd)P.cd[k]-=dt;for(const k in P.buffs)P.buffs[k]-=dt;P.ifr-=dt;P.hurt=Math.max(0,P.hurt-dt*5);P.castT-=dt;P.thornT-=dt;P.darkT-=dt;P.slow-=dt;
   let wx=pend.mx,wy=pend.my;const l=Math.hypot(wx,wy);if(l>.01){wx/=l;wy/=l;P.goal=null;}
   else if(P.goal){const L=P.goal;if(L.done)P.goal=null;else{const dx=L.x-P.x,dy=L.y-P.y,d=Math.hypot(dx,dy);if(d<(L.walk?10:L.portal?70:L.npc?72:22)){if(L.walk){}else if(L.portal){if(G.portal)G.portal.enter=true;}else if(L.npc)UI.talk(L);else pickup(L);P.goal=null;}else{wx=dx/d;wy=dy/d;if((G.mode==='town'||L.portal)&&!los(P.x,P.y,L.x,L.y)){[wx,wy]=flowTo(L);if(!wx&&!wy)P.goal=null;}}}}
   stepHero(dt);stepPowers(dt);pathStep(dt);glyphStep(dt);const sp=ST.speed*(P.fast?1.3:1)*(P.buffs.haste>0?1.4:1)*(P.slow>0?.7:1)*(P.wind?.25:1)*(calmTown()?1.35:1); // the city is large, so everyone walks a little faster there
-  if(P.leap||P.fz||P.rush){P.mx=P.my=0;}else if(P.dashT>0){P.dashT-=dt;moveBy(P,P.ddx*dt,P.ddy*dt,P.r);dashStep();FX.dashTrail();}else{P.mx=lerp(P.mx,wx*sp,Math.min(1,dt*18));P.my=lerp(P.my,wy*sp,Math.min(1,dt*18));moveBy(P,P.mx*dt,P.my*dt,P.r);}
+  if(P.leap||P.fz||P.rush){P.mx=P.my=0;}else if(P.dashT>0){const k=dt>.02?Math.min(dt,P.dashT):dt;P.dashT-=dt;moveBy(P,P.ddx*k,P.ddy*k,P.r);dashStep();FX.dashTrail();}else{P.mx=lerp(P.mx,wx*sp,Math.min(1,dt*18));P.my=lerp(P.my,wy*sp,Math.min(1,dt*18));moveBy(P,P.mx*dt,P.my*dt,P.r);}
   P.moving=!!(wx||wy);if(P.moving)P.walk+=dt*sp/42;
   P.face=Math.atan2(pend.ay-P.y,pend.ax-P.x);
   if(ST.sp.lvregen&&P.life>0)P.life=Math.min(ST.maxLife,P.life+ST.maxLife*.01*dt);P.mana=Math.min(ST.manaCap,P.mana+ST.manaReg*dt);stepLeech(dt);P.devT-=dt;P.shieldT-=dt;if((P.esT=(P.esT||0)-dt)<=0||G.mode==='town')P.es=Math.min(ST.maxEs,(P.es||0)+ST.maxEs*(ST.sp.cglass?.7:.35)*dt);P.life=Math.min(ST.maxLife,P.life+ST.maxLife*(G.mode==='town'?.5:.008)*dt);
@@ -442,10 +453,14 @@ function stepPlayer(dt){
   if(ST.auto&&G.mode==='level')autoCast();
   if(ST.sp.trail&&P.moving){P.trail-=dt;if(P.trail<=0){P.trail=.11;fires.push({x:P.x,y:P.y,r:34*ST.areaX,t:1.6,tick:.1,dmg:7});}}
 }
+// most of a map sleeps far away. Those nap: nothing is worked out for them until you have moved 150 or a quarter of a second has passed. They only wake within 760, so none can miss you
+let napT=0,napX=0,napY=0;
+function napCheck(dt){napT-=dt;if(napT>0&&(P.x-napX)**2+(P.y-napY)**2<22500)return;napT=.25;napX=P.x;napY=P.y;
+  for(const m of mobs)m.nap=!m.awake&&m.type!=='boss'&&!m.run&&m.born>2&&m.flash<=0&&m.lunge<=0&&m.ward<=0&&!(m.ign>0||m.psnT>0||m.bldT>0)&&Math.abs(m.vx)+Math.abs(m.vy)<4&&(m.x-P.x)**2+(m.y-P.y)**2>864900;}
 function stepMobs(dt){
-  const F=World.flow;
-  for(const m of mobs)m.ward-=dt;
-  for(const m of mobs){if(m.dead)continue;m.flash=Math.max(0,m.flash-dt*9);m.born+=dt;m.lunge=Math.max(0,m.lunge-dt*4);
+  const F=World.flow;napCheck(dt);
+  for(const m of mobs)if(!m.nap||m.awake)m.ward-=dt;
+  for(const m of mobs){if(m.nap&&!m.awake||m.dead)continue;m.flash=Math.max(0,m.flash-dt*9);m.born+=dt;m.lunge=Math.max(0,m.lunge-dt*4);
     if(m.ign>0){m.ign-=dt;m.hp-=m.type==='boss'?bossTake(m,m.ignD*dt/2.2*.8):m.ignD*dt/2.2;if(Math.random()<dt*7)FX.ember(m);if(m.hp<=0){kill(m,'fire');continue;}}
     if(m.psnT>0&&stepPoison(m,dt))continue;if(m.bldT>0&&stepBleed(m,dt))continue;
     if(m.type==='boss'){m.chill-=dt;m.shk-=dt;bossAI(m,dt);continue;}if(duelWaits(m))continue;if(m.run){stepRun(m,dt);continue;}
@@ -495,10 +510,12 @@ function eliteAI(m,d,dt){
 const bladeEl=()=>({storm:'frost',ember:'fire',void:'void',rogue:'shade',sun:'holy',war:'steel',necro:'bone'})[prog.look]||'fire';
 const bladeR=()=>88*ST.areaX*(up('cyclone',0)===2?1.6:1);
 function stepSpells(dt){
-  for(const p of projs){GC=p.gc||null;if(p.zig)zigStep(p,dt);if(p.seek){const m=nearest(p.x,p.y,210,p.hit);if(m){const a=Math.atan2(p.vy,p.vx),b=Math.atan2(m.y-p.y,m.x-p.x),v=Math.hypot(p.vx,p.vy),n=a+clamp(Math.atan2(Math.sin(b-a),Math.cos(b-a)),-9*dt,9*dt);p.vx=Math.cos(n)*v;p.vy=Math.sin(n)*v;}}p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(!isOpen(p.x,p.y)){p.life=0;p.wall=true;}
+  for(const p of projs){GC=p.gc||null;if(p.zig)zigStep(p,dt);if(p.seek){const m=nearest(p.x,p.y,210,p.hit);if(m){const a=Math.atan2(p.vy,p.vx),b=Math.atan2(m.y-p.y,m.x-p.x),v=Math.hypot(p.vx,p.vy),n=a+clamp(Math.atan2(Math.sin(b-a),Math.cos(b-a)),-9*dt,9*dt);p.vx=Math.cos(n)*v;p.vy=Math.sin(n)*v;}}p.life-=dt;
+    // on a long step a fast shot goes in pieces of 24 at most, so that it never skips over a monster
+    const n=dt>.02?Math.max(1,Math.ceil(Math.hypot(p.vx,p.vy)*dt/24)):1;for(let i=0;i<n&&!p.wall;i++){p.x+=p.vx*dt/n;p.y+=p.vy*dt/n;if(!isOpen(p.x,p.y)){p.life=0;p.wall=true;}
     if(p.life>0)query(p.x,p.y,p.flame?20:p.wide?12:7,m=>{if(p.life<=0||p.hit.has(m))return;p.hit.add(m);if(p.dmg||!p.on)hit(m,p.dmg*fewX(p,m)*(p.flame?kindX('dot','fire'):1),p.el||'bolt',p.vx*pushOf(p,m),p.vy*pushOf(p,m),p.o);if(p.on)p.on(m,p);if(p.boom){explode(p.x,p.y,p.boom,p.dmg*.6,'fire',120,{skip:new Set([m]),noCrit:true});if(p.coal&&fires.length<40)fires.push({x:p.x,y:p.y,r:36*ST.areaX,t:1.6*(ST.sp.scorch?2:1),tick:.2,dmg:8});}if(!p.el)explode(p.x,p.y,40*ST.areaX,p.dmg*.4,'bolt',60,{skip:p.hit,noCrit:true});if(!p.flame&&!p.hunt)SND.pop();
       if(p.split){p.split=false;const a=Math.atan2(p.vy,p.vx),s=Math.hypot(p.vx,p.vy);for(const o of [-.5,.5])projs.push({x:p.x,y:p.y,vx:Math.cos(a+o)*s,vy:Math.sin(a+o)*s,life:.32,pierce:0,hit:new Set(p.hit),dmg:p.dmg*.75,el:p.el,few:p.few});}
-      if(--p.pierce<0)p.life=0;});
+      if(--p.pierce<0)p.life=0;});}
     if(p.life<=0&&p.boom&&!p.hit.size){explode(p.x-p.vx*.012,p.y-p.vy*.012,p.boom,p.dmg*.6,'fire',120);SND.pop();}
     if(p.life<=0&&!p.pop&&(!p.el||p.sp)){p.pop=true;explode(p.x-p.vx*.012,p.y-p.vy*.012,(p.over?78:40)*ST.areaX,p.dmg*(p.over?.8:.4),'bolt',60,{skip:p.hit,noCrit:true});}}
   for(const p of projs)if(p.life<=0&&p.end){GC=p.gc||null;p.end(p);}GC=null;
@@ -538,7 +555,7 @@ function stepSpells(dt){
 function stepLoot(dt){
   for(const L of loot){L.t+=(L.tier==='star'||L.tier==='relic')&&!L.landed?dt/Math.max(.2,G.timeScale):dt;
     if(!L.landed){const k=Math.min(1,L.t/L.dur);L.x=lerp(L.sx,L.tx,k);L.y=lerp(L.sy,L.ty,k);L.z=Math.sin(k*Math.PI)*(L.tier==='star'?210:70);if(k>=1){L.landed=true;L.z=0;L.t=0;FX.land(L);if(L.mine){if(L.tier==='common')SND.pickup();else if(L.tier!=='star'&&L.tier!=='relic')SND.drop(L.tier);G.flash=L.tier==='star'?.5:L.tier==='relic'?.2:0;G.flashC=L.tier==='star'?[1,1,1]:[1,.5,.15];}else if(L.tier==='star'){SND.starLand();G.flash=1;G.flashC=[1,1,1];G.trauma=1;UI.star(L);}else if(L.tier==='relic'){G.flash=insane(L)?.6:.1;G.flashC=[1,.5,.15];}}}
-    else if(!L.mine){const d=Math.hypot(P.x-L.x,P.y-L.y);if((!L.item||junk(L.item)||scraps(L))&&d<PULL&&L.t>(L.tier==='glyph'?1.7:L.tier==='shard'?SHARDS[L.shard].w<8?1.7:1.1:L.tier==='prism'?.9:0)){ // a filtered item lies there as shards, so it comes to you like shards
+    else if(!L.mine){const d=Math.hypot(P.x-L.x,P.y-L.y);if(d<PULL&&(!L.item||junk(L.item)||scraps(L))&&L.t>(L.tier==='glyph'?1.7:L.tier==='shard'?SHARDS[L.shard].w<8?1.7:1.1:L.tier==='prism'?.9:0)){ // a filtered item lies there as shards, so it comes to you like shards
       const s=Math.min(1,dt*(3+(PULL-d)/12));L.x=lerp(L.x,P.x,s);L.y=lerp(L.y,P.y,s);}if(d<(L.item?46:34))pickup(L);}}
   if(loot.some(l=>l.done))loot=loot.filter(l=>!l.done);
 }

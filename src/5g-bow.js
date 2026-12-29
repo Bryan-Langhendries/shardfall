@@ -70,7 +70,7 @@ function bowPose(T,B,o,rdt){const q=o.bow,R=T.R0||(T.R0=RAW[T.L.m]);const rog=T.
   let hand,str;if(t<.07){hand=FULLD+.13*t/.07;str=NOCK;}else if(t<.17){hand=FULLD+.13-(FULLD+.13-NOCK)*ez((t-.07)/.1);str=NOCK;}else{const full=t>1.6&&!o.wind?.36:FULLD;q.h=q.h===undefined?full:q.h+(full-q.h)*Math.min(1,rdt*6);hand=str=t<.4?NOCK+(FULLD-NOCK)*ez((t-.17)/.21):q.h;if(t<.4)q.h=FULLD;}
   q.str=str;q.nocked=t>=.17;q.kick=t<.16?Math.sin(t/.16*Math.PI):0;const w=q.w;
   if(w>0){const P0=V3(-.03,1.02,0).applyMatrix4(M[2]),tw=-.95,el=(q.up||0)*.9;
-    for(let b=2;b<=LB;b++){const k=(b===2?.3:b===3?.65:b===5?.45:b===6?.12:1)*tw;M[b].premultiply(mAll(mTo(P0),new THREE.Matrix4().makeRotationY(k),mTo(P0.clone().negate())));}
+    const turn=new Map();for(let b=2;b<=LB;b++){const k=(b===2?.3:b===3?.65:b===5?.45:b===6?.12:1)*tw;let q1=turn.get(k);if(!q1)turn.set(k,q1=mAll(mTo(P0),new THREE.Matrix4().makeRotationY(k),mTo(P0.clone().negate())));M[b].premultiply(q1);} // one turn for each angle, not for each of the 53 bones
     const Sh=V3(BP.j.a[0],BP.j.a[1],-BP.j.a[2]).applyMatrix4(M[7]),D=V3(Math.cos(el),Math.sin(el),0),Up=V3(-Math.sin(el),Math.cos(el),-.16).normalize(),Gp=Sh.clone().addScaledVector(D,.505-.02*q.kick).add(V3(0,-.03,.05)),Bk=D.clone().negate();
     q.tilt=.28*q.kick;const Ub=Up.clone().addScaledVector(D,q.tilt).normalize();armTo2(M,RARM.l,handAt(Gp,Ub,Bk,-1),V3(0,-1,-.35));
     const real0=V3(BP.fist.o[0],BP.fist.o[1],-BP.fist.o[2]).applyMatrix4(M[10]);armTo2(M,RR,handAt(real0.clone().addScaledVector(D,-hand+.03),Up,Bk,1),V3(-.5,.35,.9));

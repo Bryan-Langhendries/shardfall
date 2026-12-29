@@ -156,40 +156,49 @@ function readInput(){
 // ============================================================ quality and loop
 let perfN=[],perfT=0,autoQ='high',calm=0;
 const STEPS=PHONE?['phone','low','tiny']:['high','medium','low','tiny'],QKEY=PHONE?'shardfall-auto-phone':'shardfall-auto',LASTQ=STEPS.length-1;
-function applyQuality(){const w=LS.get(QKEY);autoQ=STEPS.includes(w)?w:STEPS[0];perfN=[],perfT=0;calm=2;setQuality(opt.quality==='auto'?(opt.saver&&PHONE&&autoQ==='phone'?'low':autoQ):opt.quality);}
+function applyQuality(){const w=LS.get(QKEY);autoQ=STEPS.includes(w)?w:STEPS[0];perfN=[],perfT=0;calm=2;Auto.sc=0;Auto.next=-1;R3.sc=1;setQuality(opt.quality==='auto'?(opt.saver&&PHONE&&autoQ==='phone'?'low':autoQ):opt.quality);if(booted)warm(!G.paused&&!G.title);}
 // how often the picture is drawn. A computer draws as fast as its screen, a phone 40 times where the screen can do that and 30 where it cannot, because every picture makes it warmer. 60 is a setting, and the battery saver keeps it at 30. Behind the pause menu the picture stands still
 let stillT=0;
 function drawRate(){if(G.paused&&G.state!=='dead'&&G.state!=='title')return 10;if(!PHONE)return 0;if(opt.saver||G.state==='title'||anyOpen())return 30;return stillT>1?30:opt.fast?60:40;}
-// on Auto: slow for two looks in a row (about 4 seconds) means one step down. One hiccup means nothing
+// on Auto the picture first gets a little less sharp, in small steps that cost nothing to make: when more than one in seven pictures comes too late, two looks in a row (about 2 seconds). It comes back after a calm while, and waits longer when that was too early
+// only when that is not enough, the next step of quality follows on the way into the next map, behind the dark, because other lights and shadows mean new shaders
 // it also goes back up: on the way into a new map it tries one step better, and if that turns out too slow it waits longer before the next try
 // some screens and browsers never draw more than 30 pictures a second. If less detail did not help at all, the detail was not the problem, and it goes back to where it was
-const Auto={bad:0,ok:0,from:null,wait:PHONE?1800:60,tryT:-1,at:'',stuck:false};
-const saveAuto=q=>{autoQ=q;setQuality(q);LS.set(QKEY,q);perfN=[];perfT=0;calm=2.5;Auto.bad=0;};
-function resetAuto(){Object.assign(Auto,{bad:0,ok:0,from:null,wait:PHONE?1800:60,tryT:-1,stuck:false});}
+const SHARP=[1,.87,.76,.65],Auto={bad:0,ok:0,good:0,sc:0,upW:12,upT:0,q:1,next:-1,from:null,wait:PHONE?1800:60,tryT:-1,at:'',stuck:false};
+const sharpTo=i=>{Auto.sc=i;R3.sc=SHARP[i];sizeTargets();perfN=[];perfT=0;calm=.6;Auto.bad=Auto.good=0;};
+const saveAuto=q=>{autoQ=q;Auto.sc=0;Auto.next=-1;R3.sc=1;setQuality(q);LS.set(QKEY,q);perfN=[];perfT=0;calm=3;Auto.bad=Auto.good=0;warm(true);};
+function resetAuto(){Object.assign(Auto,{bad:0,ok:0,good:0,upW:12,upT:0,next:-1,from:null,wait:PHONE?1800:60,tryT:-1,stuck:false});}
+// when a picture is late. A computer aims at 60 a second: a screen faster than 80 shows 16.7 or the next step after it, a slower one 16.7 or 33. A phone has its own aim
+const lateAt=()=>PHONE?drawRate()<60?.042:.0255:Auto.q<.0125?.0185:.0235;
 function watchPerf(rdt){
   if(opt.quality!=='auto'||drawRate()===10||G.state!=='play'||G.paused||document.hidden||rdt>1.5){perfN=[],perfT=0;return;}
   const at=G.mode+G.run,i=STEPS.indexOf(autoQ);
-  if(at!==Auto.at){Auto.at=at;Auto.bad=0;perfN=[];perfT=0;calm=3;if(!Auto.stuck&&i>0&&Auto.ok>=Auto.wait&&!(PHONE&&opt.saver)){Auto.tryT=20;Auto.ok=0;Auto.from=null;saveAuto(STEPS[i-1]);calm=3;}return;}
-  if(calm>0){calm-=rdt;return;}perfN.push(rdt);perfT+=rdt;if(perfT<2||perfN.length<3)return;const f=perfN.sort((a,b)=>a-b)[perfN.length>>1],T=perfT;perfN=[],perfT=0;
-  if(f<=(PHONE?drawRate()<60?.042:.0255:.0235)){Auto.bad=0;Auto.ok+=T;if(Auto.ok>30)Auto.from=null;if(Auto.tryT>0)Auto.tryT-=T;return;}
-  if(Auto.stuck||++Auto.bad<2)return;
+  if(at!==Auto.at){Auto.at=at;Auto.bad=0;perfN=[];perfT=0;calm=3;if(Auto.next>=0&&Auto.next!==i)saveAuto(STEPS[Auto.next]);else if(!Auto.stuck&&i>0&&!Auto.sc&&Auto.ok>=Auto.wait&&!(PHONE&&opt.saver)){Auto.tryT=20;Auto.ok=0;Auto.from=null;saveAuto(STEPS[i-1]);}return;}
+  if(calm>0){calm-=rdt;return;}perfN.push(rdt);perfT+=rdt;if(perfT<1||perfN.length<3)return;const N=perfN.sort((a,b)=>a-b),T=perfT,f=N[N.length>>1];Auto.q=Math.min(Auto.q,N[N.length*.1|0]);const L=lateAt(),late=N.filter(x=>x>L).length/N.length;perfN=[],perfT=0;
+  if(late<=.15){Auto.bad=0;Auto.ok+=T;Auto.good=late<=.03?Auto.good+T:0;if(Auto.ok>30){Auto.from=null;if(!Auto.stuck)Auto.next=-1;}if(Auto.tryT>0)Auto.tryT-=T;if(Auto.upT>0)Auto.upT-=T;
+    if(Auto.sc&&Auto.good>=Auto.upW){Auto.upT=8;sharpTo(Auto.sc-1);}return;}
+  Auto.good=0;if(Auto.stuck||Auto.next>=0||++Auto.bad<2)return;
   if(Auto.tryT>0){Auto.tryT=-1;Auto.wait=Math.min(3600,Auto.wait*4);} // the better picture was too much, so the next try comes later
+  if(Auto.upT>0){Auto.upT=0;Auto.upW=Math.min(240,Auto.upW*2);}
   Auto.ok=0;if(!Auto.from)Auto.from={i,f};
-  if(i>=2&&Auto.from.i<i&&f>Auto.from.f*.9){Auto.stuck=true;saveAuto(STEPS[Auto.from.i]);return;}
-  if(i<LASTQ)saveAuto(STEPS[Math.min(LASTQ,Math.max(i+1,f>.05?LASTQ-1:0))]);
+  if(Auto.sc<SHARP.length-1&&R3.pr*SHARP[Auto.sc+1]>=.5){sharpTo(Auto.sc+1);return;}
+  const F=Auto.from,helped=f<=F.f*.9;if(!helped&&Auto.sc)sharpTo(0); // a softer picture that is not faster is only softer
+  if(i>=2&&!helped){Auto.stuck=true;if(F.i<i)Auto.next=F.i;return;}
+  if(i<LASTQ)Auto.next=Math.min(LASTQ,Math.max(i+1,f>.05?LASTQ-1:0,helped?0:2));
 }
 function advance(rdt){ // game time for one drawn frame, in short steps
   if(G.state==='title'||(G.paused&&G.state!=='dead'))return;
   if(G.slowT>0){G.slowT-=rdt;G.timeScale+=(G.slowTo-G.timeScale)*Math.min(1,rdt*14);}else G.timeScale+=(1-G.timeScale)*Math.min(1,rdt*6);
   if(G.hitstop>0){G.hitstop-=rdt;stepFx(rdt*.12);return;}
-  let t=rdt*G.timeScale;while(t>1e-5){const d=Math.min(t,1/50);if(G.state==='play')step(d);stepFx(d);t-=d;if(G.hitstop>0)break;}
+  // equal steps of 26 ms at most, so a phone that draws 40 pictures a second needs only one. The effects move once per picture
+  const t=rdt*G.timeScale;if(t<=1e-5)return;const n=Math.ceil(t/.026),d=t/n;let done=0;while(done<n){if(G.state==='play')step(d);done++;if(G.hitstop>0)break;}stepFx(d*done);
 }
 // the title: your hero up close, with the town behind
 function titleShot(){R3.dist=38;P.x=World.show[0]+40;P.y=World.show[1]+34;camTarget.x=P.x;camTarget.y=P.y;P.moving=false;P.face=.62+Math.sin(R3.time*.35)*.1;const a=.8+Math.sin(R3.time*.16)*.1,x=P.x*U,z=P.y*U,k=Math.min(1.7,innerWidth/innerHeight*.85);
   R3.shot=[x+Math.cos(a)*8,2.1,z+Math.sin(a)*8,x+Math.sin(a)*-k,1.62,z+Math.cos(a)*k];}
 let last=0;
 function frame(ts){
-  requestAnimationFrame(frame);const fps=drawRate();if(fps&&!R3.fresh&&ts-last<1000/fps-4)return;const rdt=Math.min(.05,(ts-last)/1000||.016);watchPerf((ts-last)/1000);last=ts;tick(rdt);}
+  requestAnimationFrame(frame);if(warming){last=ts;return;}const fps=drawRate();if(fps&&!R3.fresh&&ts-last<1000/fps-4)return;const rdt=Math.min(.05,(ts-last)/1000||.016);watchPerf((ts-last)/1000);last=ts;if(!warming)tick(rdt);}
 function tick(rdt){
   if(P&&(!anyOpen()||live()))readInput();else{pend.mx=pend.my=0;}
   if(G.state==='title'){titleShot();stepFx(rdt);}else R3.dist+=((G.mode==='town'?44:G.bossAwake&&G.boss?52:41)-R3.dist)*Math.min(1,rdt*2.5);
@@ -203,8 +212,10 @@ let booted=false;
 async function boot(){
   let good=true,why='';try{if(typeof THREE==='undefined')throw 0;try{await loadArt();makeWar();warFlying();chainModels();forgeArms();leftHands();bossGear();}catch(e){why='art';throw e;}initRender($('#gl'));if(!ren.capabilities.isWebGL2)throw 0;}catch(e){good=false;}
   if(!good){$('#lost').style.display='grid';if(typeof THREE==='undefined'||why)$('#lost h2').textContent='Shardfall could not load',$('#lost p').textContent='Some files did not arrive. Check your connection and reload the page.';return;}
-  FX=RFX;sizeOverlay();refresh();applyQuality();Cloud.start();try{setBinds(JSON.parse(LS.get('shardfall-keys'))||{});}catch(e){setBinds({});}showTitle();
+  FX=RFX;sizeOverlay();refresh();applyQuality();Cloud.start();try{setBinds(JSON.parse(LS.get('shardfall-keys'))||{});}catch(e){setBinds({});}const ld=$('#load');showTitle();
   addEventListener('resize',()=>{sizeTargets();sizeOverlay();});setInterval(()=>{if(!G.title&&!G.paused)save();if(Cloud.state==='on')Cloud.run();},15000);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(!G.title)Cloud.queue(hid,true);}});
+  // the loading text stays until everything is ready, the heroes wait behind it
+  const hs=$('#heroes');const box=document.createElement('div');if(ld){hs.style.display='none';box.style.padding='28px';box.append(ld);hs.before(box);}try{await warm();}catch(e){}box.remove();hs.style.display='';
   booted=true;requestAnimationFrame(frame);
 }
 boot();

@@ -29,5 +29,5 @@ function putEl(id,g){const F=famOf(id),el=GLYPHS[g].el,slot=Object.keys(prog.ski
   if(!glLv(g)&&glKind(id,'el'))prog.gl[id]=rest;return{r:putGlyph(id,g),id};}
 // heroes from before: a shard that turned a skill into what another skill already was
 function famFix(){for(const s in prog.skills){const id=prog.skills[s],F=id&&famOf(id);if(!F)continue;if(F.shard&&id!==F.shard){const g=Object.keys(GLYPHS).find(x=>GLYPHS[x].el===SKILLS[id].el);if(g&&!prog.gly[g])prog.gly[g]=1;}
-  const e=shardEl(id),to=e&&F.m[e];if(to&&to!==id&&!onBar(to)&&id!==prog.borrow){moveRanks([id],[to]);prog.skills[s]=to;prog.gl[to]=prog.gl[id].filter(x=>F.shard||GLYPHS[x].k!=='el');prog.gl[id]=[];}}}
+  const g=glKind(id,'el'),e=g&&g!=='prism'&&GLYPHS[g].el,to=e&&F.m[e];if(to&&to!==id&&!onBar(to)&&id!==prog.borrow){moveRanks([id],[to]);prog.skills[s]=to;prog.gl[to]=prog.gl[id].filter(x=>F.shard||GLYPHS[x].k!=='el');prog.gl[id]=[];}}}
 const elSay=r=>r.r==='dup'?`${SKILLS[r.to].n} is already on your bar`:`${skName(r.id)} holds ${glSlots()} shard${glSlots()>1?'s':''} for now. Take one out under Skill Shards`;

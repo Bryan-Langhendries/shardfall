@@ -16,10 +16,11 @@ function breakBox(b){b.done=true;if(b.ev){FX.smash(b.x,b.y,0xa8d848,true);SND.sm
   else if(Math.random()<.05&&P.flask<ST.flaskMax){P.flask++;SND.flask();UI.got('A flask charge was inside','glimmer');}
   else if(Math.random()<.025&&mobs.length<300){for(let i=0;i<3;i++){const p=openNear(b.x+rnd(-40,40),b.y+rnd(-40,40),b.x,b.y),m=spawnMob('gnasher',p[0],p[1],'normal');m.awake=true;m.extra=true;collide(m,m.r);}}}
 // attacks, dashes and the hero's own weight. Solid at first, but leaning on one breaks it, so nothing ever blocks the way
-function stepBoxes(){if(!boxes.length)return;let gone=false;
-  for(const b of boxes){if(b.done){gone=true;continue;}const d=Math.hypot(P.x-b.x,P.y-b.y);if(d>1100)continue;
-    if(d<P.r+b.r){b.push=(b.push||0)+1/60;if(P.dashT>0||P.leap||b.push>.3){breakBox(b);continue;}const k=(P.r+b.r-d)/(d||1),x=P.x+(P.x-b.x)*k,y=P.y+(P.y-b.y)*k;if(isOpen(x,y)){P.x=x;P.y=y;}else breakBox(b);}
-    if(!b.done&&(projs.some(p=>Math.hypot(p.x-b.x,p.y-b.y)<b.r+9)||novas.some(n=>!n.end&&Math.hypot(n.x-b.x,n.y-b.y)<n.r)||waves.some(w=>Math.hypot(w.x+Math.cos(w.a)*w.d-b.x,w.y+Math.sin(w.a)*w.d-b.y)<w.w)||(blades.length&&Math.abs(d-bladeR())<b.r+14)))breakBox(b);}
+function shotAt(b){const r=(b.r+9)**2;for(let i=0;i<projs.length;i++){const p=projs[i];if((p.x-b.x)**2+(p.y-b.y)**2<r)return true;}return false;}
+function stepBoxes(dt){if(!boxes.length)return;let gone=false;const R=blades.length?bladeR():0;
+  for(const b of boxes){if(b.done){gone=true;continue;}const d2=(P.x-b.x)**2+(P.y-b.y)**2;if(d2>1210000)continue;const d=Math.sqrt(d2);
+    if(d<P.r+b.r){b.push=(b.push||0)+dt;if(P.dashT>0||P.leap||b.push>.3){breakBox(b);continue;}const k=(P.r+b.r-d)/(d||1),x=P.x+(P.x-b.x)*k,y=P.y+(P.y-b.y)*k;if(isOpen(x,y)){P.x=x;P.y=y;}else breakBox(b);}
+    if(!b.done&&(shotAt(b)||novas.some(n=>!n.end&&Math.hypot(n.x-b.x,n.y-b.y)<n.r)||waves.some(w=>Math.hypot(w.x+Math.cos(w.a)*w.d-b.x,w.y+Math.sin(w.a)*w.d-b.y)<w.w)||(R&&Math.abs(d-R)<b.r+14)))breakBox(b);}
   if(gone)boxes=boxes.filter(b=>!b.done);}
 // a cast reaches what stands right in front of you, and what you point at
 function castAt(){if(!boxes.length)return;smash(P.x+Math.cos(P.face)*55,P.y+Math.sin(P.face)*55,42);if(Math.hypot(pend.ax-P.x,pend.ay-P.y)<480&&los(P.x,P.y,pend.ax,pend.ay))smash(pend.ax,pend.ay,12);}

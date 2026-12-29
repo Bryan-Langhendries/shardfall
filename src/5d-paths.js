@@ -1,7 +1,7 @@
 // ============================================================ how a talent path looks: your own effects take its colour. RC is on only while something of yours is drawn, so enemies keep theirs
 let RC=false;
 ELC.steel=0xd4dae2;TINT.steel=[1.25,1.22,1.18];
-function rc(c){const e=ST&&ST.conv;if(!e||!P)return c;const [r,g,b]=c,m=Math.max(r,g,b),n=Math.min(r,g,b);if(m<=0||n/m>.72)return c;const d=m-n,h=(m===r?((g-b)/d+6)%6:m===g?(b-r)/d+2:(r-g)/d+4)*60;const t=TINT[e],k=m/Math.max(...t);return c.length>3?[t[0]*k,t[1]*k,t[2]*k,...c.slice(3)]:[t[0]*k,t[1]*k,t[2]*k];}
+function rc(c){const e=ST&&ST.conv;if(!e||!P)return c;const r=c[0],g=c[1],b=c[2],m=Math.max(r,g,b),n=Math.min(r,g,b);if(m<=0||n/m>.72)return c;const d=m-n,h=(m===r?((g-b)/d+6)%6:m===g?(b-r)/d+2:(r-g)/d+4)*60;const t=TINT[e],k=m/Math.max(t[0],t[1],t[2]);return c.length>3?[t[0]*k,t[1]*k,t[2]*k,c[3]]:[t[0]*k,t[1]*k,t[2]*k];}
 Object.assign(RFX,{
   bleed(m){spark(m.x*U+rnd(-.3,.3),rnd(.5,1.3)*m.scale,m.y*U+rnd(-.3,.3),rnd(-.6,.6),rnd(.2,1.2),rnd(-.6,.6),rnd(.3,.6),rnd(.2,.36),[.8,.03,.02],-9,1);},
   splitAt(x,y){const c=TINT[pEl('steel')];ringFx(x,y,44,EL[pEl('steel')].rgb,.3);burst(x,y,1,12,c.map(v=>v*1.3),9,{life:.3,size:.3});},

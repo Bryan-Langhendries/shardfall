@@ -168,6 +168,10 @@ const MODELS={
   crystal(){const o=blank();for(let i=0;i<5;i++){const t=i*2.3;part(o,OCT,'#ffffff',{p:[Math.cos(t)*.3,.35+.12*(i%3),Math.sin(t)*.3],s:[.14,.6+.2*(i%3),.14],r:[Math.sin(t)*.4,0,-Math.cos(t)*.4],e:.55});}return o;},
   rubble(){const o=blank();part(o,ICO,'#7d7a88',{p:[0,.14,0],s:[.4,.24,.34]});part(o,ICO,'#7d7a88',{p:[.45,.09,.2],s:.18});part(o,BOX,'#7d7a88',{p:[-.3,.1,.35],s:[.3,.2,.24],r:[.3,.5,.2]});return o;},
 };
+// sends only the first n entries of a buffer to the graphics card, not the room kept free behind them
+const upTo=(a,n)=>{a.updateRange.offset=0;a.updateRange.count=n*a.itemSize;a.needsUpdate=true;};
+// things that are placed by their instances and never move themselves: no need to work out where they stand every picture
+const fixed=m=>{m.matrixAutoUpdate=m.matrixWorldAutoUpdate=false;return m;};
 // ---- instanced crowd of one model
 class Crowd{
   constructor(name,max,opt2={}){const g=toGeo(MODELS[name]());this.max=max;this.n=0;
@@ -182,13 +186,13 @@ class Crowd{
         vec4 g1=nz(vR0*4.4),g2=nz(vR0*15.);float gg=g1.x*.55+g2.x*.45;diffuseColor.rgb*=mix(.74,1.1,smoothstep(.25,.78,gg))*step(vE,.01)+step(.01,vE);if(${tintAll}>.5&&(vE>.01||${opt2.tintBody?'true':'false'}))diffuseColor.rgb*=vB.rgb;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.36,.52),vA.w*.72);`)
         .replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=diffuseColor.rgb*vE*(1.-vA.w*.7);float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.2);
         ${opt2.tint?'':'totalEmissiveRadiance+=vB.rgb*vB.a*(fr*1.8+.05);'}totalEmissiveRadiance+=vec3(1.,.9,.75)*vA.z*(.16+fr*.7)+vec3(.3,.7,1.)*vA.w*fr*.42;`);};
-    this.m=new THREE.InstancedMesh(g,mat,max);this.m.frustumCulled=false;this.m.castShadow=opt2.shadow!==false;this.m.receiveShadow=true;this.m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(this.m);}
+    this.m=new THREE.InstancedMesh(g,mat,max);this.m.frustumCulled=false;this.m.castShadow=opt2.shadow!==false;this.m.receiveShadow=true;this.m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(fixed(this.m));}
   begin(){this.n=0;}
   put(x,y,z,rot,s,A,B,quat){if(this.n>=this.max)return;const i=this.n++,e=this.m.instanceMatrix.array,o=i*16;
     if(quat){const t=Crowd.t;t.compose(Crowd.v.set(x,y,z),quat,Crowd.s.set(s,s,s));t.toArray(e,o);}
     else{const c=Math.cos(rot)*s,n=Math.sin(rot)*s;e[o]=c;e[o+1]=0;e[o+2]=n;e[o+3]=0;e[o+4]=0;e[o+5]=s;e[o+6]=0;e[o+7]=0;e[o+8]=-n;e[o+9]=0;e[o+10]=c;e[o+11]=0;e[o+12]=x;e[o+13]=y;e[o+14]=z;e[o+15]=1;}
     const a=this.a.array,b=this.b.array;for(let k=0;k<4;k++){a[i*4+k]=A?A[k]:0;b[i*4+k]=B?B[k]:0;}}
-  end(){this.m.count=this.n;this.m.visible=this.n>0;if(this.n){this.m.instanceMatrix.needsUpdate=true;this.a.needsUpdate=true;this.b.needsUpdate=true;}}
+  end(){this.m.count=this.n;this.m.visible=this.n>0;if(this.back){this.back.count=this.n;this.back.visible=this.n>0;}if(this.n){upTo(this.m.instanceMatrix,this.n);upTo(this.a,this.n);upTo(this.b,this.n);}}
 }
 // ---- instanced quads with shaders: ground effects, splats, ribbons
 const NOISE=`float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -200,18 +204,23 @@ const FLOORNOISE=NOISE.replace(/float fbm[^\n]*/,'uniform sampler2D tN;float fbm
 function noiseTex(){const N=512,R=32,oct=[[1,.55],[2,.3],[4,.15]].map(([f,w])=>{const n=R*f,g=new Float32Array(n*n);for(let i=0;i<g.length;i++)g[i]=Math.random();return[f,w,n,g];}),d=new Uint16Array(N*N),sm=t=>t*t*(3-2*t);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=0;for(const [f,w,n,g] of oct){const u=x*R/N*f,k=y*R/N*f,i=u|0,j=k|0,a=sm(u-i),b=sm(k-j),i1=(i+1)%n,j1=(j+1)%n;v+=w*lerp(lerp(g[j*n+i],g[j*n+i1],a),lerp(g[j1*n+i],g[j1*n+i1],a),b);}d[y*N+x]=THREE.DataUtils.toHalfFloat(v);}
   const t=new THREE.DataTexture(d,N,N,THREE.RedFormat,THREE.HalfFloatType);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t;}
+// both sides of a flat shape in one go. A transparent DoubleSide material would be drawn twice by three, with its program looked up again each time
+const bothWays=g=>{const i=Array.from(g.index.array);g.setIndex([...i,...i.slice().reverse()]);return g;};
 class Quads{
-  constructor(max,vs,fs,attrs,order=2,ring=false){this.max=max;this.n=0;this.head=0;this.ring=ring;const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);
+  constructor(max,vs,fs,attrs,order=2,ring=false){this.max=max;this.n=0;this.head=0;this.ring=ring;const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);bothWays(g);
     this.at={};for(const k in attrs){const a=new THREE.InstancedBufferAttribute(new Float32Array(max*attrs[k]),attrs[k]);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,a);this.at[k]=a;}
-    this.u={uT:{value:0},uCam:{value:V(0,0,0)}};const mat=new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:this.u,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor});
-    this.g=g;g.instanceCount=0;this.m=new THREE.Mesh(g,mat);this.m.frustumCulled=false;this.m.renderOrder=order;scene.add(this.m);}
+    this.u={uT:{value:0},uCam:{value:V(0,0,0)},tN:R3.fu.tN};const mat=new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:this.u,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor});
+    this.g=g;g.instanceCount=0;this.m=new THREE.Mesh(g,mat);this.m.frustumCulled=false;this.m.renderOrder=order;scene.add(fixed(this.m));}
   begin(){this.n=0;}
-  put(vals){let i;if(this.ring){i=this.head;this.head=(this.head+1)%this.max;this.n=Math.min(this.max,this.n+1);}else{if(this.n>=this.max)return;i=this.n++;}for(const k in vals){const a=this.at[k],v=vals[k];for(let j=0;j<a.itemSize;j++)a.array[i*a.itemSize+j]=v[j];}this.dirty=true;}
-  end(){this.g.instanceCount=this.n;if(this.dirty||!this.ring)for(const k in this.at)this.at[k].needsUpdate=true;this.dirty=false;}
+  // the two that come by the thousand write straight into their buffers: g12 a mark on the ground, rib a ribbon with colour c and strength k
+  g12(a,b,c,d,e,f,g,h,r,s,t,u){if(this.n>=this.max)return;const i=this.n++*4,A=this.at.gP.array,B=this.at.gS.array,C=this.at.gC.array;A[i]=a;A[i+1]=b;A[i+2]=c;A[i+3]=d;B[i]=e;B[i+1]=f;B[i+2]=g;B[i+3]=h;C[i]=r;C[i+1]=s;C[i+2]=t;C[i+3]=u;}
+  rib(o,c,k){if(this.n>=this.max)return;const i=this.n++,t=i*3,q=i*4,d=i*2,a=o.bA,b=o.bB,w=o.bW,T=this.at,A=T.bA.array,B=T.bB.array,C=T.bC.array,W=T.bW.array;A[t]=a[0];A[t+1]=a[1];A[t+2]=a[2];B[t]=b[0];B[t+1]=b[1];B[t+2]=b[2];C[q]=c[0];C[q+1]=c[1];C[q+2]=c[2];C[q+3]=c[3]*k;W[d]=w[0];W[d+1]=w[1];}
+  put(vals){if(vals.bA)return this.rib(vals,vals.bC,1);let i;if(this.ring){i=this.head;this.head=(this.head+1)%this.max;this.n=Math.min(this.max,this.n+1);}else{if(this.n>=this.max)return;i=this.n++;}for(const k in vals){const a=this.at[k],v=vals[k];for(let j=0;j<a.itemSize;j++)a.array[i*a.itemSize+j]=v[j];}this.dirty=true;}
+  end(){this.g.instanceCount=this.n;this.m.visible=this.n>0;if(this.n&&(this.dirty||!this.ring))for(const k in this.at)upTo(this.at[k],this.n);this.dirty=false;}
 }
 const GROUND_VS=`attribute vec4 gP;attribute vec4 gS;attribute vec4 gC;varying vec2 vU;varying vec4 vS;varying vec4 vC;varying vec2 vW;void main(){vU=position.xy;vS=gS;vC=gC;float c=cos(gP.w),s=sin(gP.w);vec2 p=position.xy*gS.xy;p=vec2(p.x*c-p.y*s,p.x*s+p.y*c);vec3 w=vec3(gP.x+p.x,gP.y,gP.z+p.y);vW=w.xz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
 // type: 0 glow, 1 shockwave, 2 danger circle, 3 danger line, 4 fire, 5 fissure, 6 well, 7 rune ring
-const GROUND_FS=`uniform float uT;varying vec2 vU;varying vec4 vS;varying vec4 vC;varying vec2 vW;${NOISE}
+const GROUND_FS=`uniform float uT;varying vec2 vU;varying vec4 vS;varying vec4 vC;varying vec2 vW;${FLOORNOISE}
 void main(){float r=length(vU),k=vS.w;int t=int(vS.z+.5);vec3 c=vC.rgb;float a=0.,solid=0.;
 if(t==0){a=pow(max(0.,1.-r),2.);}
 else if(t==1){float e=.25+.75*k;float w=.16*(1.-k)+.02;a=exp(-pow((r-e)/w,2.))*(1.-k)*1.5+pow(max(0.,r/e),5.)*step(r,e)*.14*(1.-k);a*=step(r,1.);}
@@ -221,8 +230,10 @@ else if(t==4){float n=fbm(vW*1.1+vec2(uT*.25,-uT*.6));float m=smoothstep(1.,.35,
 else if(t==5){float an=atan(vU.y,vU.x);float n=fbm(vec2(an*3.,uT*.8)+vU*2.);float ed=1.-(n*.14);float x=r/ed;a=exp(-pow((x-.965)/.03,2.))*2.4+step(x,.97)*(.1+.35*smoothstep(.55,.8,fbm(vW*.5+uT*.15)));solid=step(x,.97)*.72;}
 else if(t==6){float an=atan(vU.y,vU.x);float sp=sin(an*3.+r*9.+uT*9.)*.5+.5;a=(1.-r)*(.35+sp*.7)*step(r,1.)+exp(-pow((r-.16)/.06,2.))*1.6;solid=smoothstep(.22,.05,r)+step(r,1.)*(1.-r)*.55;}
 else{float an=atan(vU.y,vU.x)+uT*.4;float ring=exp(-pow((r-.92)/.018,2.))+exp(-pow((r-.74)/.014,2.))*.8;float tick=step(.55,fract(an*12./6.28318))*smoothstep(.76,.78,r)*smoothstep(.9,.88,r);a=ring+tick*.7+max(0.,1.-r)*.12;a*=step(r,1.);}
-a*=vC.a;solid*=vC.a;gl_FragColor=vec4(c*a,clamp(solid,0.,1.));}`;
-const SPLAT_FS=`uniform float uT;varying vec2 vU;varying vec4 vS;varying vec4 vC;varying vec2 vW;${NOISE}void main(){float an=atan(vU.y,vU.x),r=length(vU);float n=fbm(vec2(cos(an),sin(an))*2.2+vS.z*17.);float m=smoothstep(.62+n*.4,.4+n*.34,r);m=max(m,step(.78,vn(vU*7.+vS.z*31.))*smoothstep(1.,.75,r));float a=m*vC.a*clamp(1.-(uT-vS.w)/26.,0.,1.);if(a<.01)discard;gl_FragColor=vec4(vC.rgb*a*(.7+.5*vn(vU*5.)),a);}`;
+a*=vC.a;solid*=vC.a;if(a+solid<.0002)discard;gl_FragColor=vec4(c*a,clamp(solid,0.,1.));}`; // what adds nothing is not blended: the corners of every circle, a fifth of it
+// a stain is gone after 26 seconds: from then on it folds away instead of being worked out for nothing
+const SPLAT_VS='uniform float uT;'+GROUND_VS.replace(/\}$/,'if(uT-gS.w>26.)gl_Position=vec4(2.,2.,2.,1.);}');
+const SPLAT_FS=`uniform float uT;varying vec2 vU;varying vec4 vS;varying vec4 vC;varying vec2 vW;${FLOORNOISE}void main(){float an=atan(vU.y,vU.x),r=length(vU);float n=fbm(vec2(cos(an),sin(an))*2.2+vS.z*17.);float m=smoothstep(.62+n*.4,.4+n*.34,r);m=max(m,step(.78,vn(vU*7.+vS.z*31.))*smoothstep(1.,.75,r));float a=m*vC.a*clamp(1.-(uT-vS.w)/26.,0.,1.);if(a<.01)discard;gl_FragColor=vec4(vC.rgb*a*(.7+.5*vn(vU*5.)),a);}`;
 // a sword slash: a flat crescent that sweeps open behind the blade, white at the edge, torn into streaks on the inside, and frays away from its tail
 const SLASH_VS=`attribute vec4 sP;attribute vec4 sS;attribute vec4 sC;varying vec2 vU;varying vec4 vS;varying vec4 vC;void main(){vU=position.xy*1.12;vS=sS;vC=sC;float ct=cos(sS.y),st=sin(sS.y),c=cos(sP.w),s=sin(sP.w);float f=vU.x*sS.x,d=vU.y*sS.x;vec3 l=vec3(f,d*st+f*.10,d*ct);vec3 w=vec3(sP.x+l.x*c-l.z*s,sP.y+l.y,sP.z+l.x*s+l.z*c);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
 const SLASH_FS=`uniform float uT;varying vec2 vU;varying vec4 vS;varying vec4 vC;${NOISE}
@@ -234,7 +245,7 @@ float edge=exp(-pow((1.-x)*w/.020,2.))*step(x,1.35)*pr,body=in_*pow(clamp(x,0.,1
 float tip=exp(-pow((hd-u)*2.*H/.16,2.))*in_*(1.-smoothstep(.36,.5,k));float a=(edge*1.8+body*.62+halo*.8+tip*.7)*m*(1.-smoothstep(.72,1.,k));
 vec3 c=mix(vC.rgb,vec3(1.15,1.25,1.25),clamp(edge*.85+tip*.5,0.,1.));gl_FragColor=vec4(c*a,clamp((body*.45+edge*.3)*m*(1.-k),0.,.6));}`;
 const RIB_VS=`attribute vec3 bA;attribute vec3 bB;attribute vec4 bC;attribute vec2 bW;uniform vec3 uCam;varying vec2 vU;varying vec4 vC;varying float vM;void main(){vec3 d=normalize(bB-bA);float y=position.y*.5+.5;vec3 p=mix(bA,bB,y);vec3 s=normalize(cross(d,uCam-p));p+=s*position.x*bW.x;vU=vec2(position.x,y);vC=bC;vM=bW.y;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
-const RIB_FS=`uniform float uT;varying vec2 vU;varying vec4 vC;varying float vM;void main(){float x=abs(vU.x);float core=exp(-x*x*22.),halo=exp(-x*x*4.)*(1.-x);float f=1.;if(vM>.5&&vM<1.5)f=pow(1.-vU.y,1.4)*smoothstep(0.,.02,vU.y+.01);else if(vM>1.5)f=vU.y;vec3 c=vC.rgb*halo*.8+mix(vC.rgb,vec3(1.),.75)*core;gl_FragColor=vec4(c*f*vC.a,0.);}`;
+const RIB_FS=`uniform float uT;varying vec2 vU;varying vec4 vC;varying float vM;void main(){float x=abs(vU.x);float core=exp(-x*x*22.),halo=exp(-x*x*4.)*(1.-x);float f=1.;if(vM>.5&&vM<1.5)f=pow(1.-vU.y,1.4)*smoothstep(0.,.02,vU.y+.01);else if(vM>1.5)f=vU.y;vec3 c=(vC.rgb*halo*.8+mix(vC.rgb,vec3(1.),.75)*core)*f*vC.a;if(max(c.r,max(c.g,c.b))<.0002)discard;gl_FragColor=vec4(c,0.);}`;
 
 // ---- particles: one draw call, additive and smoky in the same buffer
 const PN=6500;const PT={n:0,h:0,x:new Float32Array(PN),y:new Float32Array(PN),z:new Float32Array(PN),vx:new Float32Array(PN),vy:new Float32Array(PN),vz:new Float32Array(PN),l:new Float32Array(PN),m:new Float32Array(PN),s:new Float32Array(PN),g:new Float32Array(PN),d:new Float32Array(PN),r:new Float32Array(PN),gr:new Float32Array(PN),b:new Float32Array(PN),k:new Float32Array(PN)};
@@ -248,7 +259,7 @@ const GN_=1000,gib=[];let gibI=0,gibMesh;const corpses=[];
 function addGib(x,h,y,vx,vh,vy,s,c){const g={a:rnd(.6,1.5),x:x*U,h,y:y*U,vx,vh,vy,s,c,t:rnd(5,9),rx:rnd(0,6),ry:rnd(0,6),wx:rnd(-14,14),wy:rnd(-14,14),rest:false};if(gib.length<GN_)gib.push(g);else{gib[gibI]=g;gibI=(gibI+1)%GN_;}}
 const transient=[];// short-lived lights
 // your own effects are calmer than they were, and calmest right around you, so that you and what comes at you stay visible
-function own(x,z){if(!P||G.mode!=='level')return 1;const d=Math.hypot(x-P.x*U,z-P.y*U);return d>4.5?.74:.22+.52*Math.max(0,d-1)/3.5;}
+function own(x,z){if(!P||G.mode!=='level')return 1;const a=x-P.x*U,b=z-P.y*U,d=a*a+b*b;return d>20.25?.74:.22+.52*Math.max(0,Math.sqrt(d)-1)/3.5;}
 function light(x,y,h,c,i,r,t){if(G.mode==='level'&&P&&Math.hypot(x-P.x,y-P.y)<150)i*=.55;transient.push({x:x*U,y:y*U,h,c:RC?rc(H3(c)):H3(c),i,r,t,m:t});if(transient.length>10)transient.shift();}
 const swings=new Kept(),thorns=[],rings=[],bolts=[],texts=[],slashes=[];
 function ringFx(x,y,r,c,dur=.4,a=1){rings.push({x,y,r,c:RC?rc(H3(c)):H3(c),t:0,dur,a});if(rings.length>120)rings.shift();}
@@ -352,8 +363,13 @@ function buildMap(){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(L,3));mapGroup.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x1c1611})));}R3.bulbs.end();
  for(const f of World.fires)if(!f.bare)scenery.brazier.put(f.x*U,0,f.y*U,f.s*6,1.1);
   for(const k in scenery)scenery[k].end();
-  R3.crystals=cry;
+  R3.crystals=cry;keepScenery();
 }
+// the scenery of the whole level is remembered here, and only what stands near the picture is handed to the graphics card. The list is made again when the picture has moved
+let allScen={},scX=1e9,scY=0,scR=0;
+function keepScenery(){allScen={};scX=1e9;for(const k in scenery){const s=scenery[k],n=s.n;allScen[k]={n,M:s.m.instanceMatrix.array.slice(0,n*16),A:s.a.array.slice(0,n*4),B:s.b.array.slice(0,n*4)};}}
+function nearScenery(){const R=R3.shot?1e9:Math.max(41,R3.dist||50)*Math.hypot(.415,.333*cam.aspect)+10,cx=camTarget.x*U,cy=camTarget.y*U;if(Math.hypot(cx-scX,cy-scY)<3&&Math.abs(R-scR)<1)return;scX=cx;scY=cy;scR=R;
+  for(const k in allScen){const f=allScen[k],s=scenery[k],M=s.m.instanceMatrix.array,A=s.a.array,B=s.b.array;let n=0;for(let i=0;i<f.n;i++){const x=f.M[i*16+12]-cx,z=f.M[i*16+14]-cy;if(x*x+z*z>R*R)continue;for(let q=0;q<16;q++)M[n*16+q]=f.M[i*16+q];for(let q=0;q<4;q++){A[n*4+q]=f.A[i*4+q];B[n*4+q]=f.B[i*4+q];}n++;}s.n=n;s.end();}}
 
 // ---- post: bloom chain and the final grade
 const FSV='varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -367,10 +383,13 @@ function initPost(){
     void main(){vec2 d=vU-.5;float v=dot(d,d);vec3 c;float ab=(hurt*.006+.0007)*v*4.;c.r=texture2D(tA,vU+d*ab).r;c.g=texture2D(tA,vU).g;c.b=texture2D(tA,vU-d*ab).b;c+=texture2D(tB,vU).rgb*bl;c*=1.-dim*.72;c+=texture2D(tB,vU).rgb*dim*.35;
     c=aces(c*1.12);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.12-low*.75);c=mix(c,c*c*(3.-2.*c),.25);c*=1.-smoothstep(.12,.62,v)*.62;c+=vec3(.75,.02,.0)*(hurt*.4+low*.16*(.7+.3*sin(uT*5.)))*smoothstep(.08,.5,v);c=mix(c,fl.rgb,fl.a);c+=(h(vU*719.+fract(uT))-.5)*.022;gl_FragColor=vec4(c,1.);}`,{tA:{value:null},tB:{value:null},uT:{value:0},bl:{value:.85},hurt:{value:0},dim:{value:0},low:{value:0},fl:{value:new THREE.Vector4()}});
 }
-function sizeTargets(){R3.fresh=true;
-  const w=Math.max(2,Math.floor(innerWidth*R3.pr)),h=Math.max(2,Math.floor(innerHeight*R3.pr));ren.setPixelRatio(1);ren.setSize(w,h,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
+// R3.sc makes only the hidden picture smaller. The canvas keeps its size, because changing that is the slow part
+function sizeTargets(){R3.fresh=true;const sc=R3.sc||1;
+  const w=Math.max(2,Math.floor(innerWidth*R3.pr)),h=Math.max(2,Math.floor(innerHeight*R3.pr));if(R3.cw!==w||R3.ch!==h){R3.cw=w;R3.ch=h;ren.setPixelRatio(1);ren.setSize(w,h,false);}const iw=Math.max(2,Math.floor(w*sc)),ih=Math.max(2,Math.floor(h*sc));cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
   for(const t of [R3.rt,...(R3.mips||[])])if(t)t.dispose();const o={type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter};
-  R3.rt=new THREE.WebGLRenderTarget(w,h,{...o,samples:R3.aa});R3.mips=[];const cut=R3.half?1:0;let a=w>>cut,b=h>>cut;for(let i=cut;i<5;i++){a=Math.max(2,a>>1);b=Math.max(2,b>>1);R3.mips.push(new THREE.WebGLRenderTarget(a,b,{...o,depthBuffer:false}));}
+  if(ren.extensions.has('EXT_color_buffer_float')){o.format='RGB';o.internalFormat='R11F_G11F_B10F';} // half the memory of four half floats. Nothing reads the alpha of these pictures
+  R3.rt=new THREE.WebGLRenderTarget(iw,ih,{...o,samples:R3.aa});ren.properties.get(R3.rt).__ignoreDepthValues=true; // nobody reads the depth afterwards, so it is not copied out of the smoothed picture
+  R3.mips=[];const cut=R3.half?1:0;let a=iw>>cut,b=ih>>cut;for(let i=cut;i<5;i++){a=Math.max(2,a>>1);b=Math.max(2,b>>1);R3.mips.push(new THREE.WebGLRenderTarget(a,b,{...o,depthBuffer:false}));}
 }
 function pass(mat,to){R3.fq.material=mat;ren.setRenderTarget(to);ren.render(R3.fs,R3.fc);}
 // phone: one picture pixel per screen point with light edge smoothing, small shadows that are redrawn every third picture, a glow made at a quarter of the size, and three lights instead of eight: all of it to keep the phone cool
@@ -378,9 +397,11 @@ const PHONE=matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fi
 const QUAL={phone:{pr:.95,q:1,sh:640,aa:2,few:true},tiny:{pr:.5,q:0,sh:0},low:{pr:.7,q:0,sh:0},medium:{pr:1,q:1,sh:1024},high:{pr:1.5,q:2,sh:2048,aa:4}};
 function setQuality(name){const s=QUAL[name]||QUAL.high;R3.su.uDet.value=s.q?1:0;R3.qn=name;R3.q=s.q;R3.aa=s.aa||0;R3.half=!!s.few;R3.pr=Math.min(devicePixelRatio||1,s.pr);if(s.pr<1)R3.pr=s.pr;R3.sun.castShadow=!!s.sh;R3.pl.forEach((l,i)=>l.visible=s.few?i<2||i===5:s.q>0||i<3||i===5);if(TYPES)for(const k in TYPES)if(TYPES[k].detail)TYPES[k].detail(s.few?0:s.q);if(s.sh&&R3.sun.shadow.mapSize.x!==s.sh){R3.sun.shadow.mapSize.set(s.sh,s.sh);if(R3.sun.shadow.map){R3.sun.shadow.map.dispose();R3.sun.shadow.map=null;}}sizeTargets();}
 let TYPES;
-function initRender(canvas){
+// a lamp that does not reach a pixel is skipped there. It added exactly nothing, but the whole sum was made for all eight
+function reachOnly(){const C=THREE.ShaderChunk,s=C.lights_fragment_begin,i=s.indexOf('getPointLightInfo'),j=i<0?-1:s.indexOf('RE_Direct(',i),e=s.indexOf(';',j)+1;if(j>0&&e>j&&!s.includes('if(directLight.visible)'))C.lights_fragment_begin=s.slice(0,j)+'if(directLight.visible){'+s.slice(j,e)+'}'+s.slice(e);}
+function initRender(canvas){reachOnly();
   THREE.ColorManagement.legacyMode=false;ren=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:PHONE?'default':'high-performance',stencil:false});ren.autoClear=true;ren.shadowMap.enabled=true;ren.shadowMap.type=PHONE?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;ren.outputEncoding=THREE.LinearEncoding;ren.toneMapping=THREE.NoToneMapping;
-  scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(30,1,8,140);R3.near0=cam.near;primitives();initPost();
+  scene=new THREE.Scene();scene.matrixAutoUpdate=false;cam=new THREE.PerspectiveCamera(30,1,8,140);R3.near0=cam.near;primitives();initPost();
   R3.hemi=new THREE.HemisphereLight(0xffffff,0x120c18,.55);scene.add(R3.hemi);R3.sun=new THREE.DirectionalLight(0xffffff,.75);R3.sun.shadow.camera.left=R3.sun.shadow.camera.bottom=-34;R3.sun.shadow.camera.right=R3.sun.shadow.camera.top=34;R3.sun.shadow.camera.near=1;R3.sun.shadow.camera.far=90;R3.sun.shadow.bias=-.0012;R3.sun.shadow.normalBias=.03;scene.add(R3.sun,R3.sun.target);
   R3.pl=[];for(let i=0;i<8;i++){const l=new THREE.PointLight(0xffffff,0,10,1.6);scene.add(l);R3.pl.push(l);}
   const blank1=()=>{const c=document.createElement('canvas');c.width=c.height=2;return new THREE.CanvasTexture(c);};R3.mFloor=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:.04});R3.fu={tN:{value:noiseTex()},uT:{value:0},uR:{value:0},uA:{value:V(1,1,1)},tA:{value:null},tAn:{value:null},tB:{value:null},tBn:{value:null},uS:{value:new THREE.Vector3(6,8,.5)}};
@@ -403,13 +424,13 @@ function initRender(canvas){
   R3.su={uDet:{value:1},uT:{value:0},tStone:{value:R3.surf.rock}};TYPES={};for(const [k,n] of Object.entries({gnasher:420,husk:300,spitter:220,brute:120,bloater:140,hexer:120,leaper:180,archer:160,shaman:60,wisp:240,goblin:300,legion:300,weaver:2,colossus:2,sovereign:2,regent:2,choir:2,maw:2,breaker:2,king:2,snuffer:2}))TYPES[k]=new Skin(k,n);
   R3.heroes={};for(const h of BODIES)R3.heroes[h]=new Skin('h_'+h,1);R3.ghost=new Skin('ghost',60);R3.mins={skel:new Skin('m_skel',34),mage:new Skin('m_mage',10),golem:new Skin('m_golem',3)};R3.axeF=new Skin('f_axe',60);R3.linkA=new Skin('f_link',320);R3.linkB=new Skin('f_link2',320);R3.ballF=new Skin('f_ball',2);R3.shF=new Skin('f_shield',6);R3.props={};for(const k of ['anvil','rack'])R3.props[k]=new Crowd(k,10);R3.bulbs=new Crowd('bulb',140,{shadow:false});for(const k of ['biglantern','waygate','hearth','shed','board','study','desk','guard','slab','cloths','house2','house3','inn','belltower','bench','arms','pack','feast','candles','plinth','waterwell',...REALMS.flatMap((_,i)=>['lit'+(i+1),'trophy'+(i+1)])])R3.props[k]=new Skin(k,8);for(const [k,n] of [['cwall',60],['post',30],['ctower',12],['keep',1],['cgate',1],['chapel',1],['oak',30],['bed',12],['hedge',30],['flag',10],['sign',2],['valtar',1],['fence',4],['statue',6],['lectern',2]])R3.props[k]=new Skin(k,n);R3.dum=new Skin('dummy',6);for(const k of ['chest','stall','tent','campfire','shelf','barrel','crate','cart','well','cauldron','hay','bags','wood','house','smithy'])R3.props[k]=new Skin(k,14);R3.folk={};for(const k of ['n_smith','n_trader','n_sage','n_captain','n_sister','n_host','n_keeper'])R3.folk[k]=new Skin(k,1);for(const k of ['v_a','v_b','v_c','v_d'])R3.folk[k]=new Skin(k,8);R3.rock=new Crowd('rock',40);R3.gem=new Crowd('gem',90,{tint:true,shadow:false});R3.sat={};for(const k of SLOTS)R3.sat[k]=new Skin('l_'+k,120);R3.sat.off=new Skin('l_shield',60);R3.tot=new Crowd('totem',3);R3.shr=new Skin('shrine',16);R3.cache=new Skin('cache',10);R3.box={};for(const k in BREAK)R3.box[k]=new Skin(k,40);
   scenery={crystal:new Crowd('crystal',160,{tint:true,shadow:false})};for(const [k,n] of Object.entries({pillar:60,stump:60,rubble:700,rub1:90,rub2:160,stal:120,stal2:120,candles:120,bones:160,bones2:120,statue:60,banner:80,brazier:80,tree:80,grave:80,cross:80,shroom:90,barrel:120,crate:80,shelf:50,lectern:50,altar:40,barrier:90,bags:40,hay:40,wood:40}))scenery[k]=new Skin(k,n);
-  const gg=new THREE.BoxGeometry(1,1,1);gibMesh=new THREE.InstancedMesh(gg,new THREE.MeshStandardMaterial({roughness:.6}),GN_);gibMesh.setColorAt(0,new THREE.Color(1,1,1));gibMesh.frustumCulled=false;gibMesh.castShadow=false;scene.add(gibMesh);
-  R3.gate=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{uT:{value:0},near:{value:0}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,vertexShader:'varying vec2 vU;void main(){vU=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  const gg=new THREE.BoxGeometry(1,1,1);gibMesh=new THREE.InstancedMesh(gg,new THREE.MeshStandardMaterial({roughness:.6}),GN_);gibMesh.setColorAt(0,new THREE.Color(1,1,1));gibMesh.frustumCulled=false;gibMesh.castShadow=false;scene.add(fixed(gibMesh));
+  R3.gate=new THREE.Mesh(bothWays(new THREE.PlaneGeometry(2,2)),new THREE.ShaderMaterial({uniforms:{uT:{value:0},near:{value:0}},transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,vertexShader:'varying vec2 vU;void main(){vU=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:`uniform float uT,near;varying vec2 vU;${NOISE}void main(){float an=atan(vU.y,vU.x),r=length(vU)*(1.+.05*sin(an*5.+uT*2.)+.09*(fbm(vec2(cos(an),sin(an))*2.+uT*.5)-.5));float in1=smoothstep(.8,.72,r);vec2 q=vU*mat2(cos(r*4.-uT*1.4),sin(r*4.-uT*1.4),-sin(r*4.-uT*1.4),cos(r*4.-uT*1.4));float n=fbm(q*3.+uT*.2);vec3 c=mix(vec3(.01,.05,.13),vec3(.15,.6,1.3),smoothstep(.35,.8,n))*in1+vec3(.5,.9,1.3)*smoothstep(.72,.9,n)*in1;float rim=exp(-pow((r-.79)/.045,2.));c+=vec3(.5,1.2,2.)*rim*(1.2+near*.9)+vec3(.1,.35,.7)*exp(-max(0.,r-.79)*9.)*step(.79,r)*smoothstep(1.,.85,length(vU));gl_FragColor=vec4(c,in1*.92);}`}));R3.gate.renderOrder=3;R3.gate.visible=false;scene.add(R3.gate);
-  R3.splats=new Quads(520,GROUND_VS,SPLAT_FS,{gP:4,gS:4,gC:4},1,true);R3.ground=new Quads(700,GROUND_VS,GROUND_FS,{gP:4,gS:4,gC:4},2);R3.rib=new Quads(1100,RIB_VS,RIB_FS,{bA:3,bB:3,bC:4,bW:2},4);R3.slash=new Quads(140,SLASH_VS,SLASH_FS,{sP:4,sS:4,sC:4},4);
+  R3.splats=new Quads(520,SPLAT_VS,SPLAT_FS,{gP:4,gS:4,gC:4},1,true);R3.ground=new Quads(700,GROUND_VS,GROUND_FS,{gP:4,gS:4,gC:4},2);R3.rib=new Quads(1100,RIB_VS,RIB_FS,{bA:3,bB:3,bC:4,bW:2},4);R3.slash=new Quads(140,SLASH_VS,SLASH_FS,{sP:4,sS:4,sC:4},4);
   pgeo=new THREE.BufferGeometry();for(const [k,n] of [['position',3],['pc',4],['ps',1]]){const a=new THREE.BufferAttribute(new Float32Array((PN+900)*n),n);a.setUsage(THREE.DynamicDrawUsage);pgeo.setAttribute(k,a);}
   pmesh=new THREE.Points(pgeo,new THREE.ShaderMaterial({uniforms:{sc:{value:1}},vertexShader:'attribute vec4 pc;attribute float ps;uniform float sc;varying vec4 vC;void main(){vC=pc;vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=ps*sc/-m.z;}',
-    fragmentShader:'varying vec4 vC;void main(){float r=length(gl_PointCoord-.5)*2.;float a=max(0.,1.-r);if(vC.a<0.){a=a*a*-vC.a;gl_FragColor=vec4(vC.rgb*a,a);}else{a=pow(a,2.2)*1.3+smoothstep(.3,.0,r)*.8;gl_FragColor=vec4(vC.rgb*a*vC.a,0.);}}',transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor}));pmesh.frustumCulled=false;pmesh.renderOrder=5;scene.add(pmesh);
+    fragmentShader:'varying vec4 vC;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>=1.)discard;float a=1.-r;if(vC.a<0.){a=a*a*-vC.a;gl_FragColor=vec4(vC.rgb*a,a);}else{a=pow(a,2.2)*1.3+smoothstep(.3,.0,r)*.8;gl_FragColor=vec4(vC.rgb*a*vC.a,0.);}}',transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor}));pmesh.frustumCulled=false;pmesh.renderOrder=5;scene.add(fixed(pmesh));
   Crowd.t=new THREE.Matrix4();Crowd.v=V(0,0,0);Crowd.s=V(1,1,1);R3.time=0;R3.ok=true;
 }
 const project=(x,y,h)=>{const v=project.v||(project.v=V(0,0,0));v.set(x*U,h,y*U).project(cam);return[(v.x*.5+.5)*innerWidth,(-v.y*.5+.5)*innerHeight,v.z];};
@@ -461,16 +482,22 @@ function placeProps(){R3.propX=camTarget.x;R3.propY=camTarget.y;for(const k in R
 // the sheet of light inside the arch of the Waygate, cut to the shape of its opening
 function gateLight(){
   const s=new THREE.Shape();s.moveTo(-1.86,.52);s.lineTo(1.86,.52);s.lineTo(1.86,3.15);s.absarc(0,3.15,1.98,0,Math.PI,false);s.lineTo(-1.86,.52);
-  const m=new THREE.Mesh(new THREE.ShapeGeometry(s,20),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{t:{value:0}},
+  const m=new THREE.Mesh(bothWays(new THREE.ShapeGeometry(s,20)),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{t:{value:0}},
     vertexShader:'varying vec2 p;void main(){p=position.xy-vec2(0.,2.75);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:'uniform float t;varying vec2 p;void main(){float r=length(p*vec2(1.,.82)),a=atan(p.y,p.x);float w=sin(a*3.+r*4.2-t*1.5)*.5+.5,q=sin(a*5.-r*6.5+t*.9+sin(r*3.-t))*.5+.5;float e=smoothstep(1.,2.1,r);vec3 c=mix(vec3(.05,.2,.5),vec3(.28,.85,1.5),w*q)+vec3(.35,.9,1.4)*e*.55+vec3(.5,.9,1.2)*exp(-r*r*2.6)*.5;gl_FragColor=vec4(c*.4,1.);}'}));
   m.rotation.y=Math.PI/4;m.visible=false;scene.add(m);return m;}
+// all living particles into the buffers, from place c on. The strength near the hero is own(), written out
+function fillParticles(pa,ca,sa,c){const {x,y,z,l,m,s,r,gr,b,k:K}=PT,lev=!!P&&G.mode==='level',px=lev?P.x*U:0,pz=lev?P.y*U:0;for(let i=0;i<PN&&c<PN;i++){const L=l[i];if(L<=0)continue;const k=L/m[i],X=x[i],Z=z[i],j=c*3,q=c*4;pa[j]=X;pa[j+1]=y[i];pa[j+2]=Z;ca[q]=r[i];ca[q+1]=gr[i];ca[q+2]=b[i];
+    if(K[i]){ca[q+3]=-Math.min(1,k*1.4)*.6;sa[c]=s[i]*(1.7-k*.7);}else{let o=1;if(lev){const u=X-px,v=Z-pz,d=u*u+v*v;o=d>20.25?.74:.22+.52*Math.max(0,Math.sqrt(d)-1)/3.5;}ca[q+3]=Math.min(1,k*1.8)*o;sa[c]=s[i]*(.45+.55*k);}c++;}return c;}
+// the four fires nearest to the picture, nearest first: [fire, distance squared]
+const N4=[[null,0],[null,0],[null,0],[null,0]],n4=[];
+function near4(){n4.length=0;for(const f of World.fires){const d=(f.x-camTarget.x)**2+(f.y-camTarget.y)**2;let i=n4.length;if(i===4){if(d>=n4[3][1])continue;i=3;}else n4.push(N4[i]);const e=n4[i];while(i>0&&n4[i-1][1]>d){n4[i]=n4[i-1];i--;}n4[i]=e;e[0]=f;e[1]=d;}return n4;}
 function draw(rdt){if(R3.su)R3.su.uT.value=(R3.su.uT.value+rdt)%1000;
   const t=R3.time,cx=P?P.x:World.start?World.start.x:0,cy=P?P.y:0;
   const gl=R3.gateLight||(R3.gateLight=gateLight());gl.visible=G.mode==='town'&&!!World.gate;if(gl.visible){gl.position.set(World.gate[0]*U,0,World.gate[1]*U);gl.material.uniforms.t.value=t;}
   const lead=P&&G.state==='play'?[clamp((pend.ax-P.x)*.09,-40,40),clamp((pend.ay-P.y)*.09,-40,40)]:[0,0],kf=1-Math.exp(-rdt*9);
   camTarget.x+=(cx+lead[0]-camTarget.x)*kf;camTarget.y+=(cy+lead[1]-camTarget.y)*kf;
-  if(G.mode==='town'&&Math.hypot(camTarget.x-(R3.propX||0),camTarget.y-(R3.propY||0))>90)placeProps();
+  if(G.mode==='town'&&Math.hypot(camTarget.x-(R3.propX||0),camTarget.y-(R3.propY||0))>90)placeProps();nearScenery();
   const sh=G.trauma*G.trauma*opt.shake*.9,tt=performance.now()/1000;shake.x=(Math.sin(tt*71)+Math.sin(tt*113))*.5*sh;shake.y=(Math.sin(tt*83+2)+Math.sin(tt*127))*.5*sh;
   const z=R3.shot?1:R3.zoom||1,D=(R3.dist||50)*z,tx=camTarget.x*U+shake.x,tz=camTarget.y*U+shake.y;cam.position.set(tx+D*.42,D*(.68+.12*z)+shake.y*.5,tz+D*.42);cam.lookAt(tx,.6+.9*(1-z),tz);const nr=R3.shot?.4:R3.near0;if(cam.near!==nr){cam.near=nr;cam.updateProjectionMatrix();}if(R3.shot){const s=R3.shot;cam.position.set(s[0],s[1],s[2]);cam.lookAt(s[3],s[4],s[5]);}cam.updateMatrixWorld();cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
   R3.sun.position.set(tx-14,34,tz+9);R3.sun.target.position.set(tx,0,tz);R3.sun.target.updateMatrixWorld();
@@ -493,11 +520,11 @@ function draw(rdt){if(R3.su)R3.su.uT.value=(R3.su.uT.value+rdt)%1000;
   for(const k in R3.box)R3.box[k].begin();for(const b of boxes)if(!b.done&&vis(b.x,b.y))R3.box[b.k==='egg'?'bags':b.k].put(b.x*U,0,b.y*U,b.rot,b.s,null,b.k==='egg'?[.7,1.5,.25,.9+.3*Math.sin(t*5+b.rot)]:b.k==='chest'?[1,.65,.2,.5+.2*Math.sin(t*3)]:null);for(const k in R3.box)R3.box[k].end();
   R3.shr.begin();R3.cache.begin();for(const e of events){encModels(e,t,vis);if(e.type==='shrine'){const c=e.state==='done'?[.12,.12,.14]:H3(SHRINES[e.kind].c);R3.shr.put(e.x*U,0,e.y*U,.4,1,null,[...c,1]);}else if(e.type==='hoard'&&e.state!=='done')R3.cache.put(e.x*U,0,e.y*U,.4,1.9,null,e.state==='open'?[1.8,1,.2,1.1]:[1.3,.9,.25,.8]);else if(e.type==='cache'&&e.state!=='done')R3.cache.put(e.x*U,0,e.y*U,.8,1.15,null,e.state==='open'?[1.6,.3,.1,1.2]:[1,.5,.2,.6]);}R3.shr.end();R3.cache.end();
   // gibs
-  const M=Crowd.t,E=draw.e||(draw.e=new THREE.Euler()),col=draw.c||(draw.c=new THREE.Color());let n=0;for(const g of gib){if(g.t<=0)continue;const s=g.s*Math.min(1,g.t);E.set(g.rx,g.ry,0);_yq.setFromEuler(E);M.compose(Crowd.v.set(g.x,g.h,g.y),_yq,Crowd.s.set(s*g.a,s*.7,s*1.3/g.a));gibMesh.setMatrixAt(n,M);col.setRGB(g.c[0],g.c[1],g.c[2]);gibMesh.setColorAt(n,col);n++;}gibMesh.count=n;gibMesh.instanceMatrix.needsUpdate=true;gibMesh.instanceColor.needsUpdate=true;
+  const M=Crowd.t,E=draw.e||(draw.e=new THREE.Euler()),col=draw.c||(draw.c=new THREE.Color());let n=0;const gm=gibMesh.instanceMatrix.array;for(const g of gib){if(g.t<=0)continue;const s=g.s*Math.min(1,g.t);if(g.at&&g.t>1){for(let q=0;q<16;q++)gm[n*16+q]=g.at[q];col.setRGB(g.c[0],g.c[1],g.c[2]);gibMesh.setColorAt(n++,col);continue;}E.set(g.rx,g.ry,0);_yq.setFromEuler(E);M.compose(Crowd.v.set(g.x,g.h,g.y),_yq,Crowd.s.set(s*g.a,s*.7,s*1.3/g.a));gibMesh.setMatrixAt(n,M);if(g.rest&&g.t>1)g.at=M.elements.slice();col.setRGB(g.c[0],g.c[1],g.c[2]);gibMesh.setColorAt(n,col);n++;}gibMesh.count=n;gibMesh.visible=n>0;if(n){upTo(gibMesh.instanceMatrix,n);upTo(gibMesh.instanceColor,n);}
   // ground effects
-  const Gd=R3.ground,Rb0=R3.rib,Rb={put(o){if(GC)o.bC=rc(o.bC);const c=o.bC,k=own(o.bB[0],o.bB[2]);o.bC=[c[0],c[1],c[2],c[3]*k];Rb0.put(o);}},gmy=(x,y,a,b,t,p,c,al,...r)=>gput(x,y,a,b,t,p,rc(c),al*(G.mode==='level'?.72:1),...r);Gd.begin();Rb0.begin();const gput=(x,y,sx,sy,type,prog,c,a,rot=0,h=.05)=>Gd.put({gP:[x*U,h,y*U,rot],gS:[sx*U,sy*U,type,prog],gC:[c[0],c[1],c[2],a]});
+  const Gd=R3.ground,Rb0=R3.rib,Rb={put(o){Rb0.rib(o,GC?rc(o.bC):o.bC,own(o.bB[0],o.bB[2]));}},gmy=(x,y,a,b,t,p,c,al,r,h)=>gput(x,y,a,b,t,p,rc(c),al*(G.mode==='level'?.72:1),r,h);Gd.begin();Rb0.begin();const gput=(x,y,sx,sy,type,prog,c,a,rot=0,h=.05)=>Gd.g12(x*U,h,y*U,rot,sx*U,sy*U,type,prog,c[0],c[1],c[2],a);
   for(const m of mobs){if(m.rar==='normal'||!vis(m.x,m.y)||m.dead)continue;const c=m.rar==='rare'?H3(0xffc030):m.rar==='boss'?H3(m.def.glow):H3(0x4a80ff);gput(m.x,m.y,m.r*2.4,m.r*2.4,0,0,c,m.rar==='magic'?.4:m.rar==='boss'?.4:.6);if(m.mods.includes('warded'))gput(m.x,m.y,170,170,7,0,H3(0xffe08a),.3);if(m.mods.includes('frost'))gput(m.x,m.y,150,150,0,0,H3(0x8fe4ff),.45);}
-  for(const f of fires){let n=0;for(const o of fires)if(o!==f&&Math.abs(o.x-f.x)+Math.abs(o.y-f.y)<(o.r+f.r)*.8)n++;gmy(f.x,f.y,f.r*1.12,f.r*1.12,4,Math.min(1,f.t*1.6),f.el?[.12,.42,.62]:[.8,.17,.02],.4/(1+.7*n),0,.06);}
+  for(const f of fires){let n=0;for(let i=0;i<fires.length;i++){const o=fires[i];if(o!==f&&Math.abs(o.x-f.x)+Math.abs(o.y-f.y)<(o.r+f.r)*.8)n++;}gmy(f.x,f.y,f.r*1.12,f.r*1.12,4,Math.min(1,f.t*1.6),f.el?[.12,.42,.62]:[.8,.17,.02],.4/(1+.7*n),0,.06);}
   const rk=.38/(1+Math.max(0,rings.length-4)*.22);for(const r of rings)gput(r.x,r.y,r.r,r.r,1,r.t/r.dur,r.c,r.a*rk,0,.09);
   const TN=teleLoud();for(const q of teles){const k=Math.min(1,q.t/q.dur),v=TN(q),c=v<1?DANGER.map(x=>x*v):DANGER;if(q.k==='c')gput(q.x,q.y,q.r,q.r,2,k,c,1.15*v,0,.1);else if(q.k==='p'){if(k<1)gput(q.x,q.y,q.r,q.r,2,k,c,1.15,0,.1);else{const e=Math.min(1,(q.dur+q.stay-q.t)*2);gput(q.x,q.y,q.r,q.r,4,1,q.slow?[.3,.75,.2]:[1,.2,.03],.9*e,0,.06);gput(q.x,q.y,q.r,q.r,7,0,c,.35*e,0,.1);}}else if(q.k==='n'){gput(q.x,q.y,q.r,q.r,2,k,c,.3,0,.05);if(!q.mem)for(const s of q.safe){gput(s[0],s[1],q.sr*1.1,q.sr*1.1,0,0,[.15,1.5,.6],.8,0,.12);gput(s[0],s[1],q.sr,q.sr,7,0,[.2,1.7,.75],1.1,0,.14);}}else{const dx=q.x2-q.x,dy=q.y2-q.y;gput((q.x+q.x2)/2,(q.y+q.y2)/2,Math.hypot(dx,dy)/2,q.w,3,k,c,(q.dim||1.15)*v,Math.atan2(dy,dx),.1);}}
   for(const m of meteors)gmy(m.x,m.y,m.r,m.r,7,0,[1.6,.6,.15],.7*Math.max(0,m.t/m.dur));
@@ -531,13 +558,13 @@ function draw(rdt){if(R3.su)R3.su.uT.value=(R3.su.uT.value+rdt)%1000;
   const add2=(x,y,z,r,g,b,a,s)=>{const q=rc([r,g,b]);add(x,y,z,q[0],q[1],q[2],a,s);};for(const p of projs)if(p.boom){add2(p.x*U,1,p.y*U,2.2,.7,.1,1,2.3);add(p.x*U,1,p.y*U,2.4,1.9,1,1,.95);}
   for(const b of balls){const s=1.9+.3*Math.sin(t*30+b.x);add2(b.x*U,1.3,b.y*U,.35,.75,1.7,1,s*1.5);add(b.x*U,1.3,b.y*U,1.3,1.5,1.8,1,s*.6);}for(const p of projs)if(p.ice)add(p.x*U,1,p.y*U,1,1.5,1.8,1,.8);
   for(const o of orbs){add2(o.x*U,1.2,o.y*U,.35,.85,1.3,1,2.4+.2*Math.sin(t*22));add(o.x*U,1.2,o.y*U,1.2,1.4,1.5,1,.9);}
-  for(let i=0;i<PN;i++){if(PT.l[i]<=0)continue;const k=PT.l[i]/PT.m[i];if(PT.k[i])add(PT.x[i],PT.y[i],PT.z[i],PT.r[i],PT.gr[i],PT.b[i],-Math.min(1,k*1.4)*.6,PT.s[i]*(1.7-k*.7));else add(PT.x[i],PT.y[i],PT.z[i],PT.r[i],PT.gr[i],PT.b[i],Math.min(1,k*1.8)*own(PT.x[i],PT.z[i]),PT.s[i]*(.45+.55*k));}
+  c=fillParticles(pa,ca,sa,c);
   // enemy shots go last, over every other effect: a dark edge, a red body and a pale heart
   lim=PN+900;for(const e of shots){const s=e.big?2:1.5,x=e.x*U,z=e.y*U,v=Math.hypot(e.vx,e.vy)||1;add(x,.95,z,.02,0,.01,-1,s*2.1);add(x,.95,z,.02,0,.01,-1,s*1.5);for(let i=1;i<3;i++)add(x-e.vx/v*i*.32,.95,z-e.vy/v*i*.32,DANGER[0],DANGER[1],DANGER[2],.5/i,s*(1-.2*i));add(x,.95,z,DANGER[0]*1.2,DANGER[1],DANGER[2],1,s*(1.05+.1*Math.sin(t*20+e.x)));add(x,.95,z,1.5,1.1,.9,1,s*.42);}
-  pgeo.setDrawRange(0,c);for(const k of ['position','pc','ps'])pgeo.attributes[k].needsUpdate=true;pmesh.material.uniforms.sc.value=R3.rt.height/(2*Math.tan(cam.fov*Math.PI/360));
+  pgeo.setDrawRange(0,c);pmesh.visible=c>0;if(c)for(const k of ['position','pc','ps'])upTo(pgeo.attributes[k],c);pmesh.material.uniforms.sc.value=R3.rt.height/(2*Math.tan(cam.fov*Math.PI/360));
   // lights: 0 hero, 1-4 nearest fires, 5-7 brightest flashes
   const L=R3.pl,set=(l,x,h,y,c,i,r)=>{l.position.set(x,h,y);l.color.setRGB(c[0],c[1],c[2]);l.intensity=i;l.distance=r;};if(P)set(L[0],P.x*U,3.1,P.y*U,[1,.86,.66],G.state==='dead'?0:1.55,19);
-  const nf=World.fires.map(f=>[f,(f.x-camTarget.x)**2+(f.y-camTarget.y)**2]).sort((a,b)=>a[1]-b[1]);for(let i=0;i<4;i++){const f=nf[i];if(f&&f[1]<810000)set(L[1+i],f[0].x*U,(f[0].h||1.3)+.8,f[0].y*U,H3(G.realm.fire),(1.9+.3*Math.sin(t*11+f[0].s*20)+.2*Math.sin(t*23+f[0].s*7))*clamp((900-Math.sqrt(f[1]))/220,0,1)*(f[0].i||1),f[0].d||15);else L[1+i].intensity=0;}
+  const nf=near4();for(let i=0;i<4;i++){const f=nf[i];if(f&&f[1]<810000)set(L[1+i],f[0].x*U,(f[0].h||1.3)+.8,f[0].y*U,H3(G.realm.fire),(1.9+.3*Math.sin(t*11+f[0].s*20)+.2*Math.sin(t*23+f[0].s*7))*clamp((900-Math.sqrt(f[1]))/220,0,1)*(f[0].i||1),f[0].d||15);else L[1+i].intensity=0;}
   const tr=[...transient];for(const q of loot)if(q.landed&&(q.tier==='star'||q.tier==='relic')&&vis(q.x,q.y))tr.push({x:q.x*U,y:q.y*U,h:1.6,c:q.tier==='star'?hue(t*.3%1):H3(0xff7a1f),i:q.tier==='star'?5:2.4,r:q.tier==='star'?20:11,t:1,m:1});if(G.boss&&vis(G.boss.x,G.boss.y))tr.push({x:G.boss.x*U,y:G.boss.y*U,h:3.4,c:H3(G.boss.def.glow),i:1.3,r:16,t:1,m:1});if(G.portal)tr.push({x:G.portal.x*U,y:G.portal.y*U,h:2,c:[.3,.8,1.6],i:2.5,r:14,t:1,m:1});
   tr.sort((a,b)=>b.i*b.t/b.m-a.i*a.t/a.m);for(let i=0;i<3;i++){const q=tr[i];if(q)set(L[5+i],q.x,q.h,q.y,q.c,q.i*(q.t/q.m),q.r);else L[5+i].intensity=0;}
   // render, bloom, grade

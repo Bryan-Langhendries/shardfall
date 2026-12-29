@@ -1,11 +1,11 @@
 // ============================================================ characters made by artists: skinned, animated, drawn as crowds
 // The models and their movements come from the game Flare (CC BY-SA 3.0) and Grab3D (CC0). art/export.py turns the originals into assets/models.json
 const RAW={};// filled by loadArt() before the first frame
-const b64=s=>{if(typeof s!=='string')return new Uint8Array(s.buffer);const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<u.length;i++)u[i]=b.charCodeAt(i);return u;};
-const half=h=>{const e=(h>>10)&31,f=h&1023,s=h&32768?-1:1;return e?s*Math.pow(2,e-15)*(1+f/1024):s*Math.pow(2,-14)*f/1024;};
+const b64=s=>{if(typeof s!=='string')return new Uint8Array(s.buffer);if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s);const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<u.length;i++)u[i]=b.charCodeAt(i);return u;};
+const half1=h=>{const e=(h>>10)&31,f=h&1023,s=h&32768?-1:1;return e?s*Math.pow(2,e-15)*(1+f/1024):s*Math.pow(2,-14)*f/1024;},HALF=Float32Array.from({length:65536},(_,i)=>half1(i)),half=h=>HALF[h];// every value worked out once
 async function loadArt(){
   const j=await(await fetch('assets/models.json')).json();Object.assign(RAW,j);
-  const tex=n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const t=new THREE.Texture(i);t.flipY=true;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;t.needsUpdate=true;ok(t);};i.onerror=no;i.src='assets/'+n;});
+  const tex=n=>new Promise((ok,no)=>{const i=new Image();i.onload=async()=>{try{await i.decode();}catch(e){}const t=new THREE.Texture(i);t.flipY=true;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;t.needsUpdate=true;ok(t);};i.onerror=no;i.src='assets/'+n;});
   const surf=async(n,c)=>{const t=await tex(n+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.encoding=c?THREE.sRGBEncoding:THREE.LinearEncoding;return t;};R3.surf={};
   R3.maps={};await Promise.all([...SURF.map(async k=>{R3.surf[k]=await surf(k,1);}),...SURF.map(async k=>{R3.surf[k+'_n']=await surf(k+'_n',0);}),...['fire','earth','air','water'].map(async k=>{R3.maps[k]=await tex(`wyvern_${k}.jpg`);}),...['d','n'].map(async k=>{const t=await tex('hero_'+k+'.jpg');t.encoding=THREE.LinearEncoding;t.anisotropy=8;R3.maps['hero_'+k]=t;})]);
 }
@@ -144,11 +144,12 @@ class Skin{
     // bone matrices, one row per frame, plus one free row for a pose mixed by hand
     const hf=still?[]:new Uint16Array(b64(R.f).buffer),bw=still?3:R.b*3,rows=still?1:R.fr+1;this.F=new Float32Array(bw*rows*4);for(let i=0;i<hf.length;i++)this.F[i]=half(hf[i]);if(still)this.F.set([1,0,0,0,0,1,0,0,0,0,1,0]);this.bw=bw;if(L.gear)handsRound(this.F,R,L);this.fr=R.fr;
     this.tex=new THREE.DataTexture(this.F,bw,rows,THREE.RGBAFormat,THREE.FloatType);this.tex.needsUpdate=true;
-    const VH='attribute vec4 aJ;attribute vec4 aW;attribute vec4 iA;uniform highp sampler2D uBones;\nmat4 rowM(int r,int j){vec4 a=texelFetch(uBones,ivec2(j*3,r),0),b=texelFetch(uBones,ivec2(j*3+1,r),0),c=texelFetch(uBones,ivec2(j*3+2,r),0);return mat4(a.x,b.x,c.x,0.,a.y,b.y,c.y,0.,a.z,b.z,c.z,0.,a.w,b.w,c.w,1.);}\nmat4 poseM(int r){return rowM(r,int(aJ.x))*aW.x+rowM(r,int(aJ.y))*aW.y+rowM(r,int(aJ.z))*aW.z+rowM(r,int(aJ.w))*aW.w;}\nmat4 skinM(){int k=int(iA.x+.5);return poseM(k/256)*(1.-iA.y)+poseM(k-(k/256)*256)*iA.y;}\n';
+    // a thing that never moves has no bones to read. The others read only the bones that pull at a point: mostly one of the four
+    const VH=still?'attribute vec4 iA;\n':'attribute vec4 aJ;attribute vec4 aW;attribute vec4 iA;uniform highp sampler2D uBones;\nmat4 rowM(int r,int j){vec4 a=texelFetch(uBones,ivec2(j*3,r),0),b=texelFetch(uBones,ivec2(j*3+1,r),0),c=texelFetch(uBones,ivec2(j*3+2,r),0);return mat4(a.x,b.x,c.x,0.,a.y,b.y,c.y,0.,a.z,b.z,c.z,0.,a.w,b.w,c.w,1.);}\nmat4 poseM(int r){mat4 m=rowM(r,int(aJ.x))*aW.x;if(aW.y>0.)m+=rowM(r,int(aJ.y))*aW.y;if(aW.z>0.)m+=rowM(r,int(aJ.z))*aW.z;if(aW.w>0.)m+=rowM(r,int(aJ.w))*aW.w;return m;}\nmat4 skinM(){int k=int(iA.x+.5);return poseM(k/256)*(1.-iA.y)+poseM(k-(k/256)*256)*iA.y;}\n';
     const ghost=L.ghost?new THREE.Color(L.ghost).toArray().map(v=>v.toFixed(3)).join():null,u={uBones:{value:this.tex}};
-    const mat=new THREE.MeshStandardMaterial({roughness:.8,metalness:0,side:THREE.DoubleSide,map:L.map?R3.maps[L.map]:null,transparent:!!L.cells}),HR=!!R.hero;mat.customProgramCacheKey=()=>(HR?'hero':'skin')+(L.map?1:0)+(ghost||'')+(still&&!L.rim?'S':'');
+    const mat=new THREE.MeshStandardMaterial({roughness:.8,metalness:0,side:L.cells?THREE.FrontSide:THREE.DoubleSide,map:L.map?R3.maps[L.map]:null,transparent:!!L.cells}),HR=!!R.hero;mat.customProgramCacheKey=()=>(HR?'hero':'skin')+(L.map?1:0)+(ghost||'')+(still?L.rim?'R':'S':'');
     mat.onBeforeCompile=s=>{Object.assign(s.uniforms,u,R3.su);if(HR){s.uniforms.tHero={value:R3.maps.hero_d};s.uniforms.tHeroN={value:R3.maps.hero_n};}
-      s.vertexShader=VH+'attribute vec4 aC;attribute vec2 aO;attribute vec4 iB;varying vec4 vC4;varying vec2 vO;varying vec3 vR;varying vec4 vA;varying vec4 vB;varying vec3 vW3;varying vec3 vN3;'+(HR?'varying vec2 vU;':'')+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>','mat4 SK=skinM();vec3 objectNormal=mat3(SK)*normal;').replace('#include <begin_vertex>','vec3 transformed=(SK*vec4(position,1.)).xyz;vC4=aC;vO=aO;vR=position;vW3=position*length(instanceMatrix[1].xyz);vN3=normal;vA=iA;vB=iB;'+(HR?'vU=uv;':''));
+      s.vertexShader=VH+'attribute vec4 aC;attribute vec2 aO;attribute vec4 iB;varying vec4 vC4;varying vec2 vO;varying vec3 vR;varying vec4 vA;varying vec4 vB;varying vec3 vW3;varying vec3 vN3;'+(HR?'varying vec2 vU;':'')+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>',still?'vec3 objectNormal=normal;':'mat4 SK=skinM();vec3 objectNormal=mat3(SK)*normal;').replace('#include <begin_vertex>',(still?'vec3 transformed=position;':'vec3 transformed=(SK*vec4(position,1.)).xyz;')+'vC4=aC;vO=aO;vR=position;vW3=position*length(instanceMatrix[1].xyz);vN3=normal;vA=iA;vB=iB;'+(HR?'vU=uv;':''));
       s.fragmentShader='varying vec4 vC4;varying vec2 vO;varying vec3 vR;varying vec4 vA;varying vec4 vB;varying vec3 vW3;varying vec3 vN3;uniform float uDet;uniform sampler2D tStone;vec4 dN;float dS;\n'+(HR?HEROGL:'')+N3+s.fragmentShader.replace('#include <color_fragment>',`
         int cl=int(vC4.w+.5);vec3 bc=diffuseColor.rgb*vC4.rgb;dN=vec4(.5,0.,0.,0.);dS=0.;
         if(uDet>.5){vec3 q=vR*(cl==2?vec3(26.,9.,26.):cl==5?vec3(34.,7.,34.):cl==6?vec3(40.,5.,40.):cl==1?vec3(17.):cl==8?vec3(22.):cl==10?vec3(11.):vec3(15.));vec4 a=nz(q),b=nz(vR*5.5+3.);dN=vec4(a.x*.55+b.x*.45,a.yzw*.55+b.yzw*.3);dS=cl==1?.10:cl==5?.34:cl==3?.26:cl==8?.3:cl==10?.3:.2;
@@ -161,8 +162,10 @@ class Skin{
         .replace('#include <emissivemap_fragment>',`float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.4);totalEmissiveRadiance+=vC4.rgb*vO.y*(1.-vA.w*.7);${HR?HEROE:''}
         ${ghost?`totalEmissiveRadiance+=vec3(${ghost})*(fr*1.5+.05+.25*smoothstep(.55,.8,dN.x));`:''}${still&&!L.rim?'':'totalEmissiveRadiance+=vB.rgb*vB.a*(fr*.85+.015);'}totalEmissiveRadiance+=vec3(1.,.9,.75)*vA.z*(.16+fr*.7)+vec3(.3,.7,1.)*vA.w*fr*.26;`)
         .replace('uniform mat3 normalMatrix;','');if(!/uniform mat3 normalMatrix/.test(s.fragmentShader))s.fragmentShader='uniform mat3 normalMatrix;\n'+s.fragmentShader;};
-    this.m=new THREE.InstancedMesh(g,mat,max);this.m.frustumCulled=false;this.m.castShadow=!L.cells;this.m.receiveShadow=true;this.m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide});dm.customProgramCacheKey=()=>'skindepth';dm.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=VH+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=(skinM()*vec4(position,1.)).xyz;');};this.m.customDepthMaterial=dm;scene.add(this.m);}
+    // a see-through body shows its far side first and its near side over it. Three did that with one material that changed sides, and looked up its program again both times. Now they are two bodies on the same points
+    if(L.cells){const m2=mat.clone();m2.side=THREE.BackSide;m2.onBeforeCompile=mat.onBeforeCompile;m2.customProgramCacheKey=mat.customProgramCacheKey;const b=this.back=new THREE.InstancedMesh(g,m2,max);b.frustumCulled=false;b.receiveShadow=true;}
+    this.m=new THREE.InstancedMesh(g,mat,max);if(this.back){this.back.instanceMatrix=this.m.instanceMatrix;scene.add(fixed(this.back));}this.m.frustumCulled=false;this.m.castShadow=!L.cells;this.m.receiveShadow=true;this.m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide});dm.customProgramCacheKey=()=>still?'stilldepth':'skindepth';if(!still)dm.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=VH+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=(skinM()*vec4(position,1.)).xyz;');};this.m.customDepthMaterial=dm;if(!L.gear)fixed(this.m);scene.add(this.m);}
   // picks the two frames to show for one actor and fades between performances. o keeps its own state between frames
   pose(o,clip,p,loop,rdt,A){const c=this.C[clip]||this.C.idle,n=c[1];let a,b,m;
     if(loop===1){const u=((p%1)+1)%1*n;a=Math.floor(u)%n;b=(a+1)%n;m=u-Math.floor(u);}else if(loop===2){const u=(1-Math.abs(1-((p%1)+1)%1*2))*(n-1);a=Math.min(n-1,Math.floor(u));b=Math.min(n-1,a+1);m=u-a;}else{const u=clamp(p,0,1)*(n-1);a=Math.floor(u);b=Math.min(n-1,a+1);m=u-a;}
@@ -187,6 +190,8 @@ function drawActor(T,o,x,h,z,s,A,rim,rdt,t,px){const L=T.L,C=T.C;let q=null;s*=L
   if(o.type==='wisp')h+=Math.sin(t*3+o.id)*.12;T.put(x,h,z,o.face,s,A,rim,q);}
 // the hero runs with the legs while the arms cast: legs and hips from the run, everything above from the spell
 const _m1=new THREE.Matrix4(),_m2=new THREE.Matrix4(),_m3=new THREE.Matrix4();
+// the pose of the hero is one row of the picture with bones: only that row is sent. Three forgets to choose the place first when the picture is already in it, and would write into another one
+const _ra=new THREE.Vector2();function heroRow(T,B){const s=T.rowTex||(T.rowTex=new THREE.DataTexture(B,T.bw,1,THREE.RGBAFormat,THREE.FloatType));s.image.data=B;ren.state.activeTexture(33984);ren.copyTextureToTexture(_ra.set(0,T.fr),s,T.tex);}
 function drawHero(T,o,x,h,z,A,rim,rdt,t){const L=T.L,C=T.C,s=L.s;
   o.ca=o.castT>0?Math.min(1,(o.ca||0)+rdt/.07):Math.max(0,(o.ca||0)-rdt/.16);o.mv=o.moving?Math.min(1,(o.mv||0)+rdt/.1):Math.max(0,(o.mv||0)-rdt/.12);
   const F=T.F,bw=T.bw*4,fr=(c,u,tri)=>{const n=c[1];if(tri){u=(1-Math.abs(1-((u%1)+1)%1*2))*(n-1);}else u=((u%1)+1)%1*n;const a=Math.floor(u)%n;return[c[0]+a,c[0]+(tri?Math.min(n-1,a+1):(a+1)%n),u-Math.floor(u)];};
@@ -196,4 +201,4 @@ function drawHero(T,o,x,h,z,A,rim,rdt,t){const L=T.L,C=T.C,s=L.s;
   if(ca>0){const B2=mix(c,T.t2||(T.t2=new Float32Array(bw))),M=(B,k,m)=>m.set(B[k*12],B[k*12+1],B[k*12+2],B[k*12+3],B[k*12+4],B[k*12+5],B[k*12+6],B[k*12+7],B[k*12+8],B[k*12+9],B[k*12+10],B[k*12+11],0,0,0,1);
     M(B0,HR.hip,_m1).multiply(M(B2,HR.hip,_m2).invert());for(let b=0;b<bw/12;b++){if(HR.low.includes(b))continue;_m3.copy(_m1).multiply(M(B2,b,_m2));const e=_m3.elements;for(let y=0;y<3;y++)for(let x2=0;x2<4;x2++){const j=b*12+y*4+x2;B0[j]=B0[j]*(1-ca)+e[x2*4+y]*ca;}}}
   if(o.bow)bowPose(T,B0,o,rdt);F.set(B0,row);
-  T.tex.needsUpdate=true;A[0]=T.fr*257;A[1]=0;const ln=o.dashT>0?turned(o.face,.35):null;T.put(x,h,z,o.face,s,A,rim,ln);if(o.bow)placeBow(o,x,h,z,s,!!ln,T.home);placeLent(T,o,B0,x,h,z,s,!!ln,T.home);}
+  heroRow(T,B0);A[0]=T.fr*257;A[1]=0;const ln=o.dashT>0?turned(o.face,.35):null;T.put(x,h,z,o.face,s,A,rim,ln);if(o.bow)placeBow(o,x,h,z,s,!!ln,T.home);placeLent(T,o,B0,x,h,z,s,!!ln,T.home);}

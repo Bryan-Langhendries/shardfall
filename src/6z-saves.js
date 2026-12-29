@@ -1,14 +1,15 @@
 // ============================================================ saves. Every hero has an id of their own, lives in this browser and, when it can be reached, in your Claude account
 // nothing here ever throws a hero away: a slot that belongs to someone else is never written, and erasing only moves a hero to the bin
-const KEYS=['shardfall-save-v2',...[2,3,4,5,6,7,8].map(i=>'shardfall-hero-'+i)],BIN='shardfall-bin',bak=i=>'shardfall-copy-'+(i+1);let slot=0,hid='',lastBody='',storeOk=true;
+const KEYS=['shardfall-save-v2',...[2,3,4,5,6,7,8].map(i=>'shardfall-hero-'+i)],BIN='shardfall-bin',bak=i=>'shardfall-copy-'+(i+1);let slot=0,hid='',lastBody='',lastRaw=null,lastId='',storeOk=true;
 const LS={get(k){try{return localStorage.getItem(k);}catch(e){storeOk=false;return null;}},set(k,v){try{localStorage.setItem(k,v);return true;}catch(e){storeOk=false;return false;}}};
 const parse=s=>{try{const d=JSON.parse(s);if(!d||!d.inv)return null;oldHero(d.prog);return d;}catch(e){return null;}},newId=()=>'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const read=i=>{const s=LS.get(KEYS[i]);return s?parse(s)||parse(LS.get(bak(i))):null;},readBin=()=>{try{return JSON.parse(LS.get(BIN))||[];}catch(e){return [];}};
 const freeSlot=()=>KEYS.findIndex((_,i)=>!read(i)),slotOf=id=>KEYS.findIndex((_,i)=>{const d=read(i);return d&&d.id===id;});
 function save(){
   if(G.title||!hid)return;syncStash();const body={v:7,spd:1,sh:1,id:hid,inv:{...inv,stash:[...inv.stash.filter(i=>!i.sid),...onFloor()]},prog,opt,maxLevel:G.maxLevel,riftMax:G.riftMax,uid,totalKills:G.totalKills,relicsFound:G.relicsFound,starsFound:G.starsFound,comboBest:G.comboBest},s=JSON.stringify(body);
-  if(s===lastBody)return;const cur=read(slot);if(cur&&cur.id!==hid){const j=slotOf(hid),f=j>=0?j:freeSlot();if(f<0)return;slot=f;}
-  const at=Date.now();if(LS.set(KEYS[slot],JSON.stringify({...body,at})))lastBody=s;else if(gate2('full disk',60000))toast('This browser refused to save your hero. Free some space or allow storage for this page',7000);LS.set('shardfall-slot',slot);Cloud.queue(hid);
+  if(s===lastBody)return;const cur=lastRaw!==null&&lastId===hid&&LS.get(KEYS[slot])===lastRaw?null:read(slot); // word for word what this page wrote last: nobody else was here, so there is nothing to look up
+  if(cur&&cur.id!==hid){const j=slotOf(hid),f=j>=0?j:freeSlot();if(f<0)return;slot=f;}
+  const raw=s.slice(0,-1)+',"at":'+Date.now()+'}';if(LS.set(KEYS[slot],raw)){lastBody=s;lastRaw=raw;lastId=hid;}else if(gate2('full disk',60000))toast('This browser refused to save your hero. Free some space or allow storage for this page',7000);LS.set('shardfall-slot',slot);Cloud.queue(hid);
 }
 // older saves get an id the first time they are seen, and saves left under a forgotten name are picked up
 function sweep(){

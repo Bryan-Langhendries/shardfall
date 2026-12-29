@@ -1,3 +1,9 @@
+// everything an answer of compare() hangs on, in one line of text: what you wear, your level, skills, ranks, shards, talents, gems, path and boons. Only counters and lists that never touch a number are left out
+function buildSig(){const {xp,seen,codex,best,log,bounties,shop,exp,board,maps,luck,stamps,dry,offer,name,lastW,keys,seals,...r}=prog;return JSON.stringify([G.gear,inv.equip,inv.mastery,inv.attune,r]);}
+// the bag asks two or three times about every item each time it is drawn. While it is being drawn, an answer is remembered, and it is still good next time when nothing above and nothing on the item changed
+let cmpOn=false,cmpSig='',cmpMem=new WeakMap();
+{const ask=compare;compare=(it,at)=>{if(!cmpOn)return ask(it,at);const k=(at||'')+JSON.stringify(it);let m=cmpMem.get(it);if(!m)cmpMem.set(it,m=new Map());if(!m.has(k)){if(m.size>3)m.clear();m.set(k,ask(it,at));}return m.get(k);};}
+function withCompare(f){if(cmpOn)return f();const s=buildSig();if(s!==cmpSig){cmpSig=s;cmpMem=new WeakMap();}cmpOn=true;try{return f();}finally{cmpOn=false;}}
 // ============================================================ two items side by side: the verdict in words on top, then one row for every stat with the same numbers as on the items
 const affSplit=(id,v)=>{const t=fmtAff(id,Math.round(v*10)/10),n=(t.match(/[\d.]+%?/)||[''])[0],lead=/^[+−]?[\d.]+%?\s/.test(t),l=lead?t.replace(/^\S+\s+/,''):t.replace(n,'…');return[n,id==='xproj'?'Extra projectiles':cap1(l.replace(/^to all /,'All ').replace(/^to (.+ (Skills|Spells))$/,'Levels of $1'))];};
 const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
