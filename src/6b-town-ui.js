@@ -44,7 +44,7 @@ function stashPage(){const srt=l=>[...l].sort((a,b)=>RK[b.rarity]-RK[a.rarity]||
 let apSel=null,wayTab='acts',mapDiff=0,selA=1;
 const inAct=I=>!I.card&&!I.rift&&!I.side;
 const hexc=n=>'#'+n.toString(16).padStart(6,'0'),diffOf=()=>SIGILS.find(s=>s.df===mapDiff)||null,diffCost=()=>mapDiff?diffOf().cost:0;
-function openWay(){apSel=apSel||Object.keys(APEX)[0];selL=topL();selA=G.maxLevel;wayTab=G.riftMax?'maps':wayTab==='maps'?'acts':wayTab;while(diffCost()>inv.prism)mapDiff--;openVeil('#vDev');renderWay();showLv();}
+function openWay(){apSel=apSel||Object.keys(APEX)[0];selL=prog.wl?clamp(prog.wl,LAST,topL()):topL();selA=G.maxLevel;wayTab=G.riftMax?'maps':wayTab==='maps'?'acts':wayTab;while(diffCost()>inv.prism)mapDiff--;openVeil('#vDev');renderWay();showLv();}
 // on a phone the level you picked can lie behind the bar at the bottom
 const showLv=()=>{const b=touchOn&&wayTab==='acts'&&$('#dev .lv .on'),g=b&&$('#dev .go.one');if(!g)return;const d=b.getBoundingClientRect().bottom+12-g.getBoundingClientRect().top;if(d>0)$('#dev').scrollTop+=d;};
 const diffPay=()=>{const c=diffCost();return c?`, ${c} ${curName('prism',c)}`:'';};
@@ -105,7 +105,7 @@ function townClick(d,t){
   else if(d.lv){selA=+d.lv;SND.ui();renderWay();}
   else if('enter' in d){SND.portal();startLevel(selA);}
   else if(d.again){SND.portal();startLevel(G.level);}
-  else if(d.lvstep){selL=d.lvstep==='top'?topL():stepL(selL,+d.lvstep);SND.ui();renderWay();}
+  else if(d.lvstep){selL=d.lvstep==='top'?topL():stepL(selL,+d.lvstep);prog.wl=selL===topL()?0:selL;SND.ui();renderWay();}
   else if(d.fav){prog.maps.fav=prog.maps.fav===+d.fav?null:+d.fav;const l=mapCards();if(prog.maps.fav!==null&&!l.some(c=>c.r===prog.maps.fav))l[0]=newCard(prog.maps.fav);SND.ui();renderWay();}
   else if(d.diff){mapDiff=+d.diff;SND.ui();renderWay();}
   else if(d.shuffle){if(inv.glimmer>=shuffleCost()){inv.glimmer-=shuffleCost();mapCards(true);SND.lid();}renderWay();}

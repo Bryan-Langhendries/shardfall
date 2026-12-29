@@ -20,4 +20,4 @@ const lvSteps=(lv=prog.level)=>Math.floor(lv/LVSTEP),lvText=(n=1,c=prog.look)=>O
 function levelStats(s){const n=lvSteps(),g=LVGIVE[prog.look]||{};for(const k in g)for(const q of k==='all'?['sdmg','ndmg','mdmg']:[k])s[q]=(s[q]||0)+g[k]*n;}
 const lvRow=()=>{const n=lvSteps();return `<h4>${CL().n} levels</h4><div class="full lvb"><p>Every ${LVSTEP} levels: ${lvText()}</p>${n?`<p>You have ${lvText(n)}</p>`:''}</div>`;};
 
-for(const [k,v] of [['focus',1.9],['sslash',2.4],['clones',1.4],['bspear',1.5],['sspark',1.4],['sbash',1.8],['hnova',2.5]])TUNE[k]=(TUNE[k]||1)*v; // too weak against one enemy next to the other skills of their class
+for(const [k,v] of [['focus',2.4],['sslash',2.4],['clones',1.4],['bspear',1.5],['sspark',1.4],['sbash',1.8],['hnova',2.5]])TUNE[k]=(TUNE[k]||1)*v; // too weak against one enemy next to the other skills of their class

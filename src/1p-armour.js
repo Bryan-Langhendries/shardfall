@@ -41,4 +41,6 @@ function basePick(slot,il){if(slot==='off'&&usesQuiver())return pick(QUIVERS.fil
 // armour stops small blows best: against ordinary monsters it does far more than while a Guardian or great boss is awake
 const armTake=(s,boss=!!(G.boss&&G.bossAwake))=>Math.pow(1-armOf(s),boss?1:1.6);
 // how much a number is worth goes down as enemies grow, so armour has to keep up with you
-const guardK=()=>110*(1+.12*(PW(prog.level)-1)),armOf=s=>s.arm>0?Math.min(.65,s.arm/(s.arm+guardK()*1.6)):0,evaOf=s=>1-(1-(s.eva>0?Math.min(.5,s.eva/(s.eva+guardK()*3)):0))*(1-(s.dg||0)/100);
+// Evasion also softens the hits that land: a glancing blow. Half as much while a Guardian or great boss is awake
+const glanceOf=s=>s.eva>0?.5*s.eva/(s.eva+guardK()*1.6):0;
+const guardK=()=>110*(1+.12*(PW(prog.level)-1)),armOf=s=>s.arm>0?Math.min(.65,s.arm/(s.arm+guardK()*1.6)):0,evaOf=s=>1-(1-(s.eva>0?Math.min(.6,s.eva/(s.eva+guardK()*3)):0))*(1-(s.dg||0)/100);

@@ -1,5 +1,5 @@
 // ============================================================ loading a hero
-function blank0(){shBase={};for(const s of WORN)inv.equip[s]=null;Object.assign(inv,{bag:[],stash:[],glimmer:0,prism:0,mastery:0,attune:0,shards:noShards()});Object.assign(prog,{level:1,xp:0,build:'thunder',picks:{},borrow:null,pair:0,skills:{...CLASSES.storm.start,f:null},off:{},auras:[],ranks:{},mods:{},tree:[],tv:2,fs:1,pkx:0,totg:1,trg:1,skin:null,asc:null,alife:{},gly:{},gl:{},gems:{},sock:{},apex:{},keys:{},seals:{},codex:{},best:{},seen:{},bounties:[],shop:[],boon:null,hunt:null,deep:0,stamps:0,dry:0,perks:{},offer:[],vars:{},luck:{},look:'storm',maps:{},board:{},exp:newExp(),wear:2,name:'',log:{}});mapDiff=0;selL=0;Object.assign(G,{maxLevel:1,riftMax:0,totalKills:0,relicsFound:0,starsFound:0,comboBest:0,migrated:false,newBag:0});uid=1;}
+function blank0(){shBase={};for(const s of WORN)inv.equip[s]=null;Object.assign(inv,{bag:[],stash:[],glimmer:0,prism:0,mastery:0,attune:0,shards:noShards()});Object.assign(prog,{wl:0,level:1,xp:0,build:'thunder',picks:{},borrow:null,pair:0,skills:{...CLASSES.storm.start,f:null},off:{},auras:[],ranks:{},mods:{},tree:[],tv:2,fs:1,pkx:0,totg:1,trg:1,skin:null,asc:null,alife:{},gly:{},gl:{},gems:{},sock:{},apex:{},keys:{},seals:{},codex:{},best:{},seen:{},bounties:[],shop:[],boon:null,hunt:null,deep:0,stamps:0,dry:0,perks:{},offer:[],vars:{},luck:{},look:'storm',maps:{},board:{},exp:newExp(),wear:2,name:'',log:{}});mapDiff=0;selL=0;Object.assign(G,{maxLevel:1,riftMax:0,totalKills:0,relicsFound:0,starsFound:0,comboBest:0,migrated:false,newBag:0});uid=1;}
 blank0();
 // a button that is open but has nothing on it gets the skill of your build back
 function fillBar(){const b=STY();SLOTORD.forEach((s,i)=>{if(prog.skills[s]||prog.off[s]||KITLV[i]>prog.level||i===2&&prog.look==='rogue')return;const F=famOf(b.k[i]),id=F&&F.shard||b.k[i];if(id&&!onBar(id))prog.skills[s]=id;else prog.skills[s]=b.k.find(k=>!onBar(k)&&!(famOf(k)&&famOf(k).shard&&onBar(famOf(k).shard)))||CL().skills.find(k=>!onBar(k))||null;});}
@@ -15,7 +15,7 @@ function load(i){
   if(d.opt)for(const k in opt)if(k!=='mute'&&k!=='pad'&&typeof d.opt[k]===typeof opt[k])opt[k]=d.opt[k]; // sound off lasts until you close the page, so a stray key never keeps a hero silent
   prog.level=clamp(p.level|0,1,MAXLV);if(old){prog.level=clamp(Math.max(prog.level,Math.round(G.maxLevel*.9)),1,MAXLV);G.migrated=G.maxLevel>1||prog.level>1;}else prog.xp=+p.xp||0;
   if(!(p.wear>=2))for(const s of WORN)if(inv.equip[s])inv.equip[s].old=1; // worn before the best stats asked for a higher level: it stays wearable
-  {const m=p.maps&&typeof p.maps==='object'?p.maps:{},n=placesOpen(topL());prog.maps={fav:Number.isInteger(m.fav)&&m.fav>=0&&m.fav<n?m.fav:null};if(Array.isArray(m.l)&&m.l.length===3&&m.l.every(c=>c&&Number.isInteger(c.r)&&c.r>=0&&c.r<n&&c.n>=0&&c.n<10&&c.b>=0&&c.b<3&&(c.tw==null||TWISTS.includes(c.tw))))Object.assign(prog.maps,{l:m.l.map(c=>({r:c.r,n:c.n|0,b:c.b|0,tw:c.tw||null,...(Array.isArray(c.ev)&&c.ev.length&&c.ev.every(k=>ENC[k])?{ev:c.ev.slice(0,3)}:{})})),at:m.at|0});}
+  {const m=p.maps&&typeof p.maps==='object'?p.maps:{},n=placesOpen(topL());prog.wl=Number.isInteger(p.wl)&&p.wl>=LAST?p.wl:0;prog.maps={fav:Number.isInteger(m.fav)&&m.fav>=0&&m.fav<n?m.fav:null};if(Array.isArray(m.l)&&m.l.length===3&&m.l.every(c=>c&&Number.isInteger(c.r)&&c.r>=0&&c.r<n&&c.n>=0&&c.n<10&&c.b>=0&&c.b<3&&(c.tw==null||TWISTS.includes(c.tw))))Object.assign(prog.maps,{l:m.l.map(c=>({r:c.r,n:c.n|0,b:c.b|0,tw:c.tw||null,...(Array.isArray(c.ev)&&c.ev.length&&c.ev.every(k=>ENC[k])?{ev:c.ev.slice(0,3)}:{})})),at:m.at|0});}
   prog.board=p.board||{};bdOf();loadExp(p,d);all.push(...crewWorn()); // what the villagers wear is kept up to date like your own
   loadTals(p);loadGems(p);loadLog(p.log);if(CLASSES[p.look])prog.look=p.look;prog.skin=p.skin==='ember'?'ember':null;prog.asc=ASC[p.asc]&&ASC[p.asc].cls===prog.look?p.asc:p.auto&&prog.look==='sun'?'auto':null;prog.alife={};for(const k in p.alife||{})if(AURAS[k]&&p.alife[k])prog.alife[k]=true;if(!prog.asc)G.ascNote=true;prog.name=cleanName(p.name);prog.build=buildsOf(prog.look)[0].id;Object.assign(prog.skills,CL().start);
   if(d.v>=6){if(BUILDS[p.build]&&BUILDS[p.build].cls===prog.look)prog.build=p.build;if(SKILLS[p.borrow]&&!CL().skills.includes(p.borrow))prog.borrow=p.borrow;}
@@ -192,10 +192,13 @@ function watchPerf(rdt){
   if(i>=2&&!helped){Auto.stuck=true;if(F.i<i)Auto.next=F.i;return;}
   if(i<LASTQ)Auto.next=Math.min(LASTQ,Math.max(i+1,f>.05?LASTQ-1:0,helped?0:2));
 }
+const HOLDGAP=8;
 function advance(rdt){ // game time for one drawn frame, in short steps
   if(G.state==='title'||(G.paused&&G.state!=='dead'))return;
   if(G.slowT>0){G.slowT-=rdt;G.timeScale+=(G.slowTo-G.timeScale)*Math.min(1,rdt*14);}else G.timeScale+=(1-G.timeScale)*Math.min(1,rdt*6);
-  if(G.hitstop>0){G.hitstop-=rdt;stepFx(rdt*.12);return;}
+  // a heavy blow holds the picture for a blink. Once in a while that feels strong, but a hero who kills a pack with every shot would stutter along, so it comes at most once every HOLDGAP seconds, and never at the training dummies, with screen shake at zero, or for a hero who strikes fast. Killing a pack does not hold it either
+  G.held=(G.held||0)-rdt;if(G.hitstop>0&&!G.holding){if(G.held>0||!opt.shake||G.mode==='town'||Math.max(ST.atkX||1,ST.castX||1)>2.5)G.hitstop=0;else{G.holding=true;G.hitstop=Math.min(G.hitstop,.05);}}
+  if(G.hitstop>0){G.hitstop-=rdt;stepFx(rdt*.12);return;}if(G.holding){G.holding=false;G.held=HOLDGAP;}
   // equal steps of 26 ms at most, so a phone that draws 40 pictures a second needs only one. The effects move once per picture
   const t=rdt*G.timeScale;if(t<=1e-5)return;const n=Math.ceil(t/.026),d=t/n;let done=0;while(done<n){if(G.state==='play')step(d);done++;if(G.hitstop>0)break;}stepFx(d*done);
 }
@@ -206,7 +209,11 @@ let last=0;
 let noPic=false; // the graphics card can take the picture away for a moment. The game waits until it is back
 function picGone(on){noPic=on;if(on&&G.state==='play'&&(!anyOpen()||live()))openSet();}
 function frame(ts){
-  requestAnimationFrame(frame);if(warming||noPic){last=ts;return;}const fps=drawRate();if(fps&&!R3.fresh&&ts-last<1000/fps-4)return;const rdt=Math.min(.05,(ts-last)/1000||.016);watchPerf((ts-last)/1000);last=ts;if(!warming)tick(rdt);}
+  requestAnimationFrame(frame);if(warming||noPic){last=ts;return;}const fps=drawRate();if(fps&&!R3.fresh&&ts-last<1000/fps-4)return;const rdt=Math.min(.05,(ts-last)/1000||.016);watchPerf((ts-last)/1000);const gap=ts-last;last=ts;const t0=performance.now();if(!warming)tick(rdt);if(opt.meter)meter(gap,performance.now()-t0);else if(Meter.el){Meter.el.remove();Meter.el=null;}}
+// the speed meter from the settings: pictures a second, the longest wait for one, and how long the game itself worked on a picture. A long wait with little work means the graphics card or the browser was busy
+const Meter={el:null,n:0,sum:0,max:0,work:0,top:0};
+function meter(gap,work){const M=Meter;if(gap>1500)return;if(!M.el){M.el=document.createElement('div');M.el.id='meter';M.el.style.cssText='position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:60;pointer-events:none;font:600 12px/1.4 ui-monospace,Consolas,monospace;color:#d9e6d0;background:rgba(8,10,12,.72);padding:3px 9px;border-radius:6px;white-space:nowrap';document.body.append(M.el);}
+  M.n++;M.sum+=gap;M.max=Math.max(M.max,gap);M.work+=work;M.top=Math.max(M.top,work);if(M.sum<1000)return;M.el.textContent=`${Math.round(M.n*1000/M.sum)} fps, longest ${Math.round(M.max)} ms, game ${(M.work/M.n).toFixed(1)} / ${Math.round(M.top)} ms, ${R3.qn} ${Math.round((R3.sc||1)*100)}%`;M.n=M.sum=M.max=M.work=M.top=0;}
 function tick(rdt){
   if(P&&(!anyOpen()||live()))readInput();else{pend.mx=pend.my=0;}
   if(G.state==='title'){titleShot();stepFx(rdt);}else R3.dist+=((G.mode==='town'?44:G.bossAwake&&G.boss?52:41)-R3.dist)*Math.min(1,rdt*2.5);

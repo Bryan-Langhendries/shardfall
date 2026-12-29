@@ -30,8 +30,11 @@ function shapeOut(id,k,c){if(!c.sh||!glCopies(id)||projs.length>260)return;const
   for(const [t,x,y,f] of shapeAt(sh,ax,ay,gX(sh)))later(t,()=>{if(P.life<=0||G.state!=='play')return;let ox=P.x,oy=P.y;
     if(glShort(id)){const a=Math.atan2(y-py,x-px);ox=P.x+Math.cos(a)*70;oy=P.y+Math.sin(a)*70;if(!isOpen(ox,oy))return;FX.ring(ox,oy,30,EL[skEl(id)].rgb);}
     castFrom(id,{...k,dmg:k.dmg*f,again:true},c,x,y,ox,oy);});}
+// the Leech shard: a little for every hit, for the first LEECHN hits of one use. Copies of the skill share that count
+const LEECHN=10;
+function glLeech(c){const q=c.lk||(c.lk={n:0});if(q.n++>=LEECHN)return;const f=gX('leech');healP(.004*f);spend(c.id,ST.maxMana*.008*f);if(q.n===1)FX.ring(P.x,P.y,34,0x90ffa0);}
 // something of this cast hit an enemy
-function glyphHit(m){const c=GC;if(!c||c.trying)return;
+function glyphHit(m){const c=GC;if(!c||c.trying)return;if(c.fx==='leech')glLeech(c);
   if(c.sh==='bounce'&&!c.b){P.gB=P.gB||{};if(!(P.gB[c.id]>G.t)){c.b=1;P.gB[c.id]=G.t+.2;const cc=passC(c.id),x=m.x,y=m.y,D=c.D*.6*gX('bounce')*glBeat2(c.id),el=SKILLS[c.id].el;
     later(.03,()=>{const t=nearest(x,y,330,new Set([m]));if(!t||projs.length>260)return;FX.ring(x,y,24,EL[skEl(c.id)].rgb);withGC({...c,...cc,b:9,n:9},()=>shoot(x,y,Math.atan2(t.y-y,t.x-x),820,{life:.95,seek:1,pierce:2,hit:new Set([m]),dmg:D,el,wide:1}));});}}
   spot(c,m.x,m.y);}
@@ -52,7 +55,6 @@ function glFx(c,x,y,D){if(P.life<=0)return;const f=gX(c.fx),A=ST.areaX,el=skEl(c
   if(c.fx==='pull'){const r=205*A;FX.ring(x,y,r*.55,0x8f7fc0);for(let i=0;i<7;i++)later(i*.035,()=>query(x,y,r,(m,d)=>{if(m.type==='boss'||d<16)return;const k=(m.rar==='rare'?.12:.24);moveBy(m,(x-m.x)*k,(y-m.y)*k,m.r);m.vx*=.6;m.vy*=.6;m.awake=true;}));withGC(passC(c.id),()=>explode(x,y,r*.7,D*.2,SKILLS[c.id].el,0,{quiet:true}));SND.grip();}
   else if(c.fx==='blast'){FX.ring(x,y,60*A,EL[el].rgb);later(.38,()=>{withGC(passC(c.id),()=>explode(x,y,118*A,D*.45,SKILLS[c.id].el,220));SND.pop();});}
   else if(c.fx==='deton')detonate(c,x,y,f);
-  else if(c.fx==='leech'){if(!c.fed){c.fed=1;healP(.02*f);spend(c.id,4*f);FX.ring(P.x,P.y,34,0x90ffa0);}}
   else if(c.fx==='weak'){query(x,y,115*A,m=>{m.weak=Math.max(m.weak||0,G.t+3*f);});FX.ring(x,y,115*A,0xd080ff);}}
 // ---- skills that are cast for you. On Crit, On Kill and When Hit wait for something to happen, Echo goes off as soon as the skill is ready
 const selfFree=()=>ST.coc?1.6:1; // Chain Reaction in the talent tree

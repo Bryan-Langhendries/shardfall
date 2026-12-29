@@ -1,6 +1,6 @@
 // ============================================================ made for one enemy: every class has skills that put everything into a single target. They also break the guard of a Guardian (openUp), which shrugs off very high damage otherwise
 Object.assign(SKILLS,{
-  focus:   {n:'Focused Beam',   el:'bolt', tags:[],     mana:4, cd:.16,dmg:46,one:1,d:'Hold it on one enemy. The beam grows for 2.5 seconds, up to 3 times as strong. Letting go starts it over.'},
+  focus:   {n:'Focused Beam',   el:'bolt', tags:[],     mana:4, cd:.16,dmg:46,one:1,d:'Hold it on one enemy. The beam grows for 2.5 seconds, up to 3 times as strong, and also burns what stands close to that enemy. Letting go starts it over. It has the element you are strongest in: Fire, Frost or Lightning.'},
   impale:  {n:'Soul Blades',    el:'void', tags:['mel'],mana:7, cd:.45,dmg:96,one:1,d:'Drives a blade into one enemy and leaves it there. The 5th blade tears them all out in one huge hit.'},
   snipe:   {n:'Sniper Shot',    el:'steel',tags:['pro'],mana:9, cd:.3, dmg:840,one:1,wind:.85,d:'One perfect arrow into the first enemy it meets. Always a critical hit, and up to 50% stronger from far away.'},
   breaker: {n:'Bone Breaker',   el:'steel',tags:['mel'],mana:7, cd:.55,dmg:92,one:1,d:'A heavy blow on one enemy, with any weapon. Every blow on the same one hits 15% harder, up to 8 times.'},
@@ -31,10 +31,13 @@ const doomOf=q=>{for(const d of dooms)if(!d.m.dead&&Math.hypot(d.m.x-q.x,d.m.y-q
 const oneAt=(max,near=150)=>{let b=null,bd=1e9;const [x,y]=[pend.ax,pend.ay];query(P.x,P.y,max,m=>{if(m.dummy&&G.mode!=='town'||!los(P.x,P.y,m.x,m.y))return;const a=Math.hypot(m.x-x,m.y-y)-m.r,d=a<near?a-(m.type==='boss'||m.rar==='rare'?40:0):400+Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;b=m;}});return b;};
 const oneFront=R=>{let b=null,bd=1e9;query(P.x,P.y,R,(m,d)=>{const a=Math.abs(Math.atan2(Math.sin(Math.atan2(m.y-P.y,m.x-P.x)-P.face),Math.cos(Math.atan2(m.y-P.y,m.x-P.x)-P.face)));if(a>1.25&&d>m.r+24)return;const v=d-m.r+a*40-(m.type==='boss'||m.rar==='rare'?30:0);if(v<bd){bd=v;b=m;}});return b;};
 const dirTo=m=>{const d=Math.hypot(m.x-P.x,m.y-P.y)||1;return[(m.x-P.x)/d,(m.y-P.y)/d];};
+const FOCR=100; // how far around its enemy the beam burns
 Object.assign(DO,{
-  focus(k){const m=oneAt(560);const F=P.fc||(P.fc={h:0,at:-9});if(G.t-F.at>.45||F.m!==m)F.h=0;F.at=G.t;F.m=m;
+  focus(k){const m=oneAt(560);const F=P.fc||(P.fc={h:0,at:-9});const gap=G.t-F.at,fresh=gap>.45||F.m!==m;
+    // a very fast caster is quicker than the pictures on the screen. What falls between two of them is added to the next hit
+    const late=fresh?1:clamp(gap/skCd('focus'),1,4);if(fresh)F.h=0;F.at=G.t;F.m=m;
     if(!m){let L=0;const c=Math.cos(P.face),s=Math.sin(P.face);while(L<420&&isOpen(P.x+c*(L+16),P.y+s*(L+16)))L+=16;FX.focus(P.x,P.y,P.x+c*L,P.y+s*L,.2);SND.beamHit();return;}
-    P.face=Math.atan2(m.y-P.y,m.x-P.x);F.h=Math.min(1,F.h+(skCd('focus')+.02)/(up('focus',0)===2?1.2:2.5));const D=k.dmg*(1+2*F.h)*brightX('focus'),[c,s]=dirTo(m);openUp(m);hit(m,D,'bolt',c*20,s*20);FX.focus(P.x,P.y,m.x,m.y,.35+.65*F.h);if(up('focus',1)===1)healP(.004);
+    P.face=Math.atan2(m.y-P.y,m.x-P.x);F.h=Math.min(1,F.h+(fresh?.02:gap)/(up('focus',0)===2?1.2:2.5));const D=k.dmg*(1+2*F.h)*brightX('focus')*late,[c,s]=dirTo(m);openUp(m);hit(m,D,'bolt',c*20,s*20);FX.focus(P.x,P.y,m.x,m.y,.35+.65*F.h);query(m.x,m.y,FOCR*Math.sqrt(ST.areaX),q=>{if(q!==m&&!q.dead)hit(q,D*.25,'bolt',0,0,{quietCrit:1});});if(up('focus',1)===1)healP(.004);
     const n=(up('focus',0)===1?1:0)+extra('focus');if(n){const S=new Set([m]);for(let i=0;i<n;i++){const q=nearest(m.x,m.y,240,S);if(!q)break;S.add(q);FX.focus(m.x,m.y,q.x,q.y,.25);hit(q,D*.5,'bolt');}}SND.beamHit();if(F.h>=1&&Math.random()<.2)SND.zap();},
   impale(k){const m=oneFront(120*(up('impale',0)===2?1.5:1)*Math.sqrt(ST.areaX));P.swing=(P.swing||0)+1;if(!m){FX.swing(P.x,P.y,P.face,100,.5,P.swing%2?1:-1);SND.shade(0);return;}
     const [c,s]=dirTo(m),D=k.dmg*brightX('impale'),need=up('impale',0)===1?4:5;openUp(m);hit(m,D,'void',c*60,s*60);FX.spikes(m.x,m.y,30);healP(.008);if(m.dead)return;if(!(m.impT>G.t))m.impN=0;m.impN=(m.impN||0)+1;m.impT=G.t+6;(m.impA=m.impN>1&&m.impA||[]).push(P.face+Math.PI+rnd(-.9,.9));SND.shade(1);

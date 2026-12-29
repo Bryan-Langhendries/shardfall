@@ -9,7 +9,7 @@ const inv={equip:{},bag:[],stash:[],glimmer:0,prism:0,mastery:0,attune:0};for(co
 const prog={pair:0,level:1,xp:0,build:'thunder',picks:{},borrow:null,skills:{l:'spark',r:'nova',e:'arc',f:null},auras:[],ranks:{},mods:{},path:null,tal:{},codex:{},best:{},seen:{},bounties:[],shop:[],perks:{},offer:[],look:'storm'};
 // power behind a level: monsters, items and rewards all read from this one curve
 const PW=L=>1+(L-1)*PK;const PK=.3;
-const opt={filter:1,autoScrap:1,shake:1,numbers:true,music:.5,sfx:.8,loot:.85,quality:'auto',mute:false,zoom:1,btn:1,saver:false,fast:false,pad:false,keys:{}};
+const opt={filter:1,autoScrap:1,shake:1,numbers:true,meter:false,music:.5,sfx:.8,loot:.85,quality:'auto',mute:false,zoom:1,btn:1,saver:false,fast:false,pad:false,keys:{}};
 const BAG=60;
 let P=null,ST={},uid=1;
 let mobs=[],projs=new Kept(),shots=[],novas=new Kept(),meteors=new Kept(),blades=new Kept(),wells=new Kept(),totems=new Kept(),stars=[],fires=new Kept(),booms=new Kept(),orbs=new Kept(),waves=new Kept(),npcs=[],teles=[],loot=[],events=[],timers=[];
@@ -77,7 +77,7 @@ function rate(s){
   for(const id of used){const k=SKILLS[id];let v=spX(id,s)*baseM(id,s)*(1+addsX(s,id))*(isSteel(id)?1+.4*s.crit/100:1)*skX(id,s)*(k.cd>2?1.1:1)*(k.dmg?1+flatOf(s)*flatX(id)/k.dmg:1)*(k.el==='fire'?1+.4*(kindX('dot','fire',s)-1):k.el==='poison'?1+.73*(kindX('dot','poison',s)-1):k.el==='frost'?1+.7*(kindX('cold','frost',s)-1):1)*(id==='clones'||id==='myriad'?kindX('cln','shade',s):MINSKILL.includes(id)?kindX('cln','bone',s):1);if(k.x&&(!k.mana||k.px))v*=1+s.xproj*k.x;off+=v;by[id]=v;}
   const avg=off/Math.max(1,used.length);
   off/=Math.max(1,used.length);if(s.thorn)off*=1+s.thorn/500;off*=(1+s.crit/100*(s.critX-1))*(1+s.area/160)*(1+Math.min(s.mreg,150)/700)*(1+s.mana/600)*(1+flatLess(s)*.012);
-  const def=(s.maxLife+s.maxEs*.9)/(1-s.dr/100)/(.5+.5*armTake(s,false))/(1-evaOf(s))/s.less/(1-blockOf(s)/100)*(1+s.lok/45)*resWorth(s)*(s.mlife&&used.some(id=>MINSKILL.includes(id))?1+s.mlife/900:1);
+  const def=(s.maxLife+s.maxEs*.9)/(1-s.dr/100)/(.5+.5*armTake(s,false))/(1-evaOf(s))/(1-glanceOf(s))/s.less/(1-blockOf(s)/100)*(1+s.lok/45)*resWorth(s)*(s.mlife&&used.some(id=>MINSKILL.includes(id))?1+s.mlife/900:1);
   if(s.frail)off*=1+s.frail/100;off*=runeWorth(s);for(const id in by)by[id]*=avg?off/avg:1;return{off,by,def,all:off*Math.pow(def,.55)*(1+s.move/260)*(1+s.rar/900)*(1+s.quant/500)};
 }
 function compare(it,at){const s=at||spotOf(it)||bestSpot(it);if(!s)return{cur:null,off:0,def:0,all:-1,hands:true};const cur=inv.equip[s],eq=tryOn(it,s);const a=rate(ST),b=rate(calcStats(eq));const lost=s==='weapon'&&BU().k.some(k=>!canUse(k,it));if(lost)return{cur,off:-.7,def:b.def/a.def-1,all:-.7,lost:true};return{cur,by:b.by&&a.by?Object.keys(b.by).filter(k=>a.by[k]>0).map(k=>[k,b.by[k]/a.by[k]-1]):[],off:b.off/a.off-1,def:b.def/a.def-1,all:b.all/a.all-1};}
@@ -125,7 +125,7 @@ const mastCost=()=>Math.round(30*Math.pow(1.3,Math.min(inv.mastery,12))*Math.pow
 const raiseTo=()=>Math.max(1,Math.min(prog.level,topL()));
 const raiseCost=it=>Math.max(3,Math.ceil(1.6*(raiseTo()-(it.ilvl||1))*(1+raiseTo()/15)*({common:.4,magic:.6,rare:1,relic:1.8,star:3}[it.rarity]||1)));
 function raised(it){const from=it.ilvl||1,to=raiseTo(),plain=(id,il,k)=>AFFBY[id].cap?1:1+k*(PW(il)-1);
-  return it.affixes.map(a=>{const b={...a},A=AFFBY[a.id];if(!A||to<=from)return b;const at=a.lo!==undefined&&a.hi>a.lo?clamp((a.v-a.lo)/(a.hi-a.lo),0,1):1;
+  return it.affixes.map(a=>{const b={...a},A=AFFBY[a.id];if(!A||to<=from||a.ben)return b;const at=a.lo!==undefined&&a.hi>a.lo?clamp((a.v-a.lo)/(a.hi-a.lo),0,1):1;
     if(a.t&&!a.imp&&!a.cor)[b.lo,b.hi]=tierRange(A,a.t,(it.rarity==='common'?.45:1)*homeV(a.id,it),to);else{const f=a.nd?powK(to)/powK(from):a.bd?baseSc(to)/baseSc(from):plain(a.id,to,a.imp||a.cor?.1:.09)/plain(a.id,from,a.imp||a.cor?.1:.09);if(a.id==='xproj')return b;b.lo=Math.max(1,Math.round((a.lo??a.v)*f));b.hi=Math.max(b.lo,Math.round((a.hi??a.v)*f));}
     b.v=Math.max(a.v,a.z?Math.round(b.hi*1.15):Math.round(b.lo+(b.hi-b.lo)*at));b.hi=Math.max(b.hi,a.z?b.hi:b.v);return b;});}
 const raiseWhy=it=>!forMe(it)?'Made for another hero':it.corrupted?'Corrupted items cannot be changed':(it.ilvl||1)>=raiseTo()?`Already level ${it.ilvl||1}. Come back when you are higher`:'';
@@ -137,8 +137,8 @@ function salvageValue(it){const u=it.luck??(it.luck=Math.random()),k=1+(it.ilvl|
   return{g:Math.round(g*k),p:it.rarity==='star'?4:(it.rarity==='rare'&&u<.05)||(it.rarity==='relic'&&u<.5)?1:0};}
 function salvage(it){const v=salvageValue(it);inv.glimmer+=v.g;inv.prism+=v.p;return v;}
 
-// maps get harder with every map level, mostly in how hard they hit, and from map level MAPHARD on they climb much faster. Great bosses have numbers of their own
-const MAPHARD=80,mapSteps=L=>[Math.max(0,(L-60)/2),Math.max(0,60+(L-60)/2-MAPHARD)],mapDmgAt=L=>{const [a,b]=mapSteps(L);return Math.pow(1.03,a)*Math.pow(1.06,b);},mapHpAt=L=>Math.pow(1.06,mapSteps(L)[1]);
+// maps get harder with every map level, and from map level MAPHARD on they hit harder still. Their Life already doubles every 3 or 4 maps with their level, so past map 75 that is slowed down to about 16% a map. How hard they hit grows slowly, because their level already adds to it: a hero in good gear should live through a few hits on map 90. Great bosses have numbers of their own
+const MAPHARD=80,mapSteps=L=>[Math.max(0,(L-60)/2),Math.max(0,60+(L-60)/2-MAPHARD)],mapDmgAt=L=>{const [a,b]=mapSteps(L);return Math.pow(1.003,a)*Math.pow(1.012,b);},mapHpAt=L=>Math.pow(.95,Math.max(0,mapNo(L)-75));
 const mapDmg=()=>G.info&&G.info.apex&&!inLair()?1:mapDmgAt(G.level),mapHp=()=>G.info&&G.info.apex&&!inLair()?1:mapHpAt(G.level);
 
 // ============================================================ spawning
@@ -256,7 +256,7 @@ function gainXp(x){if(prog.level>=MAXLV)return;if(ST.sp.lvlearn)x*=1.2;x*=1+.5*c
 // nobody blocks a great boss completely: half of the blow comes through
 const BIGHIT=.5;
 function hurt(d,el){
-  if(P.ifr>0||G.state!=='play')return;{const g=1-(1-(auraOn('slip')?Math.min(.4,.12*AP('slip')):0)-.1*T1('guard.m'))*(1-ascDodge())*(1-evaOf(ST));if(g&&Math.random()<g){P.ifr=.2;FX.ring(P.x,P.y,40,0x7ff0d0);SND.step();ascDodged();return;}}if(P.shield){P.shield=false;P.ifr=.35;FX.ring(P.x,P.y,70,0x9aecff);SND.shatter();P.shieldT=8;return;}if(warBlock()||handBlock()){if(!G.info.apex)return;d*=BIGHIT;P.ifr=0;}if(ST.sp.axmail&&!(P.axM>G.t)){P.axM=G.t+5;P.ifr=.35;FX.ring(P.x,P.y,70,0x9aecff);SND.shatter();return;}if(!el||el==='steel')d*=armTake(ST);d*=(1-ST.dr/100)*ST.less*ascTake();if(P.bers>0)d*=1+P.bers*.006;if(P.tough>0)d*=.7;if(ST.sp.laststand&&wounded(.35))d*=.8;if((ST.sp.stone||ST.sp.lvstand)&&wounded())d*=.75;if(T1('blood.t')&&wounded())d*=.9;d*=takeLess()*setLess()*lampTakeX();if(mins.length)d=necShare(d);if(ST.sp.ru_bul&&P.life<ST.maxLife*.5)d*=.75;if(el)d*=resTake(el);if(up('field',1)===1&&inAura('field'))d*=.75;
+  if(P.ifr>0||G.state!=='play')return;{const g=1-(1-(auraOn('slip')?Math.min(.4,.12*AP('slip')):0)-.1*T1('guard.m'))*(1-ascDodge())*(1-evaOf(ST));if(g&&Math.random()<g){P.ifr=.2;FX.ring(P.x,P.y,40,0x7ff0d0);SND.step();ascDodged();return;}}if(P.shield){P.shield=false;P.ifr=.35;FX.ring(P.x,P.y,70,0x9aecff);SND.shatter();P.shieldT=8;return;}if(warBlock()||handBlock()){if(!G.info.apex)return;d*=BIGHIT;P.ifr=0;}if(ST.sp.axmail&&!(P.axM>G.t)){P.axM=G.t+5;P.ifr=.35;FX.ring(P.x,P.y,70,0x9aecff);SND.shatter();return;}if(!el||el==='steel')d*=armTake(ST);d*=(1-glanceOf(ST)*(G.boss&&G.bossAwake?.5:1))*(1-ST.dr/100)*ST.less*ascTake();if(P.bers>0)d*=1+P.bers*.006;if(P.tough>0)d*=.7;if(ST.sp.laststand&&wounded(.35))d*=.8;if((ST.sp.stone||ST.sp.lvstand)&&wounded())d*=.75;if(T1('blood.t')&&wounded())d*=.9;d*=takeLess()*setLess()*lampTakeX();if(mins.length)d=necShare(d);if(ST.sp.ru_bul&&P.life<ST.maxLife*.5)d*=.75;if(el)d*=resTake(el);if(up('field',1)===1&&inAura('field'))d*=.75;
   onHurt();if(ST.sp.lvchill){FX.ring(P.x,P.y,150,0x9aecff);query(P.x,P.y,150,m=>{m.chill=Math.max(m.chill,2.5);});}
   if(ST.thorn>0&&!(P.spkT>G.t)){P.spkT=G.t+.4;explode(P.x,P.y,125,ST.thorn*1.6,CL().el,120,{quiet:true,noCrit:true});for(let i=0;i<6;i++)FX.spikes(P.x+Math.cos(i*TAU/6)*62,P.y+Math.sin(i*TAU/6)*62,34);}
   if(P.guard){const g=P.guard,k=Math.min(g.hp,d);g.hp-=k;d-=k;if(g.hp<=0)endGuard();if(d<=0){P.ifr=.06;FX.ring(P.x,P.y,50,0xb85cff);SND.thud();return;}}
@@ -265,7 +265,7 @@ function hurt(d,el){
   P.esT=(ST.sp.cglass?.8:2.5)*(T1('mind.u')?.5:1);if(ST.mom&&P.mana>0){const k=Math.min(P.mana,d*.4);P.mana-=k;d-=k;}if(ST.ci)d=Math.min(d,ST.maxEs*.5);if(P.es>0&&d>0){const k=Math.min(P.es,d);P.es-=k;d-=k;FX.ring(P.x,P.y,44,0x8fd8ff);if(P.es<=0){SND.shatter();shieldBroke();}if(d<=0){P.hurt=Math.max(P.hurt,.25);SND.shield();return;}}
   if(ST.sp.pkMind&&P.mana>0){const k=Math.min(P.mana,d*.25);P.mana-=k;d-=k;}
   if(P.buffs.stone>0)d*=.5;
-  d=Math.min(d,ST.maxLife*(G.boss&&G.bossAwake?inLair()?lairCap():G.boss.def.apex?.85:.72:.55)); // nothing takes a full life in one blow
+  d=Math.min(d,ST.maxLife*(G.boss&&G.bossAwake?inLair()?lairCap():G.boss.def.apex?.85:.72:.45)); // nothing takes a full life in one blow
   P.life-=d;if(T1('guard.t'))P.rec=(P.rec||0)+d*.3;P.hurt=1;P.hitBy=el||null;resHint(el,d);if(d>ST.maxLife*.25)G.trauma=Math.max(G.trauma,clamp(d/ST.maxLife,.3,.6));SND.hurt(d/ST.maxLife);FX.playerHit(d);
   if(ST.sp.thorn&&P.thornT<=0){P.thornT=1.5;classBurst();}
   if(P.life<=0){
@@ -281,7 +281,7 @@ function hurt(d,el){
 const manyHands=()=>ST.auto||P.buffs&&P.buffs.many>0,handsBusy=(slot,id)=>!manyHands()&&P.busyT>G.t&&P.busyS!==slot&&!SKILLS[id].aura&&SKILLS[id].dmg>0;
 const castTime=id=>{const cd=skCd(id);return cd<=.8/spX(id)+.001||cd<.3?cd:Math.max(.12,.35/spX(id));};
 function trySkill(slot,ready){
-  const id=prog.skills[slot];if(!id||P.cd[slot]>0||P.dashT>0||P.leap||P.fz||P.rush||P.wind||handsBusy(slot,id))return;if(!canUse(id)){noWeapon(id);return;}const paid=SKILLS[id].mana>0,k={...SKILLS[id],dmg:SD(id)*(id===prog.borrow&&ST.sp.hand?1.4:1)*(P.charged&&paid?2:1)*(isHeavy(id)&&up(id,1)===1?1.4:1)};
+  const id=prog.skills[slot];if(!id||P.cd[slot]>0||P.dashT>0||P.leap||P.fz||P.rush||P.wind||handsBusy(slot,id))return;if(!canUse(id)){noWeapon(id);return;}const paid=SKILLS[id].mana>0,k={...SKILLS[id],dmg:SD(id)*(id===prog.borrow&&ST.sp.hand?1.4:1)*(P.charged&&paid?2:1)*(isHeavy(id)&&up(id,1)===1?1.4:1)*chanX(id)};
   const free=P.buffs.flow>0;let cost=free?0:skCost(id);
   if(ST.sp.blood){if(P.life<=cost*.8+1)return;}else if(P.mana<cost){if(!isFree(id))UI.noMana();return;}
   if(!ready&&windOf(id)>0){startWind(slot,id);return;}
@@ -437,7 +437,7 @@ function step1(dt){
   flowT-=dt;if(flowT<=0){flowT=.18;buildFlow(P.x,P.y);reveal(P.x,P.y);}
   buildGrid();if(G.mode==='town'){stepSpells(dt);stepLoot(dt);stepTown(dt);frameKills=0;return;}
   stepMobs(dt);stepSpells(dt);updateEvents(dt);stepTwist(dt);stepTwist2(dt);stepLoot(dt);
-  if(frameKills){SND.kill(frameKills,lastDead,lastBig);lastBig=false;if(frameKills>=9)G.hitstop=Math.max(G.hitstop,.055);frameKills=0;}
+  if(frameKills){SND.kill(frameKills,lastDead,lastBig);lastBig=false;frameKills=0;}
   if(mobs.some(m=>m.dead))mobs=mobs.filter(m=>!m.dead);
   if(G.comboT>0){G.comboT-=dt;if(G.comboT<=0)G.combo=0;}
   stepPortal(dt);stepBoxes(dt);
@@ -450,7 +450,7 @@ function stepPlayer(dt){
   if(P.leap||P.rush){P.mx=P.my=0;}else if(P.dashT>0){const k=dt>.02?Math.min(dt,P.dashT):dt;P.dashT-=dt;moveBy(P,P.ddx*k,P.ddy*k,P.r);dashStep();FX.dashTrail();}else{P.mx=lerp(P.mx,wx*sp,Math.min(1,dt*18));P.my=lerp(P.my,wy*sp,Math.min(1,dt*18));moveBy(P,P.mx*dt,P.my*dt,P.r);}
   P.moving=!!(wx||wy);if(P.moving)P.walk+=dt*sp/42;
   P.face=Math.atan2(pend.ay-P.y,pend.ax-P.x);
-  if(ST.sp.lvregen&&P.life>0)P.life=Math.min(ST.maxLife,P.life+ST.maxLife*.01*dt);P.mana=Math.min(ST.manaCap,P.mana+ST.manaReg*dt);stepLeech(dt);P.devT-=dt;P.shieldT-=dt;if((P.esT=(P.esT||0)-dt)<=0||G.mode==='town')P.es=Math.min(ST.maxEs,(P.es||0)+ST.maxEs*(ST.sp.cglass?.7:.35)*dt);P.life=Math.min(ST.maxLife,P.life+ST.maxLife*(G.mode==='town'?.5:.008)*dt);
+  if(ST.sp.lvregen&&P.life>0)P.life=Math.min(ST.maxLife,P.life+ST.maxLife*.01*dt);P.mana=Math.min(ST.manaCap,P.mana+ST.manaReg*dt);P.devT-=dt;P.shieldT-=dt;if((P.esT=(P.esT||0)-dt)<=0||G.mode==='town')P.es=Math.min(ST.maxEs,(P.es||0)+ST.maxEs*(ST.sp.cglass?.7:.35)*dt);P.life=Math.min(ST.maxLife,P.life+ST.maxLife*(G.mode==='town'?.5:.008)*dt);
   if(P.heal>0&&ST.ci){P.es=Math.min(ST.maxEs,P.es+ST.maxEs*.3*dt/.7);P.heal-=.55*dt/.7;if(P.heal<.01)P.heal=0;}else if(P.heal>0){const h=Math.min(P.heal,ST.maxLife*.55*dt/.7);P.heal-=h;P.life=Math.min(ST.maxLife,P.life+h);if(P.heal<.01)P.heal=0;}
   if(pend.dash){blink(wx,wy);pend.dash=false;}if(pend.flask){drinkFlask();pend.flask=false;}
   if(!calmTown())for(const s of ['f','e','r','l'])if(pend[s])trySkill(s);

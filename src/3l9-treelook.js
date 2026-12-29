@@ -3,7 +3,7 @@
 const TREEW=1.34,TPOS={k:[142.5,0],a:[203.2,7.2],c:[344.2,10.7],g:[342.1,0],e:[441.7,15.2],z:[500,5.5],s:[123.9,0],u:[186.3,8.2],n:[297.8,10.7],t:[323,0],K:[401.6,10.6],h:[240.7,16.6],p:[518.8,17.5],X:[491.5,0],M:[418.5,0],D:[589.1,0],G:[244,0]},TNAME={area:406.6,corner:371},MANAR=86,TCOL={bolt:'#6ea6ff',mind:'#e2e6ee',plasma:'#f0a0b8',aurora:'#9ac8ff'}; // colours of their own where two areas looked alike
 const MIRROR={b:'a',d:'c',f:'e',y:'z',v:'u',m:'n',L:'K',j:'h',q:'p'},PLUS='bdfvmLjqy';
 const treeSpot=(k,a)=>{const m=MIRROR[k]||k,[r,d]=TPOS[m],q=(a+(PLUS.includes(k)&&k!=='y'?d:-d)*(k==='y'?-1:1))*Math.PI/180;return{x:Math.cos(q)*r*TREEW,y:Math.sin(q)*r};};
-const TPIC={steel:{b:'sbash'},fire:{a:'rain'},bolt:{g:'focus',e:'ball',d:'sspark',f:'hex',z:'fissure'},frost:{c:'bshard',g:'smite',d:'hnova',f:'sbolt'},poison:{b:'pblades',f:'raise',e:'sentence',y:'snipe'},
+const TPIC={steel:{b:'sbash'},fire:{a:'rain'},bolt:{g:'prey',e:'ball',d:'sspark',f:'hex',z:'fissure'},frost:{c:'bshard',g:'smite',d:'hnova',f:'sbolt'},poison:{b:'pblades',f:'raise',e:'sentence',y:'snipe'},
   blood:{s:'pact',u:'dstrike',v:'guardian',m:'golem'},crit:{t:'clones',u:'slash',v:'flash',K:'frenzy',L:'hammer'},mind:{s:'hground',t:'impale',m:'myriad'},aura:{t:'dawn',v:'sarrow',s:'serve',n:'brand',m:'bless',L:'host',u:'fslam'},guard:{t:'sthrow',u:'swall',n:'shackle',v:'eleap'},
   forge:{h:'faxes',j:'wrath',p:'rampage',q:'bspear',X:'breaker',D:'cata'},plasma:{h:'earrow',j:'multi',p:'spear',q:'cball',X:'hookc',D:'cexp'},aurora:{h:'ray',j:'tknife',p:'vblades',q:'lance',X:'viper',D:'cstorm'},blight:{h:'arain',j:'wither',p:'pods',q:'arrow',X:'smages',D:'wwind'},wound:{h:'gcleave',j:'splitter',p:'cleave',q:'trap',X:'clash',D:'dcut'},
   mana:{a:'well',b:'hground',c:'leap'}};

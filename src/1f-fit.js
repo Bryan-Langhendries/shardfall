@@ -24,9 +24,19 @@ const FIT={
   blinker:{n:'Critical chance and damage',      best:{crit:1.3,cmul:1.5},      low:['area','dot','cln']},
 };
 for(const id in FIT){const b=BUILDS[id],f=FIT[id];b.fitS=f;b.want=[...Object.keys(f.best),...b.want.filter(k=>!f.best[k]&&!f.low.includes(k)&&k!=='dmg')];}
-const fitOf=id=>{const f=BU().fitS;if(SPD[id]){if(spdNo(id))return -1;id='cast';}return f.best[id]?2:f.low.includes(id)?-1:suits(id)?1:0;};
+const fitOf=id=>{const f=fitNow();if(SPD[id]){if(spdNo(id))return -1;id='cast';}return f.best[id]?2:f.low.includes(id)||fitDead(id)?-1:f.els.includes(id)||suits(id)?1:0;};
+// what the stars mean for the hero as they stand now: the stats of the path, without those that none of the skills on the bar can use, and the damage of the element those skills have
+const fitDead=k=>{const l=usedSk();if(!l.length)return false;if(k==='tot')return !totOn();if(k==='cold')return !elOn('frost');if(k==='dot')return !(elOn('fire')||elOn('poison'))&&!(BU().fitS.best.dot&&prog.look!=='storm');return (ELK[k]||k==='pdmg'||k==='prk'||TAGS.includes(k))&&!l.some(s=>boosts(k,s));};
+let FITNOWC={key:null,f:null};
+function fitNow(){const b=BU().fitS,l=usedSk();if(!l.length)return{...b,els:[]};const key=[prog.look,prog.build,l.map(k=>k+(isTri(k)?'tri':skEl(k))+isTot(k)).join()].join();if(FITNOWC.key===key)return FITNOWC.f;
+  const best={};let free=0;for(const k in b.best)if(fitDead(k)||k==='flat'&&!l.some(isAtk))free=Math.max(free,b.best[k]);else best[k]=b.best[k];
+  // the element of most skills, and of the right click skill when it is a draw
+  const n={},add=(e,v)=>n[e]=(n[e]||0)+v;for(const s in prog.skills){const k=prog.skills[s];if(!l.includes(k))continue;const v=s==='r'?1.5:1;if(isTri(k))for(const e of TRI)add(e,v/3);else add(skEl(k),v);}
+  const top=Object.keys(n).sort((x,y)=>n[y]-n[x]).filter((e,i,a)=>n[e]>=n[a[0]]*.9),els=Object.keys(n).map(e=>EL[e]&&EL[e].k).filter(Boolean);
+  for(const e of top){const k=EL[e]&&EL[e].k;if(k&&!best[k])best[k]=free||1;}
+  return(FITNOWC={key,f:{...b,best,low:b.low.filter(k=>!best[k]),els}}).f;}
 // runs over the stats from gear only, before the levels are added
-function fitStats(s){const f=BU().fitS;for(const k in f.best)s[k]*=f.best[k];for(const k of f.low)s[k]*=LOW;for(const k of [...Object.keys(f.best),...f.low])s[k]=Math.round(s[k]);{const c=f.best.cast||(f.low.includes('cast')?LOW:1);if(c!==1)for(const k of ['castG','aspd'])s[k]=Math.round(s[k]*c);}s.byP=f.by?Math.max(0,s[f.by[0]])/f.by[1]*f.by[2]:0;}
+function fitStats(s){const f=fitNow();for(const k in f.best)s[k]*=f.best[k];for(const k of f.low)s[k]*=LOW;for(const k of [...Object.keys(f.best),...f.low])s[k]=Math.round(s[k]);{const c=f.best.cast||(f.low.includes('cast')?LOW:1);if(c!==1)for(const k of ['castG','aspd'])s[k]=Math.round(s[k]*c);}s.byP=f.by?Math.max(0,s[f.by[0]])/f.by[1]*f.by[2]:0;}
 const byTxt=f=>f.by?`Every ${f.by[1]}${f.by[0]==='move'||f.by[0]==='heal'?'%':''} ${STATN[f.by[0]]} on your gear gives ${f.by[2]}% more damage`:'';
 // extra damage of one kind counts together with the element, as the tags do
 const kindX=(k,el,s=ST)=>1+(s[k]||0)/(100+(s[EL[el].k]||0)+(GC&&GC.el===el&&SKILLS[GC.id]&&SKILLS[GC.id].el!==el?s[EL[SKILLS[GC.id].el].k]||0:0));

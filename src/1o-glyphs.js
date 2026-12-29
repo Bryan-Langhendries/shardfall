@@ -28,7 +28,7 @@ const GLYPHS={
   pull:{k:'fx',n:'Pull',d:l=>`Drags enemies together where it hits, and deals ${gpc(.2,l)} damage`,s:'pulls enemies together',p:'M8 8 24 24M24 14V24H14M56 8 40 24M40 14V24H50M8 56 24 40M24 50V40H14M56 56 40 40M40 50V40H50'},
   blast:{k:'fx',n:'Aftershock',d:l=>`The spot it hits explodes a moment later for ${gpc(.45,l)} damage`,s:'explodes a moment later',p:'M32 22A10 10 0 1 1 31.900 22M32 4V14M32 50V60M4 32H14M50 32H60M12 12 19 19M45 45 52 52M52 12 45 19M19 45 12 52'},
   deton:{k:'fx',n:'Detonate',d:l=>`Poison, burning and bleeding on what it hits explode at once: all the damage that was still to come, plus ${gpc(.5,l)}, and half of it to everything around`,s:'sets off poison and burning',p:'M32 24A12 12 0 1 1 31.900 24M41 27 50 18M50 6V12M56 18H62M55 9 59 13M10 10 16 18M8 30 16 32M20 52 14 58M46 52 52 58'},
-  leech:{k:'fx',n:'Leech',d:l=>`Every use that hits gives back ${(2*glx(l)).toFixed(1)}% Life and ${Math.round(4*glx(l))} Mana`,s:'heals you',p:'M32 54C14 42 8 32 8 23A12 12 0 0 1 32 18 12 12 0 0 1 56 23C56 32 50 42 32 54M32 26V42M24 34H40'},
+  leech:{k:'fx',n:'Leech',d:l=>`Every hit gives back ${(.4*glx(l)).toFixed(1)}% Life and ${(.8*glx(l)).toFixed(1)}% Mana, for up to 10 hits each time you use it`,s:'heals you',p:'M32 54C14 42 8 32 8 23A12 12 0 0 1 32 18 12 12 0 0 1 56 23C56 32 50 42 32 54M32 26V42M24 34H40'},
   weak:{k:'fx',n:'Weaken',d:l=>`Enemies near the hit take 30% more damage from everything for ${(3*glx(l)).toFixed(1)} seconds`,s:'weakens what it hits',p:'M32 8 52 16V32C52 44 42 52 32 56 22 52 12 44 12 32V16ZM32 8 26 24 38 32 28 42 32 56'},
 };
 const gup=l=>l>1?`, ${6*(l-1)}% stronger`:'';
@@ -59,7 +59,9 @@ function glSay(id){const l=glOf(id);if(!l||!l.length)return'';const s=['el','sha
 // the element a skill really has: that of its shard, or its own
 // a skill with all three elements wears another one with every cast, and every hit is all three
 const TRI=['fire','frost','bolt'],isTri=id=>!!id&&glKind(id,'el')==='prism',isSteel=id=>!!id&&glKind(id,'el')==='steel',glCol=g=>GLYPHS[g].el==='tri'?'#f3e6c4':GLYPHS[g].el?EL[GLYPHS[g].el].c:GLK[GLYPHS[g].k].c;
-const shardEl=id=>{const g=glKind(id,'el');return !g?gemEl(id):g==='prism'?GC&&GC.id===id&&GC.el||TRI[(P&&P.triN||0)%3]:GLYPHS[g].el;},pEl=el=>GC&&GC.el&&EL[el]?GC.el:el,skEl=id=>shardEl(id)||SKILLS[id].el;
+// the beam is made of the element you are strongest in, so it fits every wizard
+const beamEl=()=>{const M=ST&&ST.mult;if(!M)return null;const b=TRI.reduce((a,e)=>(M[e]||0)>(M[a]||0)*1.001?e:a,'bolt');return b==='bolt'?null:b;};
+const shardEl=id=>{const g=glKind(id,'el');return !g?gemEl(id)||(id==='focus'?beamEl():null):g==='prism'?GC&&GC.id===id&&GC.el||TRI[(P&&P.triN||0)%3]:GLYPHS[g].el;},pEl=el=>GC&&GC.el&&EL[el]?GC.el:el,skEl=id=>shardEl(id)||SKILLS[id].el;
 const elX=id=>{const g=glKind(id,'el');return g?1+.06*((glLv(g)||1)-1):1;};
 // a skill that already is of an element takes no shard of it, unless a gem in the tree turned it into something else
 const sameEl=(id,g)=>!!GLYPHS[g]&&!!GLYPHS[g].el&&GLYPHS[g].el===SKILLS[id].el&&(gemEl(id)||SKILLS[id].el)===SKILLS[id].el;

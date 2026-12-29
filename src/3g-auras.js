@@ -81,6 +81,7 @@ const main1=()=>{const b=BU().k[0];return rankX(b)*ST.mult[SKILLS[b].el];};
 // damage and kills. auraMore sits with the other multipliers in hit()
 function auraMore(m){let k=ascMore(m);if(m.juT>G.t)k*=1+.15*AP('judge');if(auraOn('rage'))k*=1+.03*AP('rage')*Math.min(10,P.rageN||0);if(m.hp<m.maxhp*.3&&auraOn('cut'))k*=1+.35*AP('cut');return k;}
 function auraKill(m){ascKill(m);if(auraOn('thirst'))healP(.008*AP('thirst'));if(auraOn('pyre')&&!m.pyred&&Math.random()<Math.min(.6,.22*AP('pyre'))){const x=m.x,y=m.y;after(.06,()=>explode(x,y,105*ST.areaX,SCORCH*1.6*rankX(BU().k[0]),'fire',120,{quiet:true,noCrit:true}));}}
-// ---- how far a skill can be raised hangs on your own level: 2 at the start, one more every 3 levels, 20 at level 54
-const rankCap=(lv=prog.level)=>Math.min(RANKMAX,2+Math.floor(lv/3)),capAt=n=>Math.max(1,(n-2)*3);
+// ---- how far a skill can be raised hangs on your own level: 2 at the start, 15 at level 50, 20 at level 86
+// level 15 at hero level 50, and the last one at 86
+const rankCap=(lv=prog.level)=>Math.min(RANKMAX,lv<=50?2+Math.floor(lv*13/50):15+Math.floor((lv-50)/7.2)),capAt=n=>{let l=1;while(l<MAXLV&&rankCap(l)<n)l++;return l;};
 function trimRanks(){let back=0;const c=rankCap();for(const id in prog.ranks)while(prog.ranks[id]>c)back+=rankCost(--prog.ranks[id]);inv.glimmer+=back;return back;}

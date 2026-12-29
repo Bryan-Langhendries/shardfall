@@ -37,7 +37,7 @@ const XEV={
   runner(e,dt){const m=e.mob;if(!m)return;e.x=m.x;e.y=m.y;if(e.state==='done')return;
     if(m.dead){e.state='done';SND.chest();FX.blast(e.x,e.y,120,'fire',true);payOut(e,8,2.2);orbFrom(e,'zenith',.3);UI.banner('Caught it','The sack is yours','#ffd060',2);return;}
     if(e.state==='idle'){if(m.awake||Math.hypot(P.x-m.x,P.y-m.y)<300&&los(P.x,P.y,m.x,m.y)){e.state='open';e.left=26;m.awake=true;SND.horn();UI.banner('Treasure carrier','It may carry a Flawless Orb','#ffd060',2.2);}return;}
-    e.left-=dt;const step=m.maxhp*.12;while(e.at-m.hp>step){e.at-=step;drop(m.x,m.y,Math.random()<.25?'magic':'glimmer');}
+    e.left-=dt;const step=m.maxhp*.12;while(e.at-Math.max(0,m.hp)>step){e.at-=step;drop(m.x,m.y,Math.random()<.25?'magic':'glimmer');}
     if(e.left<=0){e.state='done';e.fled=true;FX.vanish(m);m.dead=true;UI.banner('It got away','','#a89a80',1.6);}},
   // WARNING for whoever edits this: soul lights are the ONLY source of items with a rune (RUNES in 3r-growth.js: Greed, Phoenix, Giant and so on). Bryan asked that anyone who wants to remove or change this encounter is told so first. Move runeBase() to another encounter before you take this one out
   // ---- soul lights: touch the first one, then reach the next before it fades. Five in a row pay the most
