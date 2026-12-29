@@ -3,7 +3,7 @@ SIGILS.push(
   {id:'moon',name:'Blood Moon',d:'Every half minute the moon turns red. For 12 seconds monsters are faster and hit harder, and drop far more',b:'Three times the drops while it is red',cost:2,say:'Fight when it is red, if you dare'},
   {id:'hunter',name:'The Hunter',d:'Something follows you through the whole map, and nothing hurts it until you break its three seals',b:'It carries 10 good drops',cost:3,say:'Break its three seals before it finds you'},
   {id:'sand',name:'Hourglass',d:'You start with 50 seconds. Every kill adds a little time. Beat the last enemy before the sand runs out',b:'Up to 12 extra drops',cost:2,say:'Every kill buys time. Hurry to the end'},
-  {id:'dark',name:'Lights Out',d:'You see only what is near you. Every brazier you light gives you a wider view and a few drops',b:'+45% Rarity',cost:2,rar:45,say:'Find the four braziers'});
+  {id:'dark',name:'Lights Out',d:'You see only what is near you. Every brazier you light gives you a wider view and a few drops',b:'45% increased Rarity',cost:2,rar:45,say:'Find the four braziers'});
 // the twists that only change a number are rare now
 TWISTS.length=0;for(const k of ['crack','hoard','moon','hunter','sand','dark'])TWISTS.push(k,k,k);TWISTS.push('swarm','elite','fracture');
 const MOON=[20,12];

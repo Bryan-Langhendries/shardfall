@@ -48,7 +48,7 @@ const descOf=r=>r.special?(POWER[prog.look]&&POWER[prog.look][r.special])||([...
 const ELK={sdmg:'bolt',ndmg:'frost',mdmg:'fire',vdmg:'void',tdmg:'poison',hdmg:'shade'},foreign=k=>ELK[k]&&!CL().els.includes(ELK[k]),ownEl=k=>foreign(k)?(k.endsWith('rk')?RKS[CL().el]:EL[CL().el].k):k; // element stats a hero cannot use become their own
 // extra ranks and tag damage: gear that speaks the words you see under a spell
 const RKS={bolt:'srk',frost:'nrk',fire:'mrk',void:'vrk',poison:'trk',shade:'hrk'},TAGS=['pro','aoe','mel','tot'];for(const e in RKS)ELK[RKS[e]]=e;
-AFFBY.dmg.f=v=>`+${v}% Damage`;
-const useless=k=>k==='tot'?prog.look!=='storm'&&!totOn():foreign(k)&&!UNI.includes(k)||FITBY[k]&&!FITBY[k].includes(prog.look)&&!(k==='dot'&&(elOn('poison')||elOn('fire')))&&!(k==='cold'&&elOn('frost'))||TAGS.includes(k)&&!CL().skills.some(s=>SKILLS[s].tags.includes(k)); // never rolls on gear this hero finds
+AFFBY.dmg.f=v=>`${v}% increased Damage`;
+const useless=k=>PEN[k]?!penUse(k):k==='tot'?prog.look!=='storm'&&!totOn():foreign(k)&&!UNI.includes(k)||FITBY[k]&&!FITBY[k].includes(prog.look)&&!(k==='dot'&&(elOn('poison')||elOn('fire')))&&!(k==='cold'&&elOn('frost'))||TAGS.includes(k)&&!CL().skills.some(s=>SKILLS[s].tags.includes(k)); // never rolls on gear this hero finds
 // which spells a modifier makes stronger
 const boosts=(a,k)=>{const s=SKILLS[k];const tri=isTri(k),to=tri?null:skEl(k);return a===EL[s.el].k&&!(s.el==='steel'&&(tri||steelOff('steel',to)))||(tri?TRI.some(e=>a===EL[e].k):a===EL[to].k)||a===RKS[s.el]||s.tags.includes(a)||a==='xproj'&&(!s.mana||s.px||k==='multi');};

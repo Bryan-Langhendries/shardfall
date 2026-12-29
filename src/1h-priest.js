@@ -1,8 +1,8 @@
 // ============================================================ the Dawn Priest: light that heals you and burns everything else. Three ways to play, and one element of its own
 EL.holy={n:'Light',k:'ldmg',c:'#ffe49a',rgb:0xc8963a};RKS.holy='lrk';ELK.ldmg=ELK.lrk='holy';
-AFF.push({id:'ldmg',f:v=>`+${v}% Light Damage`,min:10,max:40,w:4},{id:'lrk',f:v=>`+${v} to Light Skills`,min:1,max:5,w:4},{id:'heal',f:v=>`+${v}% Healing`,min:8,max:30,w:5});
+AFF.push({id:'ldmg',f:v=>`${v}% increased Light Damage`,min:10,max:40,w:4},{id:'lrk',f:v=>`+${v} to Light Skills`,min:1,max:5,w:4},{id:'heal',f:v=>`${v}% increased Healing`,min:8,max:30,w:5});
 for(const a of AFF)AFFBY[a.id]=a;
-FITBY.heal=['sun'];FITBY.cln.push('sun');AFFBY.cln.f=v=>`+${v}% ${prog.look==='sun'?'Spirit':'Clone'} Damage`;
+FITBY.heal=['sun'];FITBY.cln.push('sun');AFFBY.cln.f=v=>`${v}% increased ${prog.look==='sun'?'Spirit':'Clone'} Damage`;
 Object.assign(SKILLS,{
   smite:   {n:'Smite',          el:'holy',tags:['pro'],mana:0, cd:.38,dmg:58, x:.4, d:'Shoots a ball of light. Every hit heals you a little.'},
   hnova:   {n:'Holy Nova',      el:'holy',tags:['aoe'],mana:13,cd:.8, dmg:58, d:'Light bursts out of you. Heals you for every enemy it hits.'},

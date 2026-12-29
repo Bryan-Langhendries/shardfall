@@ -1,7 +1,7 @@
 // ============================================================ Attack Speed and Cast Speed. Every skill is an attack or a spell: attacks follow Attack Speed, spells follow Cast Speed, whatever you hold. What talents, auras, sets and levels give counts for both
 const SPD={cast:'Cast Speed',aspd:'Attack Speed',spd:'Attack and Cast Speed'},CASTKINDS=new Set(['wand','staff','wand1']),CASTCLS=new Set(['storm','sun','necro']);
-AFF.push({id:'aspd',f:v=>`+${v}% Attack Speed`,min:4,max:14,w:7});AFFBY.aspd=AFF[AFF.length-1];
-AFFBY.spd={id:'spd',f:v=>`+${v}% Attack and Cast Speed`,min:4,max:14,w:0}; // only on legendaries, rings and gifts: it never rolls
+AFF.push({id:'aspd',f:v=>`${v}% increased Attack Speed`,min:4,max:14,w:7});AFFBY.aspd=AFF[AFF.length-1];
+AFFBY.spd={id:'spd',f:v=>`${v}% increased Attack and Cast Speed`,min:4,max:14,w:0}; // only on legendaries, rings and gifts: it never rolls
 // attacks are made with a weapon or the body: every skill that needs a weapon, every melee skill, and these
 const ATKS=new Set(['tknife','knives','fissure','rampage','warcry','swall','sthrow','faxes','shackle','sdecoy']),NOATK=new Set(['mark']);
 const isAtk=id=>!!SKILLS[id]&&!SKILLS[id].aura&&!NOATK.has(id)&&(!!NEEDS[id]||ATKS.has(id)||SKILLS[id].tags.includes('mel')),spX=(id,s=ST)=>isAtk(id)?s.atkX:s.castX,kindName=id=>isAtk(id)?'Attack':'Spell';

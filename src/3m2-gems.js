@@ -1,18 +1,18 @@
 // ============================================================ gems: legendary stones for the sockets of the talent tree. Every area has one socket at the same place, any gem fits in any of them, and the gem alone decides what it does
 // r: what it rolls, [least, most]. d: what it says. el: skills without an element shard become that element
 const GEMS={
-  hush:  {n:'Hushed Choir',   c:'#c8a8ff',r:[[20,30],[6,10]], d:(a,b)=>`+${a}% Aura Efficiency, so your auras reserve less. +${b}% damage`},
+  hush:  {n:'Hushed Choir',   c:'#c8a8ff',r:[[20,30],[6,10]], d:(a,b)=>`+${a}% Aura Efficiency, so your auras reserve less. ${b}% increased damage`},
   choir: {n:'Second Voice',   c:'#ffe08a',r:[[8,15]],         d:a=>`One more of your auras reserves nothing. Your auras are ${a}% weaker`},
-  cinder:{n:'Cinderglass',    c:'#ff8a3a',r:[[10,16]],el:'fire',  d:a=>`All your skills without an element shard deal Fire Damage. +${a}% damage`},
-  rime:  {n:'Rimeglass',      c:'#8fe4ff',r:[[10,16]],el:'frost', d:a=>`All your skills without an element shard deal Frost Damage. +${a}% damage`},
-  storm: {n:'Stormglass',     c:'#6ea6ff',r:[[10,16]],el:'bolt',  d:a=>`All your skills without an element shard deal Lightning Damage. +${a}% damage`},
-  toad:  {n:'Toadstone',      c:'#9be04a',r:[[10,16]],el:'poison',d:a=>`All your skills without an element shard deal Poison Damage. +${a}% damage`},
-  bile:  {n:'Everbile',       c:'#6fd86a',r:[[3,5],[10,20]],  d:(a,b)=>`Poison stacks ${a} more times on an enemy. +${b}% Damage over Time`},
-  glass: {n:'Brittle Star',   c:'#ff6a8a',r:[[18,26],[10,15]],d:(a,b)=>`+${a}% damage. -${b}% to all Resistances`},
+  cinder:{n:'Cinderglass',    c:'#ff8a3a',r:[[10,16]],el:'fire',  d:a=>`All your skills without an element shard deal Fire Damage. ${a}% increased damage`},
+  rime:  {n:'Rimeglass',      c:'#8fe4ff',r:[[10,16]],el:'frost', d:a=>`All your skills without an element shard deal Frost Damage. ${a}% increased damage`},
+  storm: {n:'Stormglass',     c:'#6ea6ff',r:[[10,16]],el:'bolt',  d:a=>`All your skills without an element shard deal Lightning Damage. ${a}% increased damage`},
+  toad:  {n:'Toadstone',      c:'#9be04a',r:[[10,16]],el:'poison',d:a=>`All your skills without an element shard deal Poison Damage. ${a}% increased damage`},
+  bile:  {n:'Everbile',       c:'#6fd86a',r:[[3,5],[10,20]],  d:(a,b)=>`Poison stacks ${a} more times on an enemy. ${b}% increased Damage over Time`},
+  glass: {n:'Brittle Star',   c:'#ff6a8a',r:[[18,26],[10,15]],d:(a,b)=>`${a}% increased damage. -${b}% to all Resistances`},
   frail: {n:'Shared Frailty', c:'#b48aff',r:[[80,100],[15,30]],d:(a,b)=>`Enemies near you become as weak as you are: ${a}% of what your lowest Resistance is below zero is added to all your damage on them, except Physical. −${b}% to all Resistances`},
-  root:  {n:'Old Root',       c:'#c0a878',r:[[8,12],[8,12]],  d:(a,b)=>`You take ${a}% less damage. +${b}% Life`},
+  root:  {n:'Old Root',       c:'#c0a878',r:[[8,12],[8,12]],  d:(a,b)=>`You take ${a}% less damage. ${b}% increased Life`},
   bead:  {n:"Pilgrim's Bead", c:'#f0dcb0',r:[[60,100]],       d:a=>`The small dots you took in the tree give ${a}% more`},
-  dew:   {n:'Morning Dew',    c:'#7fc8ff',r:[[12,20],[20,35]],d:(a,b)=>`Your skills cost ${a}% less mana. +${b}% Mana Regeneration`},
+  dew:   {n:'Morning Dew',    c:'#7fc8ff',r:[[12,20],[20,35]],d:(a,b)=>`Your skills cost ${a}% less mana. ${b}% increased Mana Regeneration`},
   prism: {n:'Prism Gem',      c:'#f3e6c4',r:[],w:.4,          d:()=>'One skill of your choice deals Fire, Ice and Lightning Damage at once. Choose it under Skill Shards'},
 };
 const rollGem=g=>GEMS[g].r.map(([a,b])=>ri(a,b)),gemSay=(g,v=prog.gems[g]||[])=>GEMS[g].d(...v);
@@ -25,7 +25,7 @@ const gemEl=id=>{if(!prog.sock||!glFits(id))return null;const g=GEMELS.find(gemO
 function gemStats(s){const add=(k,v)=>s[k]=(s[k]||0)+v;if(gemOn('hush'))add('dmgP',gemV('hush',1));if(gemOn('bile'))add('dot',gemV('bile',1));if(gemOn('glass')){add('dmgP',gemV('glass'));add('ares',-gemV('glass',1));}if(gemOn('frail'))add('ares',-gemV('frail',1));if(gemOn('root')){add('dr',gemV('root'));add('lifeP',gemV('root',1));}if(gemOn('dew')){add('bxcost',gemV('dew'));add('mreg',gemV('dew',1));}
   for(const g of GEMELS)if(gemOn(g))add('dmgP',gemV(g));}
 const FRAILR=330,frailX=m=>(m.x-P.x)**2+(m.y-P.y)**2<FRAILR*FRAILR?1+ST.frail/100:1;
-const gemNow=g=>g==='frail'&&gemOn('frail')?` <b>Now: your lowest Resistance is ${Math.floor(lowRes())}%, so +${Math.round(ST.frail)}% damage.</b>`:'';
+const gemNow=g=>g==='frail'&&gemOn('frail')?` <b>Now: your lowest Resistance is ${Math.floor(lowRes())}%, so ${Math.round(ST.frail)}% more damage.</b>`:'';
 const sockSay=id=>{const g=gemIn(id);return g?`${GEMS[g].n}: ${gemSay(g)}${gemNow(g)}`:'Holds one legendary gem, and any gem fits. The great bosses drop them, Guardians and leaders very rarely';};
 // ---- finding them
 const gemLuck=m=>m.type==='boss'?!(m.def&&m.def.apex)&&G.level>=40&&Math.random()<(G.level>=60?.04:.02):m.rar==='rare'&&G.level>=60&&Math.random()<.001;

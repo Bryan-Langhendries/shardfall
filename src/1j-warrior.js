@@ -1,6 +1,6 @@
 // ============================================================ the Warrior: plain steel. Two weapons and fast, a shield and slow, or one huge axe and the whole ground shakes
 EL.steel={n:'Physical',k:'pdmg',c:'#e27a5e',rgb:0xe8a58c};RKS.steel='prk';ELK.pdmg=ELK.prk='steel';
-AFF.push({id:'pdmg',f:v=>`+${v}% Physical Damage`,min:10,max:40,w:4},{id:'prk',f:v=>`+${v} to Physical Skills`,min:1,max:5,w:4});for(const k of ['pdmg','prk'])AFFBY[k]=AFF.find(a=>a.id===k);
+AFF.push({id:'pdmg',f:v=>`${v}% increased Physical Damage`,min:10,max:40,w:4},{id:'prk',f:v=>`+${v} to Physical Skills`,min:1,max:5,w:4});for(const k of ['pdmg','prk'])AFFBY[k]=AFF.find(a=>a.id===k);
 FITBY.thorn.push('war');
 Object.assign(SKILLS,{
   dstrike: {n:'Twin Strike',   el:'steel',tags:['mel'],      mana:0, cd:.34,dmg:27, x:.24,d:'Two quick cuts, one from each hand.'},

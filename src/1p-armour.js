@@ -18,7 +18,7 @@ function gearTakes(id,it){const s=it.slot,w=weightOf(it),worn=['helm','armor','g
   if(id==='block')return s==='off'&&!isQuiver(it)||bigShield(it);if(id==='move')return s==='boots';if(id==='mcost')return s==='ring';if(id==='arm')return w==='heavy';if(id==='eva')return w==='quick';
   if(id==='es')return w==='cloth'||s==='ring'||s==='amulet';if(id==='dr')return worn||s==='off'?w==='heavy':s!=='weapon';if(id==='cast'&&(isQuiver(it)||s==='weapon'&&!casting(it))||id==='aspd'&&s==='weapon'&&casting(it))return false;if(isQuiver(it))return id!=='thorn'&&id!=='life';return true;}
 // where a stat feels at home, as in Path of Exile: what hurts enemies belongs on weapons, quivers, rings and necklaces, helms carry skill levels, gloves speed and flat damage. Everything else on armour is a rare surprise, and the bench never adds it there
-const HURTS=new Set(['dmg','flat','cast','aspd','spd','area','crit','cmul','pro','aoe','mel','tot','dot','cold','cln','xproj',...['s','n','m','v','t','h','l','p','b'].flatMap(e=>[e+'dmg',e+'rk']),'adf','adn','ads','adt']),GUARDS=new Set(['life','es','arm','eva','dr','block','thorn','heal','fres','nres','sres','xres','ares']);
+const HURTS=new Set(['dmg','flat','cast','aspd','spd','area','crit','cmul','pro','aoe','mel','tot','dot','cold','cln','xproj',...['s','n','m','v','t','h','l','p','b'].flatMap(e=>[e+'dmg',e+'rk']),'adf','adn','ads','adt','pfi','pfr','pli','pda']),GUARDS=new Set(['life','es','arm','eva','dr','block','thorn','heal','fres','nres','sres','xres','ares']);
 const GLOVES=new Set(['cast','aspd','spd','flat','cmul','adf','adn','ads','adt']);
 function homeK(id,it){const s=it.slot;if(s==='ring'||s==='amulet'||bigShield(it))return 1;if(isQuiver(it)||s==='weapon')return GUARDS.has(id)?.1:1;if(!HURTS.has(id))return 1;if(s==='off')return .35;return s==='helm'&&id.length===3&&id.endsWith('rk')?.8:s==='gloves'&&GLOVES.has(id)?.8:.08;}
 // and where it feels most at home it rolls higher
@@ -32,9 +32,18 @@ const IMPARM={helm:[14,24],armor:[26,42],gloves:[10,18],boots:[10,18],off:[16,28
 const baseSc=il=>1+.1*(il-1);
 function armourImp(it){const w=it.slot==='weapon'?bigShield(it)?'heavy':'':isQuiver(it)?'':weightOf(it),id={heavy:'arm',quick:'eva',cloth:'es'}[w];if(!id||!IMPARM[it.slot])return null;
   const k=(id==='es'?.8:1)*((IMPL[it.base]||[])[0]===id?1.25:1)*baseSc(it.ilvl||1)*(it.fine?1.5:1),[a,b]=IMPARM[it.slot],lo=Math.round(a*k),hi=Math.round(b*k);return{id,v:ri(lo,hi),lo,hi,imp:true,bd:1};}
+// every weapon has a damage of its own. It is half of what your skills hit for, measured against what a weapon of your level brings: a good one lifts everything you do, an old one holds you back
+const WDMG=[27,35],WSHARE=.5,WMAX=1.6,wpnSc=il=>1+.035*(il-1),wpnK=it=>bigShield(it)?.95:handKind(it)==='bow'?1.02:twoH(it)?1.1:.97;
+AFFBY.wdmg={id:'wdmg',f:v=>`${v} Weapon Damage`,min:27,max:35,w:0}; // it never rolls, it is what the weapon is made with
+const wpnRange=(it,il=it.ilvl||1)=>WDMG.map(v=>Math.round(v*wpnK(it)*wpnSc(il)*(it.fine?1.25:1)));
+function wpnImp(it,il){if(it.slot!=='weapon'||it.affixes.some(a=>a.id==='wdmg'))return null;const [lo,hi]=wpnRange(it,il);return{id:'wdmg',v:ri(lo,hi),lo,hi,imp:true,bd:1};}
+const wpnOf=it=>{const a=it.affixes.find(a=>a.id==='wdmg'),[lo,hi]=a?[0,0]:wpnRange(it);return a?a.v:(lo+hi)/2;};
+// two blades take turns, and having two is worth a little
+function wpnStats(s,eq){const w=eq.weapon&&wpnOf(eq.weapon),o=eq.off&&eq.off.slot==='weapon'?wpnOf(eq.off):0;s.wdmg=Math.round(w&&o?(w+o)/2*1.03:w||o||0);s.wpnX=1-WSHARE+WSHARE*clamp(s.wdmg/((WDMG[0]+WDMG[1])/2*wpnSc(prog.level)),.5,WMAX);}
+function giveWpn(it,il){const n=it&&wpnImp(it,il);if(n)it.affixes.unshift(n);}
 // legendary pieces too, and gear from before: it keeps how well it rolled and never gets less than it had
-function giveBase(it){if(it.affixes.some(a=>a.bd))return;const n=armourImp(it);if(!n)return;const i=it.affixes.findIndex(a=>a.imp&&a.id===n.id),o=it.affixes[i];
-  if(o){const at=o.hi>o.lo?clamp((o.v-o.lo)/(o.hi-o.lo),0,1):1;n.v=Math.max(o.v,Math.round(n.lo+(n.hi-n.lo)*at));it.affixes.splice(i,1);}it.affixes.unshift(n);}
+function giveBase(it,il){giveWpn(it,il);if(it.affixes.some(a=>a.bd&&a.id!=='wdmg'))return;const n=armourImp(it);if(!n)return;const i=it.affixes.findIndex(a=>a.imp&&a.id===n.id),o=it.affixes[i];
+  if(o){const at=o.hi>o.lo?clamp((o.v-o.lo)/(o.hi-o.lo),0,1):1;n.v=Math.max(o.v,Math.round(n.lo+(n.hi-n.lo)*at));it.affixes.splice(i,1);}it.affixes.splice(it.slot==='weapon'?1:0,0,n);}
 // what falls is more often what your hero likes to wear
 const LIKES={storm:'cloth',sun:'cloth',necro:'cloth',void:'heavy',war:'heavy',rogue:'quick',hunt:'quick'};
 function basePick(slot,il){if(slot==='off'&&usesQuiver())return pick(QUIVERS.filter((_,i)=>il>=QUIVLV[i]));const l=BASES[slot].filter(b=>il>=DEEPBASE||!b.startsWith('Prism'));return wpick(l.map(b=>[b,weightOf({slot,base:b})===LIKES[prog.look]?3*l.filter(q=>weightOf({slot,base:q})!==LIKES[prog.look]).length/Math.max(1,l.filter(q=>weightOf({slot,base:q})===LIKES[prog.look]).length)/2:1]));}

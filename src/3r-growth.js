@@ -1,20 +1,20 @@
 // ============================================================ what a level gives you, and rare items with a power of their own
 // ---- perks: every third level you pick one of three. Each can be taken three times
 const PERKS={
-  life:{n:'Thick Skin',  d:'+7% Life',i:'guard',f:s=>s.lifeP+=7},
-  dmg: {n:'Heavy Hand',  d:'+5% damage',i:'slam',f:s=>s.dmgP+=5},
+  life:{n:'Thick Skin',  d:'7% increased Life',i:'guard',f:s=>s.lifeP+=7},
+  dmg: {n:'Heavy Hand',  d:'5% increased damage',i:'slam',f:s=>s.dmgP+=5},
   crit:{n:'Sharp Eye',   d:'+4% critical chance',i:'mark',f:s=>s.crit+=4},
   cmul:{n:'Cruel Streak',d:'+20% critical damage',i:'execute',f:s=>s.cmul+=20},
-  cast:{n:'Quick Hands', d:'+6% attack and cast speed',i:'knives',f:s=>s.cast+=6},
-  move:{n:'Light Feet',  d:'+5% movement speed',i:'srush',f:s=>s.move+=5},
-  area:{n:'Long Reach',  d:'+10% area',i:'nova',f:s=>s.area+=10},
+  cast:{n:'Quick Hands', d:'6% increased attack and cast speed',i:'knives',f:s=>s.cast+=6},
+  move:{n:'Light Feet',  d:'5% increased movement speed',i:'srush',f:s=>s.move+=5},
+  area:{n:'Long Reach',  d:'10% increased area',i:'nova',f:s=>s.area+=10},
   res: {n:'Weathered',   d:'+7% to all resistances',i:'barrier',f:s=>s.ares+=7},
   dr:  {n:'Stone Bones', d:'3% less damage taken',i:'colossus',f:s=>s.dr+=3},
-  mana:{n:'Deep Well',   d:'+15 mana and +15% mana regeneration',i:'orb',f:s=>{s.mana+=15;s.mreg+=15;}},
+  mana:{n:'Deep Well',   d:'+15 mana and 15% increased mana regeneration',i:'orb',f:s=>{s.mana+=15;s.mreg+=15;}},
   kill:{n:'Blood Price', d:'+2 Life and mana for every kill',i:'fangs',f:s=>s.lok+=2},
   flask:{n:'Big Bottle', d:'One more potion',i:'gas',f:s=>s.pkFlask=(s.pkFlask||0)+1},
-  rar: {n:'Magpie',      d:'+18% item rarity',i:'halo',f:s=>s.rar+=18},
-  quant:{n:'Full Pockets',d:'+7% item quantity',i:'multi',f:s=>s.quant+=7},
+  rar: {n:'Magpie',      d:'18% increased item rarity',i:'halo',f:s=>s.rar+=18},
+  quant:{n:'Full Pockets',d:'7% increased item quantity',i:'multi',f:s=>s.quant+=7},
   giant:{n:'Giant Slayer',d:'10% more damage to leaders and Guardians',i:'spear',f:s=>s.sp.pkGiant=(s.sp.pkGiant||0)+1},
   end: {n:'Finisher',    d:'10% more damage to enemies below 30% Life',i:'cleave',f:s=>s.sp.pkEnd=(s.sp.pkEnd||0)+1},
   craft:{n:'Scavenger',  d:'Monsters drop 20% more crafting currencies',i:'cinder',f:s=>s.sp.pkCraft=(s.sp.pkCraft||0)+1},
@@ -29,7 +29,7 @@ const PERKS={
   stone:{n:'Stoneblood', d:'You take 25% less damage below half Life',i:'colossus',one:1,f:s=>{s.sp.stone=true;s.dr+=3;}},
   skin:{n:'Iron Skin',   d:'+60 Life, and 6% less damage taken',i:'swall',one:1,f:s=>{s.life+=60;s.dr+=6;}},
   drink:{n:'Drink Deep', d:'Kills close to you heal you',i:'fangs',one:1,f:s=>s.sp.bloodfire=true},
-  keen:{n:'Keen Eye',    d:'More Glimmer, 1 more chest per level, and +15% item rarity',i:'mark',one:1,f:s=>{s.sp.keen=s.sp.trove=true;s.rar+=15;}},
+  keen:{n:'Keen Eye',    d:'More Glimmer, 1 more chest per level, and 15% increased item rarity',i:'mark',one:1,f:s=>{s.sp.keen=s.sp.trove=true;s.rar+=15;}},
   trophy:{n:'Trophy Hunter',d:'Rare monsters always drop a rare item. 15% less Life',i:'spear',one:1,f:s=>s.sp.trophy=true},
   gilded:{n:'Gilded Curse',d:'50% more and better items. Monsters hit 40% harder',i:'hex',one:1,f:s=>s.sp.gilded=true},
   wild:{n:'Wildfire',    d:'Every kill makes you 1% stronger and faster for a moment, up to 25%',i:'cinder',one:1,f:s=>s.sp.wild=true},
@@ -51,8 +51,8 @@ const RUNES={
   gold:  {n:'Greed',  d:'Monsters drop 40% more crafting currencies'},
   pho:   {n:'Phoenix',d:'Once per map you survive a deadly hit with half your Life'},
   thrift:{n:'Thrift', d:'Your skills cost 25% less mana'},
-  big:   {n:'Vastness',d:'+25% area'},
-  quick: {n:'Wind',   d:'+15% attack and cast speed and +10% movement speed'},
+  big:   {n:'Vastness',d:'25% increased area'},
+  quick: {n:'Wind',   d:'15% increased attack and cast speed and 10% increased movement speed'},
 };
 const RUNEMIN=5,runeName=it=>it.rune?`${it.name}`:'';
 // a base with a rune comes from the soul lights and from nowhere else. WARNING: take the soul lights out of the game (ENC.lights in 3z6-encounters.js) and every rune is gone with them. Bryan wants to be warned before anyone does that

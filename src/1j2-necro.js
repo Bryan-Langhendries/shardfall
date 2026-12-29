@@ -5,8 +5,8 @@ CLASSES.necro={n:'Necromancer',c:'#9fe6b4',rgb:0x9fe6b4,el:'bone',els:['bone'],r
   st:{mreg:20,life:20,dr:4},stTxt:'More mana, and never alone',weapons:['Bone Staff','Grave Staff','Skull Scepter'],
   kit:[['weapon','Bone Staff','Gravedigger\'s Wand',[['dmg',10],['mana',8]]],['ring','Copper Band','Mourning Ring',[['life',14]]]]};
 EL.bone={n:'Bone',k:'bdmg',c:'#9fe6b4',rgb:0x9fe6b4};RKS.bone='brk';ELK.bdmg=ELK.brk='bone';
-AFF.push({id:'bdmg',f:v=>`+${v}% Bone Damage`,min:10,max:40,w:4},{id:'brk',f:v=>`+${v} to Bone Skills`,min:1,max:5,w:4});for(const k of ['bdmg','brk'])AFFBY[k]=AFF.find(a=>a.id===k);
-FITBY.cln.push('necro');FITBY.mlife=['necro'];AFF.push({id:'mlife',f:v=>`+${v}% Minion Life`,min:5,max:18,w:4});AFFBY.mlife=AFF.find(a=>a.id==='mlife');AFFBY.cln.f=v=>`+${v}% ${prog.look==='sun'?'Spirit':prog.look==='necro'?'Minion':'Clone'} Damage`;
+AFF.push({id:'bdmg',f:v=>`${v}% increased Bone Damage`,min:10,max:40,w:4},{id:'brk',f:v=>`+${v} to Bone Skills`,min:1,max:5,w:4});for(const k of ['bdmg','brk'])AFFBY[k]=AFF.find(a=>a.id===k);
+FITBY.cln.push('necro');FITBY.mlife=['necro'];AFF.push({id:'mlife',f:v=>`+${v}% Minion Life`,min:5,max:18,w:4});AFFBY.mlife=AFF.find(a=>a.id==='mlife');AFFBY.cln.f=v=>`${v}% increased ${prog.look==='sun'?'Spirit':prog.look==='necro'?'Minion':'Clone'} Damage`;
 Object.assign(SKILLS,{
   bshard:{n:'Bone Shards',     el:'bone',tags:['pro'],      mana:0, cd:.4, dmg:23, x:.33,d:'3 sharp shards that go through one enemy. Your minions attack what you hit.'},
   raise: {n:'Raise Skeletons', el:'bone',tags:[],           mana:12,cd:.9, dmg:22, d:'3 skeletons rise and stay with you. You can have more as you raise this skill. Once you have them all, they charge at your cursor.'},

@@ -5,7 +5,7 @@ const SHK='shardfall-stash',SHBAK='shardfall-stash-copy',SHN=4;let shBase={},shR
 const strHash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36);},stashSig=it=>strHash([it.name,it.base,it.slot,it.rarity,it.ilvl||1].join('|'));
 const okItem=it=>!!it&&(SLOTS.includes(it.slot)||it.slot==='off')&&!!RARITY[it.rarity]&&Array.isArray(it.affixes);
 // brings an item from an older version up to date. d is the hero it was saved with
-function fixItem(it,d){newName(it);newMana(it);if(!d.spd)oldSpeed(it,d.inv.equip&&d.inv.equip.weapon,(d.prog||{}).look);it.affixes=it.affixes.filter(a=>AFFBY[a.id]&&isFinite(a.v));if(!(d.v>=4))it.ilvl=oldLevel(it.ilvl||1);giveBase(it);return it;}
+function fixItem(it,d){newName(it);newMana(it);if(!d.spd)oldSpeed(it,d.inv.equip&&d.inv.equip.weapon,(d.prog||{}).look);it.affixes=it.affixes.filter(a=>AFFBY[a.id]&&isFinite(a.v));if(!(d.v>=4))it.ilvl=oldLevel(it.ilvl||1);{const q=d.inv.equip||{},on=it.slot==='weapon'&&(q.weapon===it||q.off===it);giveBase(it,on?Math.max(it.ilvl||1,(d.prog||{}).level||1):undefined);}return it;}
 const shParse=s=>{try{const d=JSON.parse(s);return d&&d.items&&d.out?d:null;}catch(e){return null;}},readShared=()=>shParse(LS.get(SHK))||shParse(LS.get(SHBAK))||{v:1,items:{},out:{}};
 const writeShared=S=>LS.set(SHK,JSON.stringify(S)),bare=it=>{const c={...it};delete c.sid;delete c.id;return JSON.stringify(c);};
 const bucket=sid=>parseInt(strHash(sid),36)%SHN,shPart=(S,n)=>{const f=o=>Object.fromEntries(Object.entries(o).filter(e=>bucket(e[0])===n));return {v:1,items:f(S.items),out:f(S.out)};};

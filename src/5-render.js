@@ -273,7 +273,7 @@ const RFX={
   dotNum(m,v,el){if(!opt.numbers||texts.length>=14)return;texts.push({x:m.x+rnd(8,20),y:m.y+rnd(-6,6),h:1.1*m.scale,v,t:0,age:0,s:v<1000?Math.round(v):v<1e6?(v/1e3).toFixed(v<1e4?1:0)+'k':(v/1e6).toFixed(1)+'M',c:EL[el].c,dot:1});},
   hit(m,d,crit,el){ // one number per monster: quick hits add up instead of piling on top of each other
     if(opt.numbers){let x=m.txt;if(x&&x.t<.32&&x.age<.9){x.v+=d;x.t=Math.min(x.t,.06);}else if((x=texts.find(q=>!q.dot&&q.t<.3&&q.age<.9&&Math.abs(q.x-m.x)<46&&Math.abs(q.y-m.y)<46)))m.txt=x,x.v+=d;else if(texts.length<(touchOn?9:14))texts.push(x=m.txt={x:m.x+rnd(-7,7),y:m.y+rnd(-7,7),h:1.5*m.scale+rnd(0,.4),v:d,t:0,age:0});else x=null;
-      if(x){const v=x.v;x.s=v<1000?Math.round(v):v<1e6?(v/1e3).toFixed(v<1e4?1:0)+'k':(v/1e6).toFixed(1)+'M';x.crit=x.crit||crit;x.c=x.crit?'#ffe45a':EL[el]?EL[el].c:'#fff';}}
+      if(x){const v=x.v;x.s=v<1000?Math.round(v):v<1e6?(v/1e3).toFixed(v<1e4?1:0)+'k':(v/1e6).toFixed(1)+'M';x.crit=x.crit||crit;x.c=x.crit?'#ffe45a':m.res&&bossEl(m,el)<.9?'#a39c92':EL[el]?EL[el].c:'#fff';}}
     if(PT.busy<700)burst(m.x,m.y,.8*m.scale,crit?4:2,H3(ELC[el]||0xffffff),7,{life:.26,size:.24,br:1.1});},
   smash(x,y,c,big){const w=H3(c);for(let i=0;i<(big?16:9);i++){const a=rnd(0,TAU),s=rnd(1.5,6);addGib(x+rnd(-9,9),rnd(.2,.9),y+rnd(-9,9),Math.cos(a)*s,rnd(3,8),Math.sin(a)*s,rnd(.09,.2),w);}burst(x,y,.4,8,[.16,.13,.1],4,{life:.7,size:1.3,k:1,g:1,drag:2});if(big){ringFx(x,y,90,0xffc040,.4,.9);burst(x,y,.6,22,H3(0xffc040),9,{life:.7,size:.3,br:1.3});}},
   death(m,el,kx,ky,over){const c=H3(MT[m.type].gib),n=frameKills>26?2:frameKills>12?3:m.type==='brute'?10:m.type==='boss'?60:5,l=Math.hypot(kx,ky)||1,p=Math.min(l,520)/52,dx=kx/l*p,dy=ky/l*p;

@@ -26,4 +26,4 @@ SHARDS.crown.d='Turns a common or magic item into a rare one. It keeps its stats
 inv.shards=noShards();
 // ---- a flawless base: found deep enough to hold the best tier there is, and what it was made with is half again as strong
 const FINEP=.05,isFine=it=>!!it.fine&&!fixedIt(it);
-function maybeFine(it){if(bestT(it.ilvl||1)>1||Math.random()>=FINEP)return;const l=it.affixes.filter(a=>a.imp&&a.id!=='xproj');if(!l.length)return;it.fine=true;for(const a of l){a.v=Math.round(a.hi*1.5);a.lo=Math.round(a.lo*1.5);a.hi=Math.round(a.hi*1.5);}if(it.rarity!=='rare')it.name='Flawless '+it.name;}
+function maybeFine(it){if(bestT(it.ilvl||1)>1||Math.random()>=FINEP)return;const l=it.affixes.filter(a=>a.imp&&a.id!=='xproj'&&a.id!=='wdmg');if(!l.length)return;it.fine=true;{const w=it.affixes.find(a=>a.id==='wdmg');if(w){[w.lo,w.hi]=wpnRange(it);w.v=w.hi;}}for(const a of l){a.v=Math.round(a.hi*1.5);a.lo=Math.round(a.lo*1.5);a.hi=Math.round(a.hi*1.5);}if(it.rarity!=='rare')it.name='Flawless '+it.name;}

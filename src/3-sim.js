@@ -63,18 +63,18 @@ function calcStats(eq=inv.equip){
   s.dr=Math.min(s.dr,60);s.crit=Math.min(95,5+s.crit);s.critX=2+s.cmul/100;
   s.maxLife=Math.max(60,110+s.life)*(s.sp.trophy?.85:1)*(1+s.lifeP/100);s.maxEs=Math.max(0,s.es)*(1+s.bxskin/100);s.maxMana=60+prog.level*.8+s.mana;s.manaReg=manaRegen(prog.level,s.mreg);talentEnd(s);
   let more=(auraOn('fury')?1+.15*AP('fury'):1)*(1+s.dmgP/100)*(1+s.byP/100)*(1+inv.mastery*.02);auraHold(s);if(s.sp.pkMana)more*=1+Math.min(.6,s.manaCap/500);more*=talMore(s);if(s.sp.blood)more*=1.4;if(s.sp.glass)more*=1.6;if(s.sp.lowrobe&&s.low)more*=1.4;if(s.sp.mass)more*=1+Math.min(.6,s.maxLife/2500);
-  s.mult={};let top=0;for(const e of CL().els)top=Math.max(top,s.mult[e]=(1+s.dmg/100)*(1+s[EL[e].k]/100)*more);{const own=growth(BU(),prog.level)[EL[CL().el].k]||0;for(const e in EL)if(!s.mult[e])s.mult[e]=Math.max(top,(1+s.dmg/100)*(1+((s[EL[e].k]||0)+own)/100)*more);}pathMult(s);s.adds=addsOf(s);triStats(s,more);
+  wpnStats(s,eq);more*=s.wpnX;s.mult={};let top=0;for(const e of CL().els)top=Math.max(top,s.mult[e]=(1+s.dmg/100)*(1+s[EL[e].k]/100)*more);{const own=growth(BU(),prog.level)[EL[CL().el].k]||0;for(const e in EL)if(!s.mult[e])s.mult[e]=Math.max(top,(1+s.dmg/100)*(1+((s[EL[e].k]||0)+own)/100)*more);}pathMult(s);s.adds=addsOf(s);triStats(s,more);
   s.areaX=Math.sqrt(1+s.area/50);// radius grows with the square root, so area stays strong without covering the screen
   s.frail=gemOn('frail')?Math.max(0,-lowRes(s))*gemV('frail')/100:0;speedX(s);s.speed=250*(1+Math.min(s.move,110)/100);
   s.flaskMax=3+(s.sp.vial?2:0)+(s.sp.lvflask?2:0)+(s.pkFlask||0);
   return s;
 }
-function refresh(){tidyHands();G.gear=(G.gear||0)+1;ST=calcStats();trimAuras();if(P){P.life=Math.min(P.life,ST.maxLife);P.es=Math.min(P.es||0,ST.maxEs);P.mana=Math.min(P.mana,ST.manaCap);P.flask=Math.min(P.flask,ST.flaskMax);}}
+function refresh(){tidyHands();for(const k of ['weapon','off'])giveWpn(inv.equip[k]);G.gear=(G.gear||0)+1;ST=calcStats();trimAuras();if(P){P.life=Math.min(P.life,ST.maxLife);P.es=Math.min(P.es||0,ST.maxEs);P.mana=Math.min(P.mana,ST.manaCap);P.flask=Math.min(P.flask,ST.flaskMax);}}
 // one honest number for "is this better": damage of the skills you actually use, and how much punishment you take
 const MINSKILL=['raise','smages','golem'];
 function rate(s){
   let off=0;const by={},used=Object.values(prog.skills).filter(id=>id&&!SKILLS[id].aura);
-  for(const id of used){const k=SKILLS[id];let v=spX(id,s)*baseM(id,s)*(1+addsX(s,id))*(isSteel(id)?1+.4*s.crit/100:1)*skX(id,s)*(k.cd>2?1.1:1)*(k.dmg?1+flatOf(s)*flatX(id)/k.dmg:1)*(k.el==='fire'?1+.4*(kindX('dot','fire',s)-1):k.el==='poison'?1+.73*(kindX('dot','poison',s)-1):k.el==='frost'?1+.7*(kindX('cold','frost',s)-1):1)*(id==='clones'||id==='myriad'?kindX('cln','shade',s):MINSKILL.includes(id)?kindX('cln','bone',s):1);if(k.x&&(!k.mana||k.px))v*=1+s.xproj*k.x;off+=v;by[id]=v;}
+  for(const id of used){const k=SKILLS[id];let v=(isTri(id)?TRI.reduce((n,e)=>n+penWorth(e,s)/3,0):penWorth(skEl(id),s))*spX(id,s)*baseM(id,s)*(1+addsX(s,id))*(isSteel(id)?1+.4*s.crit/100:1)*skX(id,s)*(k.cd>2?1.1:1)*(k.dmg?1+flatOf(s)*flatX(id)/k.dmg:1)*(k.el==='fire'?1+.4*(kindX('dot','fire',s)-1):k.el==='poison'?1+.73*(kindX('dot','poison',s)-1):k.el==='frost'?1+.7*(kindX('cold','frost',s)-1):1)*(id==='clones'||id==='myriad'?kindX('cln','shade',s):MINSKILL.includes(id)?kindX('cln','bone',s):1);if(k.x&&(!k.mana||k.px))v*=1+s.xproj*k.x;off+=v;by[id]=v;}
   const avg=off/Math.max(1,used.length);
   off/=Math.max(1,used.length);if(s.thorn)off*=1+s.thorn/500;off*=(1+s.crit/100*(s.critX-1))*(1+s.area/160)*(1+Math.min(s.mreg,150)/700)*(1+s.mana/600)*(1+flatLess(s)*.012);
   const def=(s.maxLife+s.maxEs*.9)/(1-s.dr/100)/(.5+.5*armTake(s,false))/(1-evaOf(s))/(1-glanceOf(s))/s.less/(1-blockOf(s)/100)*(1+s.lok/45)*resWorth(s)*(s.mlife&&used.some(id=>MINSKILL.includes(id))?1+s.mlife/900:1);
@@ -98,7 +98,7 @@ function rollTierNum(il){if(luckyRoll){luckyRoll=false;const t=Math.min(rollTier
 function rollMod(a,t,mult,il){const [lo,hi]=tierRange(a,t,mult,il);return{id:a.id,t,lo,hi,v:ri(lo,hi)};}
 const modCount=it=>it.affixes.filter(real).length;
 function rollAffix(it,mult=1,forceT){const pr=sideRoom(it,'P')>0,su=sideRoom(it,'S')>0,av=AFF.filter(a=>!a.bx&&!useless(a.id)&&rollsOn(a.id,it)&&(sideOf(a.id)==='P'?pr:su)&&!it.affixes.some(x=>real(x)&&x.id===a.id));if(!av.length)return;const a=wpick(av.map(a=>[a,a.w*homeK(a.id,it)])),il=it.ilvl||1;it.affixes.push(rollMod(a,forceT||rollTierNum(foundLv(it)),mult*homeV(a.id,it),il));}
-function addImplicit(it){const im=IMPL[it.base],own=armourImp(it);if(im&&!(own&&own.id===im[0])){const sc=AFFBY[im[0]].cap?1:1+.1*(PW(it.ilvl||1)-1),lo=Math.max(1,Math.round(im[1]*sc)),hi=Math.max(lo,Math.round(im[2]*sc));it.affixes.unshift({id:im[0],v:ri(lo,hi),lo,hi,imp:true});}if(own)it.affixes.unshift(own);if(it.slot==='off'&&!isQuiver(it)){const [l,h]=BLOCKIMP;it.affixes.unshift({id:'block',v:ri(l,h),lo:l,hi:h,imp:true});}}
+function addImplicit(it){const im=IMPL[it.base],own=armourImp(it);if(im&&!(own&&own.id===im[0])){const sc=AFFBY[im[0]].cap?1:1+.1*(PW(it.ilvl||1)-1),lo=Math.max(1,Math.round(im[1]*sc)),hi=Math.max(lo,Math.round(im[2]*sc));it.affixes.unshift({id:im[0],v:ri(lo,hi),lo,hi,imp:true});}if(own)it.affixes.unshift(own);giveWpn(it);if(it.slot==='off'&&!isQuiver(it)){const [l,h]=BLOCKIMP;it.affixes.unshift({id:'block',v:ri(l,h),lo:l,hi:h,imp:true});}}
 const rareName=()=>`${pick(RP)} ${pick(RS)}`;
 function rerollItem(it){
   it.affixes=it.affixes.filter(a=>a.imp||a.lock||a.fix||a.dw);const kept=it.affixes.filter(a=>a.lock||a.fix).length;for(const a of it.affixes)delete a.lock;
@@ -126,7 +126,7 @@ const raiseTo=()=>Math.max(1,Math.min(prog.level,topL()));
 const raiseCost=it=>Math.max(3,Math.ceil(1.6*(raiseTo()-(it.ilvl||1))*(1+raiseTo()/15)*({common:.4,magic:.6,rare:1,relic:1.8,star:3}[it.rarity]||1)));
 function raised(it){const from=it.ilvl||1,to=raiseTo(),plain=(id,il,k)=>AFFBY[id].cap?1:1+k*(PW(il)-1);
   return it.affixes.map(a=>{const b={...a},A=AFFBY[a.id];if(!A||to<=from||a.ben)return b;const at=a.lo!==undefined&&a.hi>a.lo?clamp((a.v-a.lo)/(a.hi-a.lo),0,1):1;
-    if(a.t&&!a.imp&&!a.cor)[b.lo,b.hi]=tierRange(A,a.t,(it.rarity==='common'?.45:1)*homeV(a.id,it),to);else{const f=a.nd?powK(to)/powK(from):a.bd?baseSc(to)/baseSc(from):plain(a.id,to,a.imp||a.cor?.1:.09)/plain(a.id,from,a.imp||a.cor?.1:.09);if(a.id==='xproj')return b;b.lo=Math.max(1,Math.round((a.lo??a.v)*f));b.hi=Math.max(b.lo,Math.round((a.hi??a.v)*f));}
+    if(a.t&&!a.imp&&!a.cor)[b.lo,b.hi]=tierRange(A,a.t,(it.rarity==='common'?.45:1)*homeV(a.id,it),to);else{const f=a.nd?powK(to)/powK(from):a.bd?baseSc(to)/baseSc(from):plain(a.id,to,a.imp||a.cor?.1:.09)/plain(a.id,from,a.imp||a.cor?.1:.09);if(a.id==='xproj')return b;if(a.id==='wdmg'){[b.lo,b.hi]=wpnRange(it,to);b.v=Math.max(a.v,Math.round(b.lo+(b.hi-b.lo)*at));b.hi=Math.max(b.hi,b.v);return b;}b.lo=Math.max(1,Math.round((a.lo??a.v)*f));b.hi=Math.max(b.lo,Math.round((a.hi??a.v)*f));}
     b.v=Math.max(a.v,a.z?Math.round(b.hi*1.15):Math.round(b.lo+(b.hi-b.lo)*at));b.hi=Math.max(b.hi,a.z?b.hi:b.v);return b;});}
 const raiseWhy=it=>!forMe(it)?'Made for another hero':it.corrupted?'Corrupted items cannot be changed':(it.ilvl||1)>=raiseTo()?`Already level ${it.ilvl||1}. Come back when you are higher`:'';
 function raiseItem(it){const no=raiseWhy(it),c=raiseCost(it);if(no||inv.glimmer<c){SND.deny();return{ok:false,msg:no||`Needs ${c} Glimmer`};}inv.glimmer-=c;it.affixes=raised(it);it.fl=foundLv(it);it.ilvl=raiseTo();refresh();SND.craft('exalt');return{ok:true,msg:`${it.name} is now level ${it.ilvl}`};}
@@ -150,7 +150,7 @@ const brisk=a=>G.mode==='level'?a+(1-a)*clamp((G.level-10)/5,0,1):1;
 // the first levels are calmer: smaller and slower packs, further apart. By level n it is all there
 const early=(a,n=14)=>a+(1-a)*clamp((G.level-1)/(n-1),0,1);
 // every monster is born with all the fields it can ever get, in the same order. The browser then sees one kind of object, and every loop over the monsters is about twice as fast. A field that something new sets on monsters belongs in here too
-const newMob=o=>Object.assign({id:0,type:'',x:0,y:0,vx:0,vy:0,face:0,r:0,scale:1,hp:0,sp:0,dmg:0,rar:'',pack:null,awake:false,flash:0,atk:0,wind:0,cd:0,chill:0,frz:0,shk:0,ign:0,ignD:0,dotA:0,dotT:0,walk:0,dead:false,mods:null,los:false,losT:0,ward:0,born:0,lunge:0,maxhp:0,nap:false,
+const newMob=o=>Object.assign({id:0,type:'',x:0,y:0,vx:0,vy:0,face:0,r:0,scale:1,hp:0,sp:0,dmg:0,rar:'',pack:null,awake:false,flash:0,atk:0,wind:0,cd:0,chill:0,frz:0,shk:0,ign:0,ignD:0,dotA:0,dotT:0,res:null,walk:0,dead:false,mods:null,los:false,losT:0,ward:0,born:0,lunge:0,maxhp:0,nap:false,
   psnT:0,psnD:0,psnN:0,bldT:0,bldD:0,rush:0,rushW:0,leap:0,leapW:0,lx:0,ly:0,wx:0,wy:0,wl:0,wa:0,
   rushC:undefined,fl:undefined,foe:undefined,foT:undefined,eT:undefined,wT:undefined,name:undefined,extra:undefined,champ:undefined,ev:undefined,def:undefined,atkT:undefined,weak:undefined,fogT:undefined,preyT:undefined,juT:undefined,wiT:undefined,hexT:undefined,hexed:undefined,
   webT:undefined,openT:undefined,sunT:undefined,trT:undefined,utT:undefined,cbT:undefined,cryT:undefined,gangT:undefined,armN:undefined,armT:undefined,brkN:undefined,brkT:undefined,brgT:undefined,impN:undefined,impT:undefined,impA:undefined,pyred:undefined,hide:undefined,wob:undefined,red:undefined,void:undefined,
@@ -161,10 +161,11 @@ function spawnMob(type,x,y,rar='normal',pack=null){
     dmg:t.dmg*dmgScale(G.pw)*mapDmg()*learn()*mild(type,.2)*1.08*G.mod.dmg*(rar==='rare'?1.5:rar==='magic'?1.2:1)*(ST.sp&&ST.sp.gilded?1.4:1),rar,pack,awake:false,flash:0,atk:0,wind:0,cd:rnd(.5,2),chill:0,frz:0,shk:0,ign:0,ignD:0,walk:rnd(0,9),dead:false,mods:[],los:false,losT:rnd(0,.3),ward:0,born:0,lunge:0});
   m.maxhp=m.hp;
   if(rar==='rare'){const ks=Object.keys(ELITE).sort(()=>Math.random()-.5);m.mods=ks.slice(0,G.level<8?1:G.level<25?2:3);m.name=`${pick(RP)}${pick(['maw','claw','gut','spine','fang','hide'])} the ${pick(['Ravenous','Unbroken','Vile','Endless','Bitter','Hollow'])}`;if(m.mods.includes('frenzied'))m.sp*=1.45;}
+  if(type!=='boss')giveRes(m,pack?pack.res:Math.random()<RESPACK);
   mobs.push(m);return m;
 }
 function spawnPack(x,y,awake,sizeX=1){
-  const pack={awake:!!awake},size=Math.round((ri(8,13)+Math.min(7,G.level*.15))*G.mod.size*sizeX*early(.5)),mix=Object.entries(G.realm.mix),main=wpick(mix);
+  const pack={awake:!!awake,res:Math.random()<RESPACK},size=Math.round((ri(8,13)+Math.min(7,G.level*.15))*G.mod.size*sizeX*early(.5)),mix=Object.entries(G.realm.mix),main=wpick(mix);
   const l=Math.random(),lead=l<Math.min(.5,.13*G.mod.elite)?'rare':l<.42?'magic':'normal',nm=ri(2,4);let c=0;
   for(let i=0;i<size;i++){let type=Math.random()<.68?main:wpick(mix);if((main==='brute'&&i>2)||(main==='hexer'&&i>2)||(main==='bloater'&&i>5))type=Math.random()<.7?'gnasher':'husk';
     let rar='normal';if(lead==='rare'&&i===0){rar='rare';if(type==='bloater')type='husk';}else if(lead==='rare'&&i<3)rar='magic';else if(lead==='magic'&&i<nm)rar='magic';
@@ -211,7 +212,7 @@ function hit(m,base,el,kx=0,ky=0,o={}){
   if(m.dead)return;const el0=el,gid=GC&&GC.id&&SKILLS[GC.id]?GC.id:null,tri=isTri(gid),st3=isSteel(gid);el=pEl(el);const mB=tri?el0==='steel'?ST.triM:Math.max(ST.triM,ST.mult[el0]):mX(el0,el)*(st3?PHYSX:1);let d=base*(el==='steel'&&m.armT?armX(m):1)*(ST.frail>0&&el!=='steel'?frailX(m):1)*mB*rnd(.88,1.12)*heat();
   if(P.buffs.wrath>0)d*=1.6;if(ST.sp.devour&&P.devT>0)d*=1+Math.min(.4,P.dev*.01);if(ST.sp.laststand&&wounded(.35))d*=1.5;if(m.shk>0)d*=ST.sp.overcharge?1.35:1.2;if(m.weak>G.t)d*=1.3;if(m.fogT>G.t)d*=1.3;if(m.psnT>0&&ST.sp.weakp)d*=1.25;d*=moreDmg(m)*setMore(m)*pathMore(m)*bowMore(m)*growMore(m)*varMore(m)*boardMore(m)*auraMore(m)*apexMore(m);if(m.ward>0)d*=.6;
   const crit=!o.noCrit&&(o.sure||m.preyT>G.t||P.sure&&!o.quietCrit&&prog.look==='rogue'?(P.sure=false,true):Math.random()*100<ST.crit);if(crit){d*=ST.critX*(st3?1.4:1);if(ST.sp.brittle&&(m.chill>0||m.frz>0))d*=1.4;}
-  const rot=el==='poison'&&!o.front?ROTHIT:1;let ex=null,sum=0;if(ST.adds.length){const bs=m.type==='boss';ex=ST.adds.map(([e,r])=>{const x=st3||tri&&TRI.includes(e)?1:ST.addM[e]/mB;if(st3)e='steel';const p=d*r*x*(bs?bossEl(m,e):1);sum+=p*(e==='poison'?ROTHIT:1);return[e,p];});}d*=rot;const d0=d;if(m.type==='boss')d*=tri?TRI.reduce((n,e)=>n+bossEl(m,e)/3,0):bossEl(m,el);d+=sum;if(m.type==='boss'&&!(d=bossTake(m,d)))return;m.hp-=d;onHit(m,d,el,crit,o);m.flash=1;m.awake=true;if(m.pack)m.pack.awake=true;
+  const rot=el==='poison'&&!o.front?ROTHIT:1;let ex=null,sum=0;if(ST.adds.length){ex=ST.adds.map(([e,r])=>{const x=st3||tri&&TRI.includes(e)?1:ST.addM[e]/mB;if(st3)e='steel';const p=d*r*x*bossEl(m,e);sum+=p*(e==='poison'?ROTHIT:1);return[e,p];});}d*=rot;const d0=d;if(m.type==='boss'||m.res)d*=tri?TRI.reduce((n,e)=>n+bossEl(m,e)/3,0):bossEl(m,el);d+=sum;if(m.type==='boss'&&!(d=bossTake(m,d)))return;m.hp-=d;onHit(m,d,el,crit,o);m.flash=1;m.awake=true;if(m.pack)m.pack.awake=true;
   if(m.type!=='boss'){const w=MT[m.type].hp>150?.35:1/(m.scale*m.scale);m.vx+=kx*w;m.vy+=ky*w;}
   const big=m.type==='boss';
   if(tri)for(const e of TRI)ail(m,Math.min(d,d0)/2,e,crit,o);else ail(m,(ex?Math.min(d,d0):d)/rot+(ex?ex.reduce((n,x)=>x[0]===el?n+x[1]:n,0):0),el,crit,o);if(ex)for(const [e,p] of ex)if((tri||e!==el)&&(e!=='bolt'&&e!=='frost'||Math.random()<.4))ail(m,p,e,false,{});

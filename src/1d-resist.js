@@ -2,8 +2,22 @@
 const RES={fire:{n:'Fire',k:'fres',c:'#ff8a4a'},frost:{n:'Frost',k:'nres',c:'#8fe4ff'},bolt:{n:'Lightning',k:'sres',c:'#ffe066'},dark:{n:'Dark',k:'xres',c:'#9be07a',d:'Void and poison'}};
 const RESMAX=75;
 AFF.push(...Object.values(RES).map(r=>({id:r.k,f:v=>`+${v}% ${r.n} Resistance`,min:8,max:17,w:5,cap:1})),{id:'ares',f:v=>`+${v}% to all Resistances`,min:2,max:6,w:4,cap:1});
+// monsters resist too. From the second act on every place has one or two elements that most of its monsters resist. What penetrates takes that away again, never below nothing
+const PEN={pfi:{e:['fire'],n:'Fire'},pfr:{e:['frost'],n:'Frost'},pli:{e:['bolt'],n:'Lightning'},pda:{e:['void','poison','shade'],n:'Dark'}},PENOF={};for(const k in PEN)for(const e of PEN[k].e)PENOF[e]=k;
+AFF.push(...Object.keys(PEN).map(k=>({id:k,f:v=>`Penetrates ${v}% ${PEN[k].n} Resistance`,min:3,max:7,w:4,cap:1})));
+const KINDS4=['fire','frost','bolt','dark'],kindEls=k=>k==='dark'?PEN.pda.e:[k];
+const placeRes=I=>{if(!I||I.apex||I.side&&!I.realm||!I.rift&&!(I.act>0))return[];const l=I.realm.el?[I.realm.el]:[];if(I.rift){let h=I.L;for(const c of I.name)h=(h*31+c.charCodeAt(0))>>>0;const r=KINDS4.filter(k=>!l.includes(k));l.push(r[h%r.length]);}return l;};
+const RESPACK=.7,resHow=I=>I.rift?(I.L>=90?.4:.35):.14+.03*I.act;
+const resSay=I=>{const l=placeRes(I);return l.length?`Most monsters resist ${l.map(resDot).join(' and ')}, ${Math.round(resHow(I)*100)}%`:'';};
+const ELITERES={molten:'fire',frost:'frost',storm:'bolt'};
+// what one monster resists, as what is left of a hit: {fire:.65}. Champions resist the element they fight with, wherever they are
+function giveRes(m,on){const I=G.info,o={};let any=0;if(I&&I.realm&&on)for(const k of placeRes(I))for(const e of kindEls(k)){o[e]=1-resHow(I);any=1;}if(I&&(I.act>0||I.rift))for(const q of m.mods||[])if(ELITERES[q]){o[ELITERES[q]]=Math.min(o[ELITERES[q]]||1,1-resHow(I));any=1;}m.res=any?o:null;}
+const resOn=m=>m.res?Object.keys(RES).filter(k=>m.res[k==='dark'?'void':k]).map(k=>RES[k].n):[];
+const penOf=(e,s=ST)=>s[PENOF[e]]||0;
+// what penetrating is worth on the whole: about four in ten places resist an element, and most of the monsters there
+const penWorth=(e,s)=>PENOF[e]&&prog.level>=11?1-.28*Math.max(0,.37-penOf(e,s)/100):1;
 const BANEX=4;
-AFF.push({id:'bane',f:v=>`+${v*BANEX}% Damage, but −${v}% to all Resistances`,min:5,max:14,w:2,cap:1});
+AFF.push({id:'bane',f:v=>`${v*BANEX}% increased Damage, but −${v}% to all Resistances`,min:5,max:14,w:2,cap:1});
 for(const a of AFF)AFFBY[a.id]=a;
 // what lives in an act hits with its magic
 [null,'bolt','fire','dark','frost','dark'].forEach((e,i)=>REALMS[i].el=e);

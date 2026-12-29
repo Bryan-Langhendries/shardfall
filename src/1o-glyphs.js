@@ -67,6 +67,7 @@ const elX=id=>{const g=glKind(id,'el');return g?1+.06*((glLv(g)||1)-1):1;};
 const sameEl=(id,g)=>!!GLYPHS[g]&&!!GLYPHS[g].el&&GLYPHS[g].el===SKILLS[id].el&&(gemEl(id)||SKILLS[id].el)===SKILLS[id].el;
 // + to the skills of an element counts for the element a skill was turned into, or for its own: the better of the two
 const rkEl=(id,s)=>{const r=e=>s[RKS[e]]||0,b=r(SKILLS[id].el);return isTri(id)?Math.max(b,...TRI.map(r)):Math.max(b,r(skEl(id)));};
+const penUse=k=>PEN[k].e.some(elOn);
 const elOn=e=>Object.values(prog.skills).some(id=>id&&SKILLS[id]&&!SKILLS[id].aura&&(skEl(id)===e||isTri(id)&&TRI.includes(e))); // is there a skill on your bar with this element?
 // for the parts of a skill that come later or by themselves: they keep its element, and leave its other shards alone
 // trig: this cast was set off by a critical hit. It never sets off another one, or a slow skill would go on forever

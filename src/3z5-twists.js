@@ -1,6 +1,6 @@
 // ============================================================ twists that change what you do on a map, not only the numbers. crack: the ground opens where you are going, for you and for them. hoard: a treasure with a sleeping keeper, and it shrinks while you clear the rest
 SIGILS.push(
-  {id:'crack',name:'Breaking Ground',d:'The ground breaks open under everyone who fights. Keep moving, and lure monsters over the cracks',b:'+30% Quantity',cost:2,quant:30,say:'Keep moving. The cracks burn monsters too'},
+  {id:'crack',name:'Breaking Ground',d:'The ground breaks open under everyone who fights. Keep moving, and lure monsters over the cracks',b:'30% increased Quantity',cost:2,quant:30,say:'Keep moving. The cracks burn monsters too'},
   {id:'hoard',name:'Guarded Treasure',d:'A hoard lies here with a sleeping keeper. It holds the most at the start and shrinks with every pack you kill',b:'Up to 12 extra drops',cost:2,say:'Take it now for the most, or later when it is safer'});
 TWISTS.push('crack','hoard','crack','hoard','crack','hoard'); // as often as the six that only change numbers
 const hasTwist=k=>G.mode==='level'&&G.modIds.includes(k);

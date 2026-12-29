@@ -2,9 +2,9 @@
 const FITBY={dot:['ember','rogue'],cold:['storm'],cln:['rogue'],thorn:['void']}; // stats that only some heroes can find
 AFF.push(
   {id:'flat', f:v=>`+${v} Attack`,min:2,max:8,w:6},
-  {id:'dot',  f:v=>`+${v}% Damage over Time`,min:10,max:40,w:4},
-  {id:'cold', f:v=>`+${v}% Damage to cold enemies`,min:10,max:40,w:4},
-  {id:'cln',  f:v=>`+${v}% Clone Damage`,min:10,max:40,w:4},
+  {id:'dot',  f:v=>`${v}% increased Damage over Time`,min:10,max:40,w:4},
+  {id:'cold', f:v=>`${v}% increased Damage to cold enemies`,min:10,max:40,w:4},
+  {id:'cln',  f:v=>`${v}% increased Clone Damage`,min:10,max:40,w:4},
   {id:'thorn',f:v=>`+${v} Spikes`,min:4,max:14,w:4});
 for(const a of AFF)AFFBY[a.id]=a;
 // best: how much more a stat on gear counts. low: it counts for less than half. by: a plain stat that turns into damage, [stat, every so much, percent more damage]
@@ -24,7 +24,7 @@ const FIT={
   blinker:{n:'Critical chance and damage',      best:{crit:1.3,cmul:1.5},      low:['area','dot','cln']},
 };
 for(const id in FIT){const b=BUILDS[id],f=FIT[id];b.fitS=f;b.want=[...Object.keys(f.best),...b.want.filter(k=>!f.best[k]&&!f.low.includes(k)&&k!=='dmg')];}
-const fitOf=id=>{const f=fitNow();if(SPD[id]){if(spdNo(id))return -1;id='cast';}return f.best[id]?2:f.low.includes(id)||fitDead(id)?-1:f.els.includes(id)||suits(id)?1:0;};
+const fitOf=id=>{if(id==='wdmg')return 2;if(PEN[id])return penUse(id)?1:-1;const f=fitNow();if(SPD[id]){if(spdNo(id))return -1;id='cast';}return f.best[id]?2:f.low.includes(id)||fitDead(id)?-1:f.els.includes(id)||suits(id)?1:0;};
 // what the stars mean for the hero as they stand now: the stats of the path, without those that none of the skills on the bar can use, and the damage of the element those skills have
 const fitDead=k=>{const l=usedSk();if(!l.length)return false;if(k==='tot')return !totOn();if(k==='cold')return !elOn('frost');if(k==='dot')return !(elOn('fire')||elOn('poison'))&&!(BU().fitS.best.dot&&prog.look!=='storm');return (ELK[k]||k==='pdmg'||k==='prk'||TAGS.includes(k))&&!l.some(s=>boosts(k,s));};
 let FITNOWC={key:null,f:null};

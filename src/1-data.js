@@ -78,25 +78,25 @@ const IMPL={'Ashwood Staff':['dmg',4,10],'Runed Rod':['area',5,10],'Gloam Scepte
   'Soft Wraps':['mreg',8,15],'Iron Greaves':['life',10,20],'Strider Boots':['move',4,8],'Copper Band':['life',5,12],'Opal Ring':['cast',3,7],'Hollow Loop':['rar',5,12],
   'Bone Charm':['crit',1,3],'Jade Torc':['life',8,16],'Moon Pendant':['quant',2,5]};
 const AFF=[
-  {id:'dmg',  f:v=>`+${v}% Spell Damage`,min:8,max:30,w:10},
-  {id:'area', f:v=>`+${v}% Area of Effect`,min:5,max:20,w:7},
-  {id:'cast', f:v=>`+${v}% Cast Speed`,min:4,max:14,w:7},
+  {id:'dmg',  f:v=>`${v}% increased Spell Damage`,min:8,max:30,w:10},
+  {id:'area', f:v=>`${v}% increased Area of Effect`,min:5,max:20,w:7},
+  {id:'cast', f:v=>`${v}% increased Cast Speed`,min:4,max:14,w:7},
   {id:'life', f:v=>`+${v} Maximum Life`,min:10,max:45,w:11},
   {id:'es',   f:v=>`+${v} Energy Shield`,min:8,max:34,w:8},
-  {id:'move', f:v=>`+${v}% Movement Speed`,min:3,max:12,w:5,cap:1},
+  {id:'move', f:v=>`${v}% increased Movement Speed`,min:3,max:12,w:5,cap:1},
   {id:'crit', f:v=>`+${v}% Critical Strike Chance`,min:2,max:8,w:6,cap:1},
   {id:'cmul', f:v=>`+${v}% Critical Damage`,min:8,max:30,w:5},
-  {id:'rar',  f:v=>`+${v}% Item Rarity`,min:6,max:25,w:5},
-  {id:'quant',f:v=>`+${v}% Item Quantity`,min:3,max:10,w:3},
-  {id:'mreg', f:v=>`+${v}% Mana Regeneration`,min:10,max:40,w:5},
+  {id:'rar',  f:v=>`${v}% increased Item Rarity`,min:6,max:25,w:5},
+  {id:'quant',f:v=>`${v}% increased Item Quantity`,min:3,max:10,w:3},
+  {id:'mreg', f:v=>`${v}% increased Mana Regeneration`,min:10,max:40,w:5},
   {id:'mana', f:v=>`+${v} Maximum Mana`,min:5,max:20,w:4},
   {id:'dr',   f:v=>`${v}% Reduced Damage Taken`,min:2,max:5,w:5,cap:1},
-  {id:'sdmg', f:v=>`+${v}% Lightning Damage`,min:10,max:40,w:4},
-  {id:'ndmg', f:v=>`+${v}% Frost Damage`,min:10,max:40,w:4},
-  {id:'mdmg', f:v=>`+${v}% Fire Damage`,min:10,max:40,w:4},
-  {id:'vdmg', f:v=>`+${v}% Void Damage`,min:10,max:40,w:4},
-  {id:'tdmg', f:v=>`+${v}% Poison Damage`,min:10,max:40,w:4},
-  {id:'hdmg', f:v=>`+${v}% Shadow Damage`,min:10,max:40,w:4},
+  {id:'sdmg', f:v=>`${v}% increased Lightning Damage`,min:10,max:40,w:4},
+  {id:'ndmg', f:v=>`${v}% increased Frost Damage`,min:10,max:40,w:4},
+  {id:'mdmg', f:v=>`${v}% increased Fire Damage`,min:10,max:40,w:4},
+  {id:'vdmg', f:v=>`${v}% increased Void Damage`,min:10,max:40,w:4},
+  {id:'tdmg', f:v=>`${v}% increased Poison Damage`,min:10,max:40,w:4},
+  {id:'hdmg', f:v=>`${v}% increased Shadow Damage`,min:10,max:40,w:4},
   {id:'lok',  f:v=>`+${v} Life and Mana on Kill`,min:1,max:4,w:4,cap:1},
   {id:'mcost',f:v=>`−${v} Mana Cost of Skills`,min:1,max:3,w:7,cap:1},
   {id:'srk',  f:v=>`+${v} to Lightning Spells`,min:1,max:5,w:4},
@@ -105,10 +105,10 @@ const AFF=[
   {id:'vrk',  f:v=>`+${v} to Void Spells`,min:1,max:5,w:4},
   {id:'trk',  f:v=>`+${v} to Poison Skills`,min:1,max:5,w:4},
   {id:'hrk',  f:v=>`+${v} to Shadow Skills`,min:1,max:5,w:4},
-  {id:'pro',  f:v=>`+${v}% Projectile Damage`,min:12,max:45,w:3},
-  {id:'aoe',  f:v=>`+${v}% Area Spell Damage`,min:12,max:45,w:3},
-  {id:'mel',  f:v=>`+${v}% Melee Damage`,min:12,max:45,w:3},
-  {id:'tot',  f:v=>`+${v}% Totem Damage`,min:12,max:45,w:3},
+  {id:'pro',  f:v=>`${v}% increased Projectile Damage`,min:12,max:45,w:3},
+  {id:'aoe',  f:v=>`${v}% increased Area Spell Damage`,min:12,max:45,w:3},
+  {id:'mel',  f:v=>`${v}% increased Melee Damage`,min:12,max:45,w:3},
+  {id:'tot',  f:v=>`${v}% increased Totem Damage`,min:12,max:45,w:3},
   {id:'xproj',f:v=>`+${v} Projectile${v>1?'s':''}`,min:1,max:1,w:2},
 ];
 // rings and necklaces that are made against one kind of magic. The last of each guards against all four and only falls deep down
@@ -253,18 +253,18 @@ const MODS={
   srush:[[['Long Rush','Range +50%'],['Quick Rush','Ready 40% sooner']],[['And Back','Your shadow runs the same line again'],['Bleed','Enemies you cut take 30% more damage']]],
   frenzy:[[['Longer Frenzy','Cuts 14 → 22'],['Wide Cuts','Area +40%']],[['Finisher','Ends in an explosion'],['Drain','Every cut gives Life and mana']]],
 };
-const RANKMAX=20,rankCost=n=>Math.round(12+7*n+.6*n*n); // Glimmer for the next rank, each worth +8% damage
+const RANKMAX=20,rankCost=n=>Math.round(12+7*n+.6*n*n); // Glimmer for the next rank, each worth 8% increased damage
 const SKILL_SLOTS=[{id:'l'},{id:'r'},{id:'e'},{id:'f'}];
 
 // ============================================================ sigils
 const SIGILS=[
-  {id:'swarm',name:'Swarming',d:'Packs are 50% larger',b:'+25% Quantity',cost:1,size:1.5,quant:25},
-  {id:'hard',name:'Hardened',d:'Monsters have 70% more Life',b:'+20% Quantity, +20% Rarity',cost:1,hp:1.7,quant:20,rar:20},
-  {id:'vicious',name:'Vicious',d:'Monsters deal 50% more damage',b:'+35% Rarity',cost:1,dmg:1.5,rar:35},
-  {id:'haste',name:'Frenzied',d:'Monsters move 30% faster',b:'+20% Quantity',cost:1,spd:1.3,quant:20},
-  {id:'elite',name:'Elite Hosts',d:'Twice as many rare leaders',b:'+30% Rarity',cost:2,elite:2,rar:30},
+  {id:'swarm',name:'Swarming',d:'Packs are 50% larger',b:'25% increased Quantity',cost:1,size:1.5,quant:25},
+  {id:'hard',name:'Hardened',d:'Monsters have 70% more Life',b:'20% increased Quantity, 20% increased Rarity',cost:1,hp:1.7,quant:20,rar:20},
+  {id:'vicious',name:'Vicious',d:'Monsters deal 50% more damage',b:'35% increased Rarity',cost:1,dmg:1.5,rar:35},
+  {id:'haste',name:'Frenzied',d:'Monsters move 30% faster',b:'20% increased Quantity',cost:1,spd:1.3,quant:20},
+  {id:'elite',name:'Elite Hosts',d:'Twice as many rare leaders',b:'30% increased Rarity',cost:2,elite:2,rar:30},
   {id:'fracture',name:'Fractured',d:'Two more Fissures tear open',b:'Fissures give twice the reward',cost:2,fiss:2},
   {id:'deep',name:'Deep Void',d:'Monsters have 40% more Life and damage',b:'Drops are +4 item level',cost:3,hp:1.4,dmg:1.4,ilvl:4},
   {id:'fortune',name:'Star-Crossed',d:'Monsters have twice the Life',b:'Legendaries ×2, Starforged ×3',cost:5,hp:2,relic:2,star:3},
 ];
-const SHRINES={haste:{n:'Shrine of Haste',d:'+40% move, attack and cast speed',c:0x7dffb0},wrath:{n:'Shrine of Wrath',d:'+60% damage',c:0xff5a4a},flow:{n:'Shrine of Flow',d:'Spells are free',c:0x6ab8ff},greed:{n:'Shrine of Greed',d:'Twice the drops',c:0xffd84a}};
+const SHRINES={haste:{n:'Shrine of Haste',d:'40% increased move, attack and cast speed',c:0x7dffb0},wrath:{n:'Shrine of Wrath',d:'60% more damage',c:0xff5a4a},flow:{n:'Shrine of Flow',d:'Spells are free',c:0x6ab8ff},greed:{n:'Shrine of Greed',d:'Twice the drops',c:0xffd84a}};
