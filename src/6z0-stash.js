@@ -22,9 +22,11 @@ function adopt(S,d){const l=(d.inv.stash||[]).filter(okItem);if(!l.length||!d.id
 function adoptAll(){const S=readShared();let ch=false;KEYS.forEach((_,i)=>{const d=read(i);if(d&&!d.sh&&adopt(S,d))ch=true;});if(ch&&writeShared(S))queueStash();if(LS.get(SHK))LS.set(SHBAK,LS.get(SHK));}
 const seeStash=()=>{if(who&&who.id==='stash'&&$('#vNpc').classList.contains('on'))renderNpc();};
 function queueStash(){for(let n=0;n<SHN;n++)Cloud.queue('stash'+n);}
+// weapons that lay in the stash before weapons had damage get the middle of what theirs can be, so that every tab and device gives them the same. Their count stays as it was: a real change somewhere else still wins
+function wpnShared(S){let ch=false;for(const k in S.items){const it=(S.items[k]||{}).it;if(!okItem(it)||it.slot!=='weapon'||it.affixes.some(a=>a.id==='wdmg'))continue;const [lo,hi]=wpnRange(it);it.affixes.unshift({id:'wdmg',v:Math.round((lo+hi)/2),lo,hi,imp:true,bd:1});ch=true;}return ch;}
 // writes down what this hero changed in the stash and takes over what others changed. Everywhere else inv.stash is simply a list of items
 function syncStash(){if(takenOver())return false;if(shRaw&&G.mode!=='town'&&inv.stash.length===Object.keys(shBase).length&&inv.stash.every(i=>i.sid in shBase)&&LS.get(SHK)===shRaw)return true; // out on a map nothing in it can change
-  const S=readShared();let ch=false;const now=new Set();
+  const S=readShared();let ch=wpnShared(S);const now=new Set();
   for(const it of [...inv.bag,...Object.values(inv.equip)])if(it&&it.sid)delete it.sid;
   for(const it of inv.stash){const b=bare(it);if(!it.sid){let id=hid+':'+it.id;while(id in S.items||id in S.out)id=hid+':'+(it.id=uid++);it.sid=id;S.items[id]={r:1,h:stashSig(it),it:JSON.parse(b)};ch=true;}
     else if(shBase[it.sid]!==b&&S.items[it.sid]){S.items[it.sid]={...S.items[it.sid],r:S.items[it.sid].r+1,it:JSON.parse(b)};ch=true;}now.add(it.sid);}

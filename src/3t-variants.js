@@ -5,7 +5,12 @@ function curse(m,t){if(m.dead||m.dummy)return;if(!m.hexed){m.hexed=1;m.dmg*=.75;
 const hexLen=()=>vMod('hex',0,2)?14:8;
 function markPrey(m,t){m.preyT=G.t+t;FX.ring(m.x,m.y,70,0xff5040);}
 // with Set Off on a button the traps wait for you
-const trapWait=()=>onBar('setoff'),trapMax=()=>vMod('trap',0,1)?12:6;
+// a trap is thrown by hand: the arm swings, the trap leaves it after a third of the swing and flies to its place
+const THROWD=.36,thrSpd=()=>clamp(spX('trap'),1,2.2);
+const trapWait=()=>onBar('setoff'),trapMax=()=>(vMod('trap',0,1)?12:6)+(vMod('trap',1,3)?4:0),TRAPALL=48;
+// a place for one more trap: the oldest goes, and the ones the Split shard threw with it. Those never take a place themselves
+function trapRoom(){while(traps.reduce((n,q)=>n+!q.side,0)>=trapMax()){const o=traps.find(q=>!q.side);let n=2;traps.splice(traps.indexOf(o),1);dropTraps(q=>!(q.side&&q.tg===o.tg&&n-->0));}while(traps.length>=TRAPALL)traps.shift();}
+function dropTraps(keep){for(let i=traps.length-1;i>=0;i--)if(!keep(traps[i]))traps.splice(i,1);}
 function springTrap(q,f=1,wide=1){const r=128*wide*ST.areaX*(vMod('trap',0,2)?1.18:1),el=pEl(q.el),x=q.x,y=q.y,D=q.dmg*f;
   if(ST.vk==='trap')query(x,y,r,m=>{m.trT=G.t+4;});
   explode(x,y,r,D,q.el,150,{big:true});SND.boom(.45);rumble(.08);
@@ -17,8 +22,8 @@ function springTrap(q,f=1,wide=1){const r=128*wide*ST.areaX*(vMod('trap',0,2)?1.
 function addServ(t){const m={x:P.x,y:P.y,t,tick:rnd(.2,.9),id:uid++,age:0,face:P.face,walk:0};servs.push(m);FX.ring(P.x,P.y,50,EL[pEl(VEL())].rgb);return m;}
 Object.assign(DO,{
   hex(k){const [x,y]=aim(600),r=215*ST.areaX*(vMod('hex',0,1)?1.18:1),t=hexLen();query(x,y,r,m=>{curse(m,t);m.awake=true;hit(m,k.dmg,k.el,0,0,{quietCrit:1});});FX.ring(x,y,r,hexCol());FX.ring(x,y,r*.6,EL[pEl(k.el)].rgb);SND.grip();rumble(.08);},
-  trap(k){const three=vMod('trap',0,1),n=three?3:1,D=k.dmg*vStrong('trap')*(onPath('trapper')?1.4:1)*(trapWait()?.7:1)*(three?.5:1),[x,y]=aim(520);for(let i=0;i<n;i++){const a=i/n*TAU+rnd(0,.6),[tx,ty]=three?openNear(x+Math.cos(a)*78,y+Math.sin(a)*78,x,y):[x,y];while(traps.length>=trapMax())traps.shift();traps.push({x:tx,y:ty,fx:P.x,fy:P.y,t:trapWait()?45:20,arm:trapWait()?.12:.32,dmg:D,el:k.el,a:rnd(0,TAU),n:vMod('trap',1,1)?2:1});}SND.trapSet();},
-  setoff(k){const l=traps.filter(q=>q.t>0&&q.arm<=.2);if(!l.length)return false;const f=(1+.08*(prog.ranks.setoff||0))*(vMod('setoff',0,2)?1.3:1),w=vMod('setoff',0,1)?1.12:1;l.forEach((q,i)=>{q.arm=9;after(i*.05,()=>{if(G.state!=='play')return;withGC(q.gc||null,()=>{springTrap(q,f*(1+.1*i),w);if(vMod('setoff',1,2))for(let j=0;j<6;j++)shoot(q.x,q.y,j/6*TAU+q.a,640,{life:.45,pierce:2,dmg:q.dmg*.25,el:q.el,wide:1});});if(vMod('setoff',1,1))spend('',3);if(--q.n>0)q.arm=.3;else q.t=0;});});if(l.length>2)rumble(.06*l.length);SND.boom(.7);},
+  trap(k){const three=vMod('trap',0,1),n=three?3:1,D=k.dmg*vStrong('trap')*(onPath('trapper')?1.4:1)*(trapWait()?.7:1)*(three?.5:1),[x,y]=aim(520),side=k.again&&GC?1:0,tg=GC?GC.tg||(GC.tg=uid++):uid++;for(let i=0;i<n;i++){const a=i/n*TAU+rnd(0,.6),[tx,ty]=three?openNear(x+Math.cos(a)*78,y+Math.sin(a)*78,x,y):[x,y];if(!side)trapRoom();else while(traps.length>=TRAPALL)traps.shift();const wt=THROWD*.34/thrSpd(),ft=clamp(Math.hypot(tx-P.x,ty-P.y)/1150,.14,.4);traps.push({x:tx,y:ty,fx:P.x+Math.cos(P.face)*22,fy:P.y+Math.sin(P.face)*22,t:trapWait()?45:20,arm:wt+ft,ft,fly:1,snd:!i&&!side,side,tg,dmg:D,el:k.el,a:rnd(0,TAU),n:vMod('trap',1,1)?2:1});}if(!side){P.thT=G.t;SND.throwK();}},
+  setoff(k){const l=traps.filter(q=>q.t>0&&q.arm<=.03);if(!l.length)return false;const f=(1+.08*(prog.ranks.setoff||0))*(vMod('setoff',0,2)?1.3:1),w=vMod('setoff',0,1)?1.12:1,step=Math.min(.05,1.2/l.length);let z=-1;l.forEach((q,i)=>{if(!q.side)z++;const f1=f*(1+.1*clamp(z,0,10));q.arm=9;after(i*step,()=>{if(G.state!=='play')return;withGC(q.gc||null,()=>{springTrap(q,f1,w);if(vMod('setoff',1,2))for(let j=0;j<6;j++)shoot(q.x,q.y,j/6*TAU+q.a,640,{life:.45,pierce:2,dmg:q.dmg*.25,el:q.el,wide:1});});if(vMod('setoff',1,1))spend('',3);if(--q.n>0)q.arm=.3;else q.t=0;});});if(l.length>2)rumble(Math.min(.6,.06*l.length));SND.boom(.7);},
   serve(k){const n=vMod('serve',0,1)?5:3,t=vMod('serve',0,2)?20:12;servs=servs.filter(s=>s.pet);for(let i=0;i<n;i++)addServ(t);SND.spirits();SND.grip();},
   bburst(k){if(ST.ci){if(P.es<=ST.maxEs*.1)return false;P.es-=ST.maxEs*.1;}else{const pay=ST.maxLife*.10;if(P.life<=pay+1)return false;P.life-=pay;}const r=205*ST.areaX*(vMod('bburst',0,1)?1.18:1),go=f=>{let n=0;query(P.x,P.y,r,()=>n++);explode(P.x,P.y,r,k.dmg*f*vStrong('bburst'),k.el,300,{big:true});FX.ring(P.x,P.y,r,0xc01818);healP(.013*Math.min(10,n)*(vMod('bburst',1,1)?2:1)*f);SND.heavy(.7);SND.slam(n);rumble(.2*f);};go(1);if(vMod('bburst',0,2))after(.28,()=>{if(P.life>0)go(.5);});},
   prey(k){const [x,y]=aim(620),l=pickMarks(x,y,vMod('prey',0,1)?2:1);if(!l.length)return false;const t=vMod('prey',0,2)?20:10;for(const m of l){markPrey(m,t);m.awake=true;if(m.pack)m.pack.awake=true;hit(m,k.dmg,k.el);}SND.shade(1);},
@@ -29,7 +34,7 @@ function varMore(m){let k=1;if(m.hexT>G.t)k*=vMod('hex',1,1)?1.4:1.25;if(m.trT>G
 function varKill(m){auraKill(m);if(m.hexT>G.t&&ST.vk==='hex'){const S=new Set([m]);let n=0;for(let i=0;i<8&&n<2;i++){const t=nearest(m.x,m.y,230,S);if(!t)break;S.add(t);if(hexed(t))continue;n++;curse(t,hexLen());FX.spread(m.x,m.y,t.x,t.y);}}
   if(m.preyT>G.t&&vMod('prey',1,2))P.buffs.haste=Math.max(P.buffs.haste||0,5);}
 function stepVar(dt){
-  for(const q of traps){q.t-=dt;q.arm-=dt;if(q.arm>0||q.t<=0)continue;if(trapWait())continue;const m=nearest(q.x,q.y,62);if(m){springTrap(q);if(--q.n>0)q.arm=.55;else q.t=0;}}
+  for(const q of traps){q.t-=dt;q.arm-=dt;if(q.fly&&q.arm<=0){q.fly=0;if(q.snd)SND.trapSet();FX.ring(q.x,q.y,34,EL[pEl(q.el)].rgb);}if(q.arm>0||q.t<=0)continue;if(trapWait())continue;const m=nearest(q.x,q.y,62);if(m){springTrap(q);if(--q.n>0)q.arm=.55;else q.t=0;}}
   traps=traps.filter(q=>q.t>0);
   if(ST.vk==='serve'&&!calmTown()){if(!servs.some(s=>s.pet))addServ(99).pet=1;}else if(servs.some(s=>s.pet))servs=servs.filter(s=>!s.pet);
   const N=servs.length;servs.forEach((g,i)=>{if(!g.pet)g.t-=dt;g.age+=dt;g.tick-=dt;if(g.out>0)g.out-=dt;const a=G.t*-.4+i/N*TAU,x=P.x+Math.cos(a)*88,y=P.y+Math.sin(a)*88,v=Math.min(1,dt*5),mv=Math.hypot(x-g.x,y-g.y);g.go=mv>14;g.walk+=mv*v/42;if(mv>5)g.face=Math.atan2(y-g.y,x-g.x);g.x=lerp(g.x,x,v);g.y=lerp(g.y,y,v);

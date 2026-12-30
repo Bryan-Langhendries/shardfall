@@ -286,7 +286,7 @@ function trySkill(slot,ready){
   const free=P.buffs.flow>0;let cost=free?0:skCost(id);
   if(ST.sp.blood){if(P.life<=cost*.8+1)return;}else if(P.mana<cost){if(!isFree(id))UI.noMana();return;}
   if(!ready&&windOf(id)>0){startWind(slot,id);return;}
-  if(ST.sp.hollow&&ownKit()&&id===BU().k[3])k.dmg*=2;if(gCast(id,k)===false)return;onCast(id,k);apexCast(id,k);if(isRogue()||isHunt())rogueCast(id,k);else if(prog.look==='sun')sunCast(id,k);else if(prog.look==='war')warCast(id,k);else if(prog.look==='necro')necCast(id,k);castAt();if(P.charged&&paid)P.charged=false;
+  leechCast(id);if(ST.sp.hollow&&ownKit()&&id===BU().k[3])k.dmg*=2;if(gCast(id,k)===false)return;onCast(id,k);if(id!=='setoff'&&SKILLS[id].dmg>0&&!SKILLS[id].aura)P.handy=id==='trap';apexCast(id,k);if(isRogue()||isHunt())rogueCast(id,k);else if(prog.look==='sun')sunCast(id,k);else if(prog.look==='war')warCast(id,k);else if(prog.look==='necro')necCast(id,k);castAt();if(P.charged&&paid)P.charged=false;
   if(ST.sp.blood)P.life=Math.max(1,P.life-cost*.8);else P.mana-=cost;
   const cd=skCd(id)/(P.buffs.haste>0?1.4:1);P.cd[slot]=cd;P.cdMax=P.cdMax||{};P.cdMax[slot]=cd;P.castT=P.castD||.22;if(SKILLS[id].dmg>0&&!SKILLS[id].aura){P.busyT=G.t+castTime(id);P.busyS=slot;}
   if(prog.look==='storm'&&(P.echo=(P.echo||0)+1)>=6){P.echo=0;after(.17,()=>{redo(id,k);onCast(id,k);FX.ring(P.x,P.y,46,0x69d2ff);});}

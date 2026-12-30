@@ -291,7 +291,7 @@ h1,h2,h3{font-family:var(--head);font-weight:600;letter-spacing:.02em;text-wrap:
 .sage .mods{padding:0 11px}
 .mods{display:grid;gap:5px}.mods .lab{font-size:14px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-.pair button{padding:6px 9px;text-align:left;line-height:1.2;background:#2c2a24;color:var(--dim);font-size:14px;display:flex;flex-direction:column;justify-content:flex-start}
+.pair.tri{grid-template-columns:1fr}.pair button{padding:6px 9px;text-align:left;line-height:1.2;background:#2c2a24;color:var(--dim);font-size:14px;display:flex;flex-direction:column;justify-content:flex-start}
 .pair button b{color:var(--bone);font-size:15px}.pair button:hover:not(:disabled){box-shadow:inset 0 0 0 1px var(--c)}
 .pair button.on{box-shadow:inset 0 0 0 2px var(--c);background:#38352d;color:var(--bone)}.pair button:disabled{opacity:.5;}
 .bn{display:grid;gap:10px}

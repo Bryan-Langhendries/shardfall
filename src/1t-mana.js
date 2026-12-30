@@ -23,4 +23,7 @@ const manaRegen=(lv,mreg)=>(7+lv*.13)*(1+mreg/100);
 const MANAC='#6fa4ff';
 // every hit gives back this much of all your mana, in percent. No limit per second: many enemies hit is a lot of mana, one lone boss is little
 const leechHit=()=>(hasTal('mana.a')?.5:0)+(hasTal('mana.b')?.3:0);
-function manaLeech(){const k=leechHit();if(!k||!P||ST.sp.blood)return;const n=ST.maxMana*k/100;gaveBack(1,n);P.mana=Math.min(ST.manaCap,P.mana+n);}
+// a slow, heavy blow on one enemy would get next to nothing that way. So the first hit of such a skill counts for more: the slower the skill, the more. A miss gives nothing
+const HITW=.13,LEECHONE=new Set(['breaker','impale','snipe','execute','assn','splitter','dcut','bspear','hammer','doom','sentence']),leechW=id=>LEECHONE.has(id)?clamp(Math.round((SKILLS[id].cd+(SKILLS[id].wind||0))/HITW),1,12):1;
+function leechCast(id){const w=leechW(id);if(w>1){P.lwN=w;P.lwT=G.t+1.5;}}
+function manaLeech(){const k=leechHit();if(!k||!P||ST.sp.blood)return;let w=1;if(P.lwN>1){if(P.lwT>G.t)w=P.lwN;P.lwN=0;}const n=ST.maxMana*k/100*w;gaveBack(1,n);P.mana=Math.min(ST.manaCap,P.mana+n);}

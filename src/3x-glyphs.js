@@ -23,11 +23,11 @@ function gCast(id,k){k=boltLoad(k);{const a=alloyX(id);if(a>1)k={...k,dmg:k.dmg*
   const r=castFrom(id,main,c,pend.ax,pend.ay);if(r===false)return false;shapeOut(id,k,c);if(farFlash(id))shadowFlash(k,c);
   if(c.fx||sh&&!glCopies(id)&&!farFlash(id))later(.55,()=>{if(c.n||P.life<=0||G.state!=='play')return;const m=nearest(c.ax,c.ay,170)||nearest(P.x,P.y,170);if(m)spot(c,m.x,m.y);});return r;}
 // where the copies of a shape go: [delay, x, y, strength]
-function shapeAt(sh,x,y,f){const a=Math.atan2(y-P.y,x-P.x),d=Math.max(60,Math.hypot(x-P.x,y-P.y)),o=[];
-  if(sh==='split'){const w=Math.max(105,d*.36);for(const s of [-1,1])o.push([.05,x-Math.sin(a)*w*s,y+Math.cos(a)*w*s,.4*f]);}
+function shapeAt(sh,x,y,f,id){const a=Math.atan2(y-P.y,x-P.x),trp=id==='trap',d0=Math.hypot(x-P.x,y-P.y),d=Math.max(60,trp?Math.min(500,d0):d0),o=[];if(trp){x=P.x+Math.cos(a)*d;y=P.y+Math.sin(a)*d;}
+  if(sh==='split'){const w=trp?115:Math.max(105,d*.36);for(const s of [-1,1])o.push([.05,x-Math.sin(a)*w*s,y+Math.cos(a)*w*s,.4*f]);}
   return o;}
 function shapeOut(id,k,c){if(!c.sh||!glCopies(id)||projs.length>260)return;const px=P.x,py=P.y,ax=pend.ax,ay=pend.ay,sh=c.sh;
-  for(const [t,x,y,f] of shapeAt(sh,ax,ay,gX(sh)))later(t,()=>{if(P.life<=0||G.state!=='play')return;let ox=P.x,oy=P.y;
+  for(const [t,x,y,f] of shapeAt(sh,ax,ay,gX(sh),id))later(t,()=>{if(P.life<=0||G.state!=='play')return;let ox=P.x,oy=P.y;
     if(glShort(id)){const a=Math.atan2(y-py,x-px);ox=P.x+Math.cos(a)*70;oy=P.y+Math.sin(a)*70;if(!isOpen(ox,oy))return;FX.ring(ox,oy,30,EL[skEl(id)].rgb);}
     castFrom(id,{...k,dmg:k.dmg*f,again:true},c,x,y,ox,oy);});}
 // the Leech shard: a little for every hit, for the first LEECHN hits of one use. Copies of the skill share that count

@@ -78,6 +78,18 @@ function bowPose(T,B,o,rdt){const q=o.bow,R=T.R0||(T.R0=RAW[T.L.m]);const rog=T.
     for(let b=2;b<=LB;b++){const e=M[b].elements,j=b*12;for(let y=0;y<3;y++)for(let x=0;x<4;x++){const i=j+y*4+x;B[i]+=(e[x*4+y]-B[i])*w;}}}
   if(q.held&&!(w>0)){const H=handAt(V3(.2,.98,-.42),V3(.12,1,-.1),V3(-.6,.3,.35),-1);armTo2(M,RARM.l,H,V3(-.5,-.6,-.6));q.g=V3(BP.fist.o[0],BP.fist.o[1],-BP.fist.o[2]).applyMatrix4(M[10]);q.d=V3(.3,0,-.95).normalize();q.u=V3(.12,1,-.1).normalize();q.str=NOCK;q.nocked=false;for(let b=7;b<RR.c;b++){const e=M[b].elements,j=b*12;for(let y=0;y<3;y++)for(let x=0;x<4;x++)B[j+y*4+x]=e[x*4+y];}}
   (q.back||(q.back=new THREE.Matrix4())).copy(bRead(B,4,BP.a));}
+// ---- throwing something: the shoulder turns back, the arm comes over the top and lets go. With a bow it is the right arm, and the bow stays on the back. With any other weapon it is the free left arm
+const THROWK=[[0,-.1,-.3,.25],[.2,-.42,.32,.2],[.3,.05,.6,.12],[.42,.6,.22,-.02],[.62,.5,-.3,-.22],[1,.2,-.5,-.05]];
+function throwPose(T,B,o,k){if(!['man','woman','rogue','war'].includes(T.L.m))return;const R=T.L.m==='rogue',FN=R?18:20,HRB=R?32:34,LB=HRB+FN,A=o.bow?(R?{c:29,h:32,s:1}:RARM.r):RARM.l,s=A.s;BP.fist=FIST[FISTOF[T.L.m]];BP.j=T.L.m==='woman'?RJ:ARMJ;
+  if(!T.bfr){const g=T.F.subarray(48*T.bw*4,49*T.bw*4),h=bRead(g,HRB,new THREE.Matrix4()).invert();T.bfr=Array.from({length:FN},(_,i)=>h.clone().multiply(bRead(g,HRB+1+i,new THREE.Matrix4())));}BP.fr=T.bfr;
+  const M=BP.m;for(let b=0;b<=LB;b++)bRead(B,b,M[b]||(M[b]=new THREE.Matrix4()));const ez=x=>{x=clamp(x,0,1);return x*x*(3-2*x);},w=ez(k/.14)*ez((1-k)/.25);if(w<=0)return;
+  let i=1;while(i<THROWK.length-1&&k>THROWK[i][0])i++;const a=THROWK[i-1],e=THROWK[i],u=ez((k-a[0])/(e[0]-a[0])),q=[1,2,3].map(j=>lerp(a[j],e[j],u)),tw=(k<.22?-.6*ez(k/.22):lerp(-.6,.55,ez((k-.22)/.24))*(1-ez((k-.62)/.38)))*s;
+  const P0=V3(-.03,1.02,0).applyMatrix4(M[2]),turn=new Map();for(let b=2;b<=LB;b++){const f=(b===2?.3:b===3?.65:b===5?.45:b===6?.12:1)*tw;let m=turn.get(f);if(!m)turn.set(f,m=mAll(mTo(P0),new THREE.Matrix4().makeRotationY(f),mTo(P0.clone().negate())));M[b].premultiply(m);}
+  const S=V3(BP.j.a[0],BP.j.a[1],BP.j.a[2]*s).applyMatrix4(M[A.c]),H=S.clone().add(V3(q[0],q[1],q[2]*s)),back=S.clone().add(V3(-.1,-.12,.12*s)).sub(H).normalize();
+  armTo2(M,A,handAt(H,V3(-.2,.35,s).normalize(),back,s),V3(-.55,-.35,.8*s));
+  for(let b=2;b<=LB;b++){const m=M[b].elements,j=b*12;for(let y=0;y<3;y++)for(let x=0;x<4;x++){const n=j+y*4+x;B[n]+=(m[x*4+y]-B[n])*w;}}}
+// is there anything on the buttons that is shot with the bow? Traps are not
+const shoots=()=>Object.values(prog.skills).some(k=>k&&k!=='trap'&&k!=='setoff'&&SKILLS[k]&&!SKILLS[k].aura&&SKILLS[k].dmg>0);
 const _bm=new THREE.Matrix4();
 function placeBow(o,x,h,z,s,lean,home=scene){const q=o.bow;for(const k in R3.bows||{})R3.bows[k].visible=false;if(!q||!q.back)return;
   const W=new THREE.Matrix4().compose(V3(x,h,z),(lean?_yq:new THREE.Quaternion().setFromAxisAngle(_Y,-o.face)).clone(),V3(s,s,s)),B=bowModel(bowKey(q.it)),Q=bowModel(QUIVART[q.qv&&q.qv.base]?q.qv.base:'Leather Quiver',true),u=B.userData,A=BOWART[bowKey(q.it)];
@@ -90,4 +102,4 @@ function placeBow(o,x,h,z,s,lean,home=scene){const q=o.bow;for(const k in R3.bow
   B.updateMatrixWorld(true);Q.updateMatrixWorld(true);}
 const bowTint=()=>TINT[ST?skEl(prog.skills.l&&!SKILLS[prog.skills.l].aura?prog.skills.l:'arrow'):'steel']||TINT.steel;
 // what the hero in the world holds this frame
-function readyBow(eq){if(!P)return;if(!bowOn(eq)||G.state==='dead'){P.bow=null;return;}const q=P.bow||(P.bow={});q.it=eq.weapon;q.qv=eq.off&&isQuiver(eq.off)?eq.off:null;q.col=bowTint();q.held=G.state==='title';q.aim=!q.held&&P.fightT>0;q.up=P.upT>G.t?Math.min(1,(q.up||0)+.25):Math.max(0,(q.up||0)-.12);}
+function readyBow(eq){if(!P)return;if(!bowOn(eq)||G.state==='dead'){P.bow=null;return;}const q=P.bow||(P.bow={});q.it=eq.weapon;q.qv=eq.off&&isQuiver(eq.off)?eq.off:null;q.col=bowTint();q.held=G.state==='title';q.aim=!q.held&&P.fightT>0&&!P.handy&&shoots();q.up=P.upT>G.t?Math.min(1,(q.up||0)+.25):Math.max(0,(q.up||0)-.12);}
