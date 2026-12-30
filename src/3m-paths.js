@@ -49,7 +49,7 @@ function bridgeHit(m,d,crit){if(bridgeHit.on)return;const go=(x,y,k,el)=>{bridge
   if(T1('aurora.D')&&hasBoth(m,'aurora'))linkHit(m,d);}
 for(const e in AREAS){tie(e+'.a',e+'.G');tie(e+'.b',e+'.G');}for(const e in CORNERS){tie(e+'.u',e+'.G');tie(e+'.v',e+'.G');}
 // one for skills you hold down, between Storm and Precision
-NODES['bolt.H']={id:'bolt.H',area:'bolt',k:'H',x:539,y:235,i:'focus',n:'Steady Stream',d:'Skills you hold down deal 25% more damage, and up to 25% more the longer you hold them: Focused Beam, Flamethrower, Ray of Light, Whirlwind and Flash Strike',to:[],big:1};tie('bolt.e','bolt.H');tie('crit.L','bolt.H');
+NODES['bolt.H']={id:'bolt.H',area:'bolt',k:'H',x:539,y:235,i:'focus',n:'Steady Stream',d:'Channeling skills, the ones you hold down, deal 25% more damage, and up to 25% more the longer you hold them: Focused Beam, Flamethrower, Ray of Light, Whirlwind and Flash Strike',to:[],big:1};tie('bolt.e','bolt.H');tie('crit.L','bolt.H');
 const CHAN=new Set(['focus','flame','ray','wwind','flash']),chanBase=id=>CHAN.has(id)&&ST.tree&&ST.tree.has('bolt.H')?1.25:1;
 function chanX(id){const b=chanBase(id);if(b===1)return 1;if(P.chI!==id||G.t-P.chT>.7)P.chS=G.t;P.chI=id;P.chT=G.t;return b+.25*clamp((G.t-P.chS)/3,0,1);}
 // Shadow hangs on to the ring where Storm and Flame meet
@@ -78,6 +78,9 @@ function talDone(){G.newPow=false;refresh();if(P)buildBar();save();}
 function takeTal(id){if(!NODES[id])return false;
   if(hasTal(id)){if(!talLoose(id)){SND.deny();return false;}prog.tree=prog.tree.filter(n=>n!==id);SND.node();talDone();return true;}
   const l=talWay(id);if(!l.length||l.length>talFree()){SND.deny();return false;}prog.tree.push(...l);NODES[id].big>0?SND.keystone():SND.node();talDone();return true;}
+// everything that would lose its way to the middle without this talent, and taking it all back in one go. Gems go back to your gems
+function talHang(id){const T=prog.tree.filter(n=>n!==id),seen=new Set(T.filter(FIRST)),q=[...seen];while(q.length)for(const n of NODES[q.pop()].to)if(T.includes(n)&&!seen.has(n)){seen.add(n);q.push(n);}return T.filter(n=>!seen.has(n));}
+function talBack(id,all){if(!hasTal(id))return false;const H=talHang(id);if(H.length&&!all)return false;const R=[id,...H];prog.tree=prog.tree.filter(n=>!R.includes(n));for(const n of R)delete prog.sock[n];if(R.includes(gemAt))gemAt='';SND.node();talDone();return true;}
 function clearTals(){prog.tree=[];gemAt='';refresh();buildBar();SND.node();save();}
 function loadTals(p){prog.tree=[];prog.apex=p.apex&&typeof p.apex==='object'?Object.fromEntries(Object.entries(p.apex).filter(([k])=>APEX[k])):{};if(p.tv>=2&&Array.isArray(p.tree)){const w=new Set(p.tree.filter(id=>NODES[id]));for(let go=true;go&&prog.tree.length<talPts();){go=false;for(const id of w)if(!hasTal(id)&&talOpen(id)&&prog.tree.length<talPts()){prog.tree.push(id);go=true;}}}else if(prog.level>=TALEV)G.talNote=true;}
 // ---- ready made plans, so that nobody has to study the whole tree. A click shows the way, a second click spends your free points along it

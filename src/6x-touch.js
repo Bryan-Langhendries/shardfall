@@ -73,7 +73,7 @@ const tap2={id:'',t:0};document.addEventListener('click',e=>{if(!touchOn)return;
 // the talent you tapped, with a button to take it
 let talPick='';const showGems=()=>{const g=$('.gembox');if(g)g.scrollIntoView({block:'start'});};
 function markTal(){const b=$('#talinfo');if(!b||!touchOn)return;markWay(talPick);for(const g of document.querySelectorAll('.nd.pick'))g.classList.remove('pick');if(!NODES[talPick])return;const g=$(`.nd[data-tal="${talPick}"]`);if(g)g.classList.add('pick');
-  const o=hasTal(talPick),n=o?0:talWay(talPick).length,ok=o?!talLoose||talLoose(talPick):n>0&&n<=talFree();b.innerHTML=talInfo(talPick)+(find.tree.trim()?'<button class="lnk" data-flist style="float:none">Back to what I searched</button>':'')+`<button class="btn pri" data-taltake="${talPick}" ${ok?'':'disabled'}>${o?'Take the point back':n>1?`Take it, ${n} points`:'Take it'}</button>`;b.scrollIntoView({block:'nearest'});}
+  const o=hasTal(talPick),n=o?0:talWay(talPick).length,ok=o?!talLoose||talLoose(talPick):n>0&&n<=talFree();b.innerHTML=talInfo(talPick)+(find.tree.trim()?'<button class="lnk" data-flist style="float:none">Back to what I searched</button>':'')+(o?ok&&!(NODES[talPick].sock&&gemAt===talPick)?backBtn(talPick):'':`<button class="btn pri" data-taltake="${talPick}" ${ok?'':'disabled'}>${n>1?`Take it, ${n} points`:'Take it'}</button>`);b.scrollIntoView({block:'nearest'});}
 // hold an item in your bag to put it on
 let holdT=0;const noHold=()=>{clearTimeout(holdT);holdT=0;};
 document.addEventListener('touchstart',e=>{noHold();const t=e.touches.length===1&&e.target.closest&&e.target.closest('#vBook .items [data-item]');if(!t)return;const q=e.touches[0],x=q.clientX,y=q.clientY;

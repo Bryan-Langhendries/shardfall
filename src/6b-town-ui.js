@@ -12,7 +12,7 @@ const head=(n,line)=>`<div class="hd"><div><h2>${n.name}</h2><p>${line}</p></div
 let who=null,line='',note='',selL=1;
 function openNpc(n){clearFind();who=n;note='';revealed=altIt=altRes=altRun=null;altArm=false;line=LINES[n.id]?pick(LINES[n.id]):'';P.goal=null;SND.talk(n.id);if(n.id==='stash'){syncStash();Cloud.fresh();}
   if(n.id==='way'){openWay();return;}
-  if(n.id==='smith'){atSmith=true;if(touchOn)fTab='H';msg='';openBook('items',true);
+  if(n.id==='smith'){atSmith=true;fOrdK='';raisedId=0;if(touchOn)fTab='H';msg='';openBook('items',true);
     sel=null;cutting=askSoul=false;renderBook();if(!prog.seen.orsa2)toast('Orsa: Put it on the anvil. Currencies are luck, my bench is not',6000);prog.seen.orsa2=1;prog.seen.orsa=1;save();return;}
   if(n.id==='capt'){fillBounties();const a=clamp(Math.floor((G.maxLevel-1)/10),0,5);if(prog.told!==a){prog.told=a;line=REALMS[a].story;}}
   if(n.id==='lamp')lampOpenNow();openVeil('#vNpc');renderNpc();}
@@ -23,11 +23,12 @@ function renderNpc1(){hideTip();$('#npc').dataset.at=who.id;$('#npc').innerHTML=
 
 // ---- trader: stock changes with every level you clear
 function offerBtn(o,i){const c=`${o.was?`<s>${o.was}</s> `:''}${cost(o.p,'glimmer')}`,off=inv.glimmer>=o.p?'':'disabled';
+  if(o.gem){const no=gemBetter(o.gem,o.v)?'':'Yours is better';return `<button class="good1 gemo" data-buy="${i}" title="${esc(gemSay(o.gem,o.v))}" ${no?'disabled':off} style="--r:${GEMS[o.gem].c}"><span class="cell">${gemPic(o.gem)}</span><span><b>${GEMS[o.gem].n}</b><em>${gemSay(o.gem,o.v)}</em>${no?`<em>${no}</em>`:c}<em>Stays until your next map</em></span></button>`;}
   if(!o.it)return `<button class="good1 r-shard" data-buy="${i}" title="${esc(SHARDS[o.id].d)}" ${off} style="--r:${SHARDS[o.id].c}"><span class="cell">${paint(PICN[o.id])}</span><span><b>${o.n} ${curName(o.id,o.n)}</b><em>${SHARDS[o.id].s}</em>${c}</span></button>`;
   return `<button class="good1 r-${o.it.rarity}" data-buy="${i}" data-shop="${i}" ${off}>${cell(o.it,null,{up:true}).replace(/<(\/?)button/g,'<$1span').replace(/data-item="\d+"/,'')}<span><b>${esc(o.it.name)}</b><em>${o.it.rune?`${o.it.slot==='weapon'?typeTxt(o.it)+', ':''}Rune of ${RUNES[o.it.rune].n}`:o.g==='base'?`${o.it.slot==='weapon'?typeTxt(o.it):SLOTN[o.it.slot]}, 4 free stats`:o.it.slot==='weapon'?typeTxt(o.it):SLOTN[o.it.slot]}</em>${c}</span></button>`;}
 function tradePage(){const part=(g,t,d)=>{const l=prog.shop.map((o,i)=>[o,i]).filter(([o])=>o.g===g);return l.length?`<section><h3>${t}</h3><p class="lab">${d}</p>${l.map(([o,i])=>offerBtn(o,i)).join('')}</section>`:'';};
-  return `<div class="shelf">${part('weap','Weapons','Any kind, for any hero')||'<section></section>'}${part('best','For you',`Picked for ${BU().n}`)}${part('base','To craft on','Two top stats, the rest is up to you')}${part('shard','Orbs','Cheaper than hunting for them')||'<section></section>'}</div>
-  <div class="rowx" style="margin-top:10px"><button class="btn" data-t="restock" ${inv.glimmer>=restock()?'':'disabled'}>Show me other things ${cost(restock(),'glimmer')}</button><button class="btn" data-t="prism" ${inv.glimmer>=60?'':'disabled'}>1 Fated Orb ${cost(60,'glimmer')}</button><span class="lab">Everything is new after each map you clear.</span></div>${mysteryRow()}`;}
+  // the buttons stand above the shelf, so they never move, whatever is on it
+  return `<div class="rowx tbar"><button class="btn" data-t="restock" ${inv.glimmer>=restock()?'':'disabled'}>Show me other things ${cost(restock(),'glimmer')}</button><button class="btn" data-t="prism" ${inv.glimmer>=60?'':'disabled'}>1 Fated Orb ${cost(60,'glimmer')}</button><span class="lab">Everything is new after each map you clear.</span></div><div class="shelf">${part('weap','Weapons','Any kind, for any hero')||'<section></section>'}${part('best','For you',`Picked for ${BU().n}`)}${part('base','To craft on','Two top stats, the rest is up to you')}${part('shard','Orbs','Cheaper than hunting for them')||'<section></section>'}</div>${mysteryRow()}`;}
 // ---- teacher: skill ranks and permanent growth
 function sagePage(){const m=mastCost(),a=attCost();return `<h3 class="varh" style="margin-top:0">Ready sets of four skills <small>Free, and your skill levels come along. You can always swap single skills in your Spellbook</small></h3>${styleCards()}<div style="height:14px"></div><div class="altar" style="grid-template-columns:1fr 1fr;margin:0 0 14px"><button data-t="mast" ${inv.glimmer>=m?'':'disabled'}><b>Mastery ${inv.mastery} ${cost(m,'glimmer')}</b><span>Forever: 2% more damage with everything, +2 Life. No limit</span></button><button data-t="att" ${inv.prism>=a?'':'disabled'}><b>Attunement ${inv.attune} ${cost(a,'prism')}</b><span>Forever: 4% increased item rarity, 1% increased item quantity</span></button></div>
   <p class="lab" style="margin-bottom:10px">You can also raise skills anywhere, with ${kb('skills')}.</p><div class="four">${fourCards()}</div>`;}
@@ -88,8 +89,8 @@ function townClick(d,t){
   if(mistClick(d));
   else if(gambleClick(d));
   else if(lampClick(d));
-  else if(d.buy){const o=prog.shop[d.buy],now=performance.now();if(!o||inv.glimmer<o.p||twice(buyAt))return true;buyAt=now;if(o.it&&inv.bag.length>=BAG){note='Your bag is full';SND.deny();}else{inv.glimmer-=o.p;prog.shop.splice(d.buy,1);SND.buy();if(o.it){inv.bag.push(o.it);G.newBag++;note=`Bought ${o.it.name}`;if(RK[o.it.rarity]>2)UI.got(o.it.name,o.it.rarity);}else{inv.shards[o.id]+=o.n;note=`Bought ${o.n} ${curName(o.id,o.n)}`;}}renderNpc();}
-  else if(d.t==='restock'){if(inv.glimmer>=restock()){inv.glimmer-=restock();newStock();SND.lid();note='';}renderNpc();}
+  else if(d.buy){const o=prog.shop[d.buy],now=performance.now();if(!o||inv.glimmer<o.p||twice(buyAt)||o.gem&&!gemBetter(o.gem,o.v))return true;buyAt=now;if(o.it&&inv.bag.length>=BAG){note='Your bag is full';SND.deny();}else{inv.glimmer-=o.p;prog.shop.splice(d.buy,1);SND.buy();if(o.it){inv.bag.push(o.it);G.newBag++;note=`Bought ${o.it.name}`;if(RK[o.it.rarity]>2)UI.got(o.it.name,o.it.rarity);}else if(o.gem){gotGem(o.gem,o.v);note=`Bought ${GEMS[o.gem].n}. Put it in a Gem Socket of the talent tree`;}else{inv.shards[o.id]+=o.n;note=`Bought ${o.n} ${curName(o.id,o.n)}`;}}renderNpc();}
+  else if(d.t==='restock'){if(inv.glimmer>=restock()){inv.glimmer-=restock();const g=rollStock();if(g)SND.starLand();else SND.lid();note='';}renderNpc();}
   else if(d.t==='prism'){if(inv.glimmer>=60){inv.glimmer-=60;inv.prism++;SND.buy();note='Bought a Fated Orb';}renderNpc();}
   else if(d.t==='mast'||d.t==='att'){DOIT[d.t]();note='';renderNpc();}
   else if(d.build){chooseBuild(d.build);renderNpc();}

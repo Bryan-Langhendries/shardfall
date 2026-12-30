@@ -401,7 +401,7 @@ document.addEventListener('click',e=>{
   else if(d.modre){modOpen=d.modre;SND.ui();const y=$('#page').scrollTop;if($('#vNpc').classList.contains('on'))renderNpc();else renderBook();$('#page').scrollTop=y;}
   else if(d.pair){if(P)P.cd.e=0;if(swapPair(+d.pair)){save();renderBook();}}
   else if(d.aura){if(flipAura(d.aura)){save();renderBook();}}
-  else if(d.raise){const r=raiseItem(sel);msg=r.msg;if(r.ok)strike();armId=0;save();renderBook();}
+  else if(d.raise){const r=raiseItem(sel);if(r.ok)raisedId=sel.id;msg=r.msg;if(r.ok)strike();armId=0;save();renderBook();}
   else if(d.bind){const [s,i]=d.bind.split(':');bindSkill(s,i);swapSlot=null;renderBook();$('#page').scrollTop=0;}
   else if(treeClick(d)||glyphClick(d)||codexClick(d)){}
   else if(d.spell){bookSel=bookSel===d.spell?null:d.spell;SND.ui();const y=$('#page').scrollTop;renderBook();$('#page').scrollTop=y;}

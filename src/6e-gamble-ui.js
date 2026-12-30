@@ -17,8 +17,10 @@ function altarGo(){const it=altIt,k={pic:paint(picOf(it)),r:it.rarity},r=offer(i
 // ---- Pell's mystery shelf. The lid stays shut for a moment, because that moment is the whole point
 function mysteryRow(){return `<h3 class="mh">Mystery items <small>You pick the kind. ${relicOdds().toFixed(1)}% legendary, and better with every miss</small></h3><div class="myst">${[...SLOTS,'off'].flatMap(s=>s==='weapon'&&kindsOf().length>1?kindsOf().map(k=>[s,k]):[[s]]).map(([s,k])=>`<button data-myst="${k?s+':'+k:s}" ${inv.glimmer>=mysteryCost(s)?'':'disabled'}>${paint(k?PICN[poolOf(k,1)[0]]:slotPic(s))}<b>${k?WNAME[k]:SLOTN[s]}</b>${cost(mysteryCost(s),'glimmer')}</button>`).join('')}</div>`;}
 function revealPage(){const v=revealed,it=v.it,s=it.slot,g=salvageValue(it),mine=inv.bag.includes(it);
-  return v.shut?`<div class="reveal shut">${paint(slotPic(s))}<p>${SLOTN[s]}</p></div>`:`<div class="reveal r-${it.rarity}"><u></u>${itemHtml(it)}<div class="rowx">${mine&&isUpgrade(it)?'<button class="btn pri" data-mwear>Wear it</button>':''}${v.again&&mine?`<button class="btn" data-mscrap>Salvage for ${g.g} Glimmer${g.p?`, ${g.p} ${curName('prism',g.p)}`:''}</button>`:''}${v.again?`<button class="btn pri" data-myst="${s==="weapon"&&kindsOf().includes(kindOf(it))?"weapon:"+kindOf(it):s}" ${inv.glimmer>=mysteryCost(s)?'':'disabled'}>Again ${cost(mysteryCost(s),'glimmer')}</button>`:''}<button class="btn" data-mback>${v.again?'Back to the shop':'Thank you'}</button></div></div>`;}
-function unveil(it,again,wait=750){const v=revealed={it,again,shut:true};note='';renderNpc();SND.lid();
+  // every button has a place of its own at the bottom and stays there, also while the lid is shut, so you can press Again as fast as you like
+  const wear=!v.shut&&mine&&isUpgrade(it),b=(on,h)=>on?h:'<span></span>',box=(h,k)=>`<div class="reveal ${k}">${v.shut?'':'<u></u>'}<div class="rvi">${h}</div><p class="rvn" role="status">${v.note?esc(v.note):''}</p><div class="rvb ${v.again?'':'two'}">${b(wear,'<button class="btn pri" data-mwear>Wear it</button>')}${v.again?b(!v.shut&&mine,`<button class="btn" data-mscrap>Salvage ${cost(g.g,'glimmer')}${g.p?cost(g.p,'prism'):''}</button>`)+`<button class="btn pri" data-myst="${v.k||s}" ${!v.shut&&inv.glimmer>=mysteryCost(s)?'':'disabled'}>Again ${cost(mysteryCost(s),'glimmer')}</button>`:''}<button class="btn" data-mback ${v.shut?'disabled':''}>${v.again?'Back to the shop':'Thank you'}</button></div></div>`;
+  return v.shut?box(`${paint(slotPic(s))}<p>${SLOTN[s]}</p>`,'shut'):box(v.gone?'':itemHtml(it),'r-'+(v.gone?'common':it.rarity));}
+function unveil(it,again,wait=750){const v=revealed={it,again,shut:true,k:typeof again==='string'?again:''};note='';renderNpc();SND.lid();
   setTimeout(()=>{if(revealed!==v)return;v.shut=false;if(RK[it.rarity]>2)UI.got(it.name,it.rarity);if(it.rarity==='star')SND.starLand();else SND.drop(it.rarity);if($('#vNpc').classList.contains('on'))renderNpc();},wait);}
 
 // ---- the board
@@ -42,9 +44,9 @@ function gambleClick(d){
   else if('altno' in d){altArm=false;altIt=null;SND.ui();renderNpc();}
   else if('altnew' in d){altIt=altRes=null;altArm=false;SND.ui();renderNpc();}
   else if('altwear' in d){if(altIt&&inv.bag.includes(altIt)){equip(altIt);altIt=altRes=null;renderNpc();}}
-  else if(d.myst){if(revealed&&revealed.shut)return true;const r=mystery(d.myst);if(r.ok)unveil(r.it,true);else{revealed=null;note=r.msg;SND.deny();renderNpc();}}
-  else if('mwear' in d){const it=revealed&&revealed.it;if(it&&inv.bag.includes(it)){equip(it);if(!inv.bag.includes(it)){save();revealed=null;note=`You wear ${it.name}`;}}renderNpc();}
-  else if('mscrap' in d){const it=revealed&&revealed.it;if(it&&inv.bag.includes(it))quickSalvage(it);if(!it||!inv.bag.includes(it)){revealed=null;note='';}renderNpc();}
+  else if(d.myst){if(revealed&&revealed.shut)return true;const r=mystery(d.myst);if(r.ok)unveil(r.it,d.myst);else{if(revealed)revealed.note=r.msg;else note=r.msg;SND.deny();renderNpc();}}
+  else if('mwear' in d){const it=revealed&&revealed.it;if(it&&inv.bag.includes(it)){equip(it);if(!inv.bag.includes(it)){save();if(revealed.again)revealed.note=`You wear ${it.name}`;else{revealed=null;note=`You wear ${it.name}`;}}}renderNpc();}
+  else if('mscrap' in d){const it=revealed&&revealed.it;if(it&&inv.bag.includes(it))quickSalvage(it);if(!it||!inv.bag.includes(it)){revealed.gone=true;revealed.note='Salvaged';}renderNpc();}
   else if('mback' in d){revealed=null;note='';SND.ui();renderNpc();}
   else if(d.claim){const [i,k]=d.claim.split(':'),r=claim(prog.bounties[+i],+k);note=r.msg;if(!r.ok)SND.deny();else if(r.it)unveil(r.it,false,500);else{SND.buy();SND.later(.2,'rank');}if(!r.it)renderNpc();}
   else if('chest' in d){const r=openChest();if(r.ok){SND.chest();unveil(r.it,false,1100);}else{note=r.msg;SND.deny();renderNpc();}}
