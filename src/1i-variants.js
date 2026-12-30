@@ -19,14 +19,16 @@ const lostWith=w=>[...new Set(Object.values(prog.skills).filter(k=>k&&!canUse(k,
 const heldKind=()=>{const k=kindOf(inv.equip.weapon);return !k||k==='any'?typeOfB(BU()):k;};
 
 // ---- the skills of the variants. They take the element of the build they are used in
-const VEL=()=>BU().el,VNAME=()=>EL[pEl(VEL())].n;
+const VEL=()=>BU().el;
+// traps, curses and servants start with the element of your build, and you can pick any other one on their card
+const VSEL=['fire','frost','bolt','poison','steel'],velOf=id=>{const e=prog.vel&&prog.vel[id==='setoff'?'trap':id];return VSEL.includes(e)?e:VEL();},VNAME=id=>EL[pEl(velOf(id))].n;
 Object.assign(SKILLS,{
-  hex:   {get n(){return VNAME()+' Curse';},get el(){return VEL();},tags:['aoe'],mana:15,cd:4,dmg:30,d:'Curses everything around your cursor for 8 seconds. Cursed enemies take 25% more damage and hit 25% weaker.'},
-  trap:  {get n(){return VNAME()+' Trap';},get el(){return VEL();},tags:['aoe'],mana:9,cd:.9,dmg:118,get d(){return 'Throws a trap that goes off when an enemy comes close. '+({poison:'Leaves a poison cloud.',fire:'Leaves the ground burning.',frost:'Freezes what it catches.',bolt:'Lightning jumps to 4 enemies.'}[skEl('trap')]||'Throws out 6 blades.')+(trapWait()?' It waits until you use Set Off.':'')+' Up to '+trapMax()+' at once.';}},
-  setoff:{n:'Set Off',get el(){return VEL();},tags:['aoe'],mana:0,cd:.6,dmg:0,d:'All your traps go off, one right after the other. Each one hits 10% harder than the one before, up to twice as hard. With this skill on a button, traps no longer go off by themselves, and you throw them more than twice as fast for half the mana.'},
-  serve: {get n(){return VNAME()+' Servants';},get el(){return VEL();},tags:[],mana:18,cd:9,dmg:52,d:'Calls 3 servants that fight for you for 12 seconds.'},
-  bburst:{n:'Blood Burst',get el(){return VEL();},tags:['aoe'],mana:0,cd:2.4,dmg:205,big:1,d:'Pays 10% of your Life for a huge burst around you. Every enemy it hits gives some back.'},
-  prey:  {n:"Hunter's Mark",get el(){return VEL();},tags:[],mana:12,cd:5,dmg:70,d:'Marks the strongest enemy near your cursor for 10 seconds. Everything you do to it is a critical hit.'},
+  hex:   {get n(){return VNAME('hex')+' Curse';},get el(){return velOf('hex');},tags:['aoe'],mana:15,cd:4,dmg:30,d:'Curses everything around your cursor for 8 seconds. Cursed enemies take 25% more damage and hit 25% weaker.'},
+  trap:  {get n(){return VNAME('trap')+' Trap';},get el(){return velOf('trap');},tags:['aoe'],mana:9,cd:.9,dmg:118,get d(){return 'Throws a trap that goes off when an enemy comes close. '+({poison:'Leaves a poison cloud.',fire:'Leaves the ground burning.',frost:'Freezes what it catches.',bolt:'Lightning jumps to 4 enemies.'}[skEl('trap')]||'Throws out 6 blades.')+(trapWait()?' It waits until you use Set Off.':'')+' Up to '+trapMax()+' at once.';}},
+  setoff:{n:'Set Off',get el(){return velOf('setoff');},tags:['aoe'],mana:0,cd:.6,dmg:0,d:'All your traps go off, one right after the other. Each one hits 10% harder than the one before, up to twice as hard. With this skill on a button, traps no longer go off by themselves, and you throw them more than twice as fast for half the mana.'},
+  serve: {get n(){return VNAME('serve')+' Servants';},get el(){return velOf('serve');},tags:[],mana:18,cd:9,dmg:52,d:'Calls 3 servants that fight for you for 12 seconds.'},
+  bburst:{n:'Blood Burst',get el(){return velOf('bburst');},tags:['aoe'],mana:0,cd:2.4,dmg:205,big:1,d:'Pays 10% of your Life for a huge burst around you. Every enemy it hits gives some back.'},
+  prey:  {n:"Hunter's Mark",get el(){return velOf('prey');},tags:[],mana:12,cd:5,dmg:70,d:'Marks the strongest enemy near your cursor for 10 seconds. Everything you do to it is a critical hit.'},
 });
 Object.assign(MODS,{
   hex:   [[['Wide Curse','Area +40%'],['Long Curse','Lasts 8 → 14 seconds']],[['Deep Curse','They take 40% more damage, not 25%'],['Heavy Limbs','Cursed enemies are slow']]],

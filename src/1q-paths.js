@@ -53,7 +53,7 @@ function ascStep(dt){if(!prog.asc||G.mode!=='level')return;if(P.dashT>0)P.shT=G.
 // a poisoned enemy close by, for the Plaguebearer who is hard to hit
 const psnNear=()=>{let n=false;query(P.x,P.y,260,m=>{if(m.psnT>0)n=true;});return n;};
 function ascDodged(){if(onPath('plague',2)){FX.venomBurst(P.x,P.y,170,0);query(P.x,P.y,180*Math.sqrt(ST.areaX),m=>envenom(m,main()*2));}}
-const ascDodge=()=>(onPath('shad')?.1:0)+(onPath('shad',2)?.08:0)+(onPath('plague',1)&&psnNear()?.12:0)+(P.pbl&&up('pblades',1)===2?.015*P.pbl.n:0),ascTake=()=>(onPath('wild')?1.1:1)*chainLess();
+const ascDodge=()=>(onPath('shad')?.1:0)+(onPath('shad',2)?.08:0)+.08*T1('shade.b')+(onPath('plague',1)&&psnNear()?.12:0)+(P.pbl&&up('pblades',1)===2?.015*P.pbl.n:0),ascTake=()=>(onPath('wild')?1.1:1)*chainLess();
 // choosing. The first time is free, after that the Glimmer goes to whoever has to teach you again
 function takePath(k){if(!ASC[k]||ASC[k].cls!==prog.look||k===prog.asc)return false;const c=ascNow()?ASCCOST():0;if(inv.glimmer<c){SND.deny();toast(`Changing your path costs ${c} Glimmer`,3000);return false;}inv.glimmer-=c;prog.asc=k;refresh();trimAuras();refresh();if(P)buildBar();SND.keystone();save();return true;}
 const pathTiers=k=>ASC[k].t.map((t,i)=>`<li class="${prog.level>=ASCLV[i]?'on':''}">${i?`<em>Level ${ASCLV[i]}</em>`:''}${t}</li>`).join('');

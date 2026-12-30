@@ -26,7 +26,9 @@ const HITEL={0x9dff5a:'dark',0xd860ff:'dark',0xff6a20:'fire',0xff7a20:'fire',0x9
 const mobEl=m=>m.mods.includes('molten')?'fire':m.mods.includes('frost')?'frost':m.mods.includes('storm')||m.type==='wisp'?'bolt':m.type==='bloater'?'dark':m.type==='husk'?G.info.realm.el:null;
 // the deeper you go, the more it takes away from all four
 const resPenAt=I=>I.rift?Math.min(45,25+I.rift):I.act*5,resPen=()=>resPenAt(G.mode==='level'&&G.info&&G.info.realm?G.info:levelInfo(Math.min(LAST,Math.max(1,G.maxLevel||1))));
-const resOf=(el,s=ST)=>Math.min(RESMAX,s[RES[el].k]+s.ares-resPen());
+const resAll=(el,s=ST)=>s[RES[el].k]+s.ares-resPen(),resOf=(el,s=ST)=>Math.min(RESMAX,resAll(el,s));
+// how far above or below the most, for when you point at a resistance
+const resOver=(e,s=ST)=>{const a=Math.floor(resAll(e,s)+1e-6),n=RES[e].n,more=45-resPen();return `<b>${n}: ${a<0?'−':''}${Math.abs(a)}% in total</b>${a>RESMAX?`<em>${a-RESMAX}% over the cap of ${RESMAX}%</em>`:a===RESMAX?'<em>Exactly at the cap</em>':`<em class="lo">${RESMAX-a}% short of the cap of ${RESMAX}%</em>`}<span>You take ${Math.round(100-Math.min(RESMAX,a))}% of ${RES[e].d||n} damage.${more>0?` The hardest maps take away ${more}% more.`:''}</span>`;};
 // the lowest of your four, for what lives on being below zero. It never counts for more than 100% below
 const lowRes=(s=ST)=>Math.max(-100,Math.min(...Object.keys(RES).map(e=>resOf(e,s))));
 const resAt=(el,I)=>Math.min(RESMAX,ST[RES[el].k]+ST.ares-resPenAt(I));
@@ -36,6 +38,6 @@ const resWorth=s=>1/(.5+.5*Object.keys(RES).reduce((n,e)=>n+resTake(e,s),0)/4);
 const resDot=el=>`<b style="color:${RES[el].c}">${RES[el].n}</b>`;
 // which kinds wait in a level, the ones of the guardian first
 const levelEls=I=>[...new Set([I.boss&&HITEL[BOSSES[I.boss].glow],I.realm.el].filter(Boolean))];
-const resRows=()=>`<h4 class="resh">Resistances <small>${resPen()?`You have lost ${resPen()}% due to progression. `:''}${RESMAX}% is the most</small></h4><div class="res">${Object.keys(RES).map(e=>{const v=Math.floor(resOf(e)+1e-6);return `<div style="--c:${RES[e].c}" title="${RES[e].d||RES[e].n} damage. You take ${Math.round(100-v)}% of it"><b class="num ${v<0?'neg':''}">${v<0?'−':''}${Math.abs(v)}%</b><span>${RES[e].n}</span></div>`;}).join('')}</div>`;
+const resRows=()=>`<h4 class="resh">Resistances <small>${resPen()?`You have lost ${resPen()}% due to progression. `:''}${RESMAX}% is the most</small></h4><div class="res">${Object.keys(RES).map(e=>{const v=Math.floor(resOf(e)+1e-6);return `<div style="--c:${RES[e].c}" tabindex="0"><b class="num ${v<0?'neg':''}">${v<0?'−':''}${Math.abs(v)}%</b><span>${RES[e].n}</span><div class="rtip num" role="tooltip">${resOver(e)}</div></div>`;}).join('')}</div>`;
 // the first time each kind really hurts, the game says what helps
 function resHint(el,d){if(!el||d<ST.maxLife*.12||resOf(el)>25)return;const k='res-'+el;if(prog.seen[k])return;prog.seen[k]=1;UI.resHint(el);}

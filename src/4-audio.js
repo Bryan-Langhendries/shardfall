@@ -92,6 +92,7 @@ const Synth={
   well(){clip('blink',.5,{rate:.6});clip('stone',.3,{rate:.7,a:.2,len:1.3});},
   implode(){clip('quake',.55,{rate:1.1,len:.9});clip('slam',.3,{len:.8});},
   lance(){clip('shoot',.5,{rate:.75});clip('shock',.32,{rate:.7,len:.5});},
+  mine(k){clip('anvil',.34,{rate:rnd(1.25,1.45),len:.35});clip('rock',.4,{rate:rnd(1,1.2),at:.01});if(k)clip('glassH',.3,{at:.02,rev:.4});},
   totem(){clip('wood',.6,{rate:.75});clip('rock',.35);clip('shock',.2,{at:.1,len:.3});},
   strike(){if(!gate('strike',.07))return;clip('thunder',.42,{rate:rnd(1.15,1.35),len:.9,rev:.3});clip('shock',.4,{rate:rnd(.7,.85),len:.35});clip('slam',.26,{rate:1.1,len:.5});},
   fbolt(){if(gate('fbolt',.05)){clip('shard',.26,{rate:rnd(.95,1.15),len:.4,pan:side()});clip('shoot',.2,{rate:1.25,len:.25});}},

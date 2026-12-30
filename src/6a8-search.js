@@ -1,6 +1,6 @@
 // ============================================================ search bars: the stash, the bag and the talent tree
 // You type a word and only what has it stays. A word also finds what means the same: "extra" finds "2 more arrows", "ice" finds Frost
-const find={stash:'',bag:'',tree:''},findKind={stash:'',bag:''};
+const find={stash:'',bag:'',tree:'',skill:''},findKind={stash:'',bag:''};
 const FKINDS=[['weapon','Weapon'],['off','Left hand'],['helm','Helm'],['armor','Body armour'],['gloves','Gloves'],['boots','Boots'],['ring','Ring'],['amulet','Amulet'],['relic','Legendary'],['up','Upgrade']];
 const FSLOT={weapon:'weapon',helm:'helm',helmet:'helm',glove:'gloves',boot:'boots',ring:'ring',amulet:'amulet',necklace:'amulet',upgrade:'up'},FSTOP=new Set(['a','an','the','that','with','and','of','to','my','item','items','talent','talents','give','gives']);
 // when a line says the left, it is also found by the words on the right
@@ -25,10 +25,16 @@ const itemLines=it=>{const o=[it.name,typeTxt(it),{common:'common',magic:'magic'
 const kindIs=(it,k)=>!k||(k==='relic'?RK[it.rarity]>2:k==='up'?isUpgrade(it):it.slot===k);
 const nodeLines=n=>[n.n,n.d].map(fline);
 const findBar=(k,ph,kinds)=>`<div class="findr"><label class="find"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l5 5"/></svg><input type="text" data-find="${k}" value="${esc(find[k])}" placeholder="${ph}" aria-label="${ph}" maxlength="40" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button data-findx="${k}" aria-label="Clear the search" ${find[k]?'':'hidden'}>✕</button></label>${kinds?`<div class="fkinds">${FKINDS.map(([id,n])=>`<button data-fkind="${k}:${id}" class="${findKind[k]===id?'on':''}">${n}</button>`).join('')}</div>`:''}<span class="fcount" role="status"></span></div>`;
-const findAt=()=>$('#vNpc').classList.contains('on')?who&&who.id==='stash'?'stash':'':$('#vBook').classList.contains('on')&&!atSmith?page==='items'?'bag':page==='tree'&&!pathOpen?'tree':'':'';
+const findAt=()=>$('#vNpc').classList.contains('on')?who&&who.id==='stash'?'stash':'':$('#vBook').classList.contains('on')&&!atSmith?page==='items'?'bag':page==='tree'&&!pathOpen?'tree':page==='skills'&&swapSlot&&prog.level>=BORROW?'skill':'':'';
 let treeHits=[],findNow=null;
-function applyFind(){const k=findAt();findNow=null;if(!k)return;const x=$(`[data-findx="${k}"]`),c=$('.fcount');if(x)x.hidden=!find[k];
-  if(k==='tree'){const m=$('.tmap');if(!m)return;const N=Object.values(NODES).map(n=>[n,nodeLines(n)]),F=finder(find.tree,N.map(n=>n[1])),H=new Set(F?N.filter(([,L])=>F.hit(L)).map(([n])=>n.id):[]);treeHits=[...H].map(id=>NODES[id]);m.classList.toggle('finding',!!F);
+// a skill is found by its name, what it does, its tags, its hero, and the names it has with another element
+const skillLines=k=>{const S=SKILLS[k],F=famOf(k),vs=VSK.includes(k)&&glFits(k),own=Object.keys(CLASSES).filter(c=>!VSK.includes(k)&&CLASSES[c].skills.includes(k));
+  return [skName(k),S.d,`${kindName(k)} ${(isTri(k)?TRI:[skEl(k)]).map(e=>EL[e].n).join(' ')} ${S.tags.map(t=>TAG[t]).join(' ')} ${CHAN.has(k)?'hold channel':''} ${S.one?'single target boss':''} ${isHeavy(k)?'slow heavy':''} ${isFree(k)?'quick':''}`,...own.map(c=>CLASSES[c].n),...F&&F.shard?F.l.map(x=>SKILLS[x].n):[],...vs?VSEL.map(e=>`${EL[e].n} ${ELNOUN[k]||S.n}`):[]].map(fline);};
+function findSkill(c){const box=$('.swapg');if(!box)return;const T=[...box.querySelectorAll('.tile')],F0=find.skill.trim(),bar=Object.values(prog.skills).filter(k=>k&&!SKILLS[k].aura),L=F0?T.map(t=>skillLines(t.dataset.spell)):[],B=F0?bar.map(k=>[k,[...skillLines(k),...famOf(k)?famOf(k).l.map(x=>fline(SKILLS[x].n)):[]]]):[],F=finder(find.skill,[...L,...B.map(b=>b[1])]);
+  box.classList.toggle('finding',!!F);let n=0;T.forEach((t,i)=>{const h=!F||F.hit(L[i]);t.classList.toggle('nof',!h);if(F&&h)n++;});for(const s of box.querySelectorAll('.skrow'))s.classList.toggle('nof',!!F&&!s.querySelector('.tile:not(.nof)'));
+  const on=F?B.filter(b=>F.hit(b[1])).map(b=>skName(b[0])):[];if(c)c.textContent=!F?'':`${n?`${n} found`:on.length?'':'Nothing found'}${on.length&&!(n&&touchOn)?`${n?', and a':'A'}lready on your buttons: ${on.join(', ')}`:''}`;}
+function applyFind(){const k=findAt();findNow=null;if(!k)return;const x=$(`[data-findx="${k}"]`),c=$('.fcount');if(x)x.hidden=!find[k];if(k==='skill'){findSkill(c);return;}
+  if(k==='tree'){const m=$('.tmap');if(!m)return;const N=seeNodes().map(n=>[n,nodeLines(n)]),F=finder(find.tree,N.map(n=>n[1])),H=new Set(F?N.filter(([,L])=>F.hit(L)).map(([n])=>n.id):[]);treeHits=[...H].map(id=>NODES[id]);m.classList.toggle('finding',!!F);
     for(const g of m.querySelectorAll('.nd'))g.classList.toggle('hit',H.has(g.dataset.tal));return;}
   const box=k==='stash'?$('.stash'):$('.items .grid');if(!box)return;const L=k==='stash'?[...inv.bag,...inv.stash]:inv.bag,T=find[k].trim()?L.map(itemLines):[],F=finder(find[k],T),kd=findKind[k];findNow=F;
   const ids=new Set(L.filter((it,i)=>(!F||F.hit(T[i],it))&&kindIs(it,kd)).map(i=>String(i.id))),on=!!(F||kd);box.classList.toggle('finding',on);

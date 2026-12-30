@@ -9,21 +9,24 @@ const loose=it=>it.affixes.filter(a=>!stays(it,a));
 const spent=it=>{delete it.keep;for(const a of it.affixes)delete a.lock;};
 const addOne=(it,t)=>{const n=it.affixes.length;rollAffix(it,1,t);return it.affixes.length>n?it.affixes[it.affixes.length-1]:null;};
 const isRM=it=>it.rarity==='rare'||it.rarity==='magic',canAdd=it=>sideRoom(it,'P')>0||sideRoom(it,'S')>0,say=(a,it)=>it?affT(it,a):fmtAff(a.id,a.v);
+// the bench can promise a stat your build wants: the next Shattering or Branding Orb brings one of these
+const starIds=it=>bestIds().filter(k=>!useless(k)&&rollsOn(k,it)&&atHome(k,it)&&sideRoom(it,sideOf(k))>0&&!it.affixes.some(a=>real(a)&&a.id===k));
+function addStar(it){delete it.sure;const ks=starIds(it);if(!ks.length)return null;const k=pick(ks),a=rollMod(AFFBY[k],rollTierNum(foundLv(it)),homeV(k,it),it.ilvl||1);it.affixes.push(a);return a;}
 function fullReroll(it,cnt){it.affixes=it.affixes.filter(a=>stays(it,a));const n=cnt||(it.rarity==='magic'?ri(1,2):ri(4,6));
-  if(it.sure){const ks=bestIds().filter(k=>!useless(k)&&rollsOn(k,it)&&atHome(k,it)&&sideRoom(it,sideOf(k))>0&&!it.affixes.some(a=>real(a)&&a.id===k));if(ks.length){const k=pick(ks);it.affixes.push(rollMod(AFFBY[k],rollTierNum(foundLv(it)),homeV(k,it),it.ilvl||1));};delete it.sure;}
+  if(it.sure)addStar(it);
   while(modCount(it)<n&&addOne(it));spent(it);it.name=it.rarity==='magic'?`${it.base} of ${pick(MAGSUF)}`:rareName();}
 // ============================================================ the orbs. What they do is clear, what you get is luck. The bench of the smith is where you buy certainty
 // some orbs have one place they come from, and drop nowhere else. The dealer, the bounties and the expedition can still have a few
 const FROM={prism:'Only fissures drop it',zenith:'Only the treasure carrier drops it',soul:"Only a champion's grave drops it",ruin:'Only blood circles drop it',eternal:'Only great bosses drop it',twin:'Only great bosses drop it'};
 const SHARDS={
-  temper:{n:'Restless Orb',c:'#c8d2dc',w:30,s:'New numbers',d:'Rolls every number on the item again. Up or down',no:it=>loose(it).length?'':'No stat here can change',
-    run(it){for(const a of loose(it)){delete a.z;if(!a.t){a.v=ri(a.lo??a.v,a.hi??a.v);continue;}const c=it.rarity==='common';Object.assign(a,rollMod(AFFBY[a.id],c?5:rollTierNum(foundLv(it)),(c?.45:1)*homeV(a.id,it),it.ilvl||1));}spent(it);return 'New numbers rolled';}},
+  temper:{n:'Restless Orb',c:'#c8d2dc',w:30,s:'New numbers',d:'Rolls every number on the item again, up or down. Each stat keeps its tier',no:it=>loose(it).length?'':'No stat here can change',
+    run(it){for(const a of loose(it)){delete a.z;if(!a.t){a.v=ri(a.lo??a.v,a.hi??a.v);continue;}const c=it.rarity==='common';Object.assign(a,rollMod(AFFBY[a.id],a.t,(c?.45:1)*homeV(a.id,it),it.ilvl||1));}spent(it);return 'New numbers rolled';}},
   chaos:{n:'Shattering Orb',c:'#4fc3ff',w:46,s:'Full reroll',d:'Throws away every stat and rolls new ones. Keep going until you like it',no:it=>isRM(it)?'':'Only for magic and rare items',run(it){fullReroll(it);return 'Everything is new';}},
   prism:{n:'Fated Orb',c:'#ff7ae6',w:0,s:'Lucky reroll',d:'A full reroll with 5 or 6 stats. Every stat rolls three times and keeps the best tier. '+FROM.prism,no:it=>it.rarity==='rare'?'':'Only for rare items',run(it){luckyRoll=true;try{fullReroll(it,ri(5,6));}finally{luckyRoll=false;}return 'Everything is new, and lucky';}},
   sever:{n:'Severing Orb',c:'#ff6a6a',w:22,s:'Remove a stat',d:'Cuts away one random stat',no:it=>loose(it).length?'':'No stat here can be cut away',
     run(it){const a=pick(loose(it));it.affixes.splice(it.affixes.indexOf(a),1);spent(it);return `${say(a,it)} is gone`;}},
-  seed:{n:'Branding Orb',c:'#ff8a2c',w:20,s:'Add a stat',d:'Burns in one random stat. An item holds 3 prefixes and 3 suffixes',no:it=>!isRM(it)?'Only for magic and rare items':canAdd(it)?'':it.rarity==='magic'?'A magic item holds one prefix and one suffix':'This item is full',
-    run(it){const a=addOne(it);return a?`Added ${say(a,it)}`:'Nothing took hold';}},
+  seed:{n:'Branding Orb',c:'#ff8a2c',w:20,s:'Add a stat',d:'Burns in one random stat. An item holds 3 prefixes and 3 suffixes',no:it=>!isRM(it)?'Only for magic and rare items':canAdd(it)?it.sure&&!starIds(it).length?'This item is guided, but no ★ stat fits in the free places':'':it.rarity==='magic'?'A magic item holds one prefix and one suffix':'This item is full',
+    run(it){const a=it.sure?addStar(it):addOne(it);return a?`Added ${say(a,it)}`:'Nothing took hold';}},
   twist:{n:'Trickster Orb',c:'#7be08a',w:20,s:'Swap a stat',d:'Takes one random stat away and puts another in its place',no:it=>!isRM(it)?'Only for magic and rare items':loose(it).length?'':'No stat here can change',
     run(it){const o=pick(loose(it));it.affixes.splice(it.affixes.indexOf(o),1);const a=addOne(it);spent(it);return a?`${say(o,it)} became ${say(a,it)}`:`${say(o,it)} is gone`;}},
   crown:{n:'Rising Orb',c:'#ffe066',w:12,s:'Magic to rare',d:'Turns a magic item into a rare one. It keeps its stats and gets more',no:it=>it.rarity==='magic'?'':'Only for magic items',

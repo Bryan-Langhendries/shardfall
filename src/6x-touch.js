@@ -15,7 +15,7 @@ function touchInput(){
   const h=thumbAim(),m=!h&&G.mode==='level'&&['l','r','e','f'].some(s=>pend[s])?autoAim():null;
   if(h){const d=Math.hypot(h.dx,h.dy)||1,r=clamp((d-18)/75,.12,1)*460,ux=(h.dx+h.dy)/d*Math.SQRT1_2,uy=(h.dy-h.dx)/d*Math.SQRT1_2;pend.ax=P.x+ux*r;pend.ay=P.y+uy*r;}else if(m){pend.ax=m.x;pend.ay=m.y;}else if(sx||sy){pend.ax=P.x+pend.mx*260;pend.ay=P.y+pend.my*260;}else{pend.ax=P.x+Math.cos(P.face)*260;pend.ay=P.y+Math.sin(P.face)*260;}
   // one button for everything you can walk up to
-  const b=$('#useb'),t=anyOpen()||G.state!=='play'?'':G.nearPortal?'Enter':G.mode==='town'?G.nearNpc?G.nearNpc.id==='way'?'Travel':'Talk':'':'';if(b._k!==t){b._k=t;b.hidden=!t;b.textContent=t;}
+  const b=$('#useb'),t=anyOpen()||G.state!=='play'?'':G.nearPortal?'Enter':G.mode==='town'?G.nearNpc?G.nearNpc.id==='way'?'Travel':'Talk':'':G.nearVein?G.nearVein.state==='deep'?'Dig':'Mine':'';if(b._k!==t){b._k=t;b.hidden=!t;b.textContent=t;}
   document.body.classList.toggle('inlv',G.mode==='level');
 }
 addEventListener('touchstart',e=>{setTouch(true);initAudio();

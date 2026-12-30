@@ -14,13 +14,18 @@ const FAMS=[
 const FAMBY={};for(const F of FAMS){F.l=Object.values(F.m);for(const k of F.l)FAMBY[k]=F;}
 const famOf=id=>FAMBY[id]||null,onBar=id=>Object.values(prog.skills).includes(id);
 // does this element come with the skill itself, without a shard?
-const elFree=(id,el)=>{const F=famOf(id);return !!F&&!F.shard&&!!F.m[el];};
+const elFree=(id,el)=>{if(VSK.includes(id))return glFits(id)&&VSEL.includes(el);const F=famOf(id);return !!F&&!F.shard&&!!F.m[el];};
 // the skill a family stands for in a list: the one with the element you use most
 const famPick=F=>F.shard||F.l.slice().sort((a,b)=>famUse(b)-famUse(a))[0],famUse=id=>Object.values(prog.skills).filter(s=>s&&!SKILLS[s].aura&&skEl(s)===SKILLS[id].el).length;
 // a list of skills where every family is there once
 const famList=l=>{const seen=new Set(),o=[];for(const k of l){const F=famOf(k);if(!F){o.push(k);continue;}if(seen.has(F))continue;seen.add(F);if(!F.l.some(onBar)){const q=famPick(F);o.push(l.includes(q)?q:k);}}return o;};
 // an element for a skill: the skill of its family that already is that element, or its shard
-function putEl(id,g){const F=famOf(id),el=GLYPHS[g].el,slot=Object.keys(prog.skills).find(s=>prog.skills[s]===id);if(!F||!slot)return{r:putGlyph(id,g),id};
+// traps, curses and servants: with the shard it is the shard that does it, without one you only pick the element
+function velEl(id,g){const el=GLYPHS[g].el,V=prog.vel=prog.vel||{},cur=glKind(id,'el');
+  if(g==='prism'||cur===g||glLv(g)&&VEL()!==el){if(cur!==g)delete V[id];return{r:putGlyph(id,g),id};}
+  if(cur)prog.gl[id]=prog.gl[id].filter(x=>GLYPHS[x].k!=='el');else if(velOf(id)===el&&!V[id])return{r:'same',id};
+  if(el===VEL()||V[id]===el&&!cur)delete V[id];else V[id]=el;return{r:'in',id};}
+function putEl(id,g){if(VSK.includes(id)&&glFits(id))return velEl(id,g);const F=famOf(id),el=GLYPHS[g].el,slot=Object.keys(prog.skills).find(s=>prog.skills[s]===id);if(!F||!slot)return{r:putGlyph(id,g),id};
   const rest=((prog.gl&&prog.gl[id])||[]).filter(x=>GLYPHS[x].k!=='el'),go=(to,l)=>{if(onBar(to))return{r:'dup',id,to};if(l.length>glSlots())return{r:'full',id};prog.gl=prog.gl||{};prog.gl[id]=[];prog.gl[to]=l;bindSkill(slot,to);return{r:'in',id:to};};
   let to=F.m[el];
   if(to===id&&F.shard&&F.m[el]!==F.shard)return go(F.shard,rest);                      // take the shard out again

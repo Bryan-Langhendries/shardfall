@@ -10,7 +10,7 @@ const NPCS=[
   {id:'stash',at:[3.0,2.3],   name:'Stash',       role:'Store your items',prop:'chest'},
   {id:'altar',at:[0,14.6],    name:'The Altar',   role:'Risk an item',    prop:'valtar'},
   {id:'light',at:[-5.2,11.1], name:'Sister Avenna',role:'Blessings',      model:'n_sister'},
-  {id:'lamp', at:[-2.05,.75],name:'Hessa',       role:'Lantern keeper',  model:'n_keeper',turn:-.3},
+  {id:'lamp', at:[-2.05,.75],name:'Hessa',       role:'The ship',  model:'n_keeper',turn:-.3},
   {id:'inn',  at:[5.4,11.0],  name:'Bram',        role:'Innkeeper',       model:'n_host'},
 ];
 let away=null; // the level left behind while you are in town

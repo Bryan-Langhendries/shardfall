@@ -19,7 +19,7 @@ function springTrap(q,f=1,wide=1){const r=128*wide*ST.areaX*(vMod('trap',0,2)?1.
   else if(el==='frost'){query(x,y,r,m=>{m.chill=3;stun(m,1.6);});FX.nova(x,y,r);}
   else if(el==='bolt'){const S=new Set();for(let i=0;i<4;i++){const m=nearest(x,y,330,S);if(!m)break;S.add(m);FX.bolt(x,y,20,m.x,m.y,16*m.scale);hit(m,D*.55,'bolt',0,0);}SND.zap();}
   else for(let i=0;i<6;i++)shoot(x,y,i/6*TAU+q.a,640,{life:.5,pierce:3,dmg:D*.35,el:q.el,wide:1});}
-function addServ(t){const m={x:P.x,y:P.y,t,tick:rnd(.2,.9),id:uid++,age:0,face:P.face,walk:0};servs.push(m);FX.ring(P.x,P.y,50,EL[pEl(VEL())].rgb);return m;}
+function addServ(t){const m={x:P.x,y:P.y,t,tick:rnd(.2,.9),id:uid++,age:0,face:P.face,walk:0};servs.push(m);FX.ring(P.x,P.y,50,EL[pEl(velOf('serve'))].rgb);return m;}
 Object.assign(DO,{
   hex(k){const [x,y]=aim(600),r=215*ST.areaX*(vMod('hex',0,1)?1.18:1),t=hexLen();query(x,y,r,m=>{curse(m,t);m.awake=true;hit(m,k.dmg,k.el,0,0,{quietCrit:1});});FX.ring(x,y,r,hexCol());FX.ring(x,y,r*.6,EL[pEl(k.el)].rgb);SND.grip();rumble(.08);},
   trap(k){const three=vMod('trap',0,1),n=three?3:1,D=k.dmg*vStrong('trap')*(onPath('trapper')?1.4:1)*(trapWait()?.7:1)*(three?.5:1),[x,y]=aim(520),side=k.again&&GC?1:0,tg=GC?GC.tg||(GC.tg=uid++):uid++;for(let i=0;i<n;i++){const a=i/n*TAU+rnd(0,.6),[tx,ty]=three?openNear(x+Math.cos(a)*78,y+Math.sin(a)*78,x,y):[x,y];if(!side)trapRoom();else while(traps.length>=TRAPALL)traps.shift();const wt=THROWD*.34/thrSpd(),ft=clamp(Math.hypot(tx-P.x,ty-P.y)/1150,.14,.4);traps.push({x:tx,y:ty,fx:P.x+Math.cos(P.face)*22,fy:P.y+Math.sin(P.face)*22,t:trapWait()?45:20,arm:wt+ft,ft,fly:1,snd:!i&&!side,side,tg,dmg:D,el:k.el,a:rnd(0,TAU),n:vMod('trap',1,1)?2:1});}if(!side){P.thT=G.t;SND.throwK();}},
@@ -38,8 +38,8 @@ function stepVar(dt){
   traps=traps.filter(q=>q.t>0);
   if(ST.vk==='serve'&&!calmTown()){if(!servs.some(s=>s.pet))addServ(99).pet=1;}else if(servs.some(s=>s.pet))servs=servs.filter(s=>!s.pet);
   const N=servs.length;servs.forEach((g,i)=>{if(!g.pet)g.t-=dt;g.age+=dt;g.tick-=dt;if(g.out>0)g.out-=dt;const a=G.t*-.4+i/N*TAU,x=P.x+Math.cos(a)*88,y=P.y+Math.sin(a)*88,v=Math.min(1,dt*5),mv=Math.hypot(x-g.x,y-g.y);g.go=mv>14;g.walk+=mv*v/42;if(mv>5)g.face=Math.atan2(y-g.y,x-g.x);g.x=lerp(g.x,x,v);g.y=lerp(g.y,y,v);
-    if(g.tick<=0&&!(g.out>0)){const m=nearest(g.x,g.y,330);if(!m){g.tick=.2;return;}g.tick=.85/ST.castX;g.out=.4;sendShade(g.x,g.y,m,{n:2,dmg:PD('serve')*vStrong('serve'),el:VEL(),r:92});}
-    if(g.t<=0&&vMod('serve',1,1)){explode(g.x,g.y,150*ST.areaX,PD('serve')*3,VEL(),200,{big:true});SND.pop();}});
+    if(g.tick<=0&&!(g.out>0)){const m=nearest(g.x,g.y,330);if(!m){g.tick=.2;return;}g.tick=.85/ST.castX;g.out=.4;sendShade(g.x,g.y,m,{n:2,dmg:PD('serve')*vStrong('serve'),el:velOf('serve'),r:92});}
+    if(g.t<=0&&vMod('serve',1,1)){explode(g.x,g.y,150*ST.areaX,PD('serve')*3,velOf('serve'),200,{big:true});SND.pop();}});
   servs=servs.filter(g=>g.t>0);}
 
 // ---- weapons and skills

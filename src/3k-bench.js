@@ -6,7 +6,7 @@ const noWork=it=>!it?'Put an item on the anvil':it.corrupted?'Corrupted items ca
 const BENCH={
   keepP:{n:'Keep the prefixes',d:'The next currency that changes this item cannot touch its prefixes',g:70,p:15,no:it=>it.keep?'One side is already kept':'',run(it){it.keep='P';return 'The prefixes are safe for one currency';}},
   keepS:{n:'Keep the suffixes',d:'The next currency that changes this item cannot touch its suffixes',g:70,p:15,no:it=>it.keep?'One side is already kept':'',run(it){it.keep='S';return 'The suffixes are safe for one currency';}},
-  sure:{n:'Guide the storm',d:'The next Shattering Orb surely gives one ★ stat of your build',g:45,p:8,no:it=>it.sure?'Already guided':bestIds().some(k=>!useless(k)&&rollsOn(k,it)&&atHome(k,it))?'':'No ★ stat of yours belongs on this kind of item',run(it){it.sure=1;return 'The next Shattering Orb brings a stat your build lives off';}},
+  sure:{n:'Guide the orb',d:'The next Shattering Orb or Branding Orb surely gives one ★ stat of your build',g:45,p:8,no:it=>it.sure?'Already guided':bestIds().some(k=>!useless(k)&&rollsOn(k,it)&&atHome(k,it))?'':'No ★ stat of yours belongs on this kind of item',run(it){it.sure=1;return 'The next Shattering or Branding Orb brings a stat your build lives off';}},
   strip:{n:'Cut a stat you pick',d:'Removes exactly the stat you choose',g:45,p:6,pick:1,no:it=>it.affixes.some(a=>real(a)&&!a.fix)?'':'There is nothing to cut',run(it,i){const a=it.affixes[i];if(!a||!real(a)||a.fix)return null;it.affixes.splice(i,1);return `${say(a,it)} is gone`;}},
 };
 // small: one stat you pick yourself, of a middling tier. An item carries one of these at a time
