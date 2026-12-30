@@ -1,6 +1,6 @@
 // ============================================================ the Dawn Priest in a fight: healing that spills over, beams and rings of light, a shield that is also a weapon, and spirits
 let lights=new Kept(),guards=new Kept(); // lights: Holy Ground and beams of sunlight. guards: the guardian spirits
-const isSun=()=>prog.look==='sun',giveEs=k=>{P.es=Math.min(ST.maxEs,(P.es||0)+ST.maxEs*k);},brightX=(id,t=1)=>up(id,t)===2?1.35:1,wideX=id=>up(id,0)===2?1.18:1;
+const isSun=()=>prog.look==='sun',giveEs=k=>{if(stillOn()){stillGet(ST.maxEs*k);return;}P.es=Math.min(ST.maxEs,(P.es||0)+ST.maxEs*k);},brightX=(id,t=1)=>up(id,t)===2?1.35:1,wideX=id=>up(id,0)===2?1.18:1;
 // Grace: what you heal above your full Life fills up and bursts out of you once enemies are close
 function grace(k){if(!isSun()||calmTown())return;P.gc=Math.min(1,(P.gc||0)+k*(ST.sp.ovfl?2:1)/.14);}
 function graceBurst(){const f=ST.sp.overfl?1.8:1,r=165*ST.areaX*(ST.sp.overfl?1.25:1);P.gc=0;P.gcT=G.t+.7;FX.hnova(P.x,P.y,r);explode(P.x,P.y,r,main()*1.5*f,'holy',190,{quiet:true,proc:1});SND.grace();rumble(.06);}

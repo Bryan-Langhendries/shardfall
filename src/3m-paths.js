@@ -54,12 +54,14 @@ const CHAN=new Set(['focus','flame','ray','wwind','flash']),chanBase=id=>CHAN.ha
 function chanX(id){const b=chanBase(id);if(b===1)return 1;if(P.chI!==id||G.t-P.chT>.7)P.chS=G.t;P.chI=id;P.chT=G.t;return b+.25*clamp((G.t-P.chS)/3,0,1);}
 // Shadow hangs on to the ring where Storm and Flame meet
 tie('shade.e','bolt.y');tie('shade.e','plasma.q');
+// Life and Energy Shield into mana, between Auras and Ice, one step past Clear Mind
+NODES['frost.T']={id:'frost.T',area:'frost',k:'T',x:-527,y:237,i:'still',n:'Still Waters',d:'30% of your Life and 30% of your Energy Shield turn into mana, 1 for every 2 you give up. All Life regeneration, Energy Shield recharge, leech and healing also gives mana instead, half as much and at most 20% of your mana per second. In a fight only flasks still heal you, and they fill your Energy Shield too. Of no use with Blood Price',to:[],big:2};tie('frost.f','frost.T');
 // only a hero who has something to do with Shadow sees it
 let planDark=null;const darkOn=()=>planDark!==null?planDark:prog.look==='rogue'||(prog.tree||[]).some(id=>id.startsWith('shade.'))||Object.values(prog.skills).some(k=>k&&SKILLS[k]&&SKILLS[k].el==='shade'),seeNodes=()=>darkOn()?Object.values(NODES):Object.values(NODES).filter(n=>n.area!=='shade');
 // a small node on the way between every two talents
 const SMALL={shade:[['3% increased damage',{dmgP:3}],['+8% Critical Damage',{cmul:8}],['5% increased Shadow Damage',{hdmg:5}]],steel:[['3% increased damage',{dmgP:3}],['2% increased Life',{lifeP:2}],['+8% Critical Damage',{cmul:8}]],fire:[['3% increased damage',{dmgP:3}],['4% increased Area of Effect',{area:4}],['3% increased Attack and Cast Speed',{cast:3}]],bolt:[['3% increased Attack and Cast Speed',{cast:3}],['+1% Critical Chance',{crit:1}],['3% increased damage',{dmgP:3}]],frost:[['6% increased Energy Shield',{esP:6}],['3% increased damage',{dmgP:3}],['8% increased Mana Regeneration',{mreg:8}]],poison:[['3% increased damage',{dmgP:3}],['2% increased Life',{lifeP:2}],['3% increased damage',{dmgP:3}]],
   ...SMALLB,blood:[['3% increased Life',{lifeP:3}],['6% increased Healing',{heal:6}],['+1 Mana on Kill',{mok:1}]],crit:[['+8% Critical Damage',{cmul:8}],['+1% Critical Chance',{crit:1}],['+1 Mana on Kill',{mok:1}]],mind:[['6% increased Energy Shield',{esP:6}],['+10 mana',{mana:10}],['8% increased Mana Regeneration',{mreg:8}]],aura:[['+2% to all Resistances',{ares:2}],['3% increased Area of Effect',{area:3}],['6% increased Mana Regeneration',{mreg:6}]],guard:[['You take 1% less damage',{dr:1}],['+2% Chance to Block',{block:2}],['2% increased Life',{lifeP:2}]]};
-{const n={};for(let i=0,L=TLINKS.length;i<L;i++){const [a,b]=TLINKS[i];if(/\.[tG]$/.test(b))continue;const A=NODES[a],B=NODES[b],e=A.area,S=SMALL[e],[d,st]=S[(n[e]=(n[e]??-1)+1)%S.length],id=a+'~'+b;
+{const n={};for(let i=0,L=TLINKS.length;i<L;i++){const [a,b]=TLINKS[i];if(/\.[tGT]$/.test(b))continue;const A=NODES[a],B=NODES[b],e=A.area,S=SMALL[e],[d,st]=S[(n[e]=(n[e]??-1)+1)%S.length],id=a+'~'+b;
   NODES[id]={id,area:e,k:'~',x:(A.x+B.x)/2,y:(A.y+B.y)/2,n:'On the way',d,st,to:[a,b],big:-1};A.to[A.to.indexOf(b)]=id;B.to[B.to.indexOf(a)]=id;TLINKS.push([id,b]);TLINKS[i]=[a,id];}}
 // three around the middle, for everyone: what keeps your mana coming
 for(const [k,a,i,n,d] of [['a',-72,'halo','Mana Leech','Every hit gives back 0.5% of all your mana'],['b',-108,'well','Deep Leech','Every hit gives back another 0.3%'],['c',-36,'bless','Light Hand','All your skills cost 12% less mana']])NODES['mana.'+k]={id:'mana.'+k,area:'mana',k,x:Math.cos(a*Math.PI/180)*MANAR*TREEW,y:Math.sin(a*Math.PI/180)*MANAR,i,n,d,to:k==='a'?['mana.b','mana.c']:['mana.a'],big:0};
@@ -108,7 +110,8 @@ function pathStats(s){const T=s.tree=new Set(prog.tree||[]),h=k=>T.has(k);s.esP=
   s.ci=h('mind.K');s.auto=false;s.coc=h('crit.K');s.big1=h('crit.L');s.rf=h('blood.L');s.bers=h('guard.L');s.iron=h('guard.K');s.mom=h('mind.L');if(h('blood.K')&&!s.ci)s.sp.blood=true;ascStats(s);
 }
 // the part of the talents that needs everything else to be counted first
-function talentEnd(s){ascEnd(s);s.maxEs*=1+(s.esP||0)/100;if(s.iron){s.crit=0;s.dr=Math.min(70,s.dr+(100-s.dr)*.3);}if(s.ci){s.sp.blood=false;s.maxEs+=(s.maxLife-1)*.85;s.maxLife=1;}}
+function talentEnd(s){ascEnd(s);s.maxEs*=1+(s.esP||0)/100;if(s.iron){s.crit=0;s.dr=Math.min(70,s.dr+(100-s.dr)*.3);}if(s.ci){s.sp.blood=false;s.maxEs+=(s.maxLife-1)*.85;s.maxLife=1;}
+  if(s.tree.has('frost.T')){const l=s.ci?0:s.maxLife*.3,e=s.maxEs*.3;s.maxLife-=l;s.maxEs-=e;s.maxMana+=(l+e)/2;}if(onPath('arch'))s.maxMana*=1.3;s.maxMana*=1+(gemV('moon')+gemV('tide'))/100;}
 const talMore=s=>lateX()*(s.tree.has('aura.L')?1+.05*liveAuras().length:1)*(s.big1?1.6:1)*(s.sp.axname?1.45:1)*(s.tree.has('aura.K')?.85:1)*ascMult(s)*(prog.look==='sun'?.88:1); // the Priest carries many auras, so her own hits are a little softer
 // each element at the start of its area: more damage for that element alone
 function pathMult(s){for(const e in s.mult)if(s.tree.has(e+'.k'))s.mult[e]*=1.12;}
@@ -144,7 +147,7 @@ function pathStep(dt){ascStep(dt);P.pvN=0;apexStep(dt);if(!ST.tree)return;
   if(ST.ci)P.life=1;if(P.bers>0&&(P.berT-=dt)<=0)P.bers=Math.max(0,P.bers-dt*20);
   if(!ST.tree.size||!canFight())return;
   if(T1('blood.n')&&!ST.ci)healP(.012*dt);
-  if(P.rec>0){const h=Math.min(P.rec,(P.rec*.6+ST.maxLife*.01)*dt);P.rec-=h;if(!ST.ci)P.life=Math.min(ST.maxLife,P.life+h);}
+  if(P.rec>0){const h=Math.min(P.rec,(P.rec*.6+ST.maxLife*.01)*dt);P.rec-=h;if(stillOn())stillGet(h);else if(!ST.ci)P.life=Math.min(ST.maxLife,P.life+h);}
   if(T1('aura.t')&&(P.hbT=(P.hbT||0)-dt)<=0){const n=liveAuras().length;P.hbT=n&&nearest(P.x,P.y,210)?2:.3;if(P.hbT===2){explode(P.x,P.y,210*ST.areaX,main()*(.4+.2*n),CL().el,60,{quiet:true,noCrit:true});FX.ring(P.x,P.y,210*ST.areaX,0xc8a8ff);SND.pop();}}
   if((P.pyT=(P.pyT||0)-dt)<=0){P.pyT=.2;infStep(.2);}
   if(T1('frost.d')&&(P.caT=(P.caT||0)-dt)<=0){P.caT=.4;query(P.x,P.y,230,m=>{m.chill=Math.max(m.chill,.7);});}

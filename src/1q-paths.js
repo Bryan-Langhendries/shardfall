@@ -2,7 +2,7 @@
 // b: the four skills a new hero on this path starts with. t: what it gives at the start, at level 20 and at level 40
 const ASCLV=[1,20,40],ASCCOST=()=>100+prog.level*10;
 const ASC={
-  arch:   {cls:'storm',b:'thunder',i:'well',n:'Archmage',s:'Mana is your weapon',t:['30% more mana, and every 20 mana gives 1% more damage, up to 30%','60% increased Mana Regeneration','A quarter of the damage you take comes off your mana']},
+  arch:   {cls:'storm',b:'thunder',i:'well',n:'Archmage',s:'Mana is your weapon',t:['30% more mana, and every 20 mana gives 1% more damage. Above 600 mana it grows slower: 30% at 600, 44% at 2,000, 60% at 8,000','60% increased Mana Regeneration','30% of the damage you take comes off your mana first']},
   battle: {cls:'storm',b:'frost',i:'barrier',n:'Battle Mage',s:'A caster in the middle of the pack',t:['60% increased Energy Shield and 50 more. You deal 18% more damage to enemies close to you','+10% Chance to Block','While you have Energy Shield you deal 15% more damage']},
   elem:   {cls:'storm',b:'burn',i:'nova',n:'Elementalist',s:'Mix fire, ice and lightning',t:['Enemies take 10% more damage for each of these they suffer: burning, chilled, shocked','16% increased Area of Effect','Every hit has a 20% chance to also burn, chill or shock']},
   jug:    {cls:'void',b:'warden',i:'colossus',n:'Juggernaut',s:'Too big to stop',t:['20% increased Life, and you take 10% less damage','Nothing slows you down','Every 60 Life gives 1% more damage, up to 35%']},
@@ -29,7 +29,7 @@ const ascsOf=c=>Object.keys(ASC).filter(k=>ASC[k].cls===c),ascNow=()=>ASC[prog.a
 // is the hero on this path, and far enough along it for part n?
 const onPath=(k,n=0)=>prog.asc===k&&ASC[k].cls===prog.look&&prog.level>=ASCLV[n];
 function ascStats(s){const h=onPath,L=v=>s.lifeP=(s.lifeP||0)+v;
-  if(h('arch',1))s.mreg+=60;if(h('arch',2))s.sp.pkMind=true;
+  if(h('arch',1))s.mreg+=60;
   if(h('battle')){s.es+=50;s.esP+=60;}if(h('battle',1))s.block+=10;if(h('elem',1))s.area+=16;
   if(h('jug')){L(20);s.dr+=10;}if(h('exec',1))s.cmul+=40;if(h('blood',2))s.cast+=15;
   if(h('assn'))s.crit+=8;if(h('assn',1))s.cmul+=50;if(h('shad',1))s.move+=10;
@@ -37,8 +37,10 @@ function ascStats(s){const h=onPath,L=v=>s.lifeP=(s.lifeP||0)+v;
   if(h('wild'))s.cast+=10;if(h('guard')){s.block+=12;s.dr+=10;}if(h('guard',1))s.thorn+=30+prog.level*4;if(h('lord'))s.area+=18;if(h('lord',2))s.dr+=10;
   if(h('auto'))s.auto=true;if(h('auto',1))s.cast+=12;if(h('auto',2))s.area+=18;if(h('saint')){s.heal+=40;s.esP+=30;}if(h('saint',1))s.dr+=10;if(h('saint',2))s.sp.ru_pho=true;if(h('soul',1))L(20);}
 // what needs Life, mana and shield to be counted first
-function ascEnd(s){if(onPath('arch'))s.maxMana*=1.3;if(onPath('guard',2))s.maxEs+=s.maxLife*.2;}
-const ascMult=s=>(onPath('arch')?1+Math.min(.3,s.maxMana/2000):1)*(onPath('jug',2)?1+Math.min(.35,s.maxLife/6000):1)*(onPath('wild')?1.2:1)*(onPath('high',2)?1+.02*liveAuras().length:1);
+function ascEnd(s){if(onPath('guard',2))s.maxEs+=s.maxLife*.2;}
+// the Archmage: 1% for every 20 mana up to 600, and from there 8% every time it doubles. 44% at 2,000 mana, 60% at 8,000
+const archX=m=>m<=600?m/2000:.3+.3*Math.log(m/600)/Math.log(8000/600);
+const ascMult=s=>(onPath('arch')?1+archX(s.maxMana):1)*(onPath('jug',2)?1+Math.min(.35,s.maxLife/6000):1)*(onPath('wild')?1.2:1)*(onPath('high',2)?1+.02*liveAuras().length:1);
 // for one hit on one monster
 function ascMore(m){const a=prog.asc;if(!a||!P)return 1;const h=onPath,big=m.rar==='rare'||m.type==='boss',d=Math.hypot(m.x-P.x,m.y-P.y);let k=1;
   if(h('battle')&&d<200)k*=1.18;if(h('battle',2)&&P.es>0)k*=1.15;if(h('elem'))k*=1+.1*((m.ign>0)+(m.chill>0||m.frz>0)+(m.shk>0));

@@ -1,7 +1,10 @@
 // ============================================================ what only the Ember Witch and the Void Knight do, and the Stormcaller's Thunderstorm
 let storms=new Kept(),birds=new Kept(),guardN=0;
 const gaveBack=(k,n)=>{if(G.yard&&G.mode==='town'&&n>0)(G.lb=G.lb||[]).push([G.t,k,n]);};
-const spend=(id,n)=>{gaveBack(1,n);P.mana=Math.min(ST.manaCap,P.mana+n);},healP=k=>{k*=(1+(ST.heal||0)/100)*(ST.sp.ohand?1.4:1);gaveBack(0,ST.ci?ST.maxEs*k*.5:ST.maxLife*k);if(ST.ci){P.es=Math.min(ST.maxEs,P.es+ST.maxEs*k*.5);return;}const o=P.life/ST.maxLife+k-1;P.life=Math.min(ST.maxLife,P.life+ST.maxLife*k);if(o>0)grace(Math.min(o,k));};
+// the talent Still Waters: all that gives back Life or Energy Shield gives half as much mana instead, at most a fifth of your mana every second. Only flasks still heal you
+const STILLX=.5,STILLMAX=.2,stillOn=()=>!!(ST.tree&&ST.tree.has('frost.T'))&&!(G.mode==='town'&&!G.yard);
+function stillGet(n){const r=STILLMAX*ST.maxMana;if(P.stT===undefined||G.t<P.stT)P.stB=r,P.stT=G.t;P.stB=Math.min(r,P.stB+(G.t-P.stT)*r);P.stT=G.t;const g=Math.min(n*STILLX,P.stB,ST.manaCap-P.mana);if(g>0){P.stB-=g;P.mana+=g;gaveBack(1,g);}}
+const spend=(id,n)=>{gaveBack(1,n);P.mana=Math.min(ST.manaCap,P.mana+n);},healP=k=>{k*=(1+(ST.heal||0)/100)*(ST.sp.ohand?1.4:1);if(stillOn()){const n=P.life/ST.maxLife+k-1;stillGet(ST.ci?ST.maxEs*k*.5:ST.maxLife*k);if(n>0)grace(Math.min(n,k));return;}gaveBack(0,ST.ci?ST.maxEs*k*.5:ST.maxLife*k);if(ST.ci){P.es=Math.min(ST.maxEs,P.es+ST.maxEs*k*.5);return;}const o=P.life/ST.maxLife+k-1;P.life=Math.min(ST.maxLife,P.life+ST.maxLife*k);if(o>0)grace(Math.min(o,k));};
 // the ring that some Relics release: frost, fire or void
 function classBurst(){if(prog.look==='storm'){doNova(P.x,P.y,1);return;}const el=CL().el;explode(P.x,P.y,190*ST.areaX,40,el,330,{big:true});SND.boom(.4);}
 function shadowBlade(a,dmg){projs.push({x:P.x+Math.cos(a)*24,y:P.y+Math.sin(a)*24,vx:Math.cos(a)*720,vy:Math.sin(a)*720,life:.5,pierce:4,hit:new Set(),dmg,el:'void',wide:1});}
